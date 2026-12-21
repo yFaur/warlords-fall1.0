@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setTextZoom(100);   // app-6: la letra del sistema agrandada no desarma el juego
         web.setBackgroundColor(0xFF000000);
         web.setDownloadListener((u, ua, cd, mime, len) -> openOutside(u));
         web.addJavascriptInterface(new AppBridge(), "WFApp");   // botón Salir del juego
@@ -63,7 +64,7 @@ public class MainActivity extends Activity {
     class AppBridge {
         @JavascriptInterface public void exit() { runOnUiThread(() -> closeAll()); }
         // Versión de la "cáscara": el juego la compara para avisar si hay que bajar la app nueva. Subirla solo cuando cambie esta parte.
-        @JavascriptInterface public int shell() { return 2; }
+        @JavascriptInterface public int shell() { return 3; }
         @JavascriptInterface public void openUrl(String u) { runOnUiThread(() -> openOutside(u)); }
     }
 
@@ -86,6 +87,9 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
-    // Atrás: la app pasa a segundo plano (el juego se pausa solo) en vez de cerrarse
-    @Override public void onBackPressed() { moveTaskToBack(true); }
+    // Atrás (app-6): primero le pregunta al juego (pausa, cierra una ventana o pregunta si querés salir). Si el juego no lo usa, la app pasa a segundo plano.
+    @Override public void onBackPressed() {
+        try { web.evaluateJavascript("(window.onAppBack && window.onAppBack()) ? 1 : 0", v -> { if (!"1".equals(v)) moveTaskToBack(true); }); }
+        catch (Exception e) { moveTaskToBack(true); }
+    }
 }

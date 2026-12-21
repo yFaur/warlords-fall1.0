@@ -995,7 +995,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v274</div>
+    <div id="titleVer">v275</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1015,7 +1015,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v274</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v275</div>
     </div>
   </div>
 
@@ -10856,6 +10856,20 @@
       $('pauseScreen').classList.add('hidden'); closeDev(); if (uiEdit) uiSetEdit(false); resetJoystick();
       startGame(id);
     };
+    // v275: botón Atrás del celular (app-6 en adelante). En partida pausa; en el menú cierra la ventana abierta o pregunta si querés salir.
+    window.onAppBack = () => {
+      try {
+        const ea = document.getElementById('exitAsk'); if (ea) { ea.remove(); return true; }
+        const cb = document.querySelector('.confirm-box'); if (cb) { cb.remove(); return true; }
+        if (document.getElementById('eqPop')) { eqPopClose(); eqSel = null; return true; }
+        if (state.mode === 'playing') { $('pauseBtn').click(); return true; }
+        if (state.mode === 'paused' || state.mode === 'levelup' || state.mode === 'dying') return true;
+        const ov = [...document.querySelectorAll('.overlay:not(#selectScreen):not(#titleScreen)')].filter(o => !o.classList.contains('hidden') && getComputedStyle(o).display !== 'none').pop();
+        if (ov) { const c = ov.querySelector('#equipClose,#treeClose,#cfgClose,#runDrop') ; if (c && c.id !== 'runDrop') c.click(); else if (!c) ov.classList.add('hidden'); return true; }
+        if (typeof askExit === 'function') askExit(); else return false;   // el mismo cartel que el botón Salir
+        return true;
+      } catch (e) { return false; }
+    };
     let quitT = 0;   // v271: salir al menú también pide confirmar
     function resetQuit() { quitT = 0; $('quitBtn').textContent = 'Salir al menú principal'; $('quitBtn').style.background = ''; $('quitBtn').style.color = ''; $('quitBtn').style.borderColor = ''; }
     $('quitBtn').onclick = () => {
@@ -11036,7 +11050,7 @@
         try { window.close(); } catch (err) {}
         setTimeout(() => { document.body.innerHTML = '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05060a;color:#e2e8f0;font:700 20px sans-serif;text-align:center;padding:20px">Gracias por jugar Warlord\'s Fall.<br>Ya podés cerrar esta pestaña.</div>'; }, 250);
       };
-      setTimeout(() => $('exNo').focus(), 30);
+      setTimeout(() => { const n = document.getElementById('exNo'); if (n) n.focus(); }, 30);
     }
     function padBack() {
       const cs = padCands(), tx = e => (e.textContent || '').trim();
