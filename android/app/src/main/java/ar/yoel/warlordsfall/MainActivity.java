@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -33,6 +34,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         web.setBackgroundColor(0xFF000000);
+        web.addJavascriptInterface(new AppBridge(), "WFApp");   // botón Salir del juego
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
@@ -46,6 +48,11 @@ public class MainActivity extends Activity {
         if (b != null) web.restoreState(b); else web.loadUrl(URL);
         setContentView(web);
         hideBars();
+    }
+
+    // El juego llama WFApp.exit() desde el botón Salir del menú principal
+    class AppBridge {
+        @JavascriptInterface public void exit() { runOnUiThread(() -> finishAndRemoveTask()); }
     }
 
     void hideBars() {
