@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v280</div>
+    <div id="titleVer">v281</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v280</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v281</div>
     </div>
   </div>
 
@@ -1878,12 +1878,12 @@
       dbl: ['Doble', 'Humano: cada abanico de dagas se repite. Lobo: cada zarpazo se repite.', 'wolf'],
       bloodmoon: ['Luna de sangre', 'Humano: la luna se llena 30% más rápido. Lobo: la transformación dura 5 s más.', 'wolf'],
       hunger: ['Hambre', 'Humano: cada baja te da velocidad un momento. Lobo: cada baja alarga la transformación 0,3 s.', 'wolf'],
-      raise: ['Levantar muertos', 'Lo que matan tus esqueletos puede levantarse de tu lado.', 'necro'],
-      bone: ['Huesos lanzados', 'Los esqueletos también tiran huesos.', 'necro'],
-      curse: ['Maldición', 'Lo que golpean tus esqueletos queda maldito y recibe más daño.', 'necro'],
-      bond: ['Alma ligada', 'Cada esqueleto vivo te protege un poco.', 'necro'],
-      legion: ['Legión', 'Podés tener más esqueletos a la vez.', 'necro'],
-      plague: ['Peste', 'Los esqueletos envenenan.', 'necro'],
+      raise: ['Levantar muertos', 'Lo que matan tus esqueletos tiene 25% de levantarse de tu lado durante 9 s (hasta 8 extra).', 'necro'],
+      bone: ['Huesos lanzados', 'Además de pegar, cada esqueleto tira un hueso cada 0,9 s.', 'necro'],
+      curse: ['Maldición', 'Lo que golpean tus esqueletos recibe 25% más daño de todo durante 4 s.', 'necro'],
+      bond: ['Alma ligada', 'Cada esqueleto vivo te quita 3% del daño que recibís (hasta 20%).', 'necro'],
+      legion: ['Legión', 'Podés tener 2 esqueletos más a la vez.', 'necro'],
+      plague: ['Peste', 'Cada golpe de los esqueletos suma una carga de veneno.', 'necro'],
       halo: ['Cruz extra', 'Lanzás una cruz más.', 'cleric'],
       smite: ['Castigo divino', 'Seguido, la cruz hace caer un rayo de luz que pega fuerte alrededor.', 'cleric'],
       holymark: ['Marca sagrada', 'La cruz marca a los enemigos: reciben más daño de todo.', 'cleric'],
@@ -11019,6 +11019,15 @@
     const keyIs = (e, c) => e.code === c || (/^(Alt|Shift|Control)(Left|Right)$/.test(c) && e.code.replace(/(Left|Right)$/, '') === c.replace(/(Left|Right)$/, ''));   // Alt/Shift/Ctrl valen con cualquiera de los dos lados
     window.addEventListener('keydown', e => { const c = save.ctl; if (keyIs(e, c.kd)) { e.preventDefault(); useDash(); } if (keyIs(e, c.ks)) { e.preventDefault(); if (!e.repeat) useSkill(); } });   // PC: teclas configurables (por defecto Espacio y X)
     $('speedBtn').onclick = () => { if (uiEdit) return; state.speed = (state.speed || 1) % 3 + 1; $('speedBtn').textContent = 'x' + state.speed; };
+    // v281: con un dedo en el joystick, el navegador no manda "click" al tocar otro botón con un segundo dedo. Pausa y velocidad responden al apoyar el dedo
+    ['pauseFab', 'speedBtn'].forEach(id => {
+      const el = $(id); if (!el) return; const orig = el.onclick;
+      el.onclick = function (ev) { if (performance.now() - (el._mt || 0) < 600) return; return orig && orig.call(this, ev); };
+      el.addEventListener('pointerdown', e => {
+        if (uiEdit || e.pointerType !== 'touch' || e.isPrimary) return;   // el primer dedo sigue usando el toque normal (permite arrastrar al editar)
+        e.preventDefault(); if (orig) orig.call(el, e); el._mt = performance.now();
+      });
+    });
     updEquipBadge(); $('equipBtn').onclick = () => { renderEquip(); $('equipScreen').classList.remove('hidden'); };
     $('equipClose').onclick = () => { eqPopClose(); eqSel = null; $('equipScreen').classList.add('hidden'); };
     $('heroBtn').onclick = () => { heroPick = save.heroSel; renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
