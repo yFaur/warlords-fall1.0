@@ -989,7 +989,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v272</div>
+    <div id="titleVer">v273</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1009,7 +1009,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v272</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v273</div>
     </div>
   </div>
 
@@ -4067,7 +4067,7 @@
 
       // ===== TEMA DEL BOSQUE (mapa 1): Mi menor, aire folk. 16 compases: A con flauta, B con oboe más grave =====
       const isForest = () => !!(CUR_MAP && CUR_MAP.id === 'm1');
-      const F_BPM = [76, 80, 86, 94, 104, 112, 122, 132];
+      const F_BPM = [84, 92, 100, 108, 118, 128, 138, 148];   // v273: más rápido, acción que crece
       const F_CH = [[55, 59, 64], [55, 60, 64], [55, 59, 62], [54, 57, 62], [55, 59, 64], [52, 55, 60], [57, 60, 64], [54, 59, 63]];
       const F_ROOT = [40, 36, 43, 38, 40, 36, 45, 47];
       const F_MEL = [
@@ -4126,7 +4126,7 @@
       }
 
       // ===== v255: TEMA DE LOS DUENDES (mapa 2): Re dórico, caja de música y pizzicato, aire travieso =====
-      const G_BPM = [92, 96, 102, 108, 116, 124, 132, 140];
+      const G_BPM = [100, 106, 112, 120, 128, 136, 144, 152];
       const G_CH = [[62, 65, 69], [60, 64, 67], [62, 65, 69], [59, 62, 67], [60, 65, 69], [60, 64, 67], [59, 62, 67], [57, 61, 64]];
       const G_ROOT = [38, 36, 38, 43, 41, 36, 43, 45];
       const G_MEL = [
@@ -4173,7 +4173,7 @@
         playEpic(bar, st, r, ch, t, I);
       }
       // ===== v255: TEMA DE LA CRIPTA (mapa 3): Do menor frigio, órgano, campana y voces fantasmales =====
-      const C_BPM = [70, 74, 80, 88, 98, 106, 116, 126];
+      const C_BPM = [80, 86, 94, 102, 112, 120, 130, 140];
       const C_CH = [[60, 63, 67], [61, 65, 68], [60, 63, 67], [60, 63, 68], [60, 65, 68], [61, 65, 68], [59, 62, 67], [60, 63, 67]];
       const C_ROOT = [36, 37, 36, 44, 41, 37, 43, 36];
       const C_MEL = [
@@ -4225,8 +4225,8 @@
       }
 
       function playStep(s, t) {
-        if (isForest()) return playForest(s, t);
-        const inMap = state.mode !== 'select';   // en el menú no cambia el tema según el último mapa jugado
+        const inMap = state.mode !== 'select' && !!state.player;   // v273: en el menú siempre suena el tema general (antes, con el mapa 1 elegido, sonaba el del bosque)
+        if (inMap && isForest()) return playForest(s, t);
         if (inMap && CUR_MAP && CUR_MAP.id === 'm2') return playGoblin(s, t);
         if (inMap && CUR_MAP && CUR_MAP.id === 'm3') return playCrypt(s, t);
         s = s & 127;
@@ -4288,7 +4288,7 @@
         const p = state.player;
         if (!p || state.mode === 'select' || state.mode === 'gameover') return 0;
         const t = state.time;
-        let i = t < 45 ? 0 : t < 150 ? 1 : t < 300 ? 2 : t < 420 ? 3 : t < 540 ? 4 : 5, boss = false, fin = false, champ = false;
+        let i = t < 20 ? 1 : t < 110 ? 2 : t < 260 ? 3 : t < 420 ? 4 : 5,   /* v273: en partida arranca con ritmo y sube antes */ boss = false, fin = false, champ = false;
         enemyPool.forEachActive(e => { if (e.type === 'finalboss') fin = true; else if (e.type === 'miniboss') boss = true; else if (e.type === 'champion') champ = true; });
         if (fin) i = 7; else if (boss) i = 6; else if (champ) i = Math.max(i, 3);   // jefes: niveles propios, por encima de la recta final
         if (!state.dev.godMode && p.hp / p.maxHp < 0.3) i = Math.max(i, 3);
@@ -4695,7 +4695,7 @@
         if (it) b.appendChild(gearCanvas(ty, it.r, IC)); else b.appendChild(Object.assign(document.createElement('div'), { style: `width:${IC}px;height:${IC}px;opacity:.28;display:grid;place-items:center`, innerHTML: `<canvas width="${IC}" height="${IC}" style="width:${IC}px;height:${IC}px"></canvas>` }));
         if (!it) { const c = b.querySelector('canvas').getContext('2d'); c.globalAlpha = 0.55; drawGear(c, ty, IC / 2, IC / 2, 0.85 * IC / 52, 0); }
         b.insertAdjacentHTML('beforeend', `<small style="font-size:9.5px;letter-spacing:.3px">${GEAR_SLOTS[ty]}${s === 5 ? ' 1' : s === 9 ? ' 2' : ''}</small>`);
-        b.onclick = () => { eqAnc(b); if (it) { eqSel = eqSel === it.id ? null : it.id; eqSlotFilter = null; } else { eqSel = null; eqSlotFilter = eqSlotFilter === ty ? null : ty; } renderEquip(); };
+        b.onclick = () => { eqAnc(b); if (!it) return; eqSel = eqSel === it.id ? null : it.id; eqSlotFilter = null; renderEquip(); };   // v273: un casillero vacío no filtra la mochila
         g.appendChild(b);
       }
       doll.appendChild(g);
