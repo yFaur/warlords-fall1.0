@@ -52,7 +52,14 @@ public class MainActivity extends Activity {
 
     // El juego llama WFApp.exit() desde el botón Salir del menú principal
     class AppBridge {
-        @JavascriptInterface public void exit() { runOnUiThread(() -> finishAndRemoveTask()); }
+        @JavascriptInterface public void exit() { runOnUiThread(() -> closeAll()); }
+    }
+
+    // Salir de verdad: apaga la página (y su sonido), cierra la app y termina el proceso
+    void closeAll() {
+        try { web.loadUrl("about:blank"); web.onPause(); web.removeAllViews(); web.destroy(); } catch (Exception e) {}
+        finishAndRemoveTask();
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
     }
 
     void hideBars() {

@@ -766,6 +766,8 @@
       #heroDetail .hd-main{font-size:clamp(14px,2.3vh,19px)}
     }
     #sideBtns{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px}
+    #sideBtnsL{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px}   /* v257: guardar y salir a la izquierda */
+    .side-btn.exit-btn{background:linear-gradient(#c0392b,#7a1a12);border-color:#ff8a7a;font:800 10px/1 system-ui,sans-serif;letter-spacing:.02em;opacity:.85}
     .side-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(232,180,43,.7);background:rgba(20,13,6,.55);color:#fff;font-size:18px;padding:0;line-height:1;opacity:.6;-webkit-tap-highlight-color:transparent}
     .side-btn:active{opacity:1}
     .padFocus{outline:3px solid #fff !important;outline-offset:2px;box-shadow:0 0 0 5px rgba(251,191,36,.85),0 0 18px 6px rgba(251,191,36,.7) !important;position:relative}
@@ -903,7 +905,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v256</div>
+    <div id="titleVer">v257</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -914,7 +916,7 @@
         <div class="sel-title">Preparate</div>
         <div id="menuCoins" aria-label="Monedas">🪙 0</div>
       </div>
-      <div class="sel-scroll"><div id="mapWrap"><div id="mapBar"></div></div><div id="diffBar"></div><div id="heroWrap"><div id="sideBtns"><button id="menuSaveBtn" class="side-btn" aria-label="Guardar / cargar partida">💾</button><button id="menuMusBtn" class="side-btn" aria-label="Música">🎵</button><button id="menuVolBtn" class="side-btn" aria-label="Volumen">🔊</button><button id="menuCtlBtn" class="side-btn" aria-label="Controles">🎮</button><button id="menuCfgBtn" class="side-btn" aria-label="Configuración" title="Configuración">⚙️</button><button id="menuExitBtn" class="side-btn" aria-label="Salir del juego" title="Salir" style="display:none">🚪</button></div><div id="heroDetail"></div></div></div>
+      <div class="sel-scroll"><div id="mapWrap"><div id="mapBar"></div></div><div id="diffBar"></div><div id="heroWrap"><div id="sideBtnsL"><button id="menuSaveBtn" class="side-btn" aria-label="Guardar / cargar partida">💾</button><button id="menuExitBtn" class="side-btn exit-btn" aria-label="Salir del juego" title="Salir" style="display:none">Salir</button></div><div id="sideBtns"><button id="menuMusBtn" class="side-btn" aria-label="Música">🎵</button><button id="menuVolBtn" class="side-btn" aria-label="Volumen">🔊</button><button id="menuCtlBtn" class="side-btn" aria-label="Controles">🎮</button><button id="menuCfgBtn" class="side-btn" aria-label="Configuración" title="Configuración">⚙️</button></div><div id="heroDetail"></div></div></div>
       <button id="heroBtn">Héroes</button>
       <button id="selPlay">▶ JUGAR</button>
       <div class="sel-bar">
@@ -923,7 +925,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v256</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v257</div>
     </div>
   </div>
 
@@ -10192,8 +10194,8 @@
     let wakeLock = null;
     async function keepAwake() { try { if (navigator.wakeLock && !document.hidden && state.mode !== 'select' && state.mode !== 'gameover' && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) { wakeLock = null; } }
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { if (state.mode === 'playing') $('pauseBtn').click(); }
-      else keepAwake();
+      if (document.hidden) { if (state.mode === 'playing') $('pauseBtn').click(); try { if (audio && audio.state === 'running') audio.suspend(); } catch (e) {} }   // v257: sin sonido con la app en segundo plano
+      else { keepAwake(); try { if (audio && audio.state === 'suspended') audio.resume(); } catch (e) {} }
     });
     window.addEventListener('pointerdown', keepAwake, { passive: true });
     $('resumeBtn').onclick = () => { $('pauseScreen').classList.add('hidden'); state.mode = 'playing'; };
@@ -10544,7 +10546,7 @@
       const close = () => d.remove();
       $('exNo').onclick = close; d.onclick = ev => { if (ev.target === d) close(); };
       $('exYes').onclick = () => {
-        if (window.WFApp && WFApp.exit) { try { WFApp.exit(); return; } catch (err) {} }   // v256: en la app cierra de verdad
+        if (window.WFApp && WFApp.exit) { try { Music.enabled = false; } catch (err) {} try { if (audio) audio.close(); } catch (err) {} try { WFApp.exit(); return; } catch (err) {} }   // v257: corta el sonido antes de cerrar   // v256: en la app cierra de verdad
         try { window.close(); } catch (err) {}
         setTimeout(() => { document.body.innerHTML = '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05060a;color:#e2e8f0;font:700 20px sans-serif;text-align:center;padding:20px">Gracias por jugar Warlord\'s Fall.<br>Ya podés cerrar esta pestaña.</div>'; }, 250);
       };
