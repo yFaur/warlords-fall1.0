@@ -216,6 +216,7 @@
     #skills button#devFab { width: 40px !important; height: 30px !important; min-width: 0; padding: 0 !important; font-size: 10px !important; font-weight: 900; line-height: 1; border-radius: 8px; border: 1px solid #fbbf24; background: rgba(23,30,43,.78); color: #fbbf24; opacity: .9; }
     #skills button#pauseFab { width: 54px; height: 54px; min-width: 0; padding: 0 !important; font-size: 20px; font-weight: 900; letter-spacing: 2px; line-height: 1; border: 1.5px solid rgba(255,255,255,.4); background: rgba(15,20,30,.28); color: rgba(255,255,255,.9); }
     .hud-r #pauseBtn { display: none !important; }
+    #skills button#speedBtn { position: absolute; width: 54px; height: 54px; min-width: 0; min-height: 0; padding: 0 !important; font-size: 17px !important; font-weight: 900; line-height: 1; border: 1.5px solid rgba(255,255,255,.4); background: rgba(15,20,30,.28); color: #fde68a; border-radius: 50%; pointer-events: auto; }   /* v274: velocidad al lado de la pausa */
     .hud-r #devToggleBtn { display: none !important; }   /* DEV escondido: candado abierto + 3 toques en pausa */
     body.ui-edit #skills button { border-style: dashed; border-color: #fbbf24; box-shadow: 0 0 0 3px rgba(251,191,36,.35); }
     .tbtn { min-height: 44px; min-width: 46px; font-size: 15px !important; padding: 8px 12px !important; border-radius: 10px !important; }
@@ -227,6 +228,11 @@
     /* v237: la barra de vida va dentro del recuadro del héroe; todos los estilos ocupan el mismo lugar */
     #hud #hpBox { flex: 1 1 100%; width: 100%; height: 22px; border-radius: 8px; margin-top: 5px; min-width: 0; }
     #hud #hpBox .hp-text { font-size: 13.5px; }
+    @media (pointer: coarse) and (orientation: portrait) {   /* v274: celular parado: HUD más abajo (cámara frontal) y vida más gruesa */
+      #hud { padding-top: calc(max(8px, env(safe-area-inset-top)) + 26px); }
+      #hud #hpBox { height: 30px; border-radius: 10px; }
+      #hud #hpBox .hp-text { font-size: 16px; font-weight: 800; }
+    }
     #hudStats { display: none !important; }
     .elI { display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px 1px 2px; border-radius: 7px; border: 1px solid; font-weight: 800; font-size: 11px; line-height: 1; background: rgba(0,0,0,.35); }
     .elI img { width: 15px; height: 15px; }
@@ -989,7 +995,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v273</div>
+    <div id="titleVer">v274</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1009,7 +1015,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v273</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v274</div>
     </div>
   </div>
 
@@ -4224,8 +4230,34 @@
         playEpic(bar, st, r, ch, t, I);
       }
 
+      // ===== TEMA DEL MENÚ (v274): Si bemol mayor con séptimas, celesta y arpa en 3+3+2, 72 BPM. Nada que ver con el bosque (Mi menor folk) =====
+      const MN_CH = [[58, 62, 65, 69], [55, 58, 62, 65], [55, 58, 62, 63], [57, 60, 65], [58, 62, 65], [57, 62, 65], [55, 58, 63], [55, 58, 60, 65]];
+      const MN_ROOT = [46, 43, 39, 41, 46, 38, 39, 41];
+      const MN_MEL = [
+        [[0, 74, 6], [6, 77, 4], [10, 81, 6]], [[0, 82, 4], [4, 81, 4], [8, 79, 8]], [[0, 79, 6], [6, 74, 4], [10, 75, 6]], [[0, 77, 8], [8, 72, 8]],
+        [[0, 74, 4], [4, 77, 4], [8, 82, 6], [14, 84, 2]], [[0, 86, 6], [6, 84, 4], [10, 81, 6]], [[0, 79, 4], [4, 82, 4], [8, 79, 4], [12, 75, 4]], [[0, 77, 12], [12, 72, 4]]
+      ];
+      function playMenu(s, t) {
+        const bar = (s >> 4) & 7, st = s & 15, ch = MN_CH[bar], r = MN_ROOT[bar], pass = (s >> 7) & 1;
+        if (st === 0) { SD = 60 / 72 / 4; BAR = SD * 16; }
+        if (st === 0) {
+          ch.forEach(m => voice('pad', 'sine', mtof(m), t, t + BAR + 0.8, 0.045, 1.4, 1.2, { vib: 3 }));   // colchón suave y redondo
+          voice('pad', 'triangle', mtof(r), t, t + BAR + 0.4, 0.07, 0.3, 1.0, { lp: 500 });                 // bajo largo
+        }
+        if ([0, 3, 6, 8, 11, 14].includes(st)) {   // arpa en 3+3+2, subiendo
+          const k = [0, 3, 6, 8, 11, 14].indexOf(st), arr = [ch[0] - 12, ch[1], ch[2], ch[0] + 12, ch[ch.length - 1] + 12, ch[1] + 12];
+          pluck('harp', mtof(arr[k]), t, 0.06, 1.1, 2400);
+        }
+        if (pass || bar >= 4) MN_MEL[bar].forEach(([ms, note, dur]) => {   // celesta: la melodía entra en la segunda vuelta
+          if (ms !== st) return;
+          pluck('harp', mtof(note), t, 0.075, dur * SD + 0.9, 6000);
+          voice('harp', 'sine', mtof(note) * 4, t, t + 0.5, 0.008, 0.005, 0.45);
+        });
+        if (st === 0 && bar % 4 === 0) noise('pad', t, 2.2, 'bandpass', 5200, 0.012, 2);   // brillo de campanitas
+      }
       function playStep(s, t) {
         const inMap = state.mode !== 'select' && !!state.player;   // v273: en el menú siempre suena el tema general (antes, con el mapa 1 elegido, sonaba el del bosque)
+        if (!inMap && cur === 0) return playMenu(s, t);   // v274: el menú tiene tema propio
         if (inMap && isForest()) return playForest(s, t);
         if (inMap && CUR_MAP && CUR_MAP.id === 'm2') return playGoblin(s, t);
         if (inMap && CUR_MAP && CUR_MAP.id === 'm3') return playCrypt(s, t);
@@ -10713,6 +10745,13 @@
           pf.style.width = pf.style.height = ps + 'px'; pf.style.fontSize = Math.round(ps * 0.37) + 'px'; pf.style.left = (P.x * W - ps / 2) + 'px'; pf.style.top = (P.y * H - ps / 2) + 'px'; }
         else { pf.style.width = pf.style.height = pf.style.fontSize = ''; pf.style.left = Math.max(48, Math.min(W - 58, lx + 46)) + 'px'; pf.style.top = Math.max(2, Math.min(H - 56, ly - 9)) + 'px'; }
         pf.style.right = pf.style.bottom = 'auto';
+        { const sp = $('speedBtn'), S = uiCfg.speed;   // v274: velocidad junto a la pausa; con el candado abierto se mueve y se agranda
+          if (sp.parentNode !== $('skills')) { $('skills').appendChild(sp); sp.className = ''; }
+          if (S) { const ss = Math.max(40, Math.min(120, S.s)); S.x = Math.max(ss / 2 / W, Math.min(1 - ss / 2 / W, S.x)); S.y = Math.max(ss / 2 / H, Math.min(1 - ss / 2 / H, S.y));
+            sp.style.width = sp.style.height = ss + 'px'; sp.style.setProperty('font-size', Math.round(ss * 0.32) + 'px', 'important'); sp.style.left = (S.x * W - ss / 2) + 'px'; sp.style.top = (S.y * H - ss / 2) + 'px'; }
+          else { const pw = pf.offsetWidth || 54, pl = parseFloat(pf.style.left) || 0, pt = parseFloat(pf.style.top) || 0;
+            sp.style.width = sp.style.height = pw + 'px'; sp.style.removeProperty('font-size'); let y = pt - pw - 10; if (y < 4) y = pt + pw + 10; sp.style.left = pl + 'px'; sp.style.top = y + 'px'; }   // arriba de la pausa
+          sp.style.right = sp.style.bottom = 'auto'; }
         const dv = $('devFab'); if (dv) { dv.style.left = Math.max(4, Math.min(W - 44, lx - 46)) + 'px'; dv.style.top = Math.max(4, Math.min(H - 34, ly + 3)) + 'px'; dv.style.right = dv.style.bottom = 'auto'; } }
     }
     uiApply(); window.addEventListener('resize', uiApply);
@@ -10724,9 +10763,16 @@
     }
     $('lockBtn').onclick = () => uiSetEdit(!uiEdit);
     $('uiDone').onclick = () => uiSetEdit(false);
-    $('uiMinus').onclick = () => { uiCfg[uiSel].s = Math.max(48, uiCfg[uiSel].s - 10); uiApply(); uiSave(); };
-    $('uiPlus').onclick = () => { uiCfg[uiSel].s = Math.min(180, uiCfg[uiSel].s + 10); uiApply(); uiSave(); };
+    $('uiMinus').onclick = () => { if (!uiCfg[uiSel]) return; uiCfg[uiSel].s = Math.max(48, uiCfg[uiSel].s - 10); uiApply(); uiSave(); };
+    $('uiPlus').onclick = () => { if (!uiCfg[uiSel]) return; uiCfg[uiSel].s = Math.min(180, uiCfg[uiSel].s + 10); uiApply(); uiSave(); };
     $('uiReset').onclick = () => { uiCfg = uiDefault(); uiApply(); uiSave(); };
+    { const sp = $('speedBtn'); let drag = null;   // v274: arrastrar la velocidad con el candado abierto
+      const sInit = () => { if (!uiCfg.speed) { const r = sp.getBoundingClientRect(); uiCfg.speed = { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight, s: r.width || 54 }; } };
+      sp.addEventListener('pointerdown', e => { if (!uiEdit) return; e.preventDefault(); sInit(); uiSel = 'speed'; $('uiEditTxt').textContent = '⏸ En pausa · editando: Velocidad';
+        drag = { dx: e.clientX - uiCfg.speed.x * innerWidth, dy: e.clientY - uiCfg.speed.y * innerHeight, x0: e.clientX, y0: e.clientY, moved: false }; try { sp.setPointerCapture(e.pointerId); } catch (er) {} });
+      sp.addEventListener('pointermove', e => { if (!drag || !uiEdit) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return; drag.moved = true;
+        uiCfg.speed.x = (e.clientX - drag.dx) / innerWidth; uiCfg.speed.y = (e.clientY - drag.dy) / innerHeight; uiApply(); });
+      const up = () => { if (drag) { if (drag.moved) uiSave(); drag = null; } }; sp.addEventListener('pointerup', up); sp.addEventListener('pointercancel', up); }
     { const pf = $('pauseFab'); let drag = null;   // v253: arrastrar la pausa con el candado abierto (los toques siguen contando para el DEV)
       const pInit = () => { if (!uiCfg.pause) { const r = pf.getBoundingClientRect(); uiCfg.pause = { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight, s: r.width }; } };
       pf.addEventListener('pointerdown', e => { if (!uiEdit) return; e.preventDefault(); pInit(); uiSel = 'pause'; $('uiEditTxt').textContent = '⏸ En pausa · editando: Pausa';
@@ -10746,7 +10792,7 @@
     });
     const keyIs = (e, c) => e.code === c || (/^(Alt|Shift|Control)(Left|Right)$/.test(c) && e.code.replace(/(Left|Right)$/, '') === c.replace(/(Left|Right)$/, ''));   // Alt/Shift/Ctrl valen con cualquiera de los dos lados
     window.addEventListener('keydown', e => { const c = save.ctl; if (keyIs(e, c.kd)) { e.preventDefault(); useDash(); } if (keyIs(e, c.ks)) { e.preventDefault(); if (!e.repeat) useSkill(); } });   // PC: teclas configurables (por defecto Espacio y X)
-    $('speedBtn').onclick = () => { state.speed = (state.speed || 1) % 3 + 1; $('speedBtn').textContent = 'x' + state.speed; };
+    $('speedBtn').onclick = () => { if (uiEdit) return; state.speed = (state.speed || 1) % 3 + 1; $('speedBtn').textContent = 'x' + state.speed; };
     updEquipBadge(); $('equipBtn').onclick = () => { renderEquip(); $('equipScreen').classList.remove('hidden'); };
     $('equipClose').onclick = () => { eqPopClose(); eqSel = null; $('equipScreen').classList.add('hidden'); };
     $('heroBtn').onclick = () => { heroPick = save.heroSel; renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
