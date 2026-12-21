@@ -971,7 +971,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v265</div>
+    <div id="titleVer">v266</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -991,7 +991,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v265</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v266</div>
     </div>
   </div>
 
@@ -4328,19 +4328,26 @@
     if (save.prog && save.prog.win4el && !save.prog.win4n) save.prog.win4n = 1;   // v262: el Alquimista ahora pide 3 victorias con 4 elementos
     // v259: cofre diario. Cada día, jugar 1 partida con el héroe del día da un cofre de equipo; el 7.º cofre trae una pieza Excelente segura.
     save.daily = save.daily || { seen: '', days: 0, cyc: 0, done: '' };
-    // v265: el día de juego dura 24 h desde que empezó (no cambia a medianoche). En ese plazo el héroe del cofre y el del oro quedan fijos.
+    // v265/v266: el día de juego va de 7:00 a 7:00. En ese plazo el héroe del cofre y el del oro quedan fijos.
     const DAY_MS = 864e5;
+    // v266: el día cambia todos los días a las 7:00 (hora del dispositivo)
+    function dayStart7(t) { const d = new Date(t || Date.now()); const n = d.getTime(); d.setHours(7, 0, 0, 0); if (n < d.getTime()) d.setDate(d.getDate() - 1); return d.getTime(); }
     const dailyList = () => (typeof HEROES !== 'undefined' ? HEROES : []).filter(h => heroUnlocked(h.id) && !HERO_DEFS[h.id].devOnly).map(h => h.id);
     function dailyTick() {
       const D = save.daily, now = Date.now();
-      if (D.pStart && now - D.pStart < DAY_MS && now > D.pStart - 36e5 && D.chestHero) return;
+      const p = dayStart7();
+      if (D.pStart === p && D.chestHero) return;
+      if (D.pStart && D.chestHero && D.pStart !== dayStart7(D.pStart) && dayStart7(D.pStart) === p) {   // migra el día de v265 sin re-sortear
+        if (D.done === String(D.pStart)) D.done = String(p);
+        D.pStart = p; persist(); return;
+      }
       const L = dailyList(); if (!L.length) return;
-      D.pStart = now; D.days = (D.days || 0) + 1; D.seen = String(now);
+      D.pStart = p; D.days = (D.days || 0) + 1; D.seen = String(now);
       D.chestHero = L[Math.floor(Math.random() * L.length)]; D.goldHero = L[Math.floor(Math.random() * L.length)];   // cada uno se sortea por su lado (pueden coincidir)
       persist();
     }
     const todayKey = () => String(save.daily.pStart || 0);
-    const dailyLeft = () => Math.max(0, (save.daily.pStart || 0) + DAY_MS - Date.now());
+    const dailyLeft = () => { const d = new Date(dayStart7()); d.setDate(d.getDate() + 1); return Math.max(0, d.getTime() - Date.now()); };
     function heroOfDay() { dailyTick(); const h = save.daily.chestHero; return h && HERO_DEFS[h] ? h : 'warrior'; }
     function goldHeroOfDay() { dailyTick(); const h = save.daily.goldHero; return h && HERO_DEFS[h] ? h : 'warrior'; }
     const COINS_SVG = '<svg viewBox="0 0 32 30" width="100%" height="100%" aria-hidden="true"><g stroke="#6b3f0a" stroke-width="1.3"><ellipse cx="13" cy="24" rx="10" ry="4" fill="#ca8a04"/><rect x="3" y="18" width="20" height="6" fill="#eab308"/><ellipse cx="13" cy="18" rx="10" ry="4" fill="#fde047"/><ellipse cx="15" cy="14" rx="10" ry="4" fill="#ca8a04"/><rect x="5" y="8" width="20" height="6" fill="#eab308"/><ellipse cx="15" cy="8" rx="10" ry="4" fill="#fde68a"/><ellipse cx="24" cy="25" rx="6" ry="2.6" fill="#facc15"/></g><text x="15" y="10.5" font-size="6" text-anchor="middle" fill="#92400e" font-weight="900">$</text></svg>';
