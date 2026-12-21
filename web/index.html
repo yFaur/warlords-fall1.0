@@ -224,6 +224,7 @@
     .hud-top { row-gap: 6px; flex-wrap: nowrap; }
     .hud-top .bars-row { flex: 1 1 auto; min-width: 0; row-gap: 0; }
     .hud-brk { flex: 0 0 100%; height: 0; }
+    #hud .bars-row { justify-content: center; }   /* v276: nombre, nivel y tiempo centrados sobre la barra de vida */
     #hudKills { margin-top: 2px; }
     /* v237: la barra de vida va dentro del recuadro del héroe; todos los estilos ocupan el mismo lugar */
     #hud #hpBox { flex: 1 1 100%; width: 100%; height: 22px; border-radius: 8px; margin-top: 5px; min-width: 0; }
@@ -326,6 +327,7 @@
     #exitAsk { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
     #exitAsk .exBox { background: #111827; border: 2px solid #475569; border-radius: 16px; padding: 18px 22px; text-align: center; color: #e2e8f0; font-size: 19px; }
     #exitAsk .exBox div { display: flex; gap: 12px; margin-top: 14px; justify-content: center; } #exitAsk #exYes { background: #b91c1c; }
+    #exitAsk .exBox div button { flex: 1 1 0; min-width: 120px; margin: 0; padding: 12px 10px; box-sizing: border-box; }   /* v276: Salir y Cancelar del mismo tamaño */
     #altarSkip { display: none; margin: 14px auto 4px; padding: 12px 34px; border-radius: 12px; border: 2px solid #fecaca; background: linear-gradient(#dc2626, #991b1b); color: #fff; font-weight: 900; font-size: 17px; letter-spacing: .5px; box-shadow: 0 0 18px rgba(239,68,68,.55); cursor: pointer; }
     #pickCount { display: none; text-align: center; margin: 2px auto 4px; padding: 6px 16px; border-radius: 14px; background: rgba(251,191,36,.16); border: 2px solid #fbbf24; width: fit-content; }
     #pickCount b { display: block; font-size: 20px; color: #fde68a; } #pickCount span { font-size: 13px; color: #e2e8f0; } #pickCount i { display: block; font-style: normal; letter-spacing: 4px; color: #fbbf24; font-size: 15px; } #pickCount u { text-decoration: none; color: #fff; text-shadow: 0 0 8px #fbbf24; }
@@ -995,7 +997,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v275</div>
+    <div id="titleVer">v276</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1015,7 +1017,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v275</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v276</div>
     </div>
   </div>
 
