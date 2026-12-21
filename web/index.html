@@ -214,7 +214,7 @@
     #skills button#lockBtn { width: 36px !important; height: 36px !important; min-width: 0; padding: 0 !important; font-size: 17px !important; line-height: 1; border: 1px solid rgba(78,168,222,.55); background: rgba(23,30,43,.72); opacity: .85; }
     body.ui-edit #skills button#lockBtn { opacity: 1; border-color: #fbbf24; }
     #skills button#devFab { width: 40px !important; height: 30px !important; min-width: 0; padding: 0 !important; font-size: 10px !important; font-weight: 900; line-height: 1; border-radius: 8px; border: 1px solid #fbbf24; background: rgba(23,30,43,.78); color: #fbbf24; opacity: .9; }
-    #skills button#pauseFab { width: 42px !important; height: 42px !important; min-width: 0; padding: 0 !important; font-size: 16px !important; font-weight: 900; letter-spacing: 2px; line-height: 1; border: 1.5px solid rgba(255,255,255,.4); background: rgba(15,20,30,.28); color: rgba(255,255,255,.9); }
+    #skills button#pauseFab { width: 54px; height: 54px; min-width: 0; padding: 0 !important; font-size: 20px; font-weight: 900; letter-spacing: 2px; line-height: 1; border: 1.5px solid rgba(255,255,255,.4); background: rgba(15,20,30,.28); color: rgba(255,255,255,.9); }
     .hud-r #pauseBtn { display: none !important; }
     .hud-r #devToggleBtn { display: none !important; }   /* DEV escondido: candado abierto + 3 toques en pausa */
     body.ui-edit #skills button { border-style: dashed; border-color: #fbbf24; box-shadow: 0 0 0 3px rgba(251,191,36,.35); }
@@ -877,7 +877,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v252</div>
+    <div id="titleVer">v253</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -897,7 +897,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v252</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v253</div>
     </div>
   </div>
 
@@ -9948,6 +9948,7 @@
     // Pausa: un toque abre el menú. Con el candado abierto (acomodando botones), 3 toques seguidos abren el menú DEV
     { let taps = [];
       $('pauseFab').onclick = () => {
+        if ($('pauseFab')._moved) { $('pauseFab')._moved = false; return; }   // fue un arrastre, no un toque
         if (!uiEdit) { $('pauseBtn').click(); return; }
         const now = performance.now(); taps = taps.filter(t => now - t < 1500); taps.push(now);
         if (taps.length >= 3) { taps = []; uiSetEdit(false); sfx(880, 0.15, 'triangle', 0.06); setTimeout(() => devToggleBtn.click(), 60); if (!save.devFab) { save.devFab = 1; persist(); } $('devFab').style.display = ''; }
@@ -10169,7 +10170,11 @@
         if (ly < 4) ly = Math.max(d.y * H + ds / 2, s.y * H + ss / 2) + 6;
         lx -= 25;   // candado a la izquierda y pausa a la derecha, juntos arriba de las habilidades
         lb.style.left = Math.max(4, Math.min(W - 92, lx)) + 'px'; lb.style.top = Math.max(4, Math.min(H - 40, ly)) + 'px'; lb.style.right = lb.style.bottom = 'auto';
-        const pf = $('pauseFab'); pf.style.left = Math.max(48, Math.min(W - 46, lx + 46)) + 'px'; pf.style.top = Math.max(2, Math.min(H - 44, ly - 3)) + 'px'; pf.style.right = pf.style.bottom = 'auto';
+        const pf = $('pauseFab'), P = uiCfg.pause;   // v253: pausa más grande; con el candado abierto se puede mover y agrandar como los otros
+        if (P) { const ps = Math.max(40, Math.min(120, P.s)); P.x = Math.max(ps / 2 / W, Math.min(1 - ps / 2 / W, P.x)); P.y = Math.max(ps / 2 / H, Math.min(1 - ps / 2 / H, P.y));
+          pf.style.width = pf.style.height = ps + 'px'; pf.style.fontSize = Math.round(ps * 0.37) + 'px'; pf.style.left = (P.x * W - ps / 2) + 'px'; pf.style.top = (P.y * H - ps / 2) + 'px'; }
+        else { pf.style.width = pf.style.height = pf.style.fontSize = ''; pf.style.left = Math.max(48, Math.min(W - 58, lx + 46)) + 'px'; pf.style.top = Math.max(2, Math.min(H - 56, ly - 9)) + 'px'; }
+        pf.style.right = pf.style.bottom = 'auto';
         const dv = $('devFab'); if (dv) { dv.style.left = Math.max(4, Math.min(W - 44, lx - 46)) + 'px'; dv.style.top = Math.max(4, Math.min(H - 34, ly + 3)) + 'px'; dv.style.right = dv.style.bottom = 'auto'; } }
     }
     uiApply(); window.addEventListener('resize', uiApply);
@@ -10184,6 +10189,13 @@
     $('uiMinus').onclick = () => { uiCfg[uiSel].s = Math.max(48, uiCfg[uiSel].s - 10); uiApply(); uiSave(); };
     $('uiPlus').onclick = () => { uiCfg[uiSel].s = Math.min(180, uiCfg[uiSel].s + 10); uiApply(); uiSave(); };
     $('uiReset').onclick = () => { uiCfg = uiDefault(); uiApply(); uiSave(); };
+    { const pf = $('pauseFab'); let drag = null;   // v253: arrastrar la pausa con el candado abierto (los toques siguen contando para el DEV)
+      const pInit = () => { if (!uiCfg.pause) { const r = pf.getBoundingClientRect(); uiCfg.pause = { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight, s: r.width }; } };
+      pf.addEventListener('pointerdown', e => { if (!uiEdit) return; e.preventDefault(); pInit(); uiSel = 'pause'; $('uiEditTxt').textContent = '⏸ En pausa · editando: Pausa';
+        drag = { dx: e.clientX - uiCfg.pause.x * innerWidth, dy: e.clientY - uiCfg.pause.y * innerHeight, x0: e.clientX, y0: e.clientY, moved: false }; try { pf.setPointerCapture(e.pointerId); } catch (er) {} });
+      pf.addEventListener('pointermove', e => { if (!drag || !uiEdit) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return; drag.moved = true; pf._moved = true;
+        uiCfg.pause.x = (e.clientX - drag.dx) / innerWidth; uiCfg.pause.y = (e.clientY - drag.dy) / innerHeight; uiApply(); });
+      const up = () => { if (drag) { if (drag.moved) uiSave(); drag = null; } }; pf.addEventListener('pointerup', up); pf.addEventListener('pointercancel', up); }
     Object.keys(uiBtns).forEach(k => {
       const b = uiBtns[k]; let drag = null;
       b.onpointerdown = e => {
