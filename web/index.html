@@ -252,6 +252,10 @@
     .pz-vol input[type=range] { width: 100%; accent-color: #fbbf24; height: 28px; margin: 0; }
     #volScreen .pz-sec { font-size: 12px; color: #94a3b8; margin: 4px 0 6px; text-align: left; letter-spacing: .04em; text-transform: uppercase; }
     #pauseScreen .pz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;line-height:1.2}
+    .st-tile{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:4px;padding:6px 8px;border:1px solid #5b4520;border-radius:8px;background:#17110b;text-align:left;font-size:12.5px}
+    .st-tile .st-ic{font-size:15px;text-align:center}.st-tile .st-k{color:#b9a67c}.st-tile b{color:#fde68a;font-size:13.5px}
+    .st-list{margin-top:8px;text-align:left;font-size:12.5px;line-height:1.45;color:#e9dcc0}.st-list>div{padding:4px 2px;border-top:1px solid #2e2414}.st-list span{color:#b9a67c;font-weight:700}
     #pauseScreen .pz-grid .setBtn { margin: 0; padding: 8px 8px; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.15; width: 100%; }
     .pvB { display: block; position: relative; width: 66px; height: 10px; margin: 3px auto 2px; border-radius: 4px; background: rgba(0,0,0,.35); overflow: hidden; border: 1px solid rgba(0,0,0,.4); }
     .pvB i { position: absolute; left: 0; top: 0; bottom: 0; background: #ef4444; } .pvB em { position: absolute; inset: 0; font: 800 7px/10px system-ui; color: #fff; font-style: normal; }
@@ -480,6 +484,7 @@
     .tr-lines{position:absolute;left:0;top:0;pointer-events:none}
     .tr-core{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:5px solid #d9a73a;background:radial-gradient(circle,#4a3517,#1b1209 70%);box-shadow:0 0 30px rgba(217,167,58,.55),inset 0 0 20px rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fde68a;font:900 22px Georgia,serif}
     .tr-core-ic{font-size:54px;line-height:1}
+    .tr-rune{width:62px;height:62px;display:block;filter:drop-shadow(0 0 6px rgba(253,200,70,.8))}   /* v271: runa dorada */
     .tr-blabel{position:absolute;transform:translate(-50%,-50%);font:900 24px Georgia,serif;text-shadow:0 2px 4px #000;white-space:nowrap;pointer-events:none}
     .tn2{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:3px solid var(--c);background:#1b1209;padding:0;cursor:pointer;opacity:.5;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
     .tn2.key{width:64px;height:64px;margin:-32px 0 0 -32px;border-width:4px}
@@ -984,7 +989,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v270</div>
+    <div id="titleVer">v271</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1004,7 +1009,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v270</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v271</div>
     </div>
   </div>
 
@@ -1066,7 +1071,7 @@
     <div class="tr-head"><b>Habilidades pasivas</b><span id="treeCoins"></span></div>
     <div id="treeView"><div id="treeStage"></div><div class="tr-zoom"><button id="trZin" aria-label="Acercar">＋</button><button id="trZout" aria-label="Alejar">－</button></div></div>
     <div id="treeCard"></div>
-    <button class="btn-primary" id="treeReset" style="background:#e63946;color:#fff">Reiniciar habilidades (devuelve las monedas)</button>
+    <button class="btn-primary" id="treeReset" style="background:#4a1f1c;color:#f1c9c0;border-color:#7a3a30;box-shadow:none;font-size:14px">Reiniciar habilidades (−20% de monedas)</button>
     <button class="btn-primary" id="treeClose">Volver</button>
   </div></div>
 
@@ -3044,6 +3049,21 @@
       if (!mapPlayable()) { showToast('Ese mapa está bloqueado: comprálo o elegí otro'); return; }
       save.heroSel = id; persist(); $('heroScreen').classList.add('hidden'); startGame(id);
     }
+    // v271: si el menú no entra en la pantalla (pantalla chica o letra del sistema agrandada), se achica todo junto en vez de deslizarse.
+    function fitMenu() {
+      const w = document.querySelector('.sel-wrap'), sc = document.querySelector('.sel-scroll'); if (!w || !sc) return;
+      w.style.transform = w.style.width = w.style.height = w.style.maxWidth = ''; w.style.flex = '';
+      if (getComputedStyle(sc).display === 'contents' || document.getElementById('selectScreen').classList.contains('hidden')) return;
+      let k = 1;
+      for (let it = 0; it < 4; it++) {
+        const over = sc.scrollHeight - sc.clientHeight; if (over <= 2) break;
+        k = Math.max(0.72, k * sc.clientHeight / sc.scrollHeight - 0.005);
+        w.style.flex = 'none'; w.style.height = (100 / k) + '%'; w.style.width = (100 / k) + '%'; w.style.maxWidth = (780 / k) + 'px';
+        w.style.transform = `scale(${k})`; w.style.transformOrigin = '50% 0';
+        if (k <= 0.72) break;
+      }
+    }
+    window.addEventListener('resize', () => requestAnimationFrame(fitMenu));
     function renderHeroSel() {
       if (!HEROES.find(x => x.id === save.heroSel) || !heroUnlocked(save.heroSel)) save.heroSel = 'warrior';
       const sel = HEROES.find(x => x.id === save.heroSel), sk = (typeof SKILLS !== 'undefined' && SKILLS[sel.id]) || null;
@@ -3053,6 +3073,7 @@
       dt.innerHTML = `<span class="hd-imgw${isChest ? ' chest-hero' + (chestDone ? ' done' : '') : ''}"><img class="hd-img" src="${SPRITE_SOURCES[sel.id]}" alt="">${isGold ? '<i class="hod-coins">' + COINS_SVG + '</i>' : ''}</span><div class="hd-main"><div class="hd-name">${sel.name}</div>${isGold ? '<div class="hd-gold">Héroe del día: +10% de oro</div>' : ''}${isChest && !save.daily.pend && save.daily.done !== todayKey() ? '<div class="hd-chestq">Jugá con él para ganar el cofre de hoy</div>' : ''}<div class="hd-hp">❤ ${sel.maxHp} de vida</div><div>⚔ ${sel.attackLabel}</div><div class="hd-pass">✦ ${sel.passiveLabel}</div>${sk ? `<div class="hd-skill">✸ ${sk.name}</div>` : ''}</div>`;
       dt.onclick = () => { heroPick = save.heroSel; renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
       const pb = $('selPlay'), ok = mapPlayable(); pb.classList.toggle('locked', !ok); pb.textContent = ok ? '▶ JUGAR' : '🔒 Mapa bloqueado';
+      requestAnimationFrame(fitMenu);
     }
     function updMenuCoins() { const e = document.getElementById('menuCoins'); if (e) e.textContent = '🪙 ' + save.coins; }
     setInterval(updMenuCoins, 400);
@@ -4323,7 +4344,7 @@
         ['Misionero', '+2 monedas por misión cumplida', p => p.missionCoin += 2], ['Reroll barato II', 'Rerolear en misiones cuesta 1/3 menos vida (acumulable)', p => p.rerollMult *= 0.67],
         ['★ Primer reroll gratis', 'ÚNICA: el primer reroll de cada partida no cuesta vida.', p => K(p, 'freeReroll')]]]
     ];
-    const COSTS = [15, 30, 50, 80, 120, 250];
+    const COSTS_V2 = [15, 30, 50, 80, 120, 250], COSTS = [20, 40, 70, 110, 170, 340];   // v271: árbol ~40% más caro (3000 en total)
     let save = { coins: 0 };
     try { save = JSON.parse(localStorage.getItem('horde-save')) || save; } catch (e) {}
     save.mapOwned = save.mapOwned || { m1: 1 }; save.mapWins = save.mapWins || {}; save.mapSel = save.mapSel || 'm1';
@@ -4335,9 +4356,10 @@
       save.tree2 = [0, 0, 0, 0]; delete save.tree;
     }
     if (save.treeV !== 2) {   // árbol rediseñado: se devuelven las monedas gastadas y se reinicia
-      const refund = save.tree2.reduce((t, n) => t + COSTS.slice(0, n).reduce((a, c) => a + c, 0), 0);
+      const refund = save.tree2.reduce((t, n) => t + COSTS_V2.slice(0, n).reduce((a, c) => a + c, 0), 0);
       save.coins = (save.coins || 0) + refund; save.tree2 = [0, 0, 0, 0]; save.treeV = 2; save.treeRefund = refund;
     }
+    if (save.treePaid === undefined) save.treePaid = save.tree2.reduce((t, n) => t + COSTS_V2.slice(0, n).reduce((a, c) => a + c, 0), 0);   // v271: lo gastado de verdad (con los precios viejos), para que reiniciar no regale monedas
     save.diff = Math.max(0, Math.min(2, save.diff | 0));
     save.set = Object.assign({ vib: 1, shake: 1, nums: 1, joy: 1, vm: 1, vs: 1, hpst: 0, btnf: 0, rng: 1, gfx: 1, cam: 0 }, save.set || {}); save.set.shake = 1;   // la sacudida de pantalla ya no es ajuste
     var CTL_DEF = { kv: 'KeyB', pv: 10, kU: 'KeyW', kDn: 'KeyS', kL: 'KeyA', kR: 'KeyD', kp: 'KeyP', k2: 'KeyQ', k3: 'KeyE', km: 'KeyM', kf: 'KeyF', kr: 'KeyR', pp: 9, p2: 4, p3: 6 };   // teclas y botones configurables (v208)
@@ -4521,7 +4543,7 @@
       save.equip = {}; persist(); eqSel = null; eqSlotFilter = null; renderEquip(); showToast(n ? 'Te sacaste todo el equipo' : 'No tenías nada equipado');
     }
     function confirmBox(html, okTxt, onOk) {   // confirmación dentro del juego (no usa los cuadros del navegador)
-      const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(4,2,1,.8);display:flex;align-items:center;justify-content:center;padding:18px';
+      const ov = document.createElement('div'); ov.className = 'confirm-box'; ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(4,2,1,.8);display:flex;align-items:center;justify-content:center;padding:18px';
       const bx = document.createElement('div'); bx.style.cssText = 'width:min(340px,100%);background:linear-gradient(#1b1610,#0f0c09);border:2px solid #8a6420;border-radius:14px;padding:16px;text-align:center;color:#e9dcc0;box-shadow:0 10px 30px rgba(0,0,0,.8);line-height:1.45';
       bx.innerHTML = `<div style="margin-bottom:14px;font-size:14.5px">${html}</div>`;
       const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px';
@@ -4639,8 +4661,25 @@
       };
       render();
     }
+    // v271: el detalle de una pieza (o de las monedas) sale en una ventanita flotante junto a lo que tocaste; el resto no se mueve.
+    let eqAnchor = null;
+    const eqAnc = el => { try { eqAnchor = el.getBoundingClientRect(); } catch (e) { eqAnchor = null; } };
+    function eqPopClose() { const o = document.getElementById('eqPop'); if (o) o.remove(); }
+    function eqPopShow(det, small) {
+      eqPopClose(); det.id = 'eqPop';
+      det.style.position = 'fixed'; det.style.zIndex = 80; det.style.margin = '0'; det.style.width = small ? 'min(250px,80vw)' : 'min(360px,94vw)'; det.style.boxSizing = 'border-box';
+      det.style.background = '#120d08'; det.style.boxShadow = (det.style.boxShadow ? det.style.boxShadow + ',' : '') + '0 8px 24px rgba(0,0,0,.85)';
+      det.style.visibility = 'hidden'; document.body.appendChild(det);
+      const r = eqAnchor || { left: innerWidth / 2, right: innerWidth / 2, top: innerHeight / 2, bottom: innerHeight / 2 }, w = det.offsetWidth, h = det.offsetHeight;
+      const x = Math.max(6, Math.min(innerWidth - w - 6, (r.left + r.right) / 2 - w / 2));
+      let y = r.bottom + 6; if (y + h > innerHeight - 6) y = Math.max(6, r.top - h - 6);
+      det.style.left = x + 'px'; det.style.top = y + 'px'; det.style.visibility = '';
+    }
+    document.addEventListener('pointerdown', e => { const o = document.getElementById('eqPop'); if (!o || o.contains(e.target) || e.target.closest('#equipBody button') || e.target.closest('.confirm-box,#confirmBox')) return; eqPopClose(); if (eqSel) { eqSel = null; if (!document.getElementById('equipScreen').classList.contains('hidden')) renderEquip(); } }, true);
     function renderEquip() {
+      eqPopClose();
       const box = document.getElementById('equipBody'); box.innerHTML = '';
+      if (!box._eqScroll) { box._eqScroll = 1; const sc = box.closest('.card-panel'); if (sc) sc.addEventListener('scroll', () => { if (document.getElementById('eqPop')) { eqPopClose(); eqSel = null; } }, { passive: true }); }
       const si = setInfo(), sel = save.inv.find(i => i.id === eqSel);
       if (save.chests.length) { const cb = document.createElement('button'); cb.className = 'btn-primary'; cb.style.cssText = 'width:100%;margin-bottom:12px;background:linear-gradient(90deg,#f59e0b,#dc2626);color:#fff;box-shadow:0 0 14px rgba(251,191,36,.6)'; cb.textContent = `Abrir cofre (${save.chests.length})`; cb.onclick = () => openSavedChest(); box.appendChild(cb); }
       const narrow = window.innerWidth < 640, SZ = narrow ? 62 : 76, GP = narrow ? 6 : 8, IC = narrow ? 44 : 52;
@@ -4656,7 +4695,7 @@
         if (it) b.appendChild(gearCanvas(ty, it.r, IC)); else b.appendChild(Object.assign(document.createElement('div'), { style: `width:${IC}px;height:${IC}px;opacity:.28;display:grid;place-items:center`, innerHTML: `<canvas width="${IC}" height="${IC}" style="width:${IC}px;height:${IC}px"></canvas>` }));
         if (!it) { const c = b.querySelector('canvas').getContext('2d'); c.globalAlpha = 0.55; drawGear(c, ty, IC / 2, IC / 2, 0.85 * IC / 52, 0); }
         b.insertAdjacentHTML('beforeend', `<small style="font-size:9.5px;letter-spacing:.3px">${GEAR_SLOTS[ty]}${s === 5 ? ' 1' : s === 9 ? ' 2' : ''}</small>`);
-        b.onclick = () => { if (it) { eqSel = eqSel === it.id ? null : it.id; eqSlotFilter = null; } else { eqSel = null; eqSlotFilter = eqSlotFilter === ty ? null : ty; } renderEquip(); };
+        b.onclick = () => { eqAnc(b); if (it) { eqSel = eqSel === it.id ? null : it.id; eqSlotFilter = null; } else { eqSel = null; eqSlotFilter = eqSlotFilter === ty ? null : ty; } renderEquip(); };
         g.appendChild(b);
       }
       doll.appendChild(g);
@@ -4676,8 +4715,8 @@
         bt(`Romper +${DISMANTLE[sel.r]}`, () => confirmBox(`¿Romper <b style="color:${RCOL[sel.r]}">${sel.name}</b> (${RARITY[sel.r]}) por <b style="color:#fde047">+${DISMANTLE[sel.r]} monedas</b>?<br><small style="color:#b9a67c">No se puede deshacer.</small>`, 'Romper', () => { save.inv = save.inv.filter(i => i !== sel); if (save.equip[sel.slot] === sel.id) delete save.equip[sel.slot]; if (save.equip[9] === sel.id) delete save.equip[9]; save.coins += DISMANTLE[sel.r]; eqSel = null; persist(); renderEquip(); }), '#f87171');
         det.appendChild(col);
       }
-      if (sel) box.appendChild(det);   // sin pieza elegida no se muestra ningún cuadro
-      if (eqSel === 'coins') { det.style.borderColor = '#fbbf24'; det.innerHTML = `<b style="color:#fde047">Monedas: ${save.coins}</b><br><small>Se ganan en cada partida (más en Difícil y Pesadilla), con las misiones y al romper equipo. Sirven para comprar Habilidades Pasivas y mapas nuevos.</small>`; box.appendChild(det); }
+      if (sel) eqPopShow(det);   // v271: ventanita flotante (antes empujaba la mochila)
+      if (eqSel === 'coins') { det.style.borderColor = '#fbbf24'; det.style.minHeight = '0'; det.style.fontSize = '12.5px'; det.innerHTML = `<b style="color:#fde047">Monedas: ${save.coins}</b><br><small>Sirven para Habilidades Pasivas y mapas nuevos.</small>`; eqPopShow(det, true); }
       // mochila estilo MU: grilla de casilleros
       const hd = document.createElement('div'); hd.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-weight:700;color:#d6c08a;margin:0 0 6px'; hd.innerHTML = eqSlotFilter !== null && eqSlotFilter !== undefined ? `<span style="font-weight:400;font-size:12px;color:#8c7a52">Filtrando: ${GEAR_SLOTS[eqSlotFilter]}</span>` : '';
       { const ab = document.createElement('button'); ab.className = 'btn-primary'; ab.style.cssText = 'margin:0;padding:6px 12px;font-size:12px;white-space:nowrap'; ab.textContent = '⚡ Auto-equipar'; ab.onclick = autoEquip; ab.style.flex = '1';
@@ -4690,7 +4729,7 @@
       const cells = Math.max(15, Math.ceil((items.length + 1) / 5) * 5);
       for (let k = 0; k < cells; k++) {
         if (k === 0) {   // casillero de monedas: pila de oro con la cantidad
-          const cc = document.createElement('button'); cc.style.cssText = `aspect-ratio:1;display:grid;place-items:center;padding:0;border-radius:3px;background:#17110b;border:2px solid ${eqSel === 'coins' ? '#ffffff' : '#8a6a2b'};position:relative;box-shadow:inset 0 0 10px #fbbf2433;cursor:pointer`; cc.onclick = () => { eqSel = eqSel === 'coins' ? null : 'coins'; renderEquip(); };
+          const cc = document.createElement('button'); cc.style.cssText = `aspect-ratio:1;display:grid;place-items:center;padding:0;border-radius:3px;background:#17110b;border:2px solid ${eqSel === 'coins' ? '#ffffff' : '#8a6a2b'};position:relative;box-shadow:inset 0 0 10px #fbbf2433;cursor:pointer`; cc.onclick = () => { eqAnc(cc); eqSel = eqSel === 'coins' ? null : 'coins'; renderEquip(); };
           const cv = document.createElement('canvas'); cv.width = cv.height = 46; cv.style.cssText = 'width:46px;height:46px'; const g2 = cv.getContext('2d');
           for (let s = 0; s < 4; s++) { const y = 33 - s * 6; g2.fillStyle = '#b45309'; g2.strokeStyle = '#451a03'; g2.lineWidth = 1.5; g2.beginPath(); g2.ellipse(23, y + 3, 14, 6, 0, 0, 6.3); g2.fill(); g2.stroke(); g2.fillStyle = s % 2 ? '#fbbf24' : '#fde047'; g2.beginPath(); g2.ellipse(23, y, 14, 6, 0, 0, 6.3); g2.fill(); g2.stroke(); }
           g2.fillStyle = '#fff7c2'; g2.beginPath(); g2.ellipse(19, 10, 4, 1.8, 0, 0, 6.3); g2.fill();
@@ -4700,7 +4739,7 @@
         const it = items[k - 1], c = document.createElement('button');
         c.style.cssText = `aspect-ratio:1;display:grid;place-items:center;padding:0;border-radius:3px;background:#17110b;border:2px solid ${it ? (it.id === eqSel ? '#ffffff' : RCOL[it.r]) : '#2c2113'};${it ? 'box-shadow:' + gearGlow(it.r) + ';' : ''}position:relative`;
         if (it && it.r === 4) c.classList.add('gl4');
-        if (it) { c.appendChild(gearCanvas(it.slot, it.r, 46)); c.onclick = () => { eqSel = it.id; renderEquip(); }; }
+        if (it) { c.appendChild(gearCanvas(it.slot, it.r, 46)); c.onclick = () => { eqAnc(c); eqSel = eqSel === it.id ? null : it.id; renderEquip(); }; }
         grid.appendChild(c);
       }
       box.appendChild(grid);
@@ -4736,7 +4775,7 @@
       card.style.setProperty('--c', col);
       card.innerHTML = `<div class="tc-top"><span class="tc-ic">${i === 5 ? '★' : TR_IC[b]}</span><div><b>${name.replace('★ ', '')}</b><small>${branch} · ${i + 1} de 6</small></div></div><div class="tc-desc">${desc}</div>` +
         (owned ? '<div class="tc-own">✔ Comprada</div>' : `<button class="btn-primary tc-buy" id="treeBuy" ${can ? '' : 'disabled'}>${next ? (can ? 'Comprar · ' + COSTS[i] + ' 🪙' : 'Te faltan ' + (COSTS[i] - save.coins) + ' 🪙') : '🔒 Comprá antes la anterior'}</button>`);
-      const bb = document.getElementById('treeBuy'); if (bb && can) bb.onclick = () => { save.coins -= COSTS[i]; save.tree2[b]++; persist(); sfx(660, 0.18, 'triangle', 0.07); renderTree(true); const ni = Math.min(5, i + 1); treeSelect(b, save.tree2[b] <= 5 ? save.tree2[b] : 5, false); };
+      const bb = document.getElementById('treeBuy'); if (bb && can) bb.onclick = () => { save.coins -= COSTS[i]; save.treePaid = (save.treePaid || 0) + COSTS[i]; save.tree2[b]++; persist(); sfx(660, 0.18, 'triangle', 0.07); renderTree(true); const ni = Math.min(5, i + 1); treeSelect(b, save.tree2[b] <= 5 ? save.tree2[b] : 5, false); };
     }
     function renderTree(keep) {
       document.getElementById('treeCoins').innerHTML = `<span class="trc-ic">${typeof COINS_SVG !== 'undefined' ? COINS_SVG : '🪙'}</span>${save.coins}`;
@@ -4746,7 +4785,7 @@
       TREE.forEach(([, col], b) => { for (let i = 0; i < 6; i++) { const [x1, y1] = i ? trNodePos(b, i - 1) : TR_LAYS[TR_LAY].core, [x2, y2] = trNodePos(b, i), on = i < save.tree2[b];
         svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on ? col : '#3b3226'}" stroke-width="${on ? 7 : 5}" stroke-linecap="round"${on ? ` style="filter:drop-shadow(0 0 6px ${col})"` : ''}/>`; } });
       svg += '</svg>';
-      let html = svg + `<div class="tr-core" style="left:${TR_LAYS[TR_LAY].core[0]}px;top:${TR_LAYS[TR_LAY].core[1]}px"><span class="tr-core-ic">⚜️</span><b>${total}/24</b></div>`;
+      let html = svg + `<div class="tr-core" style="left:${TR_LAYS[TR_LAY].core[0]}px;top:${TR_LAYS[TR_LAY].core[1]}px"><span class="tr-core-ic"><svg class="tr-rune" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="rnG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f5c542"/><stop offset="1" stop-color="#b07a12"/></linearGradient></defs><path d="M32 4 L54 16 L54 48 L32 60 L10 48 L10 16 Z" fill="none" stroke="url(#rnG)" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 14 V52 M32 30 L20 18 M32 30 L44 18 M32 40 L22 50 M32 40 L42 50" fill="none" stroke="url(#rnG)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>${total}/24</b></div>`;
       TREE.forEach(([branch, col, nodes], b) => {
         const [lx, ly] = TR_LAYS[TR_LAY].lab(b); html += `<div class="tr-blabel" style="left:${lx}px;top:${ly}px;color:${col}">${branch}</div>`;
         nodes.forEach(([name], i) => { const [x, y] = trNodePos(b, i), owned = i < save.tree2[b], next = i === save.tree2[b], can = next && save.coins >= COSTS[i];
@@ -10388,7 +10427,7 @@
     window.addEventListener('pointerdown', () => { if (state.mode === 'dying' && state.dying && state.dying.t > 0.9) state.dying.t = 2.5; }, { passive: true });
     function openPause(title, html, simple) {
       if (state.mode !== 'playing' && state.mode !== 'paused') return;
-      $('quitBtn').style.display = simple ? 'none' : ''; $('rstBtn').style.display = simple ? 'none' : ''; resetRst();
+      $('quitBtn').style.display = simple ? 'none' : ''; $('rstBtn').style.display = simple ? 'none' : ''; resetRst(); resetQuit();
       resetJoystick();
       state.keys = {};
       state.mode = 'paused';
@@ -10413,16 +10452,17 @@
       const p = state.player, d = HERO_DEFS[p.id];
       const pct = v => Math.round(v * 100) + '%';
       const els = Object.keys(ELEMENTS).filter(k => state.elements[k]).map(k => `${ELEMENTS[k].name} ${ROM[state.elements[k]]}`);
-      openPause(`${p.name} · Nivel ${state.level}`, [
-        ['Vida', `${Math.ceil(p.hp)} / ${p.maxHp}`], ['Daño', Math.round(p.damage)],
-        ['Vel. ataque', pct(p.attackSpeed / d.attackSpeed)], ['Vel. movimiento', pct(p.moveSpeed / d.moveSpeed)],
-        ['Tamaño', pct(p.area)], ['Rango', pct(p.range || 1)], ['Proyectiles', 1 + p.extraProjectiles],
-        ['Prob. crítico', pct(p.critChance)], ['Daño crítico', '+' + pct(critDmgOf(p))],
-        ['Armadura', Math.round(Math.min(p.armour, CAP.armour)) + ' (máx. ' + CAP.armour + ')'], ['Regeneración', Math.min(p.regen, CAP.regen).toFixed(1) + '/s (máx. ' + CAP.regen + ')'],
-        ['Suerte', p.luck + ' (máx. 20)'], ['Esquiva', p.dodge + '% (máx. 90%)'], ['Recolección', Math.round(p.pickupRadius)],
-        ['Elementos', els.join(', ') || 'Ninguno'],
-        ['Sinergias', (() => { const el = state.elements, r = []; Object.keys(REACTION).forEach(q => { if (q.split('+').every(x => el[x])) r.push(REACTION[q]); }); if (p.weapons.length > 1) r.push('Combo de armas'); if (p.dodge > 0) r.push('Contragolpe'); return r.join(', ') || 'Ninguna'; })()], ['Arma', WEAPONS[p.weapons[0]][0]], ['Mods', modList()], ['Combos activos', comboList()], ['Evolución', state.evolved ? 'Activa' : 'En nivel 10']
-      ].map(([k, v]) => `${k}: <b>${v}</b>`).join('<br>') + '<br><button class="btn-primary setBtn2" data-act="menu" style="margin-top:10px;padding:9px;font-size:14px;width:100%">‹ Volver al menú</button>');
+      const syn = (() => { const el = state.elements, r = []; Object.keys(REACTION).forEach(q => { if (q.split('+').every(x => el[x])) r.push(REACTION[q]); }); if (p.weapons.length > 1) r.push('Combo de armas'); if (p.dodge > 0) r.push('Contragolpe'); return r.join(', ') || 'Ninguna'; })();
+      // v271: estadísticas en fichas con ícono (más fáciles de leer de un vistazo)
+      const T = [['❤', 'Vida', `${Math.ceil(p.hp)}/${p.maxHp}`], ['⚔', 'Daño', Math.round(p.damage)], ['⚡', 'Vel. ataque', pct(p.attackSpeed / d.attackSpeed)], ['👟', 'Movimiento', pct(p.moveSpeed / d.moveSpeed)],
+        ['⭕', 'Tamaño', pct(p.area)], ['🎯', 'Rango', pct(p.range || 1)], ['➶', 'Proyectiles', 1 + p.extraProjectiles], ['✦', 'Crítico', pct(p.critChance)],
+        ['💥', 'Daño crítico', '+' + pct(critDmgOf(p))], ['🛡', 'Armadura', Math.round(Math.min(p.armour, CAP.armour)) + '/' + CAP.armour], ['✚', 'Regeneración', Math.min(p.regen, CAP.regen).toFixed(1) + '/s'],
+        ['🍀', 'Suerte', p.luck + '/20'], ['💨', 'Esquiva', p.dodge + '%'], ['🧲', 'Recolección', Math.round(p.pickupRadius)]];
+      const L = [['Arma', WEAPONS[p.weapons[0]][0] + (state.evolved ? ' (evolucionada)' : ' · evoluciona en nivel 10')], ['Elementos', els.join(', ') || 'Ninguno'], ['Mods', modList()], ['Sinergias', syn], ['Combos', comboList()]];
+      openPause(`${p.name} · Nivel ${state.level}`,
+        '<div class="st-grid">' + T.map(([ic, k, v]) => `<div class="st-tile"><span class="st-ic">${ic}</span><span class="st-k">${k}</span><b>${v}</b></div>`).join('') + '</div>'
+        + '<div class="st-list">' + L.map(([k, v]) => `<div><span>${k}</span> ${v}</div>`).join('') + '</div>'
+        + '<button class="btn-primary setBtn2" data-act="menu" style="margin-top:10px;padding:9px;font-size:14px;width:100%">‹ Volver</button>');
     };
     const JOY_SZ = [{ base: 96, knob: 40, r: 36, n: 'Chico' }, { base: 118, knob: 48, r: 44, n: 'Normal' }, { base: 150, knob: 60, r: 58, n: 'Grande' }];
     function applyJoySize() {
@@ -10463,7 +10503,7 @@
     }
     const btnPrev = st => `<span class="pvS pvS${st}"></span>`;
     function settingsHtml() {
-      return quickHtml() + volHtml() + `<button class="btn-primary setBtn2" data-act="cfg" style="margin:12px 0 0;padding:11px;font-size:15px;width:100%">⚙ Configuración</button>`;
+      return `<button class="btn-primary setBtn2" data-act="stats" style="margin:0 0 10px;padding:11px;font-size:15px;width:100%">📊 Estadísticas del héroe</button>` + quickHtml() + volHtml() + `<button class="btn-primary setBtn2" data-act="cfg" style="margin:12px 0 0;padding:11px;font-size:15px;width:100%">⚙ Configuración</button>`;
     }
     function configHtml() {
       const on = k => save.set[k] ? 'ON' : 'OFF', row = (k, t) => `<button class="btn-primary setBtn${save.set[k] ? '' : ' off'}" data-set="${k}"><span>${t}</span><b>${on(k)}</b></button>`;
@@ -10708,7 +10748,7 @@
     window.addEventListener('keydown', e => { const c = save.ctl; if (keyIs(e, c.kd)) { e.preventDefault(); useDash(); } if (keyIs(e, c.ks)) { e.preventDefault(); if (!e.repeat) useSkill(); } });   // PC: teclas configurables (por defecto Espacio y X)
     $('speedBtn').onclick = () => { state.speed = (state.speed || 1) % 3 + 1; $('speedBtn').textContent = 'x' + state.speed; };
     updEquipBadge(); $('equipBtn').onclick = () => { renderEquip(); $('equipScreen').classList.remove('hidden'); };
-    $('equipClose').onclick = () => $('equipScreen').classList.add('hidden');
+    $('equipClose').onclick = () => { eqPopClose(); eqSel = null; $('equipScreen').classList.add('hidden'); };
     $('heroBtn').onclick = () => { heroPick = save.heroSel; renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
     $('heroClose').onclick = () => { $('heroScreen').classList.add('hidden'); renderHeroSel(); };
     $('heroRnd').onclick = () => {   // elige un héroe desbloqueado al azar (distinto del actual si hay más de uno)
@@ -10750,16 +10790,17 @@
       histClr = 0; $('histClear').textContent = 'Borrar historial'; save.history = []; persist(); renderHist();
     };
     $('treeClose').onclick = () => $('treeScreen').classList.add('hidden');
-    $('treeReset').onclick = () => {
-      const spent = save.tree2.reduce((t, n) => t + COSTS.slice(0, n).reduce((a, c) => a + c, 0), 0);
+    const TR_RST = 'Reiniciar habilidades (−20% de monedas)';
+    $('treeReset').onclick = () => {   // v271: reiniciar devuelve el 80% de lo gastado
+      const spent = save.tree2.some(n => n) ? (save.treePaid || 0) : 0, back = Math.floor(spent * 0.8);
       const btn = $('treeReset');
-      if (!spent) { btn.textContent = 'No hay nada para reiniciar'; setTimeout(() => btn.textContent = 'Reiniciar habilidades (devuelve las monedas)', 1800); return; }
+      if (!spent) { btn.textContent = 'No hay nada para reiniciar'; setTimeout(() => btn.textContent = TR_RST, 1800); return; }
       if (!btn.dataset.arm) {   // doble toque: el confirm() del navegador no anda en el visor del celular
-        btn.dataset.arm = '1'; btn.textContent = `Tocá de nuevo para confirmar (+${spent} monedas)`;
-        setTimeout(() => { delete btn.dataset.arm; btn.textContent = 'Reiniciar habilidades (devuelve las monedas)'; }, 4000); return;
+        btn.dataset.arm = '1'; btn.textContent = `Tocá de nuevo: recuperás ${back} de ${spent} 🪙`;
+        setTimeout(() => { delete btn.dataset.arm; btn.textContent = TR_RST; }, 4000); return;
       }
-      delete btn.dataset.arm; btn.textContent = 'Reiniciar habilidades (devuelve las monedas)';
-      save.coins += spent; save.tree2 = [0, 0, 0, 0]; persist(); renderTree();
+      delete btn.dataset.arm; btn.textContent = TR_RST;
+      save.coins += back; save.tree2 = [0, 0, 0, 0]; save.treePaid = 0; persist(); renderTree();
     };
     let rstT = 0;
     function resetRst() { rstT = 0; $('rstBtn').textContent = 'Reiniciar partida'; $('rstBtn').style.background = ''; $('rstBtn').style.color = ''; $('rstBtn').style.borderColor = ''; }
@@ -10769,8 +10810,11 @@
       $('pauseScreen').classList.add('hidden'); closeDev(); if (uiEdit) uiSetEdit(false); resetJoystick();
       startGame(id);
     };
+    let quitT = 0;   // v271: salir al menú también pide confirmar
+    function resetQuit() { quitT = 0; $('quitBtn').textContent = 'Salir al menú principal'; $('quitBtn').style.background = ''; $('quitBtn').style.color = ''; $('quitBtn').style.borderColor = ''; }
     $('quitBtn').onclick = () => {
-      recordRun('quit'); bankCoins(); $('pauseScreen').classList.add('hidden'); $('restartBtn').onclick(); };
+      if (!quitT || performance.now() - quitT > 4000) { quitT = performance.now(); $('quitBtn').textContent = 'Tocá de nuevo para salir'; $('quitBtn').style.background = '#dc2626'; $('quitBtn').style.color = '#fff'; $('quitBtn').style.borderColor = '#fecaca'; return; }
+      resetQuit(); recordRun('quit'); bankCoins(); $('pauseScreen').classList.add('hidden'); $('restartBtn').onclick(); };
 
 
     // ===== Mando (Gamepad API) + controles configurables =====
