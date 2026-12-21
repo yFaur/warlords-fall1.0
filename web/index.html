@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v281</div>
+    <div id="titleVer">v282</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v281</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v282</div>
     </div>
   </div>
 
@@ -8885,16 +8885,17 @@
       // fusión de XP dispersa: si hay mucha en el piso, se junta en una gema grande dorada
       state.xpMergeT = (state.xpMergeT || 0) - dt;
       if (state.xpMergeT <= 0) {
-        state.xpMergeT = 0.7;
+        state.xpMergeT = 0.5;
         let cnt = 0; xpPool.forEachActive(o => { if (!o.magnetized) cnt++; });
-        if (cnt >= 26 && !finFight()) {
+        if (cnt >= 14 && !finFight()) {   // v282: se juntan antes y más (menos orbes en el piso = más fps)
+          const minN = cnt >= 60 ? 2 : 4;
           const cells = {};
           xpPool.forEachActive(o => {
-            if (o.magnetized || Math.hypot(o.x - p.x, o.y - p.y) < 220) return;
-            const k = Math.floor(o.x / 240) + ',' + Math.floor(o.y / 240); (cells[k] = cells[k] || []).push(o);
+            if (o.magnetized || Math.hypot(o.x - p.x, o.y - p.y) < 170) return;
+            const k = Math.floor(o.x / 280) + ',' + Math.floor(o.y / 280); (cells[k] = cells[k] || []).push(o);
           });
           Object.values(cells).forEach(list => {
-            if (list.length < 7) return;
+            if (list.length < minN) return;
             let sx = 0, sy = 0, sv = 0; list.forEach(o => { sx += o.x; sy += o.y; sv += o.value; });
             const keep = list[0]; list.slice(1).forEach(o => { o.active = false; });
             keep.x = sx / list.length; keep.y = sy / list.length; keep.value = sv; keep.big = true; keep.radius = 12;
