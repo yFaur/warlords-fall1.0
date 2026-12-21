@@ -1,6 +1,8 @@
 package ar.yoel.warlordsfall;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -34,8 +36,15 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         web.setBackgroundColor(0xFF000000);
+        web.setDownloadListener((u, ua, cd, mime, len) -> openOutside(u));
         web.addJavascriptInterface(new AppBridge(), "WFApp");   // botón Salir del juego
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {   // los links que no son del juego (por ejemplo el APK) se abren en el navegador
+                String u = r.getUrl().toString();
+                if (u.startsWith(URL)) return false;
+                openOutside(u); return true;
+            }
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) v.loadDataWithBaseURL(null,
@@ -53,6 +62,9 @@ public class MainActivity extends Activity {
     // El juego llama WFApp.exit() desde el botón Salir del menú principal
     class AppBridge {
         @JavascriptInterface public void exit() { runOnUiThread(() -> closeAll()); }
+        // Versión de la "cáscara": el juego la compara para avisar si hay que bajar la app nueva. Subirla solo cuando cambie esta parte.
+        @JavascriptInterface public int shell() { return 2; }
+        @JavascriptInterface public void openUrl(String u) { runOnUiThread(() -> openOutside(u)); }
     }
 
     // Salir de verdad: apaga la página (y su sonido), cierra la app y termina el proceso
@@ -61,6 +73,8 @@ public class MainActivity extends Activity {
         finishAndRemoveTask();
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
     }
+
+    void openOutside(String u) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) {} }
 
     void hideBars() {
         web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN

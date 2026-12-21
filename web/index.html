@@ -929,7 +929,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v262</div>
+    <div id="titleVer">v263</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -949,7 +949,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v262</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v263</div>
     </div>
   </div>
 
@@ -10740,6 +10740,31 @@
       if ($('dailyClaim')) $('dailyClaim').onclick = () => { const c = save.daily.pend; delete save.daily.pend; save.chests.unshift(c); persist(); close(); updDaily(); openSavedChest(document.body); }; d.onclick = ev => { if (ev.target === d) close(); };
     }
     setTimeout(() => { dailyTick(); checkUnlocks(true); updDaily(); const b = document.getElementById('menuDailyBtn'); if (b) b.onclick = () => openDaily(); setInterval(() => { dailyTick(); updDaily(); }, 60000); }, 0);
+    // v263: aviso de app nueva. La "cáscara" de Android tiene versión (WFApp.shell()); si es más vieja que SHELL_NEED, se avisa UNA sola vez.
+    // Subir SHELL_NEED solo cuando un cambio del juego necesite sí o sí la app nueva.
+    const SHELL_NEED = 1, APK_URL = 'https://github.com/yFaur/warlords-fall1.0/releases/latest/download/WarlordsFall.apk';
+    function shellVer() {
+      if (window.WFApp) { try { return WFApp.shell ? WFApp.shell() : 1; } catch (e) { return 1; } }
+      return (/; wv\)/.test(navigator.userAgent) && /github\.io$/.test(location.hostname)) ? 0 : null;   // null = navegador común (no es la app)
+    }
+    function checkShell() {
+      const v = shellVer(); if (v === null || v >= SHELL_NEED || (save.shellAsk | 0) >= SHELL_NEED) return;
+      save.shellAsk = SHELL_NEED; persist();
+      const canOpen = !!(window.WFApp && WFApp.openUrl), d = document.createElement('div'); d.id = 'shellAsk'; d.style.cssText = 'position:fixed;inset:0;z-index:85;background:rgba(5,3,10,.85);display:flex;align-items:center;justify-content:center;padding:16px';
+      d.innerHTML = `<div style="width:min(360px,94vw);padding:16px;border:2px solid #d9a73a;border-radius:16px;background:linear-gradient(#2a1d0e,#120c06);color:#f3dfae;text-align:center;font-size:13.5px;line-height:1.5">
+        <div style="font:900 19px Georgia,serif;color:#fde047;margin-bottom:8px">Hay una app nueva</div>
+        Bajala e instalala encima de la que tenés. <b>No se pierde nada</b>: tu progreso queda igual.
+        ${canOpen ? '' : '<div style="margin-top:8px;font-size:12px;color:#b9a67c">Tocá "Copiar link", abrí Chrome y pegalo en la barra de direcciones.</div><div style="margin-top:6px;font-size:11px;word-break:break-all;color:#93c5fd">' + APK_URL + '</div>'}
+        <button class="btn-primary" id="shellGo" style="display:block;width:100%;margin-top:12px">${canOpen ? 'Descargar' : 'Copiar link'}</button>
+        <button class="btn-primary" id="shellLater" style="display:block;width:100%;margin-top:8px;background:#3a2c18;color:#f3dfae">Más tarde</button></div>`;
+      document.body.appendChild(d); const close = () => d.remove(); $('shellLater').onclick = close;
+      $('shellGo').onclick = () => {
+        if (canOpen) { WFApp.openUrl(APK_URL); close(); return; }
+        const done = () => { $('shellGo').textContent = '¡Link copiado!'; };
+        try { navigator.clipboard.writeText(APK_URL).then(done, () => { prompt('Copiá este link:', APK_URL); }); } catch (e) { prompt('Copiá este link:', APK_URL); }
+      };
+    }
+    setTimeout(checkShell, 1500);
     // v256: botón Salir (🚪) en el menú principal, solo dentro de la app (APK)
     setTimeout(() => { const b = document.getElementById('menuExitBtn'); if (b && window.WFApp) { b.style.display = ''; b.onclick = () => askExit(); } }, 0);
     function askExit() {   // Esc en el menú principal: ¿salir?
