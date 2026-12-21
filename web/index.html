@@ -481,7 +481,7 @@
     .tn2.owned{opacity:1;background:color-mix(in srgb,var(--c) 45%,#1b1209);box-shadow:0 0 14px var(--c)}
     .tn2.owned .tn2-ic{filter:none}
     .tn2.next{opacity:.95}
-    .tn2.can{animation:tnPulse 1.4s ease-in-out infinite}
+    .tn2.can::after{content:'';position:absolute;inset:-3px;border-radius:50%;pointer-events:none;box-shadow:0 0 18px 4px var(--c);animation:glowOp 1.4s ease-in-out infinite}
     @keyframes tnPulse{0%,100%{box-shadow:0 0 4px var(--c)}50%{box-shadow:0 0 18px 4px var(--c)}}
     .tn2.sel{outline:3px solid #fff;outline-offset:3px}
     .tn2-ok{position:absolute;right:-4px;top:-4px;width:18px;height:18px;border-radius:50%;background:#16a34a;color:#fff;font:900 11px/18px system-ui;font-style:normal;border:2px solid #0b0906}
@@ -808,8 +808,11 @@
     #sideBtnsL{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px}   /* v257: guardar y salir a la izquierda */
     /* v262: cofre diario arriba a la izquierda de la tarjeta del héroe */
     .daily-chest{position:absolute;top:8px;left:8px;z-index:7;width:58px;height:58px;border-radius:14px;border:2px solid #b8862b;background:radial-gradient(circle,rgba(253,224,71,.18),rgba(20,13,6,.85) 70%);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-    .daily-chest.ready{border-color:#fde047;animation:dailyGlow 1.8s ease-in-out infinite}
-    .daily-chest.claim{border-color:#fff7c2;animation:dailyClaim .9s ease-in-out infinite}
+    .daily-chest.ready{border-color:#fde047;box-shadow:0 0 5px rgba(253,224,71,.45)}
+    .daily-chest.ready::after,.daily-chest.claim::after{content:'';position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;box-shadow:0 0 16px 4px rgba(253,224,71,.85);animation:glowOp 1.8s ease-in-out infinite}
+    .daily-chest.claim::after{box-shadow:0 0 30px 12px rgba(253,224,71,1),0 0 0 6px rgba(255,255,255,.25);animation-duration:.9s}
+    @keyframes glowOp{0%,100%{opacity:.15}50%{opacity:1}}   /* v269: los brillos animan solo la opacidad (más liviano en celulares) */
+    .daily-chest.claim{border-color:#fff7c2;box-shadow:0 0 12px 4px rgba(253,224,71,.8)}
     .daily-chest.claim svg{animation:chestHop .9s ease-in-out infinite}
     @keyframes dailyGlow{0%,100%{box-shadow:0 0 5px rgba(253,224,71,.45)}50%{box-shadow:0 0 16px 4px rgba(253,224,71,.85)}}
     @keyframes dailyClaim{0%,100%{box-shadow:0 0 12px 4px rgba(253,224,71,.8),0 0 0 0 rgba(255,255,255,.6)}50%{box-shadow:0 0 30px 12px rgba(253,224,71,1),0 0 0 6px rgba(255,255,255,.25)}}
@@ -824,7 +827,9 @@
     #moonHud.wolf .mh-fill{background:linear-gradient(#fca5a5,#dc2626)}
     #moonHud.wolf .mh-ic{background:#fecaca;box-shadow:0 0 12px #f87171}
     .hd-imgw .hod-coins{position:absolute;right:-14px;bottom:-4px;width:34px;height:32px;z-index:2;filter:drop-shadow(0 0 5px rgba(253,224,71,.85)) drop-shadow(0 2px 2px rgba(0,0,0,.7));pointer-events:none}
-    .hd-imgw.chest-hero .hd-img{box-shadow:0 0 14px 3px rgba(253,224,71,.7)!important;animation:chHero 2.2s ease-in-out infinite}
+    .hd-imgw.chest-hero .hd-img{box-shadow:0 0 8px 1px rgba(253,224,71,.5)!important}
+    .hd-imgw.chest-hero::before{content:'';position:absolute;left:0;top:0;width:100%;aspect-ratio:1;border-radius:50%;pointer-events:none;box-shadow:0 0 18px 5px rgba(253,224,71,.85);animation:glowOp 2.2s ease-in-out infinite}
+    .hd-imgw.chest-hero.done::before{display:none}
     @keyframes chHero{0%,100%{box-shadow:0 0 8px 1px rgba(253,224,71,.5)}50%{box-shadow:0 0 18px 5px rgba(253,224,71,.85)}}
     #heroDetail .hd-gold{color:#fde047;font-weight:800;font-size:.9em;text-shadow:0 0 6px rgba(253,224,71,.6)}
     #heroDetail .hd-chestq{color:#fcd34d;font-size:.82em}
@@ -971,7 +976,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v268</div>
+    <div id="titleVer">v269</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -991,7 +996,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v268</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v269</div>
     </div>
   </div>
 
@@ -4698,7 +4703,14 @@
 
     // v265: árbol de habilidades circular. 4 ramas salen de un círculo central; se acerca/aleja con pellizco, rueda del mouse, botones +/- o el analógico derecho.
     const TR_S = 1100, TR_C = TR_S / 2, TR_ANG = [-150, -60, 30, 120], TR_IC = ['🧲', '💰', '⚡', '🎒'];
-    const trNodePos = (b, i) => { const a = (TR_ANG[b] + i * 20) * Math.PI / 180, R = 108 + i * 60; /* v267: ramas en espiral, más compacto */ return [TR_C + Math.cos(a) * R, TR_C + Math.sin(a) * R]; };
+    const TR_LAYS = {
+      spiral: { core: [TR_C, TR_C], pos: (b, i) => { const a = (TR_ANG[b] + i * 20) * Math.PI / 180, R = 108 + i * 60; return [TR_C + Math.cos(a) * R, TR_C + Math.sin(a) * R]; }, lab: b => TR_LAYS.spiral.pos(b, 6.05) },
+      cols: { core: [TR_C, 830], pos: (b, i) => [TR_C + (b - 1.5) * 108, 700 - i * 92], lab: b => [TR_C + (b - 1.5) * 108, 700 - 5 * 92 - 64] },
+      quad: { core: [TR_C, TR_C], pos: (b, i) => { const sx = [-1, 1, 1, -1][b], sy = [-1, -1, 1, 1][b], r = Math.floor(i / 2), c = r % 2 ? 1 - i % 2 : i % 2; return [TR_C + sx * (82 + c * 92), TR_C + sy * (100 + r * 92)]; }, lab: b => { const sx = [-1, 1, 1, -1][b], sy = [-1, -1, 1, 1][b]; return [TR_C + sx * 128, TR_C + sy * (sy < 0 ? 100 + 2 * 92 + 62 : 100 + 2 * 92 + 78)]; } },
+      rows: { core: [290, TR_C], pos: (b, i) => [412 + i * 88, TR_C + (b - 1.5) * 124], lab: b => [412 + 2.5 * 88, TR_C + (b - 1.5) * 124 - 46] }
+    };
+    let TR_LAY = 'spiral';
+    const trNodePos = (b, i) => TR_LAYS[TR_LAY].pos(b, i);
     const TV = { z: 1, tx: 0, ty: 0, sel: null, fit: 1, drag: false };
     function trApply() { const st = document.getElementById('treeStage'); if (st) st.style.transform = `translate(${TV.tx}px,${TV.ty}px) scale(${TV.z})`; }
     function trClamp() { const v = document.getElementById('treeView'); if (!v) return; const w = v.clientWidth, h = v.clientHeight, m = TR_S * TV.z;
@@ -4723,12 +4735,12 @@
       const st = document.getElementById('treeStage'); st.style.width = st.style.height = TR_S + 'px';
       const total = save.tree2.reduce((a, v) => a + v, 0);
       let svg = `<svg class="tr-lines" width="${TR_S}" height="${TR_S}" viewBox="0 0 ${TR_S} ${TR_S}">`;
-      TREE.forEach(([, col], b) => { for (let i = 0; i < 6; i++) { const [x1, y1] = i ? trNodePos(b, i - 1) : [TR_C, TR_C], [x2, y2] = trNodePos(b, i), on = i < save.tree2[b];
+      TREE.forEach(([, col], b) => { for (let i = 0; i < 6; i++) { const [x1, y1] = i ? trNodePos(b, i - 1) : TR_LAYS[TR_LAY].core, [x2, y2] = trNodePos(b, i), on = i < save.tree2[b];
         svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on ? col : '#3b3226'}" stroke-width="${on ? 7 : 5}" stroke-linecap="round"${on ? ` style="filter:drop-shadow(0 0 6px ${col})"` : ''}/>`; } });
       svg += '</svg>';
-      let html = svg + `<div class="tr-core" style="left:${TR_C}px;top:${TR_C}px"><span class="tr-core-ic">🌳</span><b>${total}/24</b></div>`;
+      let html = svg + `<div class="tr-core" style="left:${TR_LAYS[TR_LAY].core[0]}px;top:${TR_LAYS[TR_LAY].core[1]}px"><span class="tr-core-ic">🌳</span><b>${total}/24</b></div>`;
       TREE.forEach(([branch, col, nodes], b) => {
-        const [lx, ly] = trNodePos(b, 6.05); html += `<div class="tr-blabel" style="left:${lx}px;top:${ly}px;color:${col}">${branch}</div>`;
+        const [lx, ly] = TR_LAYS[TR_LAY].lab(b); html += `<div class="tr-blabel" style="left:${lx}px;top:${ly}px;color:${col}">${branch}</div>`;
         nodes.forEach(([name], i) => { const [x, y] = trNodePos(b, i), owned = i < save.tree2[b], next = i === save.tree2[b], can = next && save.coins >= COSTS[i];
           html += `<button class="tn2${owned ? ' owned' : ''}${next ? ' next' : ''}${can ? ' can' : ''}${i === 5 ? ' key' : ''}" data-b="${b}" data-i="${i}" style="left:${x}px;top:${y}px;--c:${col}"><span class="tn2-ic">${i === 5 ? '★' : TR_IC[b]}</span>${owned ? '<i class="tn2-ok">✔</i>' : ''}<small>${name.replace('★ ', '')}</small></button>`; });
       });
@@ -8095,6 +8107,7 @@
         el.textContent = '⚠ ' + msg + ' · ' + st; el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = 'none'; }, 15000);
       } catch (x) {}
     }
+    const selScr = document.getElementById('selectScreen');
     function loop(ts) {
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       if (state.mode !== 'select' && state.mode !== 'paused' && !document.hidden) state.realT = (state.realT || 0) + Math.min(1, (ts - lastTs) / 1000);   // tiempo real de la partida (sin pausas)
@@ -8112,7 +8125,8 @@
       }
       // v259: con las cartas en pantalla el fondo está quieto: se dibuja 3 cuadros y después se deja de redibujar (así la animación de las cartas va fluida)
       if (state.mode !== 'levelup') state._stillN = 0;
-      if (state.mode !== 'levelup' || (state._stillN = (state._stillN || 0) + 1) <= 3) try { render(); } catch (e) { reportErr('render', e); try { canvas.width = canvas.width; } catch (e2) {} }   // si falla un cuadro, se limpia el lienzo y el juego sigue (antes se congelaba con la pantalla verde)
+      if (state.mode === 'select' && !selScr.classList.contains('hidden')) { /* v269: el menú tapa el mapa: no se dibuja */ }
+      else if (state.mode !== 'levelup' || (state._stillN = (state._stillN || 0) + 1) <= 3) try { render(); } catch (e) { reportErr('render', e); try { canvas.width = canvas.width; } catch (e2) {} }   // si falla un cuadro, se limpia el lienzo y el juego sigue (antes se congelaba con la pantalla verde)
       updMoonHud();
       requestAnimationFrame(loop);
     }
