@@ -723,9 +723,9 @@
 
     /* selector de mapas */
     #mapWrap{position:relative;margin:0 0 12px}
-    .sel-scroll::before{content:'';flex:1 1 0}
+    .sel-scroll::before{content:'';flex:0 0 4px}   /* v252: sin hueco arriba */
     .sel-scroll::after{content:'';flex:0 0 14px}
-    #heroWrap{position:relative;flex:2.2 1 auto;display:flex;flex-direction:column;max-height:560px}   /* v251: el recuadro del héroe crece y ocupa el hueco que quedaba arriba del botón Héroes */
+    #heroWrap{position:relative;flex:1 1 auto;display:flex;flex-direction:column}   /* v251: el recuadro del héroe crece y ocupa el hueco que quedaba arriba del botón Héroes */
     #heroWrap #heroDetail{flex:1 1 auto}
     .mp-card{justify-content:center!important;text-align:center!important;gap:0!important}
     .mp-card > div{width:100%}
@@ -735,7 +735,9 @@
     #diffBar,#heroDetail{width:100%;box-sizing:border-box}
     #heroDetail{flex-direction:column!important;justify-content:center;text-align:center!important;gap:6px!important;padding:16px 52px!important}
     #heroDetail .hd-main{flex:none!important;width:100%;text-align:center}
-    #heroDetail .hd-img{width:92px!important;height:92px!important}
+    #heroDetail .hd-img{width:clamp(92px,15vh,150px)!important;height:clamp(92px,15vh,150px)!important}
+    #heroDetail .hd-name{font-size:clamp(22px,3.6vh,30px)}
+    #heroDetail .hd-main{font-size:clamp(13px,1.85vh,16px)}
     #mapBar{margin:0}
     #sideBtns{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px}
     .side-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(232,180,43,.7);background:rgba(20,13,6,.55);color:#fff;font-size:18px;padding:0;line-height:1;opacity:.6;-webkit-tap-highlight-color:transparent}
@@ -875,7 +877,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v251</div>
+    <div id="titleVer">v252</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -895,7 +897,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v251</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v252</div>
     </div>
   </div>
 
