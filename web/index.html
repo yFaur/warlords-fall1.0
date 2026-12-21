@@ -600,6 +600,7 @@
     #heroDetail { display: flex; gap: 14px; align-items: center; padding: 18px 14px; margin-top: 4px; border-radius: 14px; border: 2px solid var(--hc, #8a6420); background: linear-gradient(160deg, color-mix(in srgb, var(--hc, #888) 16%, #1b1610), #0f0c09); text-align: left; }
     #heroDetail .hd-img { flex: none; width: 104px; height: 104px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--hc) 35%, transparent), rgba(0,0,0,.6) 75%); border: 3px solid var(--hc); }
     #heroDetail .hd-main { min-width: 0; flex: 1; font-size: 13px; line-height: 1.5; color: #e9dcc0; }
+    #heroDetail .hd-cls { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #b9a67c; margin-top: -2px; }
     #heroDetail .hd-name { font-family: Georgia, 'Times New Roman', serif; font-size: 22px; font-weight: 900; letter-spacing: .04em; color: var(--hc); text-shadow: 0 2px 6px #000; }
     #heroDetail .hd-hp { color: #ff9a8a; font-weight: 800; }
     #heroDetail .hd-pass { color: #b9a67c; font-style: italic; }
@@ -997,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v278</div>
+    <div id="titleVer">v279</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1017,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v278</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v279</div>
     </div>
   </div>
 
@@ -3038,7 +3039,7 @@
     }
     function heroInfoHtml(x) {
       const sk = (typeof SKILLS !== 'undefined' && SKILLS[x.id]) || null;
-      return `<div id="heroDetailIn" style="--hc:${x.color};display:flex;gap:14px;align-items:center;padding:14px 12px;border-radius:14px;border:2px solid ${x.color};background:linear-gradient(160deg, color-mix(in srgb, ${x.color} 16%, #1b1610), #0f0c09);text-align:left"><img class="hd-img" style="width:92px;height:92px;flex:none;padding:5px;box-sizing:border-box;border-radius:50%;border:3px solid ${x.color};background:radial-gradient(circle, color-mix(in srgb, ${x.color} 35%, transparent), rgba(0,0,0,.6) 75%)" src="${SPRITE_SOURCES[x.id]}" alt=""><div class="hd-main" style="min-width:0;flex:1;font-size:13px;line-height:1.5;color:#e9dcc0"><div style="font-family:Georgia,serif;font-size:21px;font-weight:900;letter-spacing:.04em;color:${x.color}">${x.name}</div><div style="color:#ff9a8a;font-weight:800">❤ ${x.maxHp} de vida</div><div>⚔ ${x.attackLabel}</div><div style="color:#b9a67c;font-style:italic">✦ ${x.passiveLabel}</div>${sk ? `<div style="color:#93c5fd">✸ ${sk.name}</div>` : ''}</div></div>`;
+      return `<div id="heroDetailIn" style="--hc:${x.color};display:flex;gap:14px;align-items:center;padding:14px 12px;border-radius:14px;border:2px solid ${x.color};background:linear-gradient(160deg, color-mix(in srgb, ${x.color} 16%, #1b1610), #0f0c09);text-align:left"><img class="hd-img" style="width:92px;height:92px;flex:none;padding:5px;box-sizing:border-box;border-radius:50%;border:3px solid ${x.color};background:radial-gradient(circle, color-mix(in srgb, ${x.color} 35%, transparent), rgba(0,0,0,.6) 75%)" src="${SPRITE_SOURCES[x.id]}" alt=""><div class="hd-main" style="min-width:0;flex:1;font-size:13px;line-height:1.5;color:#e9dcc0"><div style="font-family:Georgia,serif;font-size:21px;font-weight:900;letter-spacing:.04em;color:${x.color}">${HERO_NM[x.id] ? HERO_NM[x.id][0] : x.name}</div>${HERO_NM[x.id] ? `<div style="font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#b9a67c;margin-top:-3px">${x.name}</div>` : ''}<div style="color:#ff9a8a;font-weight:800">❤ ${x.maxHp} de vida</div><div>⚔ ${x.attackLabel}</div><div style="color:#b9a67c;font-style:italic">✦ ${x.passiveLabel}</div>${sk ? `<div style="color:#93c5fd">✸ ${sk.name}</div>` : ''}</div></div>`;
     }
     let heroPick = null;
     function renderHeroScreen() {
@@ -3084,7 +3085,7 @@
       const dt = $('heroDetail'); dt.style.setProperty('--hc', sel.color);
       const isGold = sel.id === goldHeroOfDay(), isChest = sel.id === heroOfDay();
       const chestDone = !save.daily.pend && save.daily.done === todayKey();
-      dt.innerHTML = `<span class="hd-imgw${isChest ? ' chest-hero' + (chestDone ? ' done' : '') : ''}"><img class="hd-img" src="${SPRITE_SOURCES[sel.id]}" alt="">${isGold ? '<i class="hod-coins">' + COINS_SVG + '</i>' : ''}</span><div class="hd-main"><div class="hd-name">${sel.name}</div>${isGold ? '<div class="hd-gold">Héroe del día: +10% de oro</div>' : ''}${isChest && !save.daily.pend && save.daily.done !== todayKey() ? '<div class="hd-chestq">Jugá con él para ganar el cofre de hoy</div>' : ''}<div class="hd-hp">❤ ${sel.maxHp} de vida</div><div>⚔ ${sel.attackLabel}</div><div class="hd-pass">✦ ${sel.passiveLabel}</div>${sk ? `<div class="hd-skill">✸ ${sk.name}</div>` : ''}</div>`;
+      dt.innerHTML = `<span class="hd-imgw${isChest ? ' chest-hero' + (chestDone ? ' done' : '') : ''}"><img class="hd-img" src="${SPRITE_SOURCES[sel.id]}" alt="">${isGold ? '<i class="hod-coins">' + COINS_SVG + '</i>' : ''}</span><div class="hd-main"><div class="hd-name">${HERO_NM[sel.id] ? HERO_NM[sel.id][0] : sel.name}</div>${HERO_NM[sel.id] ? `<div class="hd-cls">${sel.name}</div>` : ''}${isGold ? '<div class="hd-gold">Héroe del día: +10% de oro</div>' : ''}${isChest && !save.daily.pend && save.daily.done !== todayKey() ? '<div class="hd-chestq">Jugá con él para ganar el cofre de hoy</div>' : ''}<div class="hd-hp">❤ ${sel.maxHp} de vida</div><div>⚔ ${sel.attackLabel}</div><div class="hd-pass">✦ ${sel.passiveLabel}</div>${sk ? `<div class="hd-skill">✸ ${sk.name}</div>` : ''}</div>`;
       dt.onclick = () => { heroPick = save.heroSel; renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
       const pb = $('selPlay'), ok = mapPlayable(); pb.classList.toggle('locked', !ok); pb.textContent = ok ? '▶ JUGAR' : '🔒 Mapa bloqueado';
       requestAnimationFrame(fitMenu);
@@ -3098,6 +3099,7 @@
       const def = HERO_DEFS[heroId];
       setMap(devMapPick || (save.mapOwned && save.mapOwned[save.mapSel] ? save.mapSel : 'm1')); devMapPick = null;
       state.mode = 'playing';
+      state.tut = (save.tutForce || (!save.tut && !(save.history && save.history.length))) ? { i: 0 } : null; save.tutForce = 0;   // v279: tutorial corto en la primera partida
       state.corrupt = (save.lastWin && HERO_DEFS[save.lastWin]) ? save.lastWin : null; state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
       state.time = 0; state.rcd = {};
       state.kills = 0;
@@ -4266,10 +4268,86 @@
         });
         if (st === 0 && bar % 4 === 0) noise('pad', t, 2.2, 'bandpass', 5200, 0.012, 2);   // brillo de campanitas
       }
+
+      // ===== v279: TEMA DE GUERRA ORCA (mapa 1): Re frigio, tambores de guerra, cuernos graves y gritos =====
+      const W_BPM = [78, 84, 90, 98, 106, 114, 122, 130];
+      const W_ROOT = [38, 38, 39, 38, 36, 34, 36, 33];
+      const W_HORN = [
+        [[0, 50, 6], [6, 53, 2], [8, 51, 8]],
+        [[0, 50, 4], [4, 50, 2], [6, 48, 2], [8, 50, 8]],
+        [[0, 51, 6], [6, 55, 2], [8, 53, 8]],
+        [[0, 50, 12], [12, 45, 4]],
+        [[0, 48, 6], [6, 52, 2], [8, 55, 8]],
+        [[0, 46, 6], [6, 50, 2], [8, 53, 8]],
+        [[0, 48, 4], [4, 51, 4], [8, 55, 4], [12, 53, 4]],
+        [[0, 49, 4], [4, 52, 4], [8, 57, 8]]
+      ];
+      function taiko(t, vol, f = 58, lay2 = 'drums') {   // tambor de guerra grande: golpe hondo y largo
+        const n = ac.createOscillator(), g = ac.createGain(), n2 = ac.createOscillator(), g2 = ac.createGain();
+        n.type = 'sine'; n.frequency.setValueAtTime(f * 1.7, t); n.frequency.exponentialRampToValueAtTime(f, t + 0.07);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+        n2.type = 'triangle'; n2.frequency.setValueAtTime(f * 2.3, t); n2.frequency.exponentialRampToValueAtTime(f * 1.45, t + 0.1);
+        g2.gain.setValueAtTime(vol * 0.35, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+        n.connect(g); n2.connect(g2); g.connect(lay[lay2]); g2.connect(lay[lay2]);
+        n.start(t); n2.start(t); n.stop(t + 1); n2.stop(t + 0.4);
+        noise(lay2, t, 0.14, 'lowpass', 520, vol * 0.55);
+      }
+      function grunt(t, vol, f = 92, len = 0.2) {   // grito orco "¡HU!": voz grave filtrada
+        const n = ac.createOscillator(), b1 = ac.createBiquadFilter(), b2 = ac.createBiquadFilter(), g = ac.createGain();
+        n.type = 'sawtooth'; n.frequency.setValueAtTime(f * 1.15, t); n.frequency.exponentialRampToValueAtTime(f * 0.8, t + len);
+        b1.type = 'bandpass'; b1.frequency.value = 560; b1.Q.value = 4; b2.type = 'bandpass'; b2.frequency.value = 1050; b2.Q.value = 5;
+        n.connect(b1); n.connect(b2); b1.connect(g); b2.connect(g); g.connect(lay.choir);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        n.start(t); n.stop(t + len + 0.05);
+        noise('choir', t, len * 0.6, 'bandpass', 800, vol * 0.25, 1.5);
+      }
+      function horn(layer, f, t, len, vol) {   // cuerno de guerra: bronces graves, ataque lento
+        [-8, 0, 8].forEach(d => voice(layer, 'sawtooth', f, t, t + len + 0.15, vol, 0.12, 0.3, { det: d, lp: 760, vib: 4 }));
+        voice(layer, 'sine', f / 2, t, t + len + 0.15, vol * 1.6, 0.12, 0.3);
+      }
+      function anvil(t, vol) {   // yunque / golpe de metal
+        [1250, 2790, 3930].forEach((f, i) => voice('blead', 'sine', f, t, t + 0.45 - i * 0.1, vol / (i + 1), 0.002, 0.3));
+        noise('blead', t, 0.06, 'highpass', 3500, vol * 0.8);
+      }
+      function playWar(s, t) {
+        const bar = (s >> 4) & 7, st = s & 15, r = W_ROOT[bar], I = cur;
+        if (st === 0) { SD = 60 / W_BPM[I] / 4; BAR = SD * 16; }
+        const pw = [r + 12, r + 19, r + 24];
+        if (st === 0) {
+          voice('pad', 'sawtooth', mtof(r), t, t + BAR + 0.4, 0.05, 0.6, 0.7, { lp: 380 });          // zumbido grave de quinta
+          voice('pad', 'sawtooth', mtof(r + 7), t, t + BAR + 0.4, 0.03, 0.6, 0.7, { lp: 420, det: 6 });
+          if (I >= 4) pw.forEach(m => voice('choir', 'sine', mtof(m), t, t + BAR + 0.3, 0.04, 0.6, 0.7, { lp: 600, ft: 'bandpass', q: 1.4 }));   // coro grave "ooo"
+        }
+        if (I <= 3 && st % 4 === 0) pluck('harp', mtof(r + 12 + (st === 8 ? 7 : st === 12 ? 1 : 0)), t, 0.07, 0.6, 900);   // laúd oscuro
+        if (I >= 1) W_HORN[bar].forEach(([ms, note, dur]) => {
+          if (ms !== st) return;
+          horn('lead', mtof(note), t, dur * SD, 0.022);
+          if (I >= 4) horn('slead', mtof(note + 12), t, dur * SD, 0.014);
+        });
+        if (I >= 1 && (I >= 3 ? [0, 3, 6, 8, 11, 14].includes(st) : (st === 0 || st === 8))) pluck('bass', mtof(r), t, 0.2, I >= 3 ? 0.45 : 1.2, 500);
+        if (I >= 3 && st % 2 === 0) voice('ostin', 'sawtooth', mtof(r + 12), t, t + SD * 1.2, st % 8 === 0 ? 0.045 : 0.028, 0.004, 0.06, { lp: 900 });   // cuerdas graves al paso
+        if (I >= 4 && (st === 0 || st === 10)) pw.forEach(m => [-7, 7].forEach(d => voice('brass', 'sawtooth', mtof(m), t, t + SD * (st === 0 ? 3 : 2), 0.02, 0.01, 0.15, { det: d, lp: 1500 })));
+        // tambores de guerra
+        if (I === 0 && st === 0 && bar % 2 === 0) taiko(t, 0.35, 52, 'harp');   // a lo lejos
+        if (I >= 1) {
+          const big = I >= 5 ? [0, 2, 3, 6, 8, 10, 11, 14] : I >= 3 ? [0, 3, 6, 8, 11, 14] : I >= 2 ? [0, 3, 8, 11] : [0, 8];
+          if (big.includes(st)) taiko(t, st === 0 || st === 8 ? 0.75 : 0.5);
+          if (I >= 2 && (st === 4 || st === 12)) noise('drums', t, 0.14, 'bandpass', 1300, 0.2, 1.4);     // parche chico
+          if (I >= 4 && bar % 2 === 1 && st >= 12) taiko(t, 0.3 + (st - 12) * 0.08, 95);                // repique de toms
+          if (I >= 4 && st % 2 === 1) noise('drums', t, 0.05, 'bandpass', 5000, 0.04, 1);                // sonajero de huesos
+        }
+        if (I >= 4 && (st === 4 || st === 12)) anvil(t, 0.05);
+        if (I >= 3) {   // gritos de la horda
+          if (st === 12 && bar % 2 === 1) grunt(t, 0.5);
+          if (I >= 5 && st === 4) grunt(t, 0.45, 100);
+          if (I >= 5 && st === 14 && bar % 2 === 1) grunt(t, 0.55, 85, 0.3);
+        }
+        playEpic(bar, st, r, pw, t, I);
+      }
       function playStep(s, t) {
         const inMap = state.mode !== 'select' && !!state.player;   // v273: en el menú siempre suena el tema general (antes, con el mapa 1 elegido, sonaba el del bosque)
         if (!inMap && cur === 0) return playMenu(s, t);   // v274: el menú tiene tema propio
-        if (inMap && isForest()) return playForest(s, t);
+        if (inMap && isForest()) return playWar(s, t);
         if (inMap && CUR_MAP && CUR_MAP.id === 'm2') return playGoblin(s, t);
         if (inMap && CUR_MAP && CUR_MAP.id === 'm3') return playCrypt(s, t);
         s = s & 127;
@@ -4368,7 +4446,7 @@
       };
       M._offline = c => { if (timer) clearInterval(timer); timer = null; ac = null; failed = false; lay = {}; M.start(c); };   // solo para pruebas: renderizar la música sin parlantes
       M._tick = tick; M._schedule = until => schedule(until); M._setLevels = (i, tc) => setLevels(i, tc); M._control = control;
-      M._ready = () => !!ac; M.levels = 8;
+      M._lvAt = (i, t) => { Object.keys(LV).forEach(n => lay[n].gain.setTargetAtTime(LV[n][i], t, 0.4)); cur = i; }; M._nt = () => nextT; M._ready = () => !!ac; M.levels = 8;
       return M;
     })();
 
@@ -5015,6 +5093,21 @@
       sfx(330, 0.3, 'sawtooth', 0.07);
     }
 
+    // v279: tutorial: 4 carteles cortos en la primera partida, por tiempo de juego
+    function tutTips() {
+      const touch = matchMedia('(pointer: coarse)').matches;
+      return [
+        { at: 0.8, t: 'MOVERTE', s: touch ? 'Apoyá el dedo en cualquier lugar y arrastrá. Tu arma ataca sola.' : 'Movete con WASD o las flechas. Tu arma ataca sola.' },
+        { at: 8, t: 'SUBIR DE NIVEL', s: 'Juntá los cristales verdes. Con cada nivel elegís una mejora.' },
+        { at: 22, t: 'ESQUIVAR Y HABILIDAD', s: touch ? 'El botón de las botas te hace esquivar. El otro usa la habilidad de tu héroe.' : 'Espacio para esquivar y X para la habilidad de tu héroe.' },
+        { at: 45, t: 'TU OBJETIVO', s: 'Cumplí misiones, vencé a los jefes y aguantá hasta el minuto 10: ahí llega el Warlord.' }
+      ];
+    }
+    function tutTick() {
+      const T = state.tut; if (!T || state.mode !== 'playing') return;
+      const L = tutTips(); if (T.i >= L.length) { state.tut = null; save.tut = 1; persist(); return; }
+      if (state.time >= L[T.i].at) { const q = L[T.i]; shout({ t: q.t, s: q.s, secs: 4.5 }); T.i++; }
+    }
     function updateSkills(dt) {
       const p = state.player;
       p.counterT = Math.max(0, (p.counterT || 0) - dt); p.hurtT -= dt; p.vampCd = (p.vampCd || 0) - dt; p.thirstCd = (p.thirstCd || 0) - dt; p.nightHealCd = (p.nightHealCd || 0) - dt; p.dashCd -= dt; p.skillCd -= dt; p.inv -= dt;
@@ -5742,11 +5835,11 @@
         if (d > 4) { const s = Math.min(270 * dt, d); m.x += dx / d * s; m.y += dy / d * s; m.face = dx >= 0 ? 1 : -1; }
         { const q = projectOpen(m.x, m.y, 20); m.x = q.x; m.y = q.y; }
         m.bcd = (m.bcd || 0) - dt;
-        if (t && !m.own && hasU('minion', 'bone') && m.bcd <= 0 && d > t.radius + 40 && d < 300) {
-          m.bcd = 1.2; const an = Math.atan2(t.y - m.y, t.x - m.x), a = arrowPool.acquire();
-          Object.assign(a, { w: 'bone', x: m.x, y: m.y, vx: Math.cos(an) * 520, vy: Math.sin(an) * 520, radius: 6, damage: p.damage * 0.5, pierceLeft: 1, life: 0.7, homing: false, shard: false, bounces: 0, target: null }); a.hitIds.clear();
+        if (t && !m.own && hasU('minion', 'bone') && m.bcd <= 0 && d < 300) {   // v279: también tira huesos de cerca (antes casi nunca tiraba)
+          m.bcd = 0.9; const an = Math.atan2(t.y - m.y, t.x - m.x), a = arrowPool.acquire();
+          Object.assign(a, { w: 'bone', x: m.x, y: m.y, vx: Math.cos(an) * 520, vy: Math.sin(an) * 520, radius: 6, damage: p.damage * 0.6, pierceLeft: 1, life: 0.7, homing: false, shard: false, bounces: 0, target: null }); a.hitIds.clear();
         }
-        if (t && m.cd <= 0 && d < t.radius + 22) { if (m.own) { SRC = 'ally'; damageEnemy(t, Math.max(60, p.damage) * 0.8); SRC = null; } else nwHit('minion', t, 0.8); m.cd = 0.45; }
+        if (t && m.cd <= 0 && d < t.radius + 22) { if (m.own) { SRC = 'ally'; damageEnemy(t, Math.max(60, p.damage) * 0.8); SRC = null; } else nwHit('minion', t, 0.8); m.cd = m.own ? 0.45 : Math.max(0.15, 0.45 / Math.max(0.5, p.attackSpeed / ((HERO_DEFS.necro && HERO_DEFS.necro.attackSpeed) || 1) * wfast('minion'))); }   // v279: la velocidad de ataque ahora acelera los golpes de los esqueletos
       }
       // ---- Clérigo: orbes ----
       if (hasW('orb')) {   // cruz boomerang: va, vuelve, y deja luz sagrada por donde pasa
@@ -8088,6 +8181,7 @@
         const g1 = grid(); ['mage', 'troll', 'spider', 'bone'].forEach(k => { const l = tc(bossNm(k)[0]) + ' · ' + el(k); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
         note('Gran Jefe (elegí tipo):');
         const g2 = grid(); ['orc', 'mage', 'troll', 'bone'].forEach(k => { const l = tc(bossNm(k)[1]); B(g2, l, () => { state.finalArch = k; spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }); });
+        { const gT = grid(); B(gT, 'Tutorial en la próxima partida', () => { save.tutForce = 1; persist(); T('El tutorial sale en la próxima partida'); }, { full: true }); }
         note('Warlord corrompido (héroe):');
         const gC = grid(); ['warrior', 'mage', 'archer', 'jester', 'cleric', 'count', 'wolf', 'paladin', 'reaper', 'necro', 'alchemist', 'rogue'].forEach(k => B(gC, HERO_NM[k][0] + ' (' + heroName(k) + ')', () => { state.corrupt = k; spawnBoss('finalboss', 'dev'); T('Warlord: ' + heroFull(k)); }));
         const g3 = grid(); B(g3, 'Elegir elemento de jefe', () => { state.pendingLegendaryDrafts += 1; checkPendingCardDrafts(); }, { full: true });
@@ -8363,7 +8457,7 @@
       if (!clockFrozen()) state.time += dt;
       p.reapCd = (p.reapCd || 0) - dt; p.healBud = Math.min(HEAL_CAP, (p.healBud === undefined ? HEAL_CAP : p.healBud) + HEAL_CAP * dt); { const cap = CAP.steal * (finLim() ? FIN_LIM.steal : 1); p.stealPool = Math.min(cap, (p.stealPool === undefined ? cap : p.stealPool) + cap * dt); }
       if (state.startGrant > 0 && state.time >= 0.3) { const g = state.startGrant; state.startGrant = 0; state.xp += g; while (state.xp >= state.xpToNext) { state.xp -= state.xpToNext; levelUpOnce(); } checkPendingCardDrafts(); }
-      updateSkills(dt); updateGiantArrows(dt); updateWaves(dt);
+      tutTick(); updateSkills(dt); updateGiantArrows(dt); updateWaves(dt);
       updateMission(dt);
       if (state.hatchIn > 0 && (state.hatchIn -= dt) <= 0) { const a = Math.random() * 6.28; state.horse = { ...projectOpen(p.x + Math.cos(a) * 1000, p.y + Math.sin(a) * 1000, 50), ph: 0, face: 1, wait: false, age: 0 }; showToast('¡Se oyen cascos! Tu corcel llegó a buscarte'); sfx(300, 0.3, 'sawtooth', 0.06); sfx(450, 0.3, 'triangle', 0.06); }
       if (state.horse) {
