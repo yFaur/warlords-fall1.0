@@ -31,4 +31,4 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk WarlordsFall.apk
-          gh release create "app-${{ github.run_number }}" WarlordsFall.apk --latest --title "Warlord's Fall (app ${{ github.run_number }})" --notes "Instalá este APK. El juego se actualiza solo cada vez que lo abrís con internet."
+          gh release create "app-${{ github.run_number }}" WarlordsFall.apk --latest --title "Warlord's Fall (app ${{ github.run_number }})" --notes "Instalá este APK. El juego se actualiza solo cada vez que lo abrís con internet y tu progreso queda guardado."

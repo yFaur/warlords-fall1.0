@@ -1,4 +1,4 @@
-// Guarda el juego en el celular: con internet baja siempre la última versión; sin internet usa la guardada.
+// Guarda el juego en el celular: con internet baja siempre la última versión; sin internet usa la guardada (la primera vez necesita internet).
 const C = 'wf-v1';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png']).catch(() => {}))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
