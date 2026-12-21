@@ -971,7 +971,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v266</div>
+    <div id="titleVer">v267</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -991,7 +991,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v266</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v267</div>
     </div>
   </div>
 
@@ -4690,8 +4690,8 @@
     let eqSlotFilter = null;
 
     // v265: árbol de habilidades circular. 4 ramas salen de un círculo central; se acerca/aleja con pellizco, rueda del mouse, botones +/- o el analógico derecho.
-    const TR_S = 1400, TR_C = TR_S / 2, TR_ANG = [-135, -45, 45, 135], TR_IC = ['🧲', '💰', '⚡', '🎒'];
-    const trNodePos = (b, i) => { const a = TR_ANG[b] * Math.PI / 180, R = 125 + i * 84; return [TR_C + Math.cos(a) * R, TR_C + Math.sin(a) * R]; };
+    const TR_S = 1100, TR_C = TR_S / 2, TR_ANG = [-150, -60, 30, 120], TR_IC = ['🧲', '💰', '⚡', '🎒'];
+    const trNodePos = (b, i) => { const a = (TR_ANG[b] + i * 20) * Math.PI / 180, R = 108 + i * 60; /* v267: ramas en espiral, más compacto */ return [TR_C + Math.cos(a) * R, TR_C + Math.sin(a) * R]; };
     const TV = { z: 1, tx: 0, ty: 0, sel: null, fit: 1, drag: false };
     function trApply() { const st = document.getElementById('treeStage'); if (st) st.style.transform = `translate(${TV.tx}px,${TV.ty}px) scale(${TV.z})`; }
     function trClamp() { const v = document.getElementById('treeView'); if (!v) return; const w = v.clientWidth, h = v.clientHeight, m = TR_S * TV.z;
