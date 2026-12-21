@@ -724,8 +724,9 @@
     /* selector de mapas */
     #mapWrap{position:relative;margin:0 0 12px}
     .sel-scroll::before{content:'';flex:1 1 0}
-    .sel-scroll::after{content:'';flex:1.8 1 0}
-    #heroWrap{position:relative}
+    .sel-scroll::after{content:'';flex:0 0 14px}
+    #heroWrap{position:relative;flex:2.2 1 auto;display:flex;flex-direction:column;max-height:560px}   /* v251: el recuadro del héroe crece y ocupa el hueco que quedaba arriba del botón Héroes */
+    #heroWrap #heroDetail{flex:1 1 auto}
     .mp-card{justify-content:center!important;text-align:center!important;gap:0!important}
     .mp-card > div{width:100%}
     .sel-bar{margin:0 2px}
@@ -874,7 +875,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v250</div>
+    <div id="titleVer">v251</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -894,7 +895,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v250</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v251</div>
     </div>
   </div>
 
@@ -10127,7 +10128,7 @@
       try {
         if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
         const e = document.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen;
-        const warn = () => { if (!fsEl()) showToast('Tu visor no permite pantalla completa. Abrí el archivo en Chrome (⋮ → Abrir en Chrome) y probá de nuevo'); };
+        const warn = () => {};   // v251: si el visor no deja, no se avisa nada
         if (!f || document.fullscreenEnabled === false) { warn(); return; }
         const r = f.call(e, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {});
         setTimeout(warn, 800);   // si pasado un rato no entró, avisamos el motivo probable
@@ -10141,7 +10142,7 @@
     // --- pantalla de inicio ---
     $('titleBg').style.backgroundImage = $('selBg').style.backgroundImage = 'url(' + $('titleImg').src + ')';
     // dentro de un visor interno (WhatsApp, otras apps) conviene avisar que se abra con un navegador
-    try { const ua = navigator.userAgent || ''; if (/; wv\)|WhatsApp|FBAN|FBAV|Instagram|Telegram|Line\//i.test(ua) || (location.protocol === 'content:')) $('wvTip').style.display = 'block'; } catch (e) {}
+    // v251: sin el aviso de "abrilo en Chrome" (en la app de Android ya es pantalla completa)
     $('playBtn').onclick = () => {
       Music.start(); sfx(520, 0.08, 'triangle', 0.06);
       if (!fsEl()) fsToggle();   // el toque en JUGAR sirve de permiso para entrar en pantalla completa
