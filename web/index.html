@@ -971,7 +971,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v267</div>
+    <div id="titleVer">v268</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -991,7 +991,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v267</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v268</div>
     </div>
   </div>
 
@@ -1015,6 +1015,12 @@
     <button class="btn-primary" id="quitBtn">Salir al menú principal</button>
   </div></div>
 
+  <div id="runScreen" class="overlay hidden"><div class="card-panel" style="max-width:340px;text-align:center">
+    <h2 style="margin:2px 0 6px">Partida sin terminar</h2>
+    <div id="runInfo" style="color:#d6c7a1;font-size:14px;margin-bottom:14px"></div>
+    <button class="btn-primary" id="runGo" style="display:block;width:100%;box-sizing:border-box;margin-bottom:10px">▶ Continuar partida</button>
+    <button class="btn-primary" id="runDrop" style="display:block;width:100%;box-sizing:border-box;background:#3b2f1c;color:#e9dcc0;border-color:#6b5426;box-shadow:none">Abandonar</button>
+  </div></div>
   <div id="cfgScreen" class="overlay hidden"><div class="card-panel" style="max-width:360px">
     <h2 style="margin:2px 0 4px">Configuración</h2>
     <div id="cfgBody"></div>
@@ -3039,6 +3045,7 @@
     setInterval(updMenuCoins, 400);
 
     function startGame(heroId) {
+      clearRun();
       canvas.style.filter = ''; state.dying = null; state.diff = save.diff | 0;
       const def = HERO_DEFS[heroId];
       setMap(devMapPick || (save.mapOwned && save.mapOwned[save.mapSel] ? save.mapSel : 'm1')); devMapPick = null;
@@ -7032,7 +7039,7 @@
     }
     function beginDeath() {
       if (state.dying || state.mode === 'gameover') return;
-      resetJoystick(); state.mode = 'dying'; state.dying = { t: 0 }; state.shake = 18; state.flash = 0; try { syncHud(); } catch (e) {}
+      resetJoystick(); clearRun(); state.mode = 'dying'; state.dying = { t: 0 }; state.shake = 18; state.flash = 0; try { syncHud(); } catch (e) {}
       sfx(260, 0.5, 'sawtooth', 0.09); sfx(130, 1.1, 'sawtooth', 0.08); sfx(65, 1.6, 'sine', 0.1);
       try { navigator.vibrate && save.set.vib && navigator.vibrate([120, 60, 220]); } catch (e) {}
     }
@@ -8713,7 +8720,7 @@
     }
     function finishMatch(victory) {
       if (state.mode === 'gameover') return;
-      resetJoystick();
+      resetJoystick(); clearRun();
       state.mode = 'gameover';
       const p = state.player;
       document.getElementById('endTitle').textContent = victory ? '¡Victoria!' : 'Fin de la partida';
@@ -10332,6 +10339,7 @@
     window.addEventListener('pointercancel', handlePointerRelease);
 
     document.getElementById('restartBtn').onclick = () => {
+      clearRun();
       resetJoystick();
       state.dev.open = false;
       devDrawer.style.display = 'none';
@@ -10471,10 +10479,55 @@
     let wakeLock = null;
     async function keepAwake() { try { if (navigator.wakeLock && !document.hidden && state.mode !== 'select' && state.mode !== 'gameover' && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) { wakeLock = null; } }
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { if (state.mode === 'playing') $('pauseBtn').click(); try { if (audio && audio.state === 'running') audio.suspend(); } catch (e) {} }   // v257: sin sonido con la app en segundo plano
+      if (document.hidden) { if (state.mode === 'playing') $('pauseBtn').click(); saveRun(); try { if (audio && audio.state === 'running') audio.suspend(); } catch (e) {} }   // v257: sin sonido con la app en segundo plano
       else { keepAwake(); try { if (audio && audio.state === 'suspended') audio.resume(); } catch (e) {} }
     });
     window.addEventListener('pointerdown', keepAwake, { passive: true });
+
+    // v268: guardar la partida en curso. Se guarda sola cada 8 s y al pasar a segundo plano; al volver se ofrece "Continuar partida".
+    // Se guarda lo del héroe y el progreso de la partida; los enemigos y efectos en pantalla no (vuelven a aparecer). Un jefe vivo reaparece.
+    const RUN_KEY = 'horde-run';
+    const RUN_SKIP = new Set(['mode', 'player', 'keys', 'dev', 'meteors', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'scars', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence']);
+    const runRep = (k, v) => v instanceof Set ? { __set: [...v] } : (v instanceof Map || typeof v === 'function' || (v && typeof v === 'object' && v.active !== undefined && v.hp !== undefined)) ? undefined : v;
+    const runRev = (k, v) => v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
+    let runBad = new Set();
+    function saveRun() {
+      try {
+        const m = state.mode; if (!state.player || !(m === 'playing' || m === 'paused' || m === 'levelup') || state.dying || state.ending || state.duelCut || state.player.hp <= 0) return;
+        const st = {}; for (const k in state) { if (RUN_SKIP.has(k) || runBad.has(k)) continue; const v = state[k]; if (typeof v === 'function') continue;
+          try { const j = JSON.stringify(v, runRep); if (j !== undefined && j.length < 60000) st[k] = JSON.parse(j); } catch (e) { runBad.add(k); } }
+        const pl = {}; for (const k in state.player) { const v = state.player[k]; if (k === 'x' || k === 'y' || typeof v === 'function' || v instanceof Map) continue;
+          try { const j = JSON.stringify(v, runRep); if (j !== undefined) pl[k] = JSON.parse(j); } catch (e) {} }
+        const bosses = []; enemyPool.items.forEach(e => { if (e.active && (e.type === 'miniboss' || e.type === 'finalboss')) bosses.push(e.type); });
+        localStorage.setItem(RUN_KEY, JSON.stringify({ v: 1, hero: state.player.id, map: CUR_MAP.id, st, pl, bosses, at: Date.now() }, runRep));
+      } catch (e) {}
+    }
+    function clearRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) {} }
+    function loadRun() { try { const R = JSON.parse(localStorage.getItem(RUN_KEY) || 'null', runRev); return R && R.v === 1 && HERO_DEFS[R.hero] ? R : null; } catch (e) { return null; } }
+    function resumeRun() {
+      const R = loadRun(); if (!R) return;
+      devMapPick = MAPS[R.map] ? R.map : null; startGame(R.hero);
+      for (const k in R.st) { if (RUN_SKIP.has(k)) continue; const v = R.st[k], cur = state[k];
+        if (cur instanceof Set) { cur.clear(); (v instanceof Set ? v : []).forEach(x => cur.add(x)); } else state[k] = v; }
+      const P = state.player; for (const k in R.pl) P[k] = R.pl[k];
+      P.inv = Math.max(P.inv || 0, 2); P.hurtT = 0; P.dashT = 0;
+      (R.bosses || []).forEach(t => { try { spawnBoss(t, null); } catch (e) {} });
+      if (state.mission) state.mission = null; document.getElementById('missionBar').style.display = 'none';
+      try { syncHud(); } catch (e) {}
+      state.mode = 'playing'; $('pauseBtn').click();
+      saveRun();
+    }
+    function offerRun() {
+      const R = loadRun(); if (!R) return;
+      const t = Math.floor((R.st.time || 0) / 60) + ':' + String(Math.floor((R.st.time || 0) % 60)).padStart(2, '0');
+      $('runInfo').innerHTML = `${HERO_DEFS[R.hero].name} · nivel ${R.st.level || 1} · ${t} min<br>${(MAPS[R.map] && MAPS[R.map].name) || ''}`;
+      $('runScreen').classList.remove('hidden');
+    }
+    $('runGo').onclick = () => { $('runScreen').classList.add('hidden'); resumeRun(); };
+    $('runDrop').onclick = () => { if ($('runDrop').dataset.c !== '1') { $('runDrop').dataset.c = '1'; $('runDrop').textContent = 'Tocá de nuevo: se pierde la partida'; $('runDrop').style.background = '#dc2626'; $('runDrop').style.color = '#fff'; return; } clearRun(); $('runScreen').classList.add('hidden'); };
+    setInterval(saveRun, 8000);
+    window.addEventListener('pagehide', saveRun);
+    setTimeout(offerRun, 0);
     $('resumeBtn').onclick = () => { $('pauseScreen').classList.add('hidden'); state.mode = 'playing'; };
     $('sndBtn').onclick = () => { muted = !muted; $('sndBtn').textContent = muted ? '🔇' : '🔊'; $('sndBtn').style.opacity = muted ? 0.55 : 1; };
     const setMusic = on => {
