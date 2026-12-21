@@ -909,7 +909,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v259</div>
+    <div id="titleVer">v260</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -929,7 +929,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v259</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v260</div>
     </div>
   </div>
 
@@ -1678,7 +1678,7 @@
     Object.assign(HERO_DEFS, {
       rogue: { id: 'rogue', name: 'Pícaro', color: '#94a3b8', attackLabel: 'Dagas rápidas al enemigo más cercano · tras esquivar, tu próximo golpe es crítico seguro',
         passiveLabel: '+3% Esquiva', maxHp: 750, armour: 0, regen: 0, luck: 1, damage: 85, attackSpeed: 1.5, critChance: 0.15, critDamage: 0, area: 1.0, extraProjectiles: 0, moveSpeed: 1.25, pickupRadius: 90, dodge: 12 },
-      wolf: { id: 'wolf', name: 'Hombre Lobo', color: '#9ca3af', attackLabel: 'Humano: tira cuchillos y cada baja llena la luna · Luna llena: lobo con zarpazos por 15 s',
+      wolf: { id: 'wolf', name: 'Hombre Lobo', color: '#9ca3af', attackLabel: 'Humano: 3 dagas en abanico de cerca y cada baja llena la luna · Luna llena: lobo con zarpazos por 15 s',
         passiveLabel: '+4% Vel. de movimiento', maxHp: 1100, armour: 4, regen: 0, luck: 0, damage: 85, attackSpeed: 1.2, critChance: 0.06, critDamage: 0, area: 1.0, extraProjectiles: 0, moveSpeed: 1.3, pickupRadius: 85 },
       necro: { id: 'necro', name: 'Nigromante', color: '#4ade80', attackLabel: 'Invoca esqueletos que persiguen y atacan a los enemigos',
         passiveLabel: '+5% Daño', maxHp: 880, armour: 0, regen: 0, luck: 0, damage: 80, attackSpeed: 1.0, critChance: 0.06, critDamage: 0, area: 1.0, extraProjectiles: 0, moveSpeed: 1.1, pickupRadius: 85 },
@@ -5365,11 +5365,11 @@
       }
       state.knT = (state.knT || 0) - dt;   // cuchillos arrojadizos
       if (state.knT <= 0) {
-        const tg = findClosestEnemy(p.x, p.y, 560);
+        const tg = findClosestEnemy(p.x, p.y, 300);   // v260: 3 dagas en abanico a corta distancia, como un zarpazo
         if (!tg) { state.knT = 0; return; }
-        const base = Math.atan2(tg.y - p.y, tg.x - p.x), cnt = 1 + p.extraProjectiles;
-        for (let i = 0; i < cnt; i++) { const ang = base + (i - (cnt - 1) / 2) * 0.18, a = arrowPool.acquire(); Object.assign(a, { w: 'knife', x: p.x, y: p.y, vx: Math.cos(ang) * 560, vy: Math.sin(ang) * 560, radius: 6 * Math.sqrt(p.area), damage: p.damage * 0.6, pierceLeft: 1, life: 1, homing: false, shard: false, bounces: 0, target: null }); a.hitIds.clear(); }
-        state.knT = Math.max(0.15, 0.75 / (p.attackSpeed * wfast('claw')));
+        const base = Math.atan2(tg.y - p.y, tg.x - p.x), cnt = 3 + p.extraProjectiles, spread = 0.26;
+        for (let i = 0; i < cnt; i++) { const ang = base + (i - (cnt - 1) / 2) * spread, a = arrowPool.acquire(); Object.assign(a, { w: 'knife', x: p.x, y: p.y, vx: Math.cos(ang) * 620, vy: Math.sin(ang) * 620, radius: 6 * Math.sqrt(p.area), damage: p.damage * 0.42, pierceLeft: 1, life: 0.38 * Math.sqrt(p.range || 1), homing: false, shard: false, bounces: 0, target: null }); a.hitIds.clear(); }
+        state.knT = Math.max(0.2, 0.85 / (p.attackSpeed * wfast('claw')));
         sfx(760, 0.04, 'triangle', 0.025);
       }
     }
