@@ -997,7 +997,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v276</div>
+    <div id="titleVer">v277</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1017,7 +1017,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v276</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v277</div>
     </div>
   </div>
 
@@ -1677,6 +1677,12 @@
       const L = BOSS_PNAMES[CUR_MAP.id] || BOSS_PNAMES.m1, used = state.usedBossNames || (state.usedBossNames = []), free = L.filter(n => !used.includes(n)), pool = free.length ? free : L;
       return (state.nextBossName = pool[Math.floor(Math.random() * pool.length)]);
     }
+    // v277: héroes con nombre y Warlord corrompido (el último héroe que ganó)
+    const HERO_NM = { warrior: ['Brann', 'el Guerrero'], mage: ['Eldric', 'el Mago'], archer: ['Lyra', 'la Arquera'], jester: ['Pipo', 'el Bufón'], cleric: ['Aldren', 'el Clérigo'], count: ['Vladis', 'el Conde'], wolf: ['Fenrik', 'el Lobo'], paladin: ['Cedric', 'el Paladín'], reaper: ['Mortan', 'el Segador'], necro: ['Zorath', 'el Nigromante'], alchemist: ['Quillon', 'el Alquimista'], rogue: ['Vex', 'el Pícaro'] };
+    const heroFull = id => HERO_NM[id] ? HERO_NM[id].join(' ') : ((HERO_DEFS[id] || {}).name || id);
+    const heroEl = id => HERO_NM[id] && HERO_NM[id][1].startsWith('la ') ? 'ella' : 'él';
+    const CORR_TINT = 'sepia(0.7) hue-rotate(48deg) saturate(2.4) brightness(0.8)';
+    const isBetray = () => !!(state.corrupt && state.player && state.player.id === state.corrupt);
     function takeBossName() { const n = nextBossName(); state.nextBossName = null; (state.usedBossNames = state.usedBossNames || []).push(n); return n; }
     const bossNm = arch => (CUR_MAP.bossNames && CUR_MAP.bossNames[arch]) || [BOSS_ARCH[arch].name, BOSS_ARCH[arch].fin];
     function setMap(id) {
@@ -3092,6 +3098,7 @@
       const def = HERO_DEFS[heroId];
       setMap(devMapPick || (save.mapOwned && save.mapOwned[save.mapSel] ? save.mapSel : 'm1')); devMapPick = null;
       state.mode = 'playing';
+      state.corrupt = (save.lastWin && HERO_DEFS[save.lastWin]) ? save.lastWin : null; state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
       state.time = 0; state.rcd = {};
       state.kills = 0;
       state.level = 1;
@@ -3479,7 +3486,7 @@
 
         if (enemy.type === 'miniboss' || enemy.type === 'finalboss') {
           state.bossKills += 1;
-          if (enemy.type === 'finalboss') { addScar(enemy); if (state.bossFight && !state.bossFight.dmg) state.noHitFinal = 1; if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null; state.bossDefeated = true; if (HORSE_ON) state.hatchIn = 5; startEnding(enemy); return; }
+          if (enemy.type === 'finalboss') { addScar(enemy); if (state.bossFight && !state.bossFight.dmg) state.noHitFinal = 1; if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null; state.bossDefeated = true; if (HORSE_ON && !isBetray()) state.hatchIn = 5; startEnding(enemy); return; }
           (state.bossDraftQ = state.bossDraftQ || []).push(enemy.elems || []);
           addScar(enemy); if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null;
           showToast(`¡${enemy.bossLabel} derrotado!`);
@@ -3603,7 +3610,7 @@
       const b = enemyPool.acquire();
       b.x = pos.x;
       b.y = pos.y;
-      b.xCd = 9; b.xT = 0; b.xKind = ''; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
+      b.corrupt = null; b.hq = []; b.hcCd = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
 
       const scaleByTime = 1 + state.time / 90;
       if (!state.bossPlan || !state.bossPlan.length) state.bossPlan = shuffleArch();
@@ -3613,6 +3620,7 @@
       b.cast = 0; b.cycle2 = 0;
       if (kind === 'finalboss') {
         b.pname = takeBossName(); b.bossLabel = `GRAN JEFE · ${b.pname}${labelOverride ? ' (DEV)' : ''}`;
+        if (state.corrupt) { b.corrupt = state.corrupt; b.pname = heroFull(state.corrupt); b.bossLabel = `WARLORD · ${b.pname}${labelOverride ? ' (DEV)' : ''}`; b.hcCd = 3; }
         b.speedMult = A.spd + 0.04;
         b.radius = 88;
         b.maxHp = Math.round(40000 * (A.hp > 1 ? 1.1 : A.hp < 1 ? 0.95 : 1) * D().hp);
@@ -3654,6 +3662,7 @@
         }
         finalArena(b);
       }
+      if (kind === 'finalboss' && b.corrupt) { const nm = heroFull(b.corrupt); setTimeout(() => shout({ t: nm.toUpperCase(), s: `La sed de poder corrompió el cuerpo y el alma de ${nm}. Ahora ${heroEl(b.corrupt)} es el Warlord.`, secs: 5.5 }), labelOverride ? 300 : 1200); }
       // minijefe: aparece en el mapa, sin arena (solo el Gran Jefe tiene arena)
       if (!labelOverride) state.bossFight = { hits: 0 };
       if (kind === 'miniboss' && !labelOverride) shout({ t: '¡APARECIÓ ' + b.pname.toUpperCase() + '!', secs: 4 });
@@ -5382,9 +5391,73 @@
           all.forEach(s => { if (!endWalk(s, s.tx, s.ty, 170, dt)) done = false; });
           if (done) {   // libre: el héroe vuelve a moverse, vuelve el sonido y el público festeja
             all.forEach(s => { s.kneel = 0; if (s === E.h) s.sc = s.sc0; });
-            state.ending = null;   // el arma queda desactivada
+            state.elder = E.h; state.ending = null;   // el arma queda desactivada
           }
         }
+      }
+    }
+    // ---- v277: traición. Si ganaste con el mismo héroe que era el Warlord, mientras abrís el cofre un orco te apuñala por la espalda ----
+    const TR_TXT = 'No pienso pasar por el mismo terror dos veces. Este monstruo debe morir. ¡Tu historia termina acá!';
+    const EL_TXT = 'No respeto tus formas, traidor... pero la ley de la tribu es clara: quien mata al líder, ocupa su lugar. ¡Larga vida al nuevo Gran Jefe!';
+    function startBetrayal() {
+      const p = state.player, A = state.arena; if (!A || !A.crowd) return false;
+      const f = p.facing >= 0 ? 1 : -1;
+      let best = null, bd = 1e9; A.crowd.forEach(s => { if (!s.arrived || s === state.elder || (s.x - p.x) * f > -40) return; const d = Math.hypot(s.x - p.x, s.y - p.y); if (d < bd) { bd = d; best = s; } });   // siempre de atrás: del lado contrario al que mira el héroe
+      if (!best) return false;
+      resetJoystick(); p.isMoving = false; state.hatchIn = 0; state.horse = null;
+      const q = projectOpen(p.x - f * 74, p.y + 6, 20);
+      best.sc0 = best.sc; best.sc = (best.sc || 1) * 1.15; best.kneel = 0;
+      state.betrayal = { t: 0, ph: 'sneak', tr: best, tx: q.x, ty: q.y, f, savedW: p.weapons }; p.weapons = [];
+      state.betrayed = true; state.silence = true;
+      return true;
+    }
+    function btTalk(B, who, txt, dt) {   // escribe letra por letra en el cuadro de diálogo; devuelve true cuando terminó y pasó la pausa
+      const talk = document.getElementById('endTalk'), lb = talk.querySelector('b');
+      if (B.txt !== txt) { B.txt = txt; B.pt = 0; B.nTyped = -1; B.sched = endSched(txt); if (lb) lb.textContent = who; talk.style.display = 'block'; }
+      B.pt += dt; let n = 0; while (n < B.sched.length && B.sched[n] <= B.pt) n++;
+      if (n !== B.nTyped) { if (n > 0 && n > B.nTyped && /[^\s,.!?]/.test(txt[n - 1])) talkBlip(); B.nTyped = n; document.getElementById('endTxt').innerHTML = escT(txt.slice(0, n)) + `<span style="opacity:0">${escT(txt.slice(n))}</span>` + (n >= txt.length ? '<span class="nx">▼</span>' : ''); }
+      if (B.pt >= B.sched[B.sched.length - 1] + 1.6) { talk.style.display = 'none'; if (lb) lb.textContent = 'Anciano de la tribu'; return true; }
+      return false;
+    }
+    function updateBetrayal(dt) {
+      const B = state.betrayal, p = state.player, tr = B.tr; B.t += dt;
+      updateFx(dt); p.isMoving = false; p.facing = B.f;
+      const fx = B.el ? (B.el.x + tr.x) / 2 : (p.x + tr.x) / 2, fy = B.el ? (B.el.y + tr.y) / 2 : (p.y + tr.y) / 2;
+      camera.x += (fx - camera.x) * Math.min(1, dt * 3); camera.y += (fy - camera.y) * Math.min(1, dt * 3);
+      if (B.ph === 'sneak') {   // se acerca despacio por la espalda
+        if (B.t > 0.8 && endWalk(tr, B.tx, B.ty, 120, dt)) { tr.facing = p.x >= tr.x ? 1 : -1; B.ph = 'say'; }
+      } else if (B.ph === 'say') {
+        if (btTalk(B, 'Orco traidor', TR_TXT, dt)) { B.ph = 'stab'; B.st = 0; }
+      } else if (B.ph === 'stab') {
+        B.st += dt;
+        if (!B.hit && B.st >= 0.25) {   // puñalada
+          B.hit = true; const dx = p.x - tr.x, dy = p.y - tr.y, d = Math.hypot(dx, dy) || 1; tr.x += dx / d * 22; tr.y += dy / d * 22;
+          sfx(180, 0.09, 'sawtooth', 0.08); sfx(60, 0.5, 'square', 0.07); state.shake = Math.max(state.shake || 0, 12);
+          burst(p.x, p.y, 10, '#b91c1c', 160);
+          if (save.set.gfx) {   // sangre en el piso (gráficos altos)
+            for (let i = 0; i < 26 && state.parts.length < 200; i++) { const a = Math.random() * 6.28, v = 50 + Math.random() * 120; state.parts.push({ k: 'blood', x: p.x, y: p.y, z: 22, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 60 + Math.random() * 100, life: 1.2, max: 1.2, c: '#7f1d1d', r: 2.4 + Math.random() * 2 }); }
+            if (state.stains) [[0, 4, 15], [-14 * B.f, 8, 11], [12 * B.f, 2, 9]].forEach(([ox, oy, r]) => state.stains.push({ x: p.x + ox, y: p.y + oy, r, c: '#7f1d1d', t: state.time }));
+          }
+        }
+        if (B.hit) state.betrayFall = Math.min(1.2, (state.betrayFall || 0) + dt);
+        if (B.hit && B.st >= 0.8 && B.st < 1.3) { tr.x -= (p.x - tr.x >= 0 ? 1 : -1) * 80 * dt; tr.walkPhase += dt * 10; }   // da unos pasos atrás para que se vea al héroe caído
+        if (B.st >= 2.2) {
+          let el = state.elder && state.elder.arrived ? state.elder : null;
+          if (!el && state.arena) { let bd = 1e9; state.arena.crowd.forEach(s => { if (s === tr || !s.arrived) return; const d = Math.hypot(s.x - tr.x, s.y - tr.y); if (d < bd) { bd = d; el = s; } }); }
+          if (!el) { B.ph = 'end'; B.et = 0; return; }
+          B.el = el; const side = el.x >= tr.x ? 1 : -1, q = projectOpen(tr.x + side * 120, tr.y, 20); B.ex = q.x; B.ey = q.y; B.ph = 'elder';
+        }
+      } else if (B.ph === 'elder') {
+        if (endWalk(B.el, B.ex, B.ey, 160, dt)) { B.el.facing = tr.x >= B.el.x ? 1 : -1; tr.facing = B.el.x >= tr.x ? 1 : -1; B.ph = 'crown'; }
+      } else if (B.ph === 'crown') {
+        if (btTalk(B, 'Anciano de la tribu', EL_TXT, dt)) { B.ph = 'hail'; B.ht = 0; if (state.texts.length < 60) state.texts.push({ x: tr.x, y: tr.y - 70, v: '¡LARGA VIDA AL GRAN JEFE!', c: '#fca5a5', life: 2.2 }); }
+      } else if (B.ph === 'hail') {   // todos se arrodillan ante el nuevo Gran Jefe, que levanta los brazos
+        B.ht += dt; const k = Math.min(1, B.ht / 0.7);
+        B.el.kneel = k; if (state.arena) state.arena.crowd.forEach(s => { if (s !== tr && s.arrived && Math.hypot(s.x - tr.x, s.y - tr.y) < 520) s.kneel = k; });
+        tr.sc = (tr.sc0 || 1) * (1.15 + 0.12 * Math.abs(Math.sin(B.ht * 5)) * (B.ht < 1.2 ? 1 : 0));
+        if (B.ht >= 2.4) { B.ph = 'end'; B.et = 0; }
+      } else if (B.ph === 'end') {
+        state.betrayal = null; state.endT = 2; state.endWhite = true; state.endFade = 0;
       }
     }
     function updateFx(dt) {
@@ -7330,6 +7403,47 @@
         ctx.beginPath(); ctx.ellipse(pos.x, pos.y, z.r * k, z.r * k * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke();
       });
     }
+    // v277: la habilidad de cada héroe, versión del Warlord corrompido: apunta al jugador, más lenta y con aviso
+    function corruptCast(e) {
+      const p = state.player, id = e.corrupt, col = '#4ade80', rgb = '74, 222, 128', D = dmgFor('boss') * 0.9, S = dmgFor('shooter');
+      const hz = (x, y, r, w, o) => { const q = projectOpen(x, y, 20); state.hazards.push(Object.assign({ x: q.x, y: q.y, r, t: w, max: w, slow: false, rgb, bcol: col, dmg: D }, o || {})); };
+      const shot = (x, y, a, v, o) => state.shots.push(Object.assign({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 3.2, dmg: S, c: col }, o || {}));
+      const later = (t, f) => e.hq.push({ t, f }), aim = () => Math.atan2(p.y - e.y, p.x - e.x), rr = (a, b) => a + Math.random() * (b - a);
+      const nm = (SKILLS[id] && SKILLS[id].name) || 'Habilidad';
+      if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - 150, v: '¡' + nm + '!', c: '#86efac', life: 1.4 });
+      state.rings.push({ x: e.x, y: e.y, r0: 120, r1: 20, life: 0.6, max: 0.6, c: rgb, w: 6 }); sfx(140, 0.35, 'sawtooth', 0.07);
+      if (id === 'warrior') {   // golpe sísmico: zona enorme alrededor del jefe, y al estallar, ondas
+        hz(e.x, e.y, 290, 1.4); const x0 = e.x, y0 = e.y;
+        later(1.4, () => { for (let i = 0; i < 14; i++) shot(x0, y0, i * 6.2832 / 14, 210); state.shake = Math.max(state.shake, 10); });
+      } else if (id === 'mage') {   // lluvia de meteoros sobre el jugador
+        hz(p.x, p.y, 85, 1.1); for (let i = 1; i < 9; i++) { const a = rr(0, 6.2832), d = rr(70, 280); hz(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 85, 1.1 + i * 0.16); }
+      } else if (id === 'archer') {   // tres abanicos de flechas
+        for (let k = 0; k < 3; k++) later(0.5 + k * 0.55, () => { const a0 = aim(); for (let i = -3; i <= 3; i++) shot(e.x, e.y, a0 + i * 0.17, 330, { r: 6 }); sfx(520, 0.08, 'triangle', 0.05); });
+      } else if (id === 'jester') {   // frenesí: espiral de yoyós
+        const a0 = rr(0, 6.2832); for (let k = 0; k < 22; k++) later(0.4 + k * 0.11, () => { const a = a0 + k * 0.32; shot(e.x, e.y, a, 200); shot(e.x, e.y, a + Math.PI, 200); });
+      } else if (id === 'cleric') {   // cruz sagrada: primero en +, después en x
+        [0, 0.7854].forEach((r0, k) => later(0.5 + k * 0.9, () => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) shot(e.x, e.y, r0 + i * 1.5708, 150 + j * 45, { c: '#fde047' }); sfx(700, 0.1, 'triangle', 0.05); }));
+      } else if (id === 'count') {   // nube de murciélagos: aparecen alrededor y se cierran sobre vos
+        [0, 1.3].forEach(t => later(t, () => { const n = 12, a0 = rr(0, 6.2832); for (let i = 0; i < n; i++) { const a = a0 + i * 6.2832 / n, x = p.x + Math.cos(a) * 440, y = p.y + Math.sin(a) * 440 * 0.8; shot(x, y, a + Math.PI, 135, { c: '#a78bfa', life: 4.4 }); } }));
+      } else if (id === 'wolf') {   // tres zarpazos en salto
+        for (let k = 0; k < 3; k++) later(k * 1.05, () => { const tx = p.x, ty = p.y; hz(tx, ty, 115, 0.8); later(0.8, () => { const q = projectOpen(tx, ty, 60); e.x = q.x; e.y = q.y; burst(e.x, e.y, 14, '#86efac', 220); state.shake = Math.max(state.shake, 7); sfx(90, 0.2, 'sawtooth', 0.08); }); });
+      } else if (id === 'paladin') {   // bastión: pilares que caen en cruz y después en diagonal
+        [[0, 1.5708, 3.1416, 4.7124], [0.7854, 2.3562, 3.927, 5.4978]].forEach((set, k) => later(k * 1.1, () => { const cx = p.x, cy = p.y; hz(cx, cy, 90, 1.2); set.forEach(a => hz(cx + Math.cos(a) * 170, cy + Math.sin(a) * 170, 90, 1.2)); }));
+      } else if (id === 'reaper') {   // guadañas gigantes, lentas
+        for (let k = 0; k < 2; k++) later(0.5 + k * 0.9, () => { const a0 = aim(); [-0.35, 0, 0.35].forEach(d => shot(e.x, e.y, a0 + d, 230, { r: 22, c: '#a3e635', life: 3.6 })); sfx(200, 0.25, 'sawtooth', 0.06); });
+      } else if (id === 'necro') {   // levanta muertos alrededor del jugador
+        later(0.7, () => { for (let i = 0; i < 6; i++) { const a = i * 1.0472, q = projectOpen(p.x + Math.cos(a) * 260, p.y + Math.sin(a) * 210, 30); burst(q.x, q.y, 10, '#86efac', 160); spawnEnemy(q); } });
+        for (let i = 0; i < 6; i++) { const a = i * 1.0472; state.rings.push({ x: p.x + Math.cos(a) * 260, y: p.y + Math.sin(a) * 210, r0: 10, r1: 50, life: 0.7, max: 0.7, c: rgb, w: 4 }); }
+      } else if (id === 'alchemist') {   // lluvia de frascos: charcos que frenan
+        for (let i = 0; i < 7; i++) { const a = rr(0, 6.2832), d = i ? rr(60, 260) : 0; hz(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 90, 1.0 + i * 0.14, { slow: true }); }
+      } else if (id === 'rogue') {   // paso sombra: desaparece, aparece al lado tuyo y tira dagas
+        burst(e.x, e.y, 18, '#334155', 200); const a = rr(0, 6.2832), q = projectOpen(p.x + Math.cos(a) * 190, p.y + Math.sin(a) * 160, 60);
+        hz(q.x, q.y, 80, 0.7);
+        later(0.7, () => { e.x = q.x; e.y = q.y; burst(e.x, e.y, 18, '#334155', 200); later(0.4, () => { const a0 = aim(); for (let i = -2; i <= 2; i++) shot(e.x, e.y, a0 + i * 0.2, 380, { c: '#cbd5e1' }); sfx(600, 0.06, 'square', 0.05); }); });
+      } else {
+        hz(p.x, p.y, 120, 1.1);
+      }
+    }
     // Devuelve true si el enemigo no debe caminar este cuadro
     function enemyAbility(e, dt, dx, dy, dist) {
       const boss = e.type === 'miniboss' || e.type === 'finalboss' || e.type === 'champion' || e.type === 'charger';
@@ -7404,6 +7518,13 @@
           state.shots.push({ x: e.x, y: e.y, vx: dx / dist * 230, vy: dy / dist * 230, life: 2.5, dmg: dmgFor('shooter') });
         }
         return false;
+      }
+      if (e.type === 'finalboss' && e.corrupt && !e.dormant) {   // v277: Warlord corrompido: desde la escena del 80%, cada 9 s usa la habilidad del héroe (siempre avisada)
+        if (e.hq && e.hq.length) for (let i = e.hq.length - 1; i >= 0; i--) { const q = e.hq[i]; if ((q.t -= dt) <= 0) { e.hq.splice(i, 1); try { q.f(); } catch (er) { } } }
+        if (state.duelLim && !state.duelCut && !(e.dash > 0) && !(e.wind > 0) && !(e.xT > 0) && !(e.hq && e.hq.length)) {
+          e.hcCd -= dt;
+          if (e.hcCd <= 0) { e.hcCd = 9; e.gcd = Math.max(e.gcd || 0, 1.6); e.xCd = Math.max(e.xCd || 0, 3.5); e.atk = Math.max(e.atk || 0, 2); corruptCast(e); }
+        }
       }
       if (e.type === 'finalboss' && !e.dormant && !(e.dash > 0) && !(e.wind > 0) && !(e.cast > 0) && !(e.spiral > 0) && !(e.spW > 0)) {   // habilidades extra del Gran Jefe: lluvia de zonas, salto y rayos cruzados (siempre avisadas)
         const colX = (BOSS_ARCH[e.arch] || {}).col, hzX = (x, y, r, w) => state.hazards.push({ x, y, r, t: w, max: w, slow: false, col: colX, dmg: dmgFor('boss') * (finDuel(e) ? 0.8 : 1) });
@@ -7967,6 +8088,8 @@
         const g1 = grid(); ['mage', 'troll', 'spider', 'bone'].forEach(k => { const l = tc(bossNm(k)[0]) + ' · ' + el(k); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
         note('Gran Jefe (elegí tipo):');
         const g2 = grid(); ['orc', 'mage', 'troll', 'bone'].forEach(k => { const l = tc(bossNm(k)[1]); B(g2, l, () => { state.finalArch = k; spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }); });
+        note('Warlord corrompido (héroe):');
+        const gC = grid(); ['warrior', 'mage', 'archer', 'jester', 'cleric', 'count', 'wolf', 'paladin', 'reaper', 'necro', 'alchemist', 'rogue'].forEach(k => B(gC, HERO_NM[k][0], () => { state.corrupt = k; spawnBoss('finalboss', 'dev'); T('Warlord: ' + heroFull(k)); }));
         const g3 = grid(); B(g3, 'Elegir elemento de jefe', () => { state.pendingLegendaryDrafts += 1; checkPendingCardDrafts(); }, { full: true });
       } else if (key === '2.ctrl') {
         const g = grid();
@@ -8231,6 +8354,7 @@
       pactTick(dt); shoutTick(dt);
       const p = state.player;
       if (state.ending) { updateEnding(dt); return; }   // escena final: el mundo está congelado
+      if (state.betrayal) { updateBetrayal(dt); return; }   // v277: traición del orco
       if (state.endT > 0) { state.endT -= dt; if (state.endT <= 0) { state.endFade = performance.now(); finishMatch(true); } return; }   // destello final: todo quieto
       if (state.duelCut && state.duelCut.t >= DUEL_CUT.wind) { updateDuelCut(dt); return; }   // v246: escena del Gran Jefe al 80%: el mundo queda quieto
       if (state.duelCut) windDuelCut(dt);   // v248: primeros 2 s: el juego sigue, sin armas ni movimiento, para que los efectos terminen solos
@@ -8368,7 +8492,9 @@
         chest.bob += dt * 4.0;
         if (!chest.carried && Math.hypot(p.x - chest.x, p.y - chest.y) <= p.radius + 24) {
           state.chests.splice(i, 1);
-          if (chest.isFinal) {
+          if (chest.isFinal && isBetray() && startBetrayal()) {
+            state.bigOpened = true;
+          } else if (chest.isFinal) {
             state.bigOpened = true; state.endT = 2; state.endWhite = true; state.endFade = 0; resetJoystick();   // destello de 2 s y fin de la partida
           } else {
             state.pendingLegendaryDrafts += 1;
@@ -8748,7 +8874,7 @@
           return;
         }
         if (state.pzone && b.life > 0 && Math.hypot(b.x - state.pzone.x, b.y - state.pzone.y) < state.pzone.R) { b.refl = 1; b.rk = state.pzone.k || 1; b.c = '#fde047'; b.vx *= -1; b.vy *= -1; b.life = 1.4; burst(b.x, b.y, 4, '#fde047', 90); return; }
-        if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + 7) { b.life = 0; hurtPlayer((b.dmg || dmgFor('shooter')) * (state.duel ? 1 : 1)); if (b.slow) p.slowT = 2; }
+        if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + (b.r || 7)) { b.life = 0; hurtPlayer((b.dmg || dmgFor('shooter')) * (state.duel ? 1 : 1)); if (b.slow) p.slowT = 2; }
       });
       state.shots = state.shots.filter(b => b.life > 0);
       state.zaps.forEach(z => z.life -= dt);
@@ -8820,6 +8946,7 @@
       const p = state.player;
       document.getElementById('endTitle').textContent = victory ? '¡Victoria!' : 'Fin de la partida';
       document.getElementById('retryBtn').textContent = victory ? '↻ Jugar de nuevo' : '↻ Reintentar';
+      if (victory && !state.dev.godMode) save.lastWin = state.betrayed ? null : p.id;   // v277: el próximo Warlord (traicionado: vuelve el orco)
       save.exc = Math.min(25, Math.round(((save.exc || 0) + (victory ? 0.5 : 0.1)) * 10) / 10);   // chance de pieza Excelente: +0,5% por victoria, +0,1% por derrota (abandonar no cuenta)
       if (victory) {
         const mid = state.mapId || 'm1', before = save.mapWins[mid] || 0;
@@ -8838,6 +8965,7 @@
       sum.style.cssText = 'text-align:center;line-height:1.5';
       sum.innerHTML = `<div style="margin-bottom:8px;color:#cbd5e1">${p.name} · Nivel ${state.level}</div><div style="display:flex;gap:6px;margin-bottom:8px">${tile('⏱', formatTime(state.realT || state.time), 'Tiempo real')}${tile('☠', state.kills, 'Bajas')}${tile('<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M6 21V3"/><path d="M6 4h12l-3 4.5 3 4.5H6"/></svg>', state.missionsDone + '/4', 'Misiones')}${tile('<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/><path d="M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>', '+' + coins, 'Monedas')}</div>` +
         (dmgE.length ? `<div style="text-align:left;margin:4px 0 2px;font-size:12.5px"><b>Qué pegó más</b> <small style="color:#94a3b8">(daño por segundo)</small>${dmgE.slice(0, 6).map(([k, v, ps]) => `<div style="margin:3px 0"><div style="display:flex;justify-content:space-between"><span>${srcLabel(k)}</span><span><b>${fmtDps(ps)}</b> · ${Math.round(v / dtot * 100)}%</span></div><div style="height:6px;background:#1e293b;border-radius:4px"><div style="height:6px;width:${Math.max(2, ps / dmgE[0][2] * 100)}%;background:${srcCol(k)};border-radius:4px"></div></div></div>`).join('')}</div>` : '') +
+        (victory && state.betrayed ? `<div style="margin:8px 0;padding:8px;border:1px solid #7f1d1d;border-radius:10px;background:rgba(127,29,29,.25);color:#fecaca;font-size:13px">🗡️ Te traicionaron por la espalda. El próximo Gran Jefe será un orco.</div>` : victory && !state.dev.godMode ? `<div style="margin:8px 0;padding:8px;border:1px solid #166534;border-radius:10px;background:rgba(22,101,52,.22);color:#bbf7d0;font-size:13px">👑 La sed de poder te espera: el próximo Warlord será ${heroFull(p.id)}.</div>` : '') +
         `<div style="font-size:11.5px;color:#64748b;margin-top:6px">Más detalle en Historial</div>` +
         ((state.newUnlocks || []).length ? `<div style="margin-top:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.12);color:#fde68a;font-weight:800">🔓 ¡Desbloqueaste a ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0])(state.newUnlocks.map(heroName))}!<br><small style="font-weight:400">Lo encontrás en el menú Héroes</small></div>` : '');
       document.getElementById('gameOverScreen').classList.remove('hidden');
@@ -9125,8 +9253,8 @@
       ctx.rotate(tilt);
       ctx.scale(e.facing * esqX * (e.type === 'gold' ? 1.38 : 1), esqY * (e.type === 'gold' ? 1.06 : 1));   // el monstruo dorado es más gordito
 
-      const HT = e.type === 'hunter' ? HUNTER_TH[lootTheme()] : null, skey = HT ? HT.sprite : enemySpriteKey(e), img = SPRITES[skey] || SPRITES.orc, isB = e.type === 'miniboss' || e.type === 'finalboss';
-      const tint = HT ? HT.filter : e.type === 'gold' ? 'sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.25)' : isB && e.arch && ((CUR_MAP.bossFilter && CUR_MAP.bossFilter[e.arch] !== undefined) ? CUR_MAP.bossFilter[e.arch] : BOSS_ARCH[e.arch].filter);
+      const HT = e.type === 'hunter' ? HUNTER_TH[lootTheme()] : null, skey = HT ? HT.sprite : (e.type === 'finalboss' && e.corrupt) ? e.corrupt : enemySpriteKey(e), img = SPRITES[skey] || SPRITES.orc, isB = e.type === 'miniboss' || e.type === 'finalboss';
+      const tint = (e.type === 'finalboss' && e.corrupt) ? CORR_TINT : HT ? HT.filter : e.type === 'gold' ? 'sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.25)' : isB && e.arch && ((CUR_MAP.bossFilter && CUR_MAP.bossFilter[e.arch] !== undefined) ? CUR_MAP.bossFilter[e.arch] : BOSS_ARCH[e.arch].filter);
       if (skey === 'ghost') { ctx.globalAlpha = 0.8; ctx.translate(0, -7 - Math.sin(performance.now() / 280 + e.x * 0.01) * 4); }
       const dimg = ((e.spec || TINT_TYPES.includes(e.type)) && e.tv > 0 && !tint && img && img.complete && img.naturalWidth > 0) ? tintedSprite(img, CROWD_TINTS[e.tv]) : img;   // público: colores distintos (precalculados)
       if (img && img.complete && img.naturalWidth > 0) {
@@ -9226,10 +9354,10 @@
       ctx.ellipse(0, 4, 17 - bob * 0.8, 9 - bob * 0.4, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      if (state.dying && p === state.player) {   // cae de costado y se desvanece
-        const k = Math.min(1, state.dying.t / 0.6), e = k * k * (3 - 2 * k);
+      if ((state.dying || state.betrayFall > 0) && p === state.player) {   // cae de costado y se desvanece (v277: o queda tirado tras la traición)
+        const dT = state.dying ? state.dying.t : state.betrayFall, k = Math.min(1, dT / 0.6), e = k * k * (3 - 2 * k);
         ctx.rotate(e * 1.5 * (p.facing >= 0 ? -1 : 1)); ctx.translate(0, e * 3); ctx.scale(p.facing, 1);
-        ctx.globalAlpha = 1 - Math.max(0, (state.dying.t - 1.3) / 1.0) * 0.65;
+        ctx.globalAlpha = 1 - Math.max(0, (dT - 1.3) / 1.0) * 0.65;
       } else {
         ctx.translate(0, -bob);
         ctx.rotate(tilt);
@@ -10147,8 +10275,8 @@
       state.shots.forEach(b => {
         const pos = worldToScreen(b.x, b.y), sp = Math.hypot(b.vx, b.vy) || 1;
         const sc = b.c || '#e879f9';
-        ctx.globalAlpha = 0.28; ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x - b.vx / sp * 8, pos.y - 16 - b.vy / sp * 5, 8, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
-        ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, 7, 0, Math.PI * 2); ctx.fill();
+        const br = b.r || 7; ctx.globalAlpha = 0.28; ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x - b.vx / sp * 8, pos.y - 16 - b.vy / sp * 5, br + 1, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+        ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fdf4ff'; ctx.beginPath(); ctx.arc(pos.x - 1.5, pos.y - 17.5, 2.5, 0, Math.PI * 2); ctx.fill();
       });
       state.parts.forEach(q => {
@@ -10583,7 +10711,7 @@
     // v268: guardar la partida en curso. Se guarda sola cada 8 s y al pasar a segundo plano; al volver se ofrece "Continuar partida".
     // Se guarda lo del héroe y el progreso de la partida; los enemigos y efectos en pantalla no (vuelven a aparecer). Un jefe vivo reaparece.
     const RUN_KEY = 'horde-run';
-    const RUN_SKIP = new Set(['mode', 'player', 'keys', 'dev', 'meteors', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'scars', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence']);
+    const RUN_SKIP = new Set(['mode', 'player', 'keys', 'dev', 'meteors', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'scars', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
     const runRep = (k, v) => v instanceof Set ? { __set: [...v] } : (v instanceof Map || typeof v === 'function' || (v && typeof v === 'object' && v.active !== undefined && v.hp !== undefined)) ? undefined : v;
     const runRev = (k, v) => v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
     let runBad = new Set();
