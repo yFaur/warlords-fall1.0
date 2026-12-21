@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v279</div>
+    <div id="titleVer">v280</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v279</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v280</div>
     </div>
   </div>
 
@@ -3309,7 +3309,7 @@
     function nitroBoom(e, onDeath) {
       if ((state.nitroBooms = (state.nitroBooms || 0) + 1) > 12) { e.nitroT = Math.min(e.nitroT, 0.1); return; }
       const el = state.elements, lv = el.nitro || 1, n = e.nitroN || 1, p = state.player, base = e.nitroHit || p.damage;
-      const R = (lv >= 2 ? 115 : 90) * Math.sqrt(p.area || 1), dmg = base * (lv >= 2 ? 0.75 : 0.45) * elK('nitro') * n * (onDeath ? 0.05 : 1);   // v262: si explota porque murió el enemigo, pega al 5% (antes 10%)
+      const R = (lv >= 2 ? 115 : 90) * Math.sqrt(p.area || 1), dmg = base * (lv >= 2 ? 0.49 : 0.3) * elK('nitro')   /* v280: -35% (era el elemento más fuerte por lejos) */ * n * (onDeath ? 0.05 : 1);   // v262: si explota porque murió el enemigo, pega al 5% (antes 10%)
       e.nitroN = 0; e.nitroT = 0; e.nitroHit = 0;
       state.blasts.push({ x: e.x, y: e.y, radius: R, life: 0.3, c: '244, 63, 94' });
       state.rings.push({ x: e.x, y: e.y, r0: 8, r1: R, life: 0.25, max: 0.25, c: '253, 224, 71', w: 4 });
@@ -3356,10 +3356,12 @@
     }
     function tryStun(e, hit, force) {
       const el = state.elements; if (!el.earth || e.type === 'hunter' || e.type === 'nest') return;
-      if ((e.stunCd || 0) > 0 || e.stunT > 0 || (!force && Math.random() > (el.earth >= 3 ? 0.23 : el.earth >= 2 ? 0.19 : 0.15))) return;
+      if ((e.stunCd || 0) > 0 || e.stunT > 0 || (!force && Math.random() > (el.earth >= 3 ? 0.3 : el.earth >= 2 ? 0.24 : 0.18))) return;
       const boss = e.type === 'miniboss' || e.type === 'finalboss';
       let dur = boss ? 0.35 : 0.75; if (el.ice && (e.chillTimer > 0 || e.freezeTimer > 0)) dur *= 1.3;
-      e.stunT = dur; e.stunCd = boss ? 6 : 3; burst(e.x, e.y, 8, '#a16207', 130); say(e, '¡Aturdido!', '#fde047'); state.rings.push({ x: e.x, y: e.y, r0: 6, r1: 46, life: 0.3, max: 0.3, c: '161, 98, 7', w: 5 });
+      e.stunT = dur; e.stunCd = boss ? 6 : 3; burst(e.x, e.y, 8, '#a16207', 130);
+      { const s0 = SRC; SRC = 'el:earth'; damageEnemy(e, hit * (el.earth >= 3 ? 1.4 : 1), false); SRC = s0; }   // v280: el aturdido recibe un golpe extra
+      if (!e.active) return; say(e, '¡Aturdido!', '#fde047'); state.rings.push({ x: e.x, y: e.y, r0: 6, r1: 46, life: 0.3, max: 0.3, c: '161, 98, 7', w: 5 });
       if (el.fire) { e.burnTimer = Math.max(e.burnTimer, 3); e.burnDps = Math.max(e.burnDps, hit * 0.3); }
       if (el.poison) { e.poisonStk = Math.min(boss ? 5 : 8, (e.poisonStk || 0) + 2); e.poisonT = 4; e.poisonDps = Math.max(e.poisonDps || 0, hit * 0.10); }
       if (el.earth >= 2) {
@@ -3368,7 +3370,7 @@
         if (el.earth >= 4) { state.zones.push({ kind: 'crack', x: e.x, y: e.y, r: QR * 0.8, life: 4, t: 0.1, dps: 0, seed: Math.random() * 6 }); if (state.zones.length > 30) state.zones.shift(); }   // nivel IV: grietas que frenan
         enemyPool.forEachActive(o => {
           if (o === e || Math.hypot(o.x - e.x, o.y - e.y) > QR + o.radius) return;
-          { const s0 = SRC; SRC = 'el:earth'; damageEnemy(o, hit * 0.45, false); SRC = s0; }
+          { const s0 = SRC; SRC = 'el:earth'; damageEnemy(o, hit * 1.1, false); SRC = s0; }   // v280: temblor más fuerte (antes 0,45)
           if (o.type !== 'miniboss' && o.type !== 'finalboss' && o.type !== 'hunter' && o.type !== 'nest' && (o.stunCd || 0) <= 0) { o.stunT = 0.4; o.stunCd = 2.5; }
         });
       }
