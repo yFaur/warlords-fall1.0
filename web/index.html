@@ -989,7 +989,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v271</div>
+    <div id="titleVer">v272</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1009,7 +1009,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v271</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v272</div>
     </div>
   </div>
 
@@ -4344,7 +4344,7 @@
         ['Misionero', '+2 monedas por misión cumplida', p => p.missionCoin += 2], ['Reroll barato II', 'Rerolear en misiones cuesta 1/3 menos vida (acumulable)', p => p.rerollMult *= 0.67],
         ['★ Primer reroll gratis', 'ÚNICA: el primer reroll de cada partida no cuesta vida.', p => K(p, 'freeReroll')]]]
     ];
-    const COSTS_V2 = [15, 30, 50, 80, 120, 250], COSTS = [20, 40, 70, 110, 170, 340];   // v271: árbol ~40% más caro (3000 en total)
+    const COSTS_V2 = [15, 30, 50, 80, 120, 250], COSTS = [50, 100, 180, 290, 450, 900];   // v272: ~7900 en total, unas 50 partidas en Normal (Yoel)
     let save = { coins: 0 };
     try { save = JSON.parse(localStorage.getItem('horde-save')) || save; } catch (e) {}
     save.mapOwned = save.mapOwned || { m1: 1 }; save.mapWins = save.mapWins || {}; save.mapSel = save.mapSel || 'm1';
