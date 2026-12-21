@@ -462,6 +462,39 @@
       gap: 10px;
     }
 
+    /* v265: árbol circular */
+    .tree-panel{width:min(760px,96vw)!important;max-width:none!important;padding:10px!important;display:flex;flex-direction:column;gap:8px}
+    .tr-head{display:flex;align-items:center;justify-content:space-between;padding:2px 6px;font:900 18px Georgia,serif;color:#fde68a}
+    #treeCoins{display:flex;align-items:center;gap:6px;font:800 18px system-ui,sans-serif;color:#fde047}
+    #treeCoins .trc-ic{display:inline-block;width:26px;height:24px}
+    #treeView{position:relative;height:min(58vh,560px);border-radius:14px;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 50%,#2a1f10,#120c06 70%);border:2px solid #8a6420;box-shadow:inset 0 0 30px rgba(0,0,0,.8)}
+    #treeStage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+    .tr-lines{position:absolute;left:0;top:0;pointer-events:none}
+    .tr-core{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:5px solid #d9a73a;background:radial-gradient(circle,#4a3517,#1b1209 70%);box-shadow:0 0 30px rgba(217,167,58,.55),inset 0 0 20px rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fde68a;font:900 22px Georgia,serif}
+    .tr-core-ic{font-size:54px;line-height:1}
+    .tr-blabel{position:absolute;transform:translate(-50%,-50%);font:900 24px Georgia,serif;text-shadow:0 2px 4px #000;white-space:nowrap;pointer-events:none}
+    .tn2{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:3px solid var(--c);background:#1b1209;padding:0;cursor:pointer;opacity:.5;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+    .tn2.key{width:64px;height:64px;margin:-32px 0 0 -32px;border-width:4px}
+    .tn2 .tn2-ic{font-size:24px;line-height:1;filter:grayscale(.7)}
+    .tn2.key .tn2-ic{font-size:30px;color:var(--c);filter:none}
+    .tn2 small{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font:700 12px system-ui,sans-serif;color:#e9dcc0;white-space:nowrap;text-shadow:0 1px 3px #000}
+    .tn2.owned{opacity:1;background:color-mix(in srgb,var(--c) 45%,#1b1209);box-shadow:0 0 14px var(--c)}
+    .tn2.owned .tn2-ic{filter:none}
+    .tn2.next{opacity:.95}
+    .tn2.can{animation:tnPulse 1.4s ease-in-out infinite}
+    @keyframes tnPulse{0%,100%{box-shadow:0 0 4px var(--c)}50%{box-shadow:0 0 18px 4px var(--c)}}
+    .tn2.sel{outline:3px solid #fff;outline-offset:3px}
+    .tn2-ok{position:absolute;right:-4px;top:-4px;width:18px;height:18px;border-radius:50%;background:#16a34a;color:#fff;font:900 11px/18px system-ui;font-style:normal;border:2px solid #0b0906}
+    .tr-zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
+    .tr-zoom button{width:38px;height:38px;border-radius:10px;border:2px solid #b8862b;background:rgba(20,13,6,.85);color:#fde68a;font:900 20px system-ui;padding:0}
+    #treeCard{--c:#d9a73a;border:2px solid var(--c);border-radius:12px;padding:8px 10px;background:linear-gradient(#211709,#120c06);color:#e9dcc0;text-align:left;font-size:13px;min-height:88px}
+    #treeCard .tc-top{display:flex;align-items:center;gap:10px}
+    #treeCard .tc-ic{width:38px;height:38px;flex:none;border-radius:50%;border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--c)}
+    #treeCard b{display:block;color:var(--c);font-size:15px} #treeCard small{color:#a8a08a}
+    #treeCard .tc-desc{margin:5px 0 6px}
+    #treeCard .tc-buy{width:100%;margin:0;padding:9px}
+    #treeCard .tc-buy:disabled{opacity:.6;filter:grayscale(.6)}
+    #treeCard .tc-own{color:#4ade80;font-weight:800}
     .tbranch { border: 2px solid; border-radius: 14px; padding: 8px; background: rgba(15,23,42,0.6); }
     .tbtitle { font-weight: 800; font-size: 15px; margin-bottom: 0; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; padding: 4px 6px; -webkit-tap-highlight-color: transparent; } .tbtitle .chev { transition: transform .2s; font-size: 14px; } .tbranch.open .tbtitle { margin-bottom: 6px; } .tbranch.open .tbtitle .chev { transform: rotate(180deg); } .tbbody { display: none; } .tbranch.open .tbbody { display: block; } .tbtitle small { color: #94a3b8; font-weight: 500; }
     .tnode { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; margin-top: 5px; padding: 6px 8px; border-radius: 10px; border: 1px solid #334155; background: #172036; color: #e2e8f0; opacity: .55; font-family: inherit; }
@@ -795,6 +828,9 @@
     @keyframes chHero{0%,100%{box-shadow:0 0 8px 1px rgba(253,224,71,.5)}50%{box-shadow:0 0 18px 5px rgba(253,224,71,.85)}}
     #heroDetail .hd-gold{color:#fde047;font-weight:800;font-size:.9em;text-shadow:0 0 6px rgba(253,224,71,.6)}
     #heroDetail .hd-chestq{color:#fcd34d;font-size:.82em}
+    .hd-imgw.chest-hero.done .hd-img{animation:none;box-shadow:0 0 7px 1px rgba(253,224,71,.3)!important}   /* v265: misión hecha: el brillo queda apagado, no desaparece */
+    .hg-chip.hod.done{box-shadow:0 0 5px rgba(253,224,71,.3);border-color:#a3862f}
+    .hg-chip.hod.done::before{animation:none;opacity:.3}
     .hg-chip .hg-coins{position:absolute;right:6px;bottom:20px;width:24px;height:22px;z-index:2;filter:drop-shadow(0 0 4px rgba(253,224,71,.9));pointer-events:none}
     .hod-badge{position:absolute;top:-4px;right:-6px;z-index:7;width:30px;height:30px;border-radius:50%;border:2px solid #fde047;background:radial-gradient(circle,#fef08a,#ca8a04);color:#422006;font:900 15px/26px Georgia,serif;text-align:center;box-shadow:0 0 8px rgba(253,224,71,.7);cursor:pointer;padding:0}
     .side-btn.exit-btn{background:linear-gradient(#c0392b,#7a1a12);border-color:#ff8a7a;font:800 10px/1 system-ui,sans-serif;letter-spacing:.02em;opacity:.85}
@@ -935,7 +971,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v264</div>
+    <div id="titleVer">v265</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -955,7 +991,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v264</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v265</div>
     </div>
   </div>
 
@@ -1007,8 +1043,10 @@
     <button class="btn-primary" id="heroClose" style="background:#334155;color:#e2e8f0">Volver</button>
   </div></div>
 
-  <div id="treeScreen" class="overlay hidden"><div class="card-panel">
-    <p class="sub" id="treeCoins" style="font-size:18px;font-weight:700;margin-top:4px"></p><div class="cards-grid" id="treeGrid"></div>
+  <div id="treeScreen" class="overlay hidden"><div class="card-panel tree-panel">
+    <div class="tr-head"><b>Habilidades pasivas</b><span id="treeCoins"></span></div>
+    <div id="treeView"><div id="treeStage"></div><div class="tr-zoom"><button id="trZin" aria-label="Acercar">＋</button><button id="trZout" aria-label="Alejar">－</button></div></div>
+    <div id="treeCard"></div>
     <button class="btn-primary" id="treeReset" style="background:#e63946;color:#fff">Reiniciar habilidades (devuelve las monedas)</button>
     <button class="btn-primary" id="treeClose">Volver</button>
   </div></div>
@@ -2967,7 +3005,7 @@
     let heroPick = null;
     function renderHeroScreen() {
       if (!heroPick || !HEROES.find(x => x.id === heroPick)) heroPick = heroUnlocked(save.heroSel) ? save.heroSel : 'warrior';
-      $('hrGrid').innerHTML = HEROES.map(x => { const lk = !heroUnlocked(x.id); const hd = !lk && x.id === heroOfDay(), hg = !lk && x.id === goldHeroOfDay(); return `<button class="hg-chip${lk ? ' lock' : ''}${hd ? ' hod' : ''}${x.id === heroPick ? ' on' : ''}${x.id === save.heroSel ? ' chosen' : ''}" data-h="${x.id}" style="--hc:${x.color}"><img src="${SPRITE_SOURCES[x.id]}" alt=""><span>${SOON.has(x.id) ? 'Próximamente' : lk ? '???' : x.name}</span>${hg ? '<i class="hg-coins">' + COINS_SVG + '</i>' : ''}</button>`; }).join('');
+      $('hrGrid').innerHTML = HEROES.map(x => { const lk = !heroUnlocked(x.id); const hd = !lk && x.id === heroOfDay(), hdDone = hd && !save.daily.pend && save.daily.done === todayKey(), hg = !lk && x.id === goldHeroOfDay(); return `<button class="hg-chip${lk ? ' lock' : ''}${hd ? ' hod' + (hdDone ? ' done' : '') : ''}${x.id === heroPick ? ' on' : ''}${x.id === save.heroSel ? ' chosen' : ''}" data-h="${x.id}" style="--hc:${x.color}"><img src="${SPRITE_SOURCES[x.id]}" alt=""><span>${SOON.has(x.id) ? 'Próximamente' : lk ? '???' : x.name}</span>${hg ? '<i class="hg-coins">' + COINS_SVG + '</i>' : ''}</button>`; }).join('');
       $('hrGrid').querySelectorAll('.hg-chip').forEach(b => b.onclick = () => { heroPick = b.dataset.h; renderHeroScreen(); });
       const x = HEROES.find(q => q.id === heroPick), lk = !heroUnlocked(x.id), go = $('heroGo'), P = save.prog;
       if (lk && SOON.has(x.id)) {
@@ -2992,7 +3030,8 @@
       const sel = HEROES.find(x => x.id === save.heroSel), sk = (typeof SKILLS !== 'undefined' && SKILLS[sel.id]) || null;
       const dt = $('heroDetail'); dt.style.setProperty('--hc', sel.color);
       const isGold = sel.id === goldHeroOfDay(), isChest = sel.id === heroOfDay();
-      dt.innerHTML = `<span class="hd-imgw${isChest ? ' chest-hero' : ''}"><img class="hd-img" src="${SPRITE_SOURCES[sel.id]}" alt="">${isGold ? '<i class="hod-coins">' + COINS_SVG + '</i>' : ''}</span><div class="hd-main"><div class="hd-name">${sel.name}</div>${isGold ? '<div class="hd-gold">Héroe del día: +10% de oro</div>' : ''}${isChest && !save.daily.pend && save.daily.done !== todayKey() ? '<div class="hd-chestq">Jugá con él para ganar el cofre de hoy</div>' : ''}<div class="hd-hp">❤ ${sel.maxHp} de vida</div><div>⚔ ${sel.attackLabel}</div><div class="hd-pass">✦ ${sel.passiveLabel}</div>${sk ? `<div class="hd-skill">✸ ${sk.name}</div>` : ''}</div>`;
+      const chestDone = !save.daily.pend && save.daily.done === todayKey();
+      dt.innerHTML = `<span class="hd-imgw${isChest ? ' chest-hero' + (chestDone ? ' done' : '') : ''}"><img class="hd-img" src="${SPRITE_SOURCES[sel.id]}" alt="">${isGold ? '<i class="hod-coins">' + COINS_SVG + '</i>' : ''}</span><div class="hd-main"><div class="hd-name">${sel.name}</div>${isGold ? '<div class="hd-gold">Héroe del día: +10% de oro</div>' : ''}${isChest && !save.daily.pend && save.daily.done !== todayKey() ? '<div class="hd-chestq">Jugá con él para ganar el cofre de hoy</div>' : ''}<div class="hd-hp">❤ ${sel.maxHp} de vida</div><div>⚔ ${sel.attackLabel}</div><div class="hd-pass">✦ ${sel.passiveLabel}</div>${sk ? `<div class="hd-skill">✸ ${sk.name}</div>` : ''}</div>`;
       dt.onclick = () => { heroPick = save.heroSel; renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
       const pb = $('selPlay'), ok = mapPlayable(); pb.classList.toggle('locked', !ok); pb.textContent = ok ? '▶ JUGAR' : '🔒 Mapa bloqueado';
     }
@@ -4289,16 +4328,21 @@
     if (save.prog && save.prog.win4el && !save.prog.win4n) save.prog.win4n = 1;   // v262: el Alquimista ahora pide 3 victorias con 4 elementos
     // v259: cofre diario. Cada día, jugar 1 partida con el héroe del día da un cofre de equipo; el 7.º cofre trae una pieza Excelente segura.
     save.daily = save.daily || { seen: '', days: 0, cyc: 0, done: '' };
-    const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-    function dailyTick() { const k = todayKey(); if (save.daily.seen !== k) { save.daily.seen = k; save.daily.days++; persist(); } }
-    function heroOfDay() {
-      const list = (typeof HEROES !== 'undefined' ? HEROES : []).filter(h => heroUnlocked(h.id) && !HERO_DEFS[h.id].devOnly).map(h => h.id); if (!list.length) return 'warrior';
-      let x = 0; for (const ch of todayKey()) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return list[x % list.length];
+    // v265: el día de juego dura 24 h desde que empezó (no cambia a medianoche). En ese plazo el héroe del cofre y el del oro quedan fijos.
+    const DAY_MS = 864e5;
+    const dailyList = () => (typeof HEROES !== 'undefined' ? HEROES : []).filter(h => heroUnlocked(h.id) && !HERO_DEFS[h.id].devOnly).map(h => h.id);
+    function dailyTick() {
+      const D = save.daily, now = Date.now();
+      if (D.pStart && now - D.pStart < DAY_MS && now > D.pStart - 36e5 && D.chestHero) return;
+      const L = dailyList(); if (!L.length) return;
+      D.pStart = now; D.days = (D.days || 0) + 1; D.seen = String(now);
+      D.chestHero = L[Math.floor(Math.random() * L.length)]; D.goldHero = L[Math.floor(Math.random() * L.length)];   // cada uno se sortea por su lado (pueden coincidir)
+      persist();
     }
-    function goldHeroOfDay() {   // v264: héroe del oro (+10%), sorteado aparte del héroe del cofre (pueden coincidir o no)
-      const list = (typeof HEROES !== 'undefined' ? HEROES : []).filter(h => heroUnlocked(h.id) && !HERO_DEFS[h.id].devOnly).map(h => h.id); if (!list.length) return 'warrior';
-      let x = 7; for (const ch of 'oro' + todayKey() + 'dia') x = (x * 131 + ch.charCodeAt(0) * 7) >>> 0; x ^= x >>> 13; x = Math.imul(x, 0x5bd1e995) >>> 0; return list[x % list.length];
-    }
+    const todayKey = () => String(save.daily.pStart || 0);
+    const dailyLeft = () => Math.max(0, (save.daily.pStart || 0) + DAY_MS - Date.now());
+    function heroOfDay() { dailyTick(); const h = save.daily.chestHero; return h && HERO_DEFS[h] ? h : 'warrior'; }
+    function goldHeroOfDay() { dailyTick(); const h = save.daily.goldHero; return h && HERO_DEFS[h] ? h : 'warrior'; }
     const COINS_SVG = '<svg viewBox="0 0 32 30" width="100%" height="100%" aria-hidden="true"><g stroke="#6b3f0a" stroke-width="1.3"><ellipse cx="13" cy="24" rx="10" ry="4" fill="#ca8a04"/><rect x="3" y="18" width="20" height="6" fill="#eab308"/><ellipse cx="13" cy="18" rx="10" ry="4" fill="#fde047"/><ellipse cx="15" cy="14" rx="10" ry="4" fill="#ca8a04"/><rect x="5" y="8" width="20" height="6" fill="#eab308"/><ellipse cx="15" cy="8" rx="10" ry="4" fill="#fde68a"/><ellipse cx="24" cy="25" rx="6" ry="2.6" fill="#facc15"/></g><text x="15" y="10.5" font-size="6" text-anchor="middle" fill="#92400e" font-weight="900">$</text></svg>';
     function dailyAfterRun() {
       if (!state.player || state.player.id !== heroOfDay() || save.daily.done === todayKey()) return;
@@ -4638,31 +4682,61 @@
     }
     let eqSlotFilter = null;
 
-    const treeOpen = {};   // qué ramas están desplegadas (se recuerdan al comprar)
-    function renderTree() {
-      document.getElementById('treeCoins').textContent = `Monedas: ${save.coins}`;
-      const grid = document.getElementById('treeGrid');
-      grid.innerHTML = '';
-      TREE.forEach(([branch, col, nodes], b) => {
-        const box = document.createElement('div'); box.className = 'tbranch'; box.style.borderColor = col;
-        if (treeOpen[b]) box.classList.add('open');
-        const head = document.createElement('div'); head.className = 'tbtitle'; head.style.color = col;
-        head.innerHTML = `<span>${branch} <small>${save.tree2[b]}/6</small></span><span class="chev">▼</span>`;
-        head.onclick = () => { treeOpen[b] = !treeOpen[b]; box.classList.toggle('open', !!treeOpen[b]); };
-        box.appendChild(head);
-        const body = document.createElement('div'); body.className = 'tbbody'; box.appendChild(body);
-        nodes.forEach(([name, desc], i) => {
-          const owned = i < save.tree2[b], next = i === save.tree2[b], key = i === 5, can = next && save.coins >= COSTS[i];
-          const btn = document.createElement('button');
-          btn.className = 'tnode' + (owned ? ' owned' : '') + (key ? ' key' : '') + (can ? ' can' : '');
-          btn.disabled = !can; btn.style.setProperty('--c', col);
-          btn.innerHTML = `<span class="tdot">${owned ? '✔' : key ? '★' : i + 1}</span><span class="ttxt"><b>${name}</b><small>${desc}</small></span><span class="tcost">${owned ? '' : COSTS[i]}</span>`;
-          btn.onclick = () => { save.coins -= COSTS[i]; save.tree2[b]++; persist(); renderTree(); };
-          body.appendChild(btn);
-        });
-        grid.appendChild(box);
-      });
+    // v265: árbol de habilidades circular. 4 ramas salen de un círculo central; se acerca/aleja con pellizco, rueda del mouse, botones +/- o el analógico derecho.
+    const TR_S = 1400, TR_C = TR_S / 2, TR_ANG = [-135, -45, 45, 135], TR_IC = ['🧲', '💰', '⚡', '🎒'];
+    const trNodePos = (b, i) => { const a = TR_ANG[b] * Math.PI / 180, R = 125 + i * 84; return [TR_C + Math.cos(a) * R, TR_C + Math.sin(a) * R]; };
+    const TV = { z: 1, tx: 0, ty: 0, sel: null, fit: 1, drag: false };
+    function trApply() { const st = document.getElementById('treeStage'); if (st) st.style.transform = `translate(${TV.tx}px,${TV.ty}px) scale(${TV.z})`; }
+    function trClamp() { const v = document.getElementById('treeView'); if (!v) return; const w = v.clientWidth, h = v.clientHeight, m = TR_S * TV.z;
+      TV.z = Math.max(TV.fit * 0.9, Math.min(2.2, TV.z));
+      const mm = TR_S * TV.z, sx = Math.max(0, (mm - w) / 2 + 60), sy = Math.max(0, (mm - h) / 2 + 60), cx = (w - mm) / 2, cy = (h - mm) / 2;
+      TV.tx = Math.max(cx - sx, Math.min(cx + sx, TV.tx)); TV.ty = Math.max(cy - sy, Math.min(cy + sy, TV.ty)); }
+    function treeZoomAt(k, px, py) { const z0 = TV.z; TV.z = z0 * k; trClamp(); const kk = TV.z / z0; TV.tx = px - (px - TV.tx) * kk; TV.ty = py - (py - TV.ty) * kk; trClamp(); trApply(); }
+    function treeZoomBy(k) { const v = document.getElementById('treeView'); if (v) treeZoomAt(k, v.clientWidth / 2, v.clientHeight / 2); }
+    function treeFit() { const v = document.getElementById('treeView'); if (!v) return; const w = v.clientWidth, h = v.clientHeight; TV.fit = Math.min(w, h) / TR_S; TV.z = Math.max(TV.fit, Math.min(0.62, Math.min(w, h) / 620)); TV.tx = (w - TR_S * TV.z) / 2; TV.ty = (h - TR_S * TV.z) / 2; trApply(); }
+    function treeCenterOn(b, i) { const v = document.getElementById('treeView'); if (!v) return; const [x, y] = trNodePos(b, i); TV.tx = v.clientWidth / 2 - x * TV.z; TV.ty = v.clientHeight / 2 - y * TV.z; trClamp(); trApply(); }
+    function treeSelect(b, i, center) { TV.sel = [b, i]; renderTreeCard(); document.querySelectorAll('#treeStage .tn2').forEach(n => n.classList.toggle('sel', +n.dataset.b === b && +n.dataset.i === i)); if (center) treeCenterOn(b, i); }
+    function renderTreeCard() {
+      const card = document.getElementById('treeCard'); if (!card || !TV.sel) return; const [b, i] = TV.sel, [branch, col, nodes] = TREE[b], [name, desc] = nodes[i];
+      const owned = i < save.tree2[b], next = i === save.tree2[b], can = next && save.coins >= COSTS[i];
+      card.style.setProperty('--c', col);
+      card.innerHTML = `<div class="tc-top"><span class="tc-ic">${i === 5 ? '★' : TR_IC[b]}</span><div><b>${name.replace('★ ', '')}</b><small>${branch} · ${i + 1} de 6</small></div></div><div class="tc-desc">${desc}</div>` +
+        (owned ? '<div class="tc-own">✔ Comprada</div>' : `<button class="btn-primary tc-buy" id="treeBuy" ${can ? '' : 'disabled'}>${next ? (can ? 'Comprar · ' + COSTS[i] + ' 🪙' : 'Te faltan ' + (COSTS[i] - save.coins) + ' 🪙') : '🔒 Comprá antes la anterior'}</button>`);
+      const bb = document.getElementById('treeBuy'); if (bb && can) bb.onclick = () => { save.coins -= COSTS[i]; save.tree2[b]++; persist(); sfx(660, 0.18, 'triangle', 0.07); renderTree(true); const ni = Math.min(5, i + 1); treeSelect(b, save.tree2[b] <= 5 ? save.tree2[b] : 5, false); };
     }
+    function renderTree(keep) {
+      document.getElementById('treeCoins').innerHTML = `<span class="trc-ic">${typeof COINS_SVG !== 'undefined' ? COINS_SVG : '🪙'}</span>${save.coins}`;
+      const st = document.getElementById('treeStage'); st.style.width = st.style.height = TR_S + 'px';
+      const total = save.tree2.reduce((a, v) => a + v, 0);
+      let svg = `<svg class="tr-lines" width="${TR_S}" height="${TR_S}" viewBox="0 0 ${TR_S} ${TR_S}">`;
+      TREE.forEach(([, col], b) => { for (let i = 0; i < 6; i++) { const [x1, y1] = i ? trNodePos(b, i - 1) : [TR_C, TR_C], [x2, y2] = trNodePos(b, i), on = i < save.tree2[b];
+        svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on ? col : '#3b3226'}" stroke-width="${on ? 7 : 5}" stroke-linecap="round"${on ? ` style="filter:drop-shadow(0 0 6px ${col})"` : ''}/>`; } });
+      svg += '</svg>';
+      let html = svg + `<div class="tr-core" style="left:${TR_C}px;top:${TR_C}px"><span class="tr-core-ic">🌳</span><b>${total}/24</b></div>`;
+      TREE.forEach(([branch, col, nodes], b) => {
+        const [lx, ly] = trNodePos(b, 6.05); html += `<div class="tr-blabel" style="left:${lx}px;top:${ly}px;color:${col}">${branch}</div>`;
+        nodes.forEach(([name], i) => { const [x, y] = trNodePos(b, i), owned = i < save.tree2[b], next = i === save.tree2[b], can = next && save.coins >= COSTS[i];
+          html += `<button class="tn2${owned ? ' owned' : ''}${next ? ' next' : ''}${can ? ' can' : ''}${i === 5 ? ' key' : ''}" data-b="${b}" data-i="${i}" style="left:${x}px;top:${y}px;--c:${col}"><span class="tn2-ic">${i === 5 ? '★' : TR_IC[b]}</span>${owned ? '<i class="tn2-ok">✔</i>' : ''}<small>${name.replace('★ ', '')}</small></button>`; });
+      });
+      st.innerHTML = html;
+      st.querySelectorAll('.tn2').forEach(n => n.onclick = () => { if (TV.drag) return; treeSelect(+n.dataset.b, +n.dataset.i, false); });
+      if (!keep) { requestAnimationFrame(() => { treeFit(); const b0 = TREE.findIndex((t, b) => save.tree2[b] < 6); treeSelect(Math.max(0, b0), Math.min(5, save.tree2[Math.max(0, b0)]), false); }); }
+      else if (TV.sel) treeSelect(TV.sel[0], TV.sel[1], false);
+    }
+    (function treeInput() {   // pellizco, arrastre y rueda
+      const v = document.getElementById('treeView'); if (!v) return; const pts = new Map(); let last = null, moved = 0;
+      const rel = e => { const r = v.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      v.addEventListener('pointerdown', e => { if (e.target.closest('.tr-zoom')) return; pts.set(e.pointerId, rel(e)); last = null; moved = 0; TV.drag = false; });
+      v.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const p0 = pts.get(e.pointerId), p1 = rel(e); pts.set(e.pointerId, p1);
+        if (pts.size === 1) { const dx = p1[0] - p0[0], dy = p1[1] - p0[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved > 8) { TV.drag = true; if (!v.hasPointerCapture(e.pointerId)) try { v.setPointerCapture(e.pointerId); } catch (x) {} } if (TV.drag) { TV.tx += dx; TV.ty += dy; trClamp(); trApply(); } }
+        else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; TV.drag = true;
+          if (last) { TV.tx += mx - last.mx; TV.ty += my - last.my; treeZoomAt(d / last.d, mx, my); } last = { d, mx, my }; } });
+      const up = e => { pts.delete(e.pointerId); last = null; if (!pts.size) setTimeout(() => { TV.drag = false; }, 30); };
+      v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
+      v.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = rel(e); treeZoomAt(Math.exp(-e.deltaY * 0.0015), x, y); }, { passive: false });
+      document.getElementById('trZin').onclick = () => treeZoomBy(1.25); document.getElementById('trZout').onclick = () => treeZoomBy(0.8);
+      window.addEventListener('resize', () => { if (!document.getElementById('treeScreen').classList.contains('hidden')) treeFit(); });
+    })();
 
     const SKILL_ICON = {"banner": "<line class=\"l big\" x1=\"18\" y1=\"6\" x2=\"18\" y2=\"60\"/><path class=\"f\" d=\"M20 9 Q36 5 50 12 L42 24 L50 36 Q36 30 20 34 Z\"/>", "dash": "<line class=\"l big\" x1=\"0\" y1=\"5\" x2=\"46\" y2=\"5\"/><polygon class=\"f\" points=\"63,5 46,0 46,10\"/><line class=\"l big\" x1=\"6\" y1=\"16\" x2=\"46\" y2=\"16\"/><polygon class=\"f\" points=\"63,16 46,11 46,21\"/><g transform=\"translate(3,11) scale(.78)\"><path class=\"f\" d=\"M21.4 19.3 H40.7 V40.4 C40.7 45.7 49.5 45.7 53.9 52.7 C56.6 57.1 53.9 62.4 49.5 62.4 H19.6 C17.8 62.4 17.8 61.5 17.8 59.8 Z\"/><line class=\"l\" x1=\"21.4\" y1=\"54.5\" x2=\"51.3\" y2=\"54.5\"/></g>", "warrior": "<polygon class=\"f\" points=\"2,40 26,40 33,48 25,54 31,63 2,63\"/><polygon class=\"f\" points=\"62,40 38,40 45,48 37,54 43,63 62,63\"/><polygon class=\"f\" points=\"10,22 20,14 26,24 18,30\"/><polygon class=\"f\" points=\"26,8 36,4 40,16 30,20\"/><polygon class=\"f\" points=\"44,20 54,14 58,26 48,30\"/><line class=\"l big\" x1=\"32\" y1=\"26\" x2=\"32\" y2=\"36\"/>", "mage": "<g transform=\"translate(-6 -4) scale(1.0)\"><path class=\"f\" d=\"M6 8 L46 26 L26 46 Z\"/><circle class=\"f\" cx=\"42\" cy=\"42\" r=\"15\"/><circle class=\"h\" cx=\"37\" cy=\"38\" r=\"3.5\"/><circle class=\"h\" cx=\"47\" cy=\"47\" r=\"2.5\"/><line class=\"l\" x1=\"14\" y1=\"14\" x2=\"34\" y2=\"28\"/></g><g transform=\"translate(34 -2) scale(0.55)\"><path class=\"f\" d=\"M6 8 L46 26 L26 46 Z\"/><circle class=\"f\" cx=\"42\" cy=\"42\" r=\"15\"/><circle class=\"h\" cx=\"37\" cy=\"38\" r=\"3.5\"/><circle class=\"h\" cx=\"47\" cy=\"47\" r=\"2.5\"/><line class=\"l\" x1=\"14\" y1=\"14\" x2=\"34\" y2=\"28\"/></g><g transform=\"translate(24 32) scale(0.5)\"><path class=\"f\" d=\"M6 8 L46 26 L26 46 Z\"/><circle class=\"f\" cx=\"42\" cy=\"42\" r=\"15\"/><circle class=\"h\" cx=\"37\" cy=\"38\" r=\"3.5\"/><circle class=\"h\" cx=\"47\" cy=\"47\" r=\"2.5\"/><line class=\"l\" x1=\"14\" y1=\"14\" x2=\"34\" y2=\"28\"/></g>", "archer": "<circle class=\"f\" cx=\"50\" cy=\"32\" r=\"13\"/><circle class=\"h\" cx=\"50\" cy=\"32\" r=\"8\"/><circle class=\"f\" cx=\"50\" cy=\"32\" r=\"3\"/><line class=\"l big\" x1=\"2\" y1=\"10\" x2=\"30\" y2=\"23\"/><polygon class=\"f\" points=\"40,28 28,20 25,28\"/><line class=\"l big\" x1=\"2\" y1=\"54\" x2=\"30\" y2=\"41\"/><polygon class=\"f\" points=\"40,36 28,44 25,36\"/>", "jester": "<path class=\"f\" d=\"M6 46 C6 28 10 14 4 8 C16 10 24 18 28 26 C28 16 28 8 32 2 C36 8 36 16 36 26 C40 18 48 10 60 8 C54 14 58 28 58 46 Z\"/><rect class=\"f\" x=\"6\" y=\"46\" width=\"52\" height=\"10\" rx=\"3\"/><circle class=\"f\" cx=\"4\" cy=\"8\" r=\"5\"/><circle class=\"f\" cx=\"32\" cy=\"2\" r=\"5\"/><circle class=\"f\" cx=\"60\" cy=\"8\" r=\"5\"/><polygon class=\"h\" points=\"14,50 22,50 18,54\"/><polygon class=\"h\" points=\"28,50 36,50 32,54\"/><polygon class=\"h\" points=\"42,50 50,50 46,54\"/>", "count": "<g transform=\"translate(-4 6) scale(0.9)\"><path class=\"f\" d=\"M32 22 L38 14 L42 22 L60 12 C58 32 50 42 40 44 L32 58 L24 44 C14 42 6 32 4 12 L22 22 L26 14 Z\"/><circle class=\"h\" cx=\"27\" cy=\"28\" r=\"2.6\"/><circle class=\"h\" cx=\"37\" cy=\"28\" r=\"2.6\"/></g><g transform=\"translate(34 -6) scale(0.48)\"><path class=\"f\" d=\"M32 22 L38 14 L42 22 L60 12 C58 32 50 42 40 44 L32 58 L24 44 C14 42 6 32 4 12 L22 22 L26 14 Z\"/><circle class=\"h\" cx=\"27\" cy=\"28\" r=\"2.6\"/><circle class=\"h\" cx=\"37\" cy=\"28\" r=\"2.6\"/></g><g transform=\"translate(36 38) scale(0.5)\"><path class=\"f\" d=\"M32 22 L38 14 L42 22 L60 12 C58 32 50 42 40 44 L32 58 L24 44 C14 42 6 32 4 12 L22 22 L26 14 Z\"/><circle class=\"h\" cx=\"27\" cy=\"28\" r=\"2.6\"/><circle class=\"h\" cx=\"37\" cy=\"28\" r=\"2.6\"/></g><g transform=\"translate(-4 -6) scale(0.4)\"><path class=\"f\" d=\"M32 22 L38 14 L42 22 L60 12 C58 32 50 42 40 44 L32 58 L24 44 C14 42 6 32 4 12 L22 22 L26 14 Z\"/><circle class=\"h\" cx=\"27\" cy=\"28\" r=\"2.6\"/><circle class=\"h\" cx=\"37\" cy=\"28\" r=\"2.6\"/></g>", "reaper": "<path class=\"l big\" d=\"M8 62 L40 6\" style=\"fill:none\"/><path class=\"f\" d=\"M38 6 C54 2 66 14 64 34 C56 22 46 20 34 22 Z\"/><path class=\"l big\" d=\"M6 36 A28 28 0 0 0 28 60\" style=\"fill:none;opacity:.9\"/>", "rogue": "<g style=\"opacity:.55\"><path d=\"M2 58 L6 30 C6 20 12 14 18 14 C24 14 30 20 30 30 L34 58 Z\" style=\"fill:none;stroke:#e5e7eb;stroke-width:2.5;stroke-dasharray:4 3\"/></g><path class=\"f\" d=\"M30 60 L34 30 C34 18 40 12 46 12 C52 12 58 18 58 30 L62 60 Z\"/><ellipse class=\"h\" cx=\"46\" cy=\"28\" rx=\"7\" ry=\"9\"/><circle cx=\"43\" cy=\"28\" r=\"1.6\" fill=\"#e5e7eb\"/><circle cx=\"49\" cy=\"28\" r=\"1.6\" fill=\"#e5e7eb\"/><line class=\"l big\" x1=\"0\" y1=\"44\" x2=\"12\" y2=\"44\"/>", "wolf": "<polygon class=\"f\" points=\"6,6 24,16 22,30 8,26\"/><polygon class=\"f\" points=\"58,6 40,16 42,30 56,26\"/><path class=\"f\" d=\"M12 22 C12 18 22 14 32 14 C42 14 52 18 52 22 C54 36 46 48 40 52 L36 62 H28 L24 52 C18 48 10 36 12 22 Z\"/><polygon class=\"h\" points=\"18,28 28,32 24,36\"/><polygon class=\"h\" points=\"46,28 36,32 40,36\"/><polygon class=\"h\" points=\"28,50 36,50 32,58\"/>", "necro": "<path class=\"f\" d=\"M14 62 C16 52 20 50 24 48 L22 26 C22 22 28 22 28 26 L28 14 C28 10 34 10 34 14 L34 12 C34 8 40 8 40 12 V26 L44 20 C46 16 52 18 50 22 L46 40 C50 44 52 54 50 62 Z\"/><line class=\"l\" x1=\"28\" y1=\"26\" x2=\"28\" y2=\"38\"/><line class=\"l\" x1=\"34\" y1=\"16\" x2=\"34\" y2=\"36\"/><line class=\"l\" x1=\"40\" y1=\"14\" x2=\"40\" y2=\"36\"/><path class=\"l big\" d=\"M2 62 H62\" style=\"fill:none\"/>", "cleric": "<ellipse class=\"f\" cx=\"32\" cy=\"48\" rx=\"28\" ry=\"11\"/><ellipse class=\"h\" cx=\"32\" cy=\"48\" rx=\"20\" ry=\"7\"/><path class=\"f\" d=\"M28 8 H36 V22 H46 V30 H36 V44 H28 V30 H18 V22 H28 Z\"/><line class=\"l big\" x1=\"8\" y1=\"10\" x2=\"14\" y2=\"16\"/><line class=\"l big\" x1=\"56\" y1=\"10\" x2=\"50\" y2=\"16\"/><line class=\"l big\" x1=\"4\" y1=\"28\" x2=\"12\" y2=\"28\"/><line class=\"l big\" x1=\"60\" y1=\"28\" x2=\"52\" y2=\"28\"/>", "paladin": "<path class=\"l big\" d=\"M8 32 A24 24 0 0 1 56 32\" style=\"fill:none\"/><path class=\"f\" d=\"M32 10 L52 17 L52 34 C52 45 44 54 32 58 C20 54 12 45 12 34 L12 17 Z\"/><path class=\"h\" d=\"M28 22 H36 V30 H44 V36 H36 V48 H28 V36 H20 V30 H28 Z\"/><circle class=\"f\" cx=\"32\" cy=\"5\" r=\"4\"/>", "alchemist": "<g transform=\"translate(-4 2) scale(0.9)\"><path class=\"f\" d=\"M24 4 H40 V9 H37 V24 L54 52 C57 58 54 60 49 60 H15 C10 60 7 58 10 52 L27 24 V9 H24Z\"/><path class=\"h\" d=\"M16 44 H48 L52 52 H12 Z\"/><circle class=\"h\" cx=\"26\" cy=\"36\" r=\"3\"/><circle class=\"h\" cx=\"36\" cy=\"32\" r=\"2\"/></g><g transform=\"translate(36 -4) scale(0.5)\"><path class=\"f\" d=\"M24 4 H40 V9 H37 V24 L54 52 C57 58 54 60 49 60 H15 C10 60 7 58 10 52 L27 24 V9 H24Z\"/><path class=\"h\" d=\"M16 44 H48 L52 52 H12 Z\"/><circle class=\"h\" cx=\"26\" cy=\"36\" r=\"3\"/><circle class=\"h\" cx=\"36\" cy=\"32\" r=\"2\"/></g><g transform=\"translate(38 34) scale(0.5)\"><path class=\"f\" d=\"M24 4 H40 V9 H37 V24 L54 52 C57 58 54 60 49 60 H15 C10 60 7 58 10 52 L27 24 V9 H24Z\"/><path class=\"h\" d=\"M16 44 H48 L52 52 H12 Z\"/><circle class=\"h\" cx=\"26\" cy=\"36\" r=\"3\"/><circle class=\"h\" cx=\"36\" cy=\"32\" r=\"2\"/></g><circle class=\"f\" cx=\"10\" cy=\"4\" r=\"2.5\"/><circle class=\"f\" cx=\"56\" cy=\"26\" r=\"2.5\"/>", "fabi": "<rect class=\"f\" x=\"8\" y=\"22\" width=\"48\" height=\"36\" rx=\"4\"/><rect class=\"h\" x=\"8\" y=\"34\" width=\"48\" height=\"6\"/><path class=\"f\" d=\"M8 22 L16 8 H48 L56 22 Z\"/><rect class=\"f\" x=\"26\" y=\"34\" width=\"12\" height=\"10\" rx=\"2\"/>"};
     SKILL_ICON.archerG = '<line class="l big" x1="4" y1="60" x2="44" y2="20"/><polygon class="f" points="62,2 52,30 34,12"/><polygon class="f" points="4,46 12,50 18,60 8,62 2,56"/><polygon class="f" points="18,64 14,54 24,50 26,60"/><line class="l big" x1="40" y1="4" x2="58" y2="10" style="opacity:.6"/><line class="l big" x1="54" y1="24" x2="60" y2="42" style="opacity:.6"/>';
@@ -10745,12 +10819,12 @@
         <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 10px"><img src="${SPRITE_SOURCES[H.id]}" style="width:54px;height:54px;border-radius:50%;border:2px solid #fde047;background:#1b1209"><div style="text-align:left"><b style="color:#fde047">Héroe del cofre: ${H.name}</b><br><small>Héroe del oro (+10%): ${HERO_DEFS[goldHeroOfDay()].name}</small></div></div>
         <div style="color:${got ? '#4ade80' : '#fde68a'};margin-bottom:12px">${save.daily.pend ? '¡Tenés un cofre para reclamar!' : got ? 'Ya reclamaste el cofre de hoy. Volvé mañana.' : `Jugá una partida con ${H.name} (ganes o pierdas) para ganar el cofre de hoy.`}</div>
         ${save.daily.pend ? '<button class="btn-primary" id="dailyClaim" style="display:block;width:100%;margin-bottom:8px">Reclamar cofre</button>' : ''}
-        <div style="font-size:11.5px;color:#b9a67c;margin-bottom:12px">Al completar los 7 cofres, el último trae una pieza Excelente.</div>
+        <div style="font-size:11.5px;color:#b9a67c;margin-bottom:12px">Al completar los 7 cofres, el último trae una pieza Excelente.<br>Nuevo día en <b style="color:#fde68a">${Math.floor(dailyLeft() / 36e5)} h ${Math.floor(dailyLeft() / 6e4) % 60} min</b></div>
         <button class="btn-primary" id="dailyOk">Cerrar</button></div>`;
       document.body.appendChild(d); const close = () => d.remove(); $('dailyOk').onclick = close;
       if ($('dailyClaim')) $('dailyClaim').onclick = () => { const c = save.daily.pend; delete save.daily.pend; save.chests.unshift(c); persist(); close(); updDaily(); openSavedChest(document.body); }; d.onclick = ev => { if (ev.target === d) close(); };
     }
-    setTimeout(() => { dailyTick(); checkUnlocks(true); updDaily(); const b = document.getElementById('menuDailyBtn'); if (b) b.onclick = () => openDaily(); setInterval(() => { dailyTick(); updDaily(); }, 60000); }, 0);
+    setTimeout(() => { dailyTick(); checkUnlocks(true); updDaily(); const b = document.getElementById('menuDailyBtn'); if (b) b.onclick = () => openDaily(); setInterval(() => { const k0 = save.daily.pStart; dailyTick(); if (k0 !== save.daily.pStart && state.mode === 'select') renderHeroSel(); updDaily(); }, 60000); }, 0);
     // v263: aviso de app nueva. La "cáscara" de Android tiene versión (WFApp.shell()); si es más vieja que SHELL_NEED, se avisa UNA sola vez.
     // Subir SHELL_NEED solo cuando un cambio del juego necesite sí o sí la app nueva.
     const SHELL_NEED = 1, APK_URL = 'https://github.com/yFaur/warlords-fall1.0/releases/latest/download/WarlordsFall.apk';
@@ -10853,6 +10927,10 @@
           if (d) { const key = d.join(','); if (pad.dir !== key) { pad.dir = key; pad.next = now + 380; go(); } else if (now > pad.next) { pad.next = now + 120; go(); } } else pad.dir = null;
           if (edge(0)) padAccept();
           else if (edge(1) || edge(9)) padBack();
+          if (!$('treeScreen').classList.contains('hidden')) {   // v265: árbol: analógico derecho arriba/abajo = zoom; al moverte con el mando, la vista sigue al círculo elegido
+            const zy = g.axes[3] || 0; if (Math.abs(zy) > 0.25) treeZoomBy(Math.exp(-zy * 0.035));
+            const f = pad.focus; if (f && f.classList && f.classList.contains('tn2') && f !== pad.trLast) { pad.trLast = f; treeSelect(+f.dataset.b, +f.dataset.i, true); }
+          }
         }
       }
       pad.prev = P;
