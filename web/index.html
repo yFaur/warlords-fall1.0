@@ -556,6 +556,12 @@
     #heroScreen .btn-primary { display: block; width: 100%; box-sizing: border-box; margin-top: 10px; padding: 13px; font-size: 18px; }
     .hg-chip { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; border-radius: 12px; border: 2px solid #3d2e16; background: rgba(20,13,6,.85); color: #c9b27a; cursor: pointer; min-width: 0; font-family: inherit; }
     .hg-chip img { width: 56px; height: 56px; padding: 2px; border-radius: 50%; box-sizing: border-box; background: radial-gradient(circle, color-mix(in srgb, var(--hc) 30%, transparent), rgba(0,0,0,.55) 75%); border: 2px solid color-mix(in srgb, var(--hc) 55%, #000); }
+    /* v262: héroe del día en la selección: marco dorado con rayos de luz y estrella */
+    .hg-chip.hod { border-color: #fde047; overflow: hidden; box-shadow: 0 0 12px rgba(253,224,71,.7); }
+    .hg-chip.hod::before { content: ''; position: absolute; left: 50%; top: 34px; width: 160px; height: 160px; margin: -80px 0 0 -80px; background: repeating-conic-gradient(rgba(253,224,71,.38) 0 10deg, transparent 10deg 30deg); border-radius: 50%; -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); animation: hodSpin 9s linear infinite; pointer-events: none; z-index: 0; }
+    .hg-chip.hod img, .hg-chip.hod span { position: relative; z-index: 1; }
+    .hg-chip.hod .hod-star { position: absolute; top: 3px; right: 4px; z-index: 2; color: #fde047; font-size: 15px; text-shadow: 0 0 6px #ca8a04, 0 1px 2px #000; }
+    @keyframes hodSpin { to { transform: rotate(360deg); } }
     .hg-chip.lock img { filter: brightness(0); border-color: #3a3a3a; background: radial-gradient(circle, #2a2a2a, #0a0a0a 80%); }
     .hg-chip.lock { color: #6b6558; }
     .hg-chip.lock::after { content: '🔒'; position: absolute; top: 30px; left: 50%; transform: translateX(-50%); font-size: 18px; }
@@ -767,10 +773,24 @@
     }
     #sideBtns{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px}
     #sideBtnsL{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px}   /* v257: guardar y salir a la izquierda */
-    .side-btn.daily-btn{display:flex;align-items:center;justify-content:center;opacity:.85}
-    .side-btn.daily-btn.ready{opacity:1;border-color:#fde047;animation:dailyGlow 1.6s ease-in-out infinite}
-    @keyframes dailyGlow{0%,100%{box-shadow:0 0 4px rgba(253,224,71,.5)}50%{box-shadow:0 0 14px 4px rgba(253,224,71,.9)}}
-    .hod-badge{position:absolute;top:8px;left:10px;z-index:7;width:30px;height:30px;border-radius:50%;border:2px solid #fde047;background:radial-gradient(circle,#fef08a,#ca8a04);color:#422006;font:900 15px/26px Georgia,serif;text-align:center;box-shadow:0 0 8px rgba(253,224,71,.7);cursor:pointer;padding:0}
+    /* v262: cofre diario arriba a la izquierda de la tarjeta del héroe */
+    .daily-chest{position:absolute;top:8px;left:8px;z-index:7;width:58px;height:58px;border-radius:14px;border:2px solid #b8862b;background:radial-gradient(circle,rgba(253,224,71,.18),rgba(20,13,6,.85) 70%);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .daily-chest.ready{border-color:#fde047;animation:dailyGlow 1.8s ease-in-out infinite}
+    .daily-chest.claim{border-color:#fff7c2;animation:dailyClaim .9s ease-in-out infinite}
+    .daily-chest.claim svg{animation:chestHop .9s ease-in-out infinite}
+    @keyframes dailyGlow{0%,100%{box-shadow:0 0 5px rgba(253,224,71,.45)}50%{box-shadow:0 0 16px 4px rgba(253,224,71,.85)}}
+    @keyframes dailyClaim{0%,100%{box-shadow:0 0 12px 4px rgba(253,224,71,.8),0 0 0 0 rgba(255,255,255,.6)}50%{box-shadow:0 0 30px 12px rgba(253,224,71,1),0 0 0 6px rgba(255,255,255,.25)}}
+    @keyframes chestHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) rotate(-4deg)}}
+    .hd-imgw{position:relative;display:inline-block;flex:none}
+    #moonHud{position:fixed;left:calc(8px + env(safe-area-inset-left));top:34%;z-index:20;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+    #moonHud .mh-ic{width:22px;height:22px;border-radius:50%;background:#e0e7ff;box-shadow:inset -7px -3px 0 0 #1e1b4b,0 0 8px rgba(199,210,254,.7)}
+    #moonHud .mh-bar{position:relative;width:14px;height:min(34vh,190px);border-radius:8px;border:2px solid #c7d2fe;background:rgba(10,8,25,.7);overflow:hidden;box-shadow:0 0 6px rgba(0,0,0,.7)}
+    #moonHud .mh-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#e0e7ff,#818cf8);transition:height .15s linear}
+    #moonHud.full .mh-bar{box-shadow:0 0 12px #c7d2fe}
+    #moonHud.wolf .mh-bar{border-color:#f87171}
+    #moonHud.wolf .mh-fill{background:linear-gradient(#fca5a5,#dc2626)}
+    #moonHud.wolf .mh-ic{background:#fecaca;box-shadow:0 0 12px #f87171}
+    .hod-badge{position:absolute;top:-4px;right:-6px;z-index:7;width:30px;height:30px;border-radius:50%;border:2px solid #fde047;background:radial-gradient(circle,#fef08a,#ca8a04);color:#422006;font:900 15px/26px Georgia,serif;text-align:center;box-shadow:0 0 8px rgba(253,224,71,.7);cursor:pointer;padding:0}
     .side-btn.exit-btn{background:linear-gradient(#c0392b,#7a1a12);border-color:#ff8a7a;font:800 10px/1 system-ui,sans-serif;letter-spacing:.02em;opacity:.85}
     .side-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(232,180,43,.7);background:rgba(20,13,6,.55);color:#fff;font-size:18px;padding:0;line-height:1;opacity:.6;-webkit-tap-highlight-color:transparent}
     .side-btn:active{opacity:1}
@@ -909,7 +929,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v261</div>
+    <div id="titleVer">v262</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -920,7 +940,7 @@
         <div class="sel-title">Preparate</div>
         <div id="menuCoins" aria-label="Monedas">🪙 0</div>
       </div>
-      <div class="sel-scroll"><div id="mapWrap"><div id="mapBar"></div></div><div id="diffBar"></div><div id="heroWrap"><div id="sideBtnsL"><button id="menuSaveBtn" class="side-btn" aria-label="Guardar / cargar partida">💾</button><button id="menuExitBtn" class="side-btn exit-btn" aria-label="Salir del juego" title="Salir" style="display:none">Salir</button><button id="menuDailyBtn" class="side-btn daily-btn" aria-label="Cofre diario" title="Cofre diario"><svg viewBox="0 0 40 36" width="26" height="24" aria-hidden="true"><path d="M4 16 Q4 4 20 4 Q36 4 36 16 Z" fill="#8b5a2b" stroke="#2a1606" stroke-width="2"/><path d="M8 16 Q8 8 20 8 Q32 8 32 16" fill="none" stroke="#b7793d" stroke-width="2"/><rect x="4" y="16" width="32" height="16" rx="2" fill="#7a4a1f" stroke="#2a1606" stroke-width="2"/><rect x="4" y="15" width="32" height="4" fill="#e8b43a" stroke="#6b3f0a" stroke-width="1"/><rect x="10" y="4.5" width="4" height="27" fill="#e8b43a" stroke="#6b3f0a" stroke-width="1"/><rect x="26" y="4.5" width="4" height="27" fill="#e8b43a" stroke="#6b3f0a" stroke-width="1"/><rect x="16.5" y="14" width="7" height="9" rx="1.5" fill="#fde68a" stroke="#6b3f0a" stroke-width="1.2"/><circle cx="20" cy="18" r="1.4" fill="#2a1606"/></svg></button></div><div id="sideBtns"><button id="menuMusBtn" class="side-btn" aria-label="Música">🎵</button><button id="menuVolBtn" class="side-btn" aria-label="Volumen">🔊</button><button id="menuCtlBtn" class="side-btn" aria-label="Controles">🎮</button><button id="menuCfgBtn" class="side-btn" aria-label="Configuración" title="Configuración">⚙️</button></div><div id="heroDetail"></div></div></div>
+      <div class="sel-scroll"><div id="mapWrap"><div id="mapBar"></div></div><div id="diffBar"></div><div id="heroWrap"><div id="sideBtnsL"><button id="menuSaveBtn" class="side-btn" aria-label="Guardar / cargar partida">💾</button><button id="menuExitBtn" class="side-btn exit-btn" aria-label="Salir del juego" title="Salir" style="display:none">Salir</button></div><div id="sideBtns"><button id="menuMusBtn" class="side-btn" aria-label="Música">🎵</button><button id="menuVolBtn" class="side-btn" aria-label="Volumen">🔊</button><button id="menuCtlBtn" class="side-btn" aria-label="Controles">🎮</button><button id="menuCfgBtn" class="side-btn" aria-label="Configuración" title="Configuración">⚙️</button></div><div id="heroDetail"></div><button id="menuDailyBtn" class="daily-chest" aria-label="Cofre diario" title="Cofre diario"><svg viewBox="0 0 40 36" width="44" height="40" aria-hidden="true"><path d="M4 16 Q4 4 20 4 Q36 4 36 16 Z" fill="#8b5a2b" stroke="#2a1606" stroke-width="2"/><path d="M8 16 Q8 8 20 8 Q32 8 32 16" fill="none" stroke="#b7793d" stroke-width="2"/><rect x="4" y="16" width="32" height="16" rx="2" fill="#7a4a1f" stroke="#2a1606" stroke-width="2"/><rect x="4" y="15" width="32" height="4" fill="#e8b43a" stroke="#6b3f0a" stroke-width="1"/><rect x="10" y="4.5" width="4" height="27" fill="#e8b43a" stroke="#6b3f0a" stroke-width="1"/><rect x="26" y="4.5" width="4" height="27" fill="#e8b43a" stroke="#6b3f0a" stroke-width="1"/><rect x="16.5" y="14" width="7" height="9" rx="1.5" fill="#fde68a" stroke="#6b3f0a" stroke-width="1.2"/><circle cx="20" cy="18" r="1.4" fill="#2a1606"/></svg></button></div></div>
       <button id="heroBtn">Héroes</button>
       <button id="selPlay">▶ JUGAR</button>
       <div class="sel-bar">
@@ -929,7 +949,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v261</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v262</div>
     </div>
   </div>
 
@@ -1574,6 +1594,14 @@
     }
     const roadPt = (x, r) => { const xx = Math.max(r, Math.min(WORLD_WIDTH - r, x)); return projectOpen(xx, corrCenter(xx), r); };
     const enemySpriteKey = e => { const sk = CUR_MAP.skin; return sk ? (sk[e.type] || sk.def) : 'orc'; };
+    // v262: nombres propios de los jefes (Yoel). Cada jefe de la partida saca uno distinto.
+    const BOSS_PNAMES = { m1: ["Yolak Fakar", "Peluk'gar Navac", "Ton'gash Rak", "God'rok Bertum", "Guv'stog Kar", "Portnak Karbm", "Tarug Morroz’k", "Jetumn Kuer'bra", "Biok Baz'or", "Chuk’n Kraver", "Pikum Anrik'oz", "Khaal Mal'ok"], m2: ["Yoelín Fore-Musgo", "Pelukín Bata-Roja", "Tonicillo del Faure", "Godorrio Berterón", "Guvstón Caramelo-Roto", "Portencisco Carbonilla", "Tarugón Marossino", "Getoncito Chierabruja", "Mostachón Buz-Espina", "Chuequín Cravers", "Pikatinta Anramm", "Chalarín Malanoche"], m3: ["Yalum de la Falange Rota", "Pelukra Navaja-de-Cal", "Tónix del Epígrafe", "Godrek Mausoleo-Ciego", "Guv'astor del Clepsidrazo", "Portenmortis Carbón-Eterno", "Tarugoss de la Bóveda", "Geton'kráneo de los Relieves", "Báez-Cerda del Sepulturero", "Chuequix Tibia-Torcida", "Pik'osario de la Cera", "Malanox de la Mortaja"] };
+    function nextBossName() {
+      if (state.nextBossName) return state.nextBossName;
+      const L = BOSS_PNAMES[CUR_MAP.id] || BOSS_PNAMES.m1, used = state.usedBossNames || (state.usedBossNames = []), free = L.filter(n => !used.includes(n)), pool = free.length ? free : L;
+      return (state.nextBossName = pool[Math.floor(Math.random() * pool.length)]);
+    }
+    function takeBossName() { const n = nextBossName(); state.nextBossName = null; (state.usedBossNames = state.usedBossNames || []).push(n); return n; }
     const bossNm = arch => (CUR_MAP.bossNames && CUR_MAP.bossNames[arch]) || [BOSS_ARCH[arch].name, BOSS_ARCH[arch].fin];
     function setMap(id) {
       const M = MAPS[id] || MAPS.m1; CUR_MAP = M;
@@ -1782,7 +1810,8 @@
       wrath: ['Ira divina', 'Cada tanto el aura suelta una onda fuerte.', 'paladin'],
       radiant: ['Radiante', 'Aura más grande.', 'paladin'],
       ward: ['Resguardo', 'Más armadura y un aura más fuerte.', 'paladin'],
-      hammer: ['Martillo justiciero', 'Cada 4 s un martillazo golpea al enemigo más cercano y deja un círculo de luz que quema.', 'paladin'],
+      hammer: ['Martillo justiciero', 'Cada 4 s un martillazo golpea al enemigo más cercano y deja 3 zonas de luz en línea hacia él.', 'paladin'],
+      aegis: ['Bastión móvil', 'El Bastión sagrado te sigue: siempre quedás en el centro.', 'paladin'],
       mirror: ['Espejo sagrado', 'El Bastión sagrado dura 2 s más y refleja el doble de daño.', 'paladin'],
       volatile: ['Volátil', 'Frascos con explosión más grande.', 'alchemist'],
       chain: ['Reacción en cadena', 'Si un frasco cae en un charco, explotan juntos.', 'alchemist'],
@@ -2889,8 +2918,9 @@
     // =========================================================================
     // 6. SELECCIÓN DE HÉROE
     // =========================================================================
-    const SOON = new Set(['wolf', 'paladin']);   // en el menú salen como "Próximamente"; en DEV se pueden usar
-    const HEROES = Object.values(HERO_DEFS).filter(h => !h.devOnly).sort((a, b) => (SOON.has(a.id) ? 1 : 0) - (SOON.has(b.id) ? 1 : 0));   // v249: los "Próximamente" van al final
+    const SOON = new Set([]);   // v262: Lobo y Paladín ya se desbloquean (7 días / 20 de suerte)   // en el menú salen como "Próximamente"; en DEV se pueden usar
+    const H_ORDER = ['warrior', 'mage', 'archer', 'jester', 'cleric', 'count', 'wolf', 'paladin', 'reaper', 'necro', 'alchemist', 'rogue'], hOrd = id => { const i = H_ORDER.indexOf(id); return i < 0 ? 99 : i; };
+    const HEROES = Object.values(HERO_DEFS).filter(h => !h.devOnly).sort((a, b) => (SOON.has(a.id) ? 1 : 0) - (SOON.has(b.id) ? 1 : 0) || hOrd(a.id) - hOrd(b.id));   // v262: los bloqueados, de más fácil a más difícil de conseguir
     // ---- Desbloqueo de héroes (por objetivos, no por monedas) ----
     // FUTURO: skins de armas y de personajes (cosméticas) — se piensan como otro tipo de desbloqueable.
     const HERO_BASE = { warrior: 1, mage: 1, archer: 1 };
@@ -2902,7 +2932,7 @@
       reaper: { txt: 'Derrotar 25 jefes en total, o 5 Grandes Jefes', prog: P => [Math.min(100, Math.round(Math.max(P.bossTotal / 25, P.wins / 5) * 100)), 100, null, `${Math.min(P.bossTotal, 25)} / 25 jefes · ${Math.min(P.wins, 5)} / 5 Grandes Jefes`] },
       wolf: { txt: 'Volvé 7 noches para que salga la luna llena (entrar al juego 7 días distintos)', prog: P => [Math.min(7, (save.daily && save.daily.days) || 0), 7] },
       necro: { txt: 'Derrotar 20.000 enemigos en total', prog: P => [Math.min(P.kills, 20000), 20000, n => n.toLocaleString('es-AR')] },
-      alchemist: { txt: 'Ganar una partida con 4 elementos distintos', prog: P => [P.win4el ? 1 : 0, 1] },
+      alchemist: { txt: 'Ganar 3 partidas con 4 elementos distintos', prog: P => [Math.min(3, P.win4n || 0), 3] },
       cleric: { txt: 'Ganar una partida con el Guerrero, el Mago y el Arquero', prog: P => [['warrior', 'mage', 'archer'].filter(h => P.winHeroes[h]).length, 3] },
       paladin: { txt: 'Conseguir 20 de suerte en una partida', prog: P => [Math.min(20, P.maxLuck || 0), 20] }
     };
@@ -2912,7 +2942,7 @@
       const P = save.prog;
       P.maxTime = Math.max(P.maxTime, r.time || 0); P.kills += r.kills || 0; P.bossTotal += r.boss || 0; P.maxBossRun = Math.max(P.maxBossRun, r.boss || 0);
       P.maxHeal = Math.max(P.maxHeal || 0, r.heal || 0); P.maxLuck = Math.max(P.maxLuck || 0, r.luck || 0); if (r.nohit) P.nohitBoss = 1; if (r.nohitF) P.nohitFinal = 1; P.misOk = (P.misOk || 0) + (r.mis || 0);
-      if (r.res === 'win') { P.wins++; P.winHeroes[r.hero] = 1; if ((r.diff | 0) >= 2) P.hardWin = 1; if ((r.els || 0) >= 3) P.win3el = 1; if ((r.els || 0) >= 4) P.win4el = 1; }
+      if (r.res === 'win') { P.wins++; P.winHeroes[r.hero] = 1; if ((r.diff | 0) >= 2) P.hardWin = 1; if ((r.els || 0) >= 3) P.win3el = 1; if ((r.els || 0) >= 4) { P.win4el = 1; P.win4n = (P.win4n || 0) + 1; } }
     }
     function checkUnlocks(silent) {
       const out = [], P = save.prog;
@@ -2931,7 +2961,7 @@
     let heroPick = null;
     function renderHeroScreen() {
       if (!heroPick || !HEROES.find(x => x.id === heroPick)) heroPick = heroUnlocked(save.heroSel) ? save.heroSel : 'warrior';
-      $('hrGrid').innerHTML = HEROES.map(x => { const lk = !heroUnlocked(x.id); return `<button class="hg-chip${lk ? ' lock' : ''}${x.id === heroPick ? ' on' : ''}${x.id === save.heroSel ? ' chosen' : ''}" data-h="${x.id}" style="--hc:${x.color}"><img src="${SPRITE_SOURCES[x.id]}" alt=""><span>${SOON.has(x.id) ? 'Próximamente' : lk ? '???' : x.name}</span></button>`; }).join('');
+      $('hrGrid').innerHTML = HEROES.map(x => { const lk = !heroUnlocked(x.id); const hd = !lk && x.id === heroOfDay(); return `<button class="hg-chip${lk ? ' lock' : ''}${hd ? ' hod' : ''}${x.id === heroPick ? ' on' : ''}${x.id === save.heroSel ? ' chosen' : ''}" data-h="${x.id}" style="--hc:${x.color}"><img src="${SPRITE_SOURCES[x.id]}" alt=""><span>${SOON.has(x.id) ? 'Próximamente' : lk ? '???' : x.name}</span>${hd ? '<i class="hod-star">★</i>' : ''}</button>`; }).join('');
       $('hrGrid').querySelectorAll('.hg-chip').forEach(b => b.onclick = () => { heroPick = b.dataset.h; renderHeroScreen(); });
       const x = HEROES.find(q => q.id === heroPick), lk = !heroUnlocked(x.id), go = $('heroGo'), P = save.prog;
       if (lk && SOON.has(x.id)) {
@@ -2955,11 +2985,9 @@
       if (!HEROES.find(x => x.id === save.heroSel) || !heroUnlocked(save.heroSel)) save.heroSel = 'warrior';
       const sel = HEROES.find(x => x.id === save.heroSel), sk = (typeof SKILLS !== 'undefined' && SKILLS[sel.id]) || null;
       const dt = $('heroDetail'); dt.style.setProperty('--hc', sel.color);
-      dt.innerHTML = `<img class="hd-img" src="${SPRITE_SOURCES[sel.id]}" alt=""><div class="hd-main"><div class="hd-name">${sel.name}</div><div class="hd-hp">❤ ${sel.maxHp} de vida</div><div>⚔ ${sel.attackLabel}</div><div class="hd-pass">✦ ${sel.passiveLabel}</div>${sk ? `<div class="hd-skill">✸ ${sk.name}</div>` : ''}</div>`;
+      dt.innerHTML = `<span class="hd-imgw"><img class="hd-img" src="${SPRITE_SOURCES[sel.id]}" alt="">${sel.id === heroOfDay() ? '<button class="hod-badge" id="hodBadge" aria-label="Héroe del día">★</button>' : ''}</span><div class="hd-main"><div class="hd-name">${sel.name}</div><div class="hd-hp">❤ ${sel.maxHp} de vida</div><div>⚔ ${sel.attackLabel}</div><div class="hd-pass">✦ ${sel.passiveLabel}</div>${sk ? `<div class="hd-skill">✸ ${sk.name}</div>` : ''}</div>`;
       dt.onclick = () => { heroPick = save.heroSel; renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
-      { let bd = document.getElementById('hodBadge'); if (!bd) { bd = document.createElement('button'); bd.id = 'hodBadge'; bd.className = 'hod-badge'; bd.textContent = '★'; bd.setAttribute('aria-label', 'Héroe del día'); $('heroWrap').appendChild(bd);
-          bd.onclick = ev => { ev.stopPropagation(); showToast('Héroe del día: +5% de oro y da el cofre diario'); }; }
-        bd.style.display = sel.id === heroOfDay() ? '' : 'none'; }   // v259: insignia del héroe del día
+      { const bd = document.getElementById('hodBadge'); if (bd) bd.onclick = ev => { ev.stopPropagation(); showToast('Héroe del día: +5% de oro y da el cofre diario'); }; }   // v262: estrella en el círculo del héroe
       const pb = $('selPlay'), ok = mapPlayable(); pb.classList.toggle('locked', !ok); pb.textContent = ok ? '▶ JUGAR' : '🔒 Mapa bloqueado';
     }
     function updMenuCoins() { const e = document.getElementById('menuCoins'); if (e) e.textContent = '🪙 ' + save.coins; }
@@ -2986,7 +3014,7 @@
       state.swordAngle = 0;
       state.zones = []; state.champCd = 0;
       state.mcd = null; state.duel = false; state.arena = null; state.pendArena = null; state.mbCount = 0; document.getElementById('missionCountdown').style.display = 'none';
-      state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.pzone = null; state.wolfF = false; state.wolfT = 0; state.wolfMax = 0; state.hungerT = 0; state.hungerOn = 0; state.hamT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
+      state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.usedBossNames = []; state.nextBossName = null; state.pzone = null; state.wolfF = false; state.wolfT = 0; state.wolfMax = 0; state.hungerT = 0; state.hungerOn = 0; state.hamT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
       state.bats = []; state.scythes = []; state.scyTimer = 0.6; state.yoyos = []; state.wu = {}; state.yoBoost = 0; state.batTimer = 0.5;
       state.pendingWeapon = 0; state.pendingWU = 0; state.weaponOffers = 0;
       state.scars = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
@@ -3178,7 +3206,7 @@
     function nitroBoom(e, onDeath) {
       if ((state.nitroBooms = (state.nitroBooms || 0) + 1) > 12) { e.nitroT = Math.min(e.nitroT, 0.1); return; }
       const el = state.elements, lv = el.nitro || 1, n = e.nitroN || 1, p = state.player, base = e.nitroHit || p.damage;
-      const R = (lv >= 2 ? 115 : 90) * Math.sqrt(p.area || 1), dmg = base * (lv >= 2 ? 0.75 : 0.45) * elK('nitro') * n * (onDeath ? 0.1 : 1);   // v237: si explota porque murió el enemigo, pega al 10%
+      const R = (lv >= 2 ? 115 : 90) * Math.sqrt(p.area || 1), dmg = base * (lv >= 2 ? 0.75 : 0.45) * elK('nitro') * n * (onDeath ? 0.05 : 1);   // v262: si explota porque murió el enemigo, pega al 5% (antes 10%)
       e.nitroN = 0; e.nitroT = 0; e.nitroHit = 0;
       state.blasts.push({ x: e.x, y: e.y, radius: R, life: 0.3, c: '244, 63, 94' });
       state.rings.push({ x: e.x, y: e.y, r0: 8, r1: R, life: 0.25, max: 0.25, c: '253, 224, 71', w: 4 });
@@ -3361,7 +3389,7 @@
           (state.bossDraftQ = state.bossDraftQ || []).push(enemy.elems || []);
           addScar(enemy); if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null;
           showToast(`¡${enemy.bossLabel} derrotado!`);
-          holdCards([{ t: '¡' + bossNm(enemy.arch)[0] + ' DERROTADO!', secs: 3 }, { w: pickOf(WL_BOSSDOWN), secs: 3 }]);
+          holdCards([{ t: '¡' + (enemy.pname || bossNm(enemy.arch)[0]).toUpperCase() + ' DERROTADO!', secs: 3 }, { w: pickOf(WL_BOSSDOWN), secs: 3 }]);
 
           for (let i = 0; i < 8; i++) {
             const ang = (Math.PI * 2 / 8) * i;
@@ -3490,14 +3518,14 @@
       const A = BOSS_ARCH[b.arch];
       b.cast = 0; b.cycle2 = 0;
       if (kind === 'finalboss') {
-        b.bossLabel = `GRAN JEFE · ${bossNm(b.arch)[1].replace(/^GRAN /, '')}${labelOverride ? ' (DEV)' : ''}`;
+        b.pname = takeBossName(); b.bossLabel = `GRAN JEFE · ${b.pname}${labelOverride ? ' (DEV)' : ''}`;
         b.speedMult = A.spd + 0.04;
         b.radius = 88;
         b.maxHp = Math.round(40000 * (A.hp > 1 ? 1.1 : A.hp < 1 ? 0.95 : 1) * D().hp);
         if (!labelOverride) { const W = warlordMult(); b.maxHp = Math.round(b.maxHp * W.hp); state.wlDmg = W.dmg; state.wlInfo = W; }
       } else {
         const minMark = Math.max(2, Math.floor(state.time / 60));
-        b.bossLabel = `JEFE ${bossNm(b.arch)[0]}${labelOverride ? ' (DEV)' : ''}`;
+        b.pname = takeBossName(); b.bossLabel = `${b.pname}${labelOverride ? ' (DEV)' : ''}`;
         b.speedMult = A.spd;
         b.radius = 38;
         b.maxHp = Math.round(2400 * scaleByTime * A.hp * D().hp);
@@ -3534,8 +3562,8 @@
       }
       // minijefe: aparece en el mapa, sin arena (solo el Gran Jefe tiene arena)
       if (!labelOverride) state.bossFight = { hits: 0 };
-      if (kind === 'miniboss' && !labelOverride) shout({ t: '¡APARECIÓ ' + bossNm(b.arch)[0] + '!', secs: 4 });
-      showToast(`¡Apareció ${b.bossLabel}! ${b.elems.length > 3 ? 'Todos los elementos' : b.elems.map(k => ELEMENTS[k].name).join(' + ')}${state.pendArena && state.pendArena.boss === b ? ' · Seguí la flecha' : ''}`);
+      if (kind === 'miniboss' && !labelOverride) shout({ t: '¡APARECIÓ ' + b.pname.toUpperCase() + '!', secs: 4 });
+      showToast(`¡Apareció ${b.bossLabel}!${state.pendArena && state.pendArena.boss === b ? ' · Seguí la flecha' : ''}`);   // v262: sin nombres de elementos (la barra muestra los íconos)
       return b;
     }
 
@@ -3787,7 +3815,7 @@
     function healSfx() {
       if (muted || hush()) return;
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      audio = audio || new AC();
+      audio = audio || new AC({ latencyHint: 'balanced' });
       [523, 659, 784, 1047, 1319].forEach((fr, i) => {
         const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + i * 0.075;
         o.type = 'sine'; o.frequency.setValueAtTime(fr, t0);
@@ -3801,7 +3829,7 @@
       lastSfx[freq] = now;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      audio = audio || new AC();
+      audio = audio || new AC({ latencyHint: 'balanced' });
       const vs = save.set.vs === undefined ? 1 : save.set.vs; if (!vs) return;
       // v227: sonido más suave. Sin ondas cuadradas, filtro a los ásperos, ataque de 6 ms (sin "clic"), tono que varía un poco cada vez
       const t = audio.currentTime, f = freq * (0.97 + Math.random() * 0.06), harsh = type === 'square' || type === 'sawtooth';
@@ -3877,7 +3905,7 @@
           else {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) { failed = true; return false; }
-            audio = audio || new AC(); ac = audio;
+            audio = audio || new AC({ latencyHint: 'balanced' }); ac = audio;
           }
           comp = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = 0; out.connect(comp); comp.connect(ac.destination);
           try { const cv = ac.createConvolver(), wg = ac.createGain(); cv.buffer = makeIR(ac, 2.6, 2.8); wg.gain.value = 0.32; out.connect(cv); cv.connect(wg); wg.connect(comp); } catch (e) { }
@@ -4197,10 +4225,10 @@
       function tick() {
         try {
           if (!ac) return;
-          if (ac.state === 'suspended' && ac.resume) ac.resume();
+          if (ac.state === 'suspended' && ac.resume && !document.hidden) ac.resume();
           const now = ac.currentTime;
-          if (nextT < now - 0.4) nextT = now + 0.1;
-          if (M.enabled && !muted) schedule(now + 0.35); else if (nextT < now) nextT = now + 0.1;
+          if (nextT < now - 1.2) nextT = now + 0.1;   // v262: más margen: si el celular se traba un poco, la música no se corta
+          if (M.enabled && !muted) schedule(now + 0.9); else if (nextT < now) nextT = now + 0.1;
           if (now - lastCtl > 0.4) { lastCtl = now; control(); }
         } catch (e) { /* la música nunca debe romper el juego */ }
       }
@@ -4252,6 +4280,7 @@
     if ((save.ctl.v || 0) < 3) { save.ctl.v = 3; if (save.ctl.ks === 'KeyC' || save.ctl.ks === 'AltLeft' || save.ctl.ks === 'AltRight') save.ctl.ks = 'KeyX'; }   // valor por defecto de la habilidad: X (ALT+flecha era Atrás del navegador)   // controles: teclado y mando   // ajustes de calidad de vida
     function persist() { try { localStorage.setItem('horde-save', JSON.stringify(save)); } catch (e) {} }
     save.unlocked = save.unlocked || {};
+    if (save.prog && save.prog.win4el && !save.prog.win4n) save.prog.win4n = 1;   // v262: el Alquimista ahora pide 3 victorias con 4 elementos
     // v259: cofre diario. Cada día, jugar 1 partida con el héroe del día da un cofre de equipo; el 7.º cofre trae una pieza Excelente segura.
     save.daily = save.daily || { seen: '', days: 0, cyc: 0, done: '' };
     const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -4263,8 +4292,8 @@
     function dailyAfterRun() {
       if (!state.player || state.player.id !== heroOfDay() || save.daily.done === todayKey()) return;
       save.daily.done = todayKey(); save.daily.cyc = (save.daily.cyc % 7) + 1;
-      save.chests.push({ w: 1, n: 1, daily: save.daily.cyc, exc: save.daily.cyc === 7 ? 1 : 0 }); updEquipBadge();
-      state.dailyMsg = save.daily.cyc === 7 ? '¡Cofre del día 7! Trae una pieza Excelente. Abrilo en Equipo.' : `¡Cofre diario ganado (día ${save.daily.cyc} de 7)! Abrilo en Equipo.`;
+      save.daily.pend = { w: 1, n: 1, daily: save.daily.cyc, exc: save.daily.cyc === 7 ? 1 : 0 };   // v262: queda para reclamar en el menú (el cofre brilla fuerte)
+      state.dailyMsg = `¡Cofre diario listo (día ${save.daily.cyc} de 7)! Reclamalo en el menú.`;
     }
     if (!save.prog) {   // migración: se reconstruye el progreso desde el historial guardado
       save.prog = { maxTime: 0, kills: 0, bossTotal: 0, maxBossRun: 0, wins: 0, winHeroes: {}, hardWin: 0 };
@@ -4531,7 +4560,7 @@
     function renderEquip() {
       const box = document.getElementById('equipBody'); box.innerHTML = '';
       const si = setInfo(), sel = save.inv.find(i => i.id === eqSel);
-      if (save.chests.length) { const cb = document.createElement('button'); cb.className = 'btn-primary'; cb.style.cssText = 'width:100%;margin-bottom:12px;background:linear-gradient(90deg,#f59e0b,#dc2626);color:#fff;box-shadow:0 0 14px rgba(251,191,36,.6)'; cb.textContent = `Abrir cofre (${save.chests.length})`; cb.onclick = openSavedChest; box.appendChild(cb); }
+      if (save.chests.length) { const cb = document.createElement('button'); cb.className = 'btn-primary'; cb.style.cssText = 'width:100%;margin-bottom:12px;background:linear-gradient(90deg,#f59e0b,#dc2626);color:#fff;box-shadow:0 0 14px rgba(251,191,36,.6)'; cb.textContent = `Abrir cofre (${save.chests.length})`; cb.onclick = () => openSavedChest(); box.appendChild(cb); }
       const narrow = window.innerWidth < 640, SZ = narrow ? 62 : 76, GP = narrow ? 6 : 8, IC = narrow ? 44 : 52;
       const doll = document.createElement('div');
       doll.style.cssText = `position:relative;margin:0;flex:none;padding:${narrow ? 8 : 12}px;border:2px solid #8a6a2b;border-radius:6px;background:radial-gradient(ellipse at 50% 40%,#2a1d12,#0d0907);box-shadow:inset 0 0 30px #000,0 0 12px rgba(138,106,43,.35)`;
@@ -4665,7 +4694,7 @@
         if (!state.wolfF) state.moon = Math.min(MOON_NEED, (state.moon || 0) + MOON_NEED * 0.25); } },
       necro: { name: 'Levantar muertos', cd: 14, use: p => { for (let i = 0; i < 5; i++) spawnMinion(p, true, i * 1.256); } },
       cleric: { name: 'Zona sagrada', cd: 15, use: p => { state.holy.push({ x: p.x, y: p.y, r: 175 * Math.sqrt(p.area), life: 6, max: 6, t: 0.2 }); } },
-      paladin: { name: 'Bastión sagrado', cd: 25, use: p => {   // v259: caen 6 pilares unidos por luz; adentro se reflejan los ataques (8 s)
+      paladin: { name: 'Bastión sagrado', cd: 20, use: p => {   // v259: caen 6 pilares unidos por luz; adentro se reflejan los ataques (8 s)
         const R = 170 * Math.sqrt(p.area); const L = hasU('aura', 'mirror') ? 10 : 8; state.pzone = { x: p.x, y: p.y, R, t: 0, life: L, max: L, k: hasU('aura', 'mirror') ? 2 : 1 };
         for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 2, x = p.x + Math.cos(a) * R, y = p.y + Math.sin(a) * R; enemyPool.forEachActive(e => { if (Math.hypot(e.x - x, e.y - y) < 46 + e.radius) damageEnemy(e, p.damage * 1.5); }); }
         state.shake = Math.max(state.shake, 8); sfx(220, 0.4, 'triangle', 0.08); } },
@@ -5099,7 +5128,7 @@
     function talkBlip() {   // "tic" de cada letra del diálogo: es lo único que suena en la escena final (ignora el silencio, respeta el botón de sonido)
       if (muted) return;
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      audio = audio || new AC(); if (audio.state === 'suspended') audio.resume();
+      audio = audio || new AC({ latencyHint: 'balanced' }); if (audio.state === 'suspended') audio.resume();
       const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
       o.type = 'triangle'; o.frequency.setValueAtTime(blipN++ % 2 ? 540 : 610, t);
       g.gain.setValueAtTime(Math.max(0.0002, 0.045 * save.set.vs), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
@@ -5254,7 +5283,7 @@
       if (!e.active) return;
       if (w === 'dagger' && u.includes('venom')) nwPoison(e, amount);
       if (w === 'minion' && u.includes('plague')) nwPoison(e, amount);
-      if ((w === 'claw' || w === 'knife') && hasU('claw', 'rend')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * (w === 'claw' ? 0.35 : 0.2)); }   // v261: Desgarro en las 2 formas
+      if ((w === 'claw' || w === 'knife') && hasU('claw', 'rend')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * (w === 'claw' ? 0.42 : 0.25)); }   // v262: Desgarro en las 2 formas
       if (w === 'bat' && u.includes('rabid')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * 0.3); }   // v255: reemplaza a Sed de sangre
     }
     const pickEnemyNear = (p, r) => findClosestEnemy(p.x, p.y, r);
@@ -5352,7 +5381,7 @@
     const MOON_NEED = 35, WOLF_T = 15, WOLF_MS = 1.15;
     function wolfForm(dt, p) {
       const dk = state.kills - (state.wkLast || 0); state.wkLast = state.kills;
-      if (hasU('claw', 'hunger') && dk > 0) { if (state.wolfF) state.wolfT = Math.min(state.wolfMax || WOLF_T, state.wolfT + 0.3 * dk); else state.hungerT = 1.5; }   // v261: Hambre
+      if (hasU('claw', 'hunger') && dk > 0) { if (state.wolfF) { const add = Math.min(0.3 * dk, 5 - (state.wolfExt || 0)); if (add > 0) { state.wolfExt = (state.wolfExt || 0) + add; state.wolfT = Math.min(state.wolfMax || WOLF_T, state.wolfT + add); } } else state.hungerT = 1.5; }   // v262: Hambre alarga como máximo 5 s por transformación
       if (state.hungerT > 0) { if (!state.hungerOn) { state.hungerOn = 1; p.moveSpeed *= 1.15; } if ((state.hungerT -= dt) <= 0) { state.hungerOn = 0; p.moveSpeed /= 1.15; } }
       if (state.wolfF) {
         if ((state.wolfT -= dt) <= 0) {
@@ -5362,8 +5391,9 @@
         return;
       }
       if (dk > 0) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dk * (hasU('claw', 'bloodmoon') ? 1.3 : 1));
+      if (state.duel && !state.duelCut) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dt * MOON_NEED / 16 * (hasU('claw', 'bloodmoon') ? 1.3 : 1));   // v262: contra el Gran Jefe la luna se llena sola (16 s)
       if (state.moon >= MOON_NEED && !state.duelCut) {
-        state.wolfF = true; state.wolfT = state.wolfMax = WOLF_T + (hasU('claw', 'bloodmoon') ? 5 : 0); p.moveSpeed *= WOLF_MS; state.clawT = 0;
+        state.wolfF = true; state.wolfExt = 0; state.wolfT = state.wolfMax = WOLF_T + (hasU('claw', 'bloodmoon') ? 5 : 0); p.moveSpeed *= WOLF_MS; state.clawT = 0;
         state.rings.push({ x: p.x, y: p.y, r0: 20, r1: 260, life: 0.7, max: 0.7, c: '226, 232, 240', w: 10 }); burst(p.x, p.y, 26, '#e2e8f0', 240); state.shake = Math.max(state.shake, 8);
         if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 50, v: '¡Luna llena!', c: '#fde68a', life: 1.2 });
         sfx(180, 0.5, 'sawtooth', 0.07); sfx(320, 0.4, 'triangle', 0.05);
@@ -5515,9 +5545,9 @@
           const tg = findClosestEnemy(p.x, p.y, 320);
           if (!tg) state.hamT = 0.3;
           else {
-            state.hamT = 4; const hx = tg.x, hy = tg.y;
+            state.hamT = 4; const hx = tg.x, hy = tg.y, an = Math.atan2(hy - p.y, hx - p.x);
             enemyPool.forEachActive(e => { if (Math.hypot(e.x - hx, e.y - hy) <= 80 + e.radius) nwHit('aura', e, 2); });
-            state.holy.push({ x: hx, y: hy, r: 70, life: 3, max: 3, t: 0.3, k: 0.4, h: 0, src: 'aura' });
+            for (let i = 1; i <= 3; i++) { const zx = p.x + Math.cos(an) * 75 * i, zy = p.y + Math.sin(an) * 75 * i; state.holy.push({ x: zx, y: zy, r: 55, life: 3, max: 3, t: 0.3 + i * 0.08, k: 0.4, h: 0, src: 'aura' }); }   // v262: 3 zonas de luz en línea hacia el enemigo
             state.rings.push({ x: hx, y: hy, r0: 10, r1: 90, life: 0.4, max: 0.4, c: '253, 224, 71', w: 7 }); burst(hx, hy, 12, '#fde047', 180); state.shake = Math.max(state.shake, 4); sfx(140, 0.2, 'square', 0.06);
           }
         }
@@ -5666,7 +5696,7 @@
         ctx.restore();
       });
       if (state.pzone) {   // v259: Bastión sagrado: 6 pilares de luz unidos
-        const Z = state.pzone, fin = Math.min(1, Z.life / 0.6), drop = Math.min(1, Z.t / 0.35), pts = [];
+        const Z = state.pzone, fin = Math.min(1, Z.life / 0.6), drop = Math.min(1, Z.t / 0.2), pts = [];
         for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 2; pts.push(worldToScreen(Z.x + Math.cos(a) * Z.R, Z.y + Math.sin(a) * Z.R)); }
         ctx.save(); ctx.globalAlpha = fin;
         ctx.fillStyle = 'rgba(253, 224, 71, 0.10)'; ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.fill();
@@ -5681,13 +5711,6 @@
         const pos = worldToScreen(p.x, p.y), a = Math.min(1, state.shieldT / 0.6);
         ctx.fillStyle = `rgba(250, 204, 21, ${0.16 * a})`; ctx.strokeStyle = `rgba(253, 224, 71, ${0.85 * a})`; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.ellipse(pos.x, pos.y - 20, 34, 42, 0, 0, 6.2832); ctx.fill(); ctx.stroke();
-      }
-      if (p.id === 'wolf' && state.mode !== 'select') {   // v259: barra de luna sobre el Lobo (se llena al matar; en forma de lobo muestra el tiempo que queda)
-        const pos = worldToScreen(p.x, p.y), bw = 46, bx = pos.x - bw / 2, by = pos.y + 10, f = state.wolfF ? Math.max(0, state.wolfT / (state.wolfMax || WOLF_T)) : Math.min(1, (state.moon || 0) / MOON_NEED);
-        ctx.fillStyle = 'rgba(10,8,20,.75)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 6);
-        ctx.fillStyle = state.wolfF ? '#f87171' : '#c7d2fe'; ctx.fillRect(bx, by, bw * f, 4);
-        ctx.fillStyle = state.wolfF ? '#fca5a5' : '#e0e7ff'; ctx.beginPath(); ctx.arc(bx - 7, by + 2, 4.5, 0, 6.2832); ctx.fill();
-        ctx.fillStyle = 'rgba(10,8,20,.9)'; ctx.beginPath(); ctx.arc(bx - 5, by + 0.5, 3.6, 0, 6.2832); ctx.fill();   // medialuna
       }
       if (state.howlT > 0) {   // aullido: brillo dorado
         const pos = worldToScreen(p.x, p.y); ctx.strokeStyle = `rgba(251, 191, 36, ${0.4 + 0.3 * Math.sin(t * 10)})`; ctx.lineWidth = 3;
@@ -7248,6 +7271,8 @@
       if (boss) {
         if (e.dash > 0) {
           e.dash -= dt;
+          { const Z = state.pzone; if (Z && e.type !== 'finalboss' && Math.hypot(e.x + e.dirX * 700 * dt - Z.x, e.y + e.dirY * 700 * dt - Z.y) < Z.R + (e.radius || 20)) {   // v262: el Bastión frena las embestidas
+            e.dash = 0; e.stunT = Math.max(e.stunT || 0, 0.8); burst(e.x, e.y, 12, '#fde047', 200); state.rings.push({ x: e.x, y: e.y, r0: 10, r1: 70, life: 0.3, max: 0.3, c: '253, 224, 71', w: 6 }); if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - 30, v: '¡Frenado!', c: '#fde047', life: 0.8 }); return false; } }
           e.x += e.dirX * 700 * dt; e.y += e.dirY * 700 * dt;
           return false;
         }
@@ -7989,7 +8014,18 @@
       // v259: con las cartas en pantalla el fondo está quieto: se dibuja 3 cuadros y después se deja de redibujar (así la animación de las cartas va fluida)
       if (state.mode !== 'levelup') state._stillN = 0;
       if (state.mode !== 'levelup' || (state._stillN = (state._stillN || 0) + 1) <= 3) try { render(); } catch (e) { reportErr('render', e); try { canvas.width = canvas.width; } catch (e2) {} }   // si falla un cuadro, se limpia el lienzo y el juego sigue (antes se congelaba con la pantalla verde)
+      updMoonHud();
       requestAnimationFrame(loop);
+    }
+    // v262: barra de luna del Lobo, vertical al costado izquierdo. Se llena con las bajas y, como lobo, se va vaciando hasta volver a humano.
+    let moonKey = '';
+    function updMoonHud() {
+      let el = document.getElementById('moonHud'); const p = state.player, on = p && p.id === 'wolf' && state.mode !== 'select' && state.mode !== 'gameover';
+      if (!on) { if (el && el.style.display !== 'none') el.style.display = 'none'; moonKey = ''; return; }
+      if (!el) { el = document.createElement('div'); el.id = 'moonHud'; el.innerHTML = '<div class="mh-ic"></div><div class="mh-bar"><div class="mh-fill"></div></div>'; document.body.appendChild(el); }
+      const f = state.wolfF ? Math.max(0, state.wolfT / (state.wolfMax || WOLF_T)) : Math.min(1, (state.moon || 0) / MOON_NEED), k = (state.wolfF ? 'w' : 'h') + Math.round(f * 100);
+      if (k === moonKey) return; moonKey = k; el.style.display = ''; el.classList.toggle('wolf', !!state.wolfF); el.classList.toggle('full', !state.wolfF && f >= 1);
+      el.querySelector('.mh-fill').style.height = (f * 100) + '%';
     }
 
     function clockFrozen() {
@@ -8259,7 +8295,7 @@
             if (isA && hasU('arrow', 'mark') && e.active) e.markT = 5;
             if (!a.shard) weaponHit(a.w || 'arrow', e, amount);
             if (a.w === 'bone') { weaponHit('minion', e, amount); minionFx(e); }
-            if (a.w === 'knife' && e.active && hasU('claw', 'rend')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * 0.2); }   // v261: Desgarro (humano)
+            if (a.w === 'knife' && e.active && hasU('claw', 'rend')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * 0.25); }   // v262: Desgarro (humano) un poco más fuerte
             if (a.w === 'dagger' && hasU('dagger', 'stick') && e.active && !(e.stuckT > 0)) { e.stuckT = 2; state.stuck.push(e); }
             else {
               if (a.boom) {
@@ -8509,7 +8545,7 @@
       state.blasts = state.blasts.filter(b => b.life > 0);
       state.texts.forEach(t => { t.life -= dt; t.y -= 40 * dt; });
       state.texts = state.texts.filter(t => t.life > 0);
-      const PZ = state.pzone; if (PZ && (PZ.t += dt, PZ.life -= dt) <= 0) state.pzone = null;
+      const PZ = state.pzone; if (PZ && hasU('aura', 'aegis')) { PZ.x = p.x; PZ.y = p.y; } if (PZ && (PZ.t += dt, PZ.life -= dt) <= 0) state.pzone = null;
       state.shots.forEach(b => {
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         if (blockedAt(b.x, b.y, 4)) b.life = 0;
@@ -8618,7 +8654,7 @@
       if (!items.length) { box.innerHTML = '<div style="color:#94a3b8;font-size:13px;margin-bottom:8px">' + (win ? 'Te subiste al corcel sin llevarte el cofre del Gran Jefe: el equipo quedó en el campo.' : 'Sin cofre esta vez. Si perdés, hay que aguantar al menos 5:00 y tener suerte.') + '</div>'; return; }
       box.innerHTML = `<div style="margin-bottom:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.1);color:#fde68a;font-weight:700">Cofre guardado</div>`;
     }
-    function openSavedChest() {
+    function openSavedChest(parent) {
       if (!save.chests.length) return;
       const c = save.chests.shift(), items = rollItems(!!c.w, c.n);
       if (c.exc && !items.some(i => i.r === 4)) { const ks = Object.keys(EXC_SETS); items.unshift(makeExc(ks[Math.floor(Math.random() * ks.length)], Math.floor(Math.random() * 5))); }   // v259: cofre del día 7
@@ -8632,7 +8668,7 @@
         ov.appendChild(row); requestAnimationFrame(() => requestAnimationFrame(() => { row.style.opacity = 1; row.style.transform = 'none'; }));
       });
       const ok = document.createElement('button'); ok.className = 'btn-primary'; ok.style.marginTop = '14px'; ok.textContent = 'Aceptar'; ok.onclick = () => { ov.remove(); renderEquip(); }; ov.appendChild(ok);
-      document.getElementById('equipScreen').appendChild(ov); sfx(520, 0.25, 'triangle', 0.08); sfx(780, 0.4, 'triangle', 0.08);
+      (parent || document.getElementById('equipScreen')).appendChild(ov); sfx(520, 0.25, 'triangle', 0.08); sfx(780, 0.4, 'triangle', 0.08);
     }
     function formatTime(sec) {
       const m = Math.floor(sec / 60).toString().padStart(2, '0');
@@ -8668,7 +8704,7 @@
       shoutClear();
       if (e.k === 'final') { shout({ w: 'Se terminó. Me encargaré yo mismo.', secs: 4 }); return; }
       if (e.k.startsWith('mis')) { if (WL_SAY[e.ty]) shout({ w: WL_SAY[e.ty], secs: 4 }); return; }
-      const arch = state.bossPlan && state.bossPlan[0], nm = arch && BOSS_ARCH[arch] ? bossNm(arch)[0].toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (De|Del|La|Los|Las) /g, m => m.toLowerCase()) : 'mi guerrero';
+      const arch = state.bossPlan && state.bossPlan[0], nm = arch && BOSS_ARCH[arch] ? nextBossName() : 'mi guerrero';   // v262: el Warlord lo nombra por su nombre
       shout({ w: pickOf(WL_BOSS)(nm), secs: 4 });
     }
     function threatCall(t, col) {   // aviso que parpadea, sin contador
@@ -10686,7 +10722,7 @@
       }, 40);
     }
     // v259: botón del cofre diario (brilla si todavía no ganaste el cofre de hoy)
-    function updDaily() { const b = document.getElementById('menuDailyBtn'); if (b) b.classList.toggle('ready', save.daily.done !== todayKey()); }
+    function updDaily() { const b = document.getElementById('menuDailyBtn'); if (!b) return; b.classList.toggle('claim', !!save.daily.pend); b.classList.toggle('ready', !save.daily.pend && save.daily.done !== todayKey()); }
     function openDaily() {
       if (document.getElementById('dailyAsk')) return;
       const H = HERO_DEFS[heroOfDay()], got = save.daily.done === todayKey(), cyc = save.daily.cyc % 7 === 0 && !got ? 0 : save.daily.cyc;
@@ -10696,10 +10732,12 @@
         <div style="font:900 20px Georgia,serif;color:#fde047;margin-bottom:8px">Cofre diario</div>
         <div style="display:flex;gap:4px;margin-bottom:10px">${tiles}</div>
         <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 10px"><img src="${SPRITE_SOURCES[H.id]}" style="width:54px;height:54px;border-radius:50%;border:2px solid #fde047;background:#1b1209"><div style="text-align:left"><b style="color:#fde047">★ Héroe del día: ${H.name}</b><br><small>+5% de oro jugando con él</small></div></div>
-        <div style="color:${got ? '#4ade80' : '#fde68a'};margin-bottom:12px">${got ? 'Ya ganaste el cofre de hoy. Abrilo en Equipo y volvé mañana.' : `Jugá una partida con ${H.name} (ganes o pierdas) para ganar el cofre de hoy.`}</div>
+        <div style="color:${got ? '#4ade80' : '#fde68a'};margin-bottom:12px">${save.daily.pend ? '¡Tenés un cofre para reclamar!' : got ? 'Ya reclamaste el cofre de hoy. Volvé mañana.' : `Jugá una partida con ${H.name} (ganes o pierdas) para ganar el cofre de hoy.`}</div>
+        ${save.daily.pend ? '<button class="btn-primary" id="dailyClaim" style="display:block;width:100%;margin-bottom:8px">Reclamar cofre</button>' : ''}
         <div style="font-size:11.5px;color:#b9a67c;margin-bottom:12px">Al completar los 7 cofres, el último trae una pieza Excelente.</div>
         <button class="btn-primary" id="dailyOk">Cerrar</button></div>`;
-      document.body.appendChild(d); const close = () => d.remove(); $('dailyOk').onclick = close; d.onclick = ev => { if (ev.target === d) close(); };
+      document.body.appendChild(d); const close = () => d.remove(); $('dailyOk').onclick = close;
+      if ($('dailyClaim')) $('dailyClaim').onclick = () => { const c = save.daily.pend; delete save.daily.pend; save.chests.unshift(c); persist(); close(); updDaily(); openSavedChest(document.body); }; d.onclick = ev => { if (ev.target === d) close(); };
     }
     setTimeout(() => { dailyTick(); checkUnlocks(true); updDaily(); const b = document.getElementById('menuDailyBtn'); if (b) b.onclick = () => openDaily(); setInterval(() => { dailyTick(); updDaily(); }, 60000); }, 0);
     // v256: botón Salir (🚪) en el menú principal, solo dentro de la app (APK)
