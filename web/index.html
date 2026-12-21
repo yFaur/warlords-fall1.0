@@ -464,6 +464,14 @@
 
     /* v265: árbol circular */
     .tree-panel{width:min(760px,96vw)!important;max-width:none!important;padding:10px!important;display:flex;flex-direction:column;gap:8px}
+    @media (orientation: landscape) and (min-width: 700px) {   /* v270: PC/tablet acostada: árbol a la izquierda, tarjeta y botones a la derecha */
+      .tree-panel{display:grid!important;grid-template-columns:1fr 290px;grid-template-rows:auto auto auto 1fr;width:min(1040px,96vw)!important;column-gap:12px}
+      .tree-panel .tr-head{grid-column:1/-1}
+      .tree-panel #treeView{grid-column:1;grid-row:2/5;height:min(80vh,720px)}
+      .tree-panel #treeCard{grid-column:2;grid-row:2}
+      .tree-panel #treeReset{grid-column:2;grid-row:3;margin:0}
+      .tree-panel #treeClose{grid-column:2;grid-row:4;align-self:end;margin:0}
+    }
     .tr-head{display:flex;align-items:center;justify-content:space-between;padding:2px 6px;font:900 18px Georgia,serif;color:#fde68a}
     #treeCoins{display:flex;align-items:center;gap:6px;font:800 18px system-ui,sans-serif;color:#fde047}
     #treeCoins .trc-ic{display:inline-block;width:26px;height:24px}
@@ -976,7 +984,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v269</div>
+    <div id="titleVer">v270</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -996,7 +1004,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v269</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v270</div>
     </div>
   </div>
 
@@ -4706,10 +4714,10 @@
     const TR_LAYS = {
       spiral: { core: [TR_C, TR_C], pos: (b, i) => { const a = (TR_ANG[b] + i * 20) * Math.PI / 180, R = 108 + i * 60; return [TR_C + Math.cos(a) * R, TR_C + Math.sin(a) * R]; }, lab: b => TR_LAYS.spiral.pos(b, 6.05) },
       cols: { core: [TR_C, 830], pos: (b, i) => [TR_C + (b - 1.5) * 108, 700 - i * 92], lab: b => [TR_C + (b - 1.5) * 108, 700 - 5 * 92 - 64] },
-      quad: { core: [TR_C, TR_C], pos: (b, i) => { const sx = [-1, 1, 1, -1][b], sy = [-1, -1, 1, 1][b], r = Math.floor(i / 2), c = r % 2 ? 1 - i % 2 : i % 2; return [TR_C + sx * (82 + c * 92), TR_C + sy * (100 + r * 92)]; }, lab: b => { const sx = [-1, 1, 1, -1][b], sy = [-1, -1, 1, 1][b]; return [TR_C + sx * 128, TR_C + sy * (sy < 0 ? 100 + 2 * 92 + 62 : 100 + 2 * 92 + 78)]; } },
+      quad: { core: [TR_C, TR_C], pos: (b, i) => { const sx = [-1, 1, 1, -1][b], sy = [-1, -1, 1, 1][b], r = Math.floor(i / 2), c = r % 2 ? 1 - i % 2 : i % 2; return [TR_C + sx * (82 + c * 92), TR_C + sy * (100 + r * 92)]; }, lab: b => { const sx = [-1, 1, 1, -1][b], sy = [-1, -1, 1, 1][b]; return [TR_C + sx * 128, TR_C + sy * (sy < 0 ? 100 + 2 * 92 + 60 : 100 + 2 * 92 + 70)]; } },
       rows: { core: [290, TR_C], pos: (b, i) => [412 + i * 88, TR_C + (b - 1.5) * 124], lab: b => [412 + 2.5 * 88, TR_C + (b - 1.5) * 124 - 46] }
     };
-    let TR_LAY = 'spiral';
+    let TR_LAY = 'quad';   // v270: Yoel eligió los cuadrantes
     const trNodePos = (b, i) => TR_LAYS[TR_LAY].pos(b, i);
     const TV = { z: 1, tx: 0, ty: 0, sel: null, fit: 1, drag: false };
     function trApply() { const st = document.getElementById('treeStage'); if (st) st.style.transform = `translate(${TV.tx}px,${TV.ty}px) scale(${TV.z})`; }
@@ -4719,7 +4727,7 @@
       TV.tx = Math.max(cx - sx, Math.min(cx + sx, TV.tx)); TV.ty = Math.max(cy - sy, Math.min(cy + sy, TV.ty)); }
     function treeZoomAt(k, px, py) { const z0 = TV.z; TV.z = z0 * k; trClamp(); const kk = TV.z / z0; TV.tx = px - (px - TV.tx) * kk; TV.ty = py - (py - TV.ty) * kk; trClamp(); trApply(); }
     function treeZoomBy(k) { const v = document.getElementById('treeView'); if (v) treeZoomAt(k, v.clientWidth / 2, v.clientHeight / 2); }
-    function treeFit() { const v = document.getElementById('treeView'); if (!v) return; const w = v.clientWidth, h = v.clientHeight; TV.fit = Math.min(w, h) / TR_S; TV.z = Math.max(TV.fit, Math.min(0.62, Math.min(w, h) / 620)); TV.tx = (w - TR_S * TV.z) / 2; TV.ty = (h - TR_S * TV.z) / 2; trApply(); }
+    function treeFit() { const v = document.getElementById('treeView'); if (!v) return; const w = v.clientWidth, h = v.clientHeight; TV.fit = Math.min(w, h) / TR_S; TV.z = Math.max(TV.fit, Math.min(1.2, w / 470, h / 800));   /* v270: entra entero (cuadrantes) */ TV.tx = (w - TR_S * TV.z) / 2; TV.ty = (h - TR_S * TV.z) / 2; trApply(); }
     function treeCenterOn(b, i) { const v = document.getElementById('treeView'); if (!v) return; const [x, y] = trNodePos(b, i); TV.tx = v.clientWidth / 2 - x * TV.z; TV.ty = v.clientHeight / 2 - y * TV.z; trClamp(); trApply(); }
     function treeSelect(b, i, center) { TV.sel = [b, i]; renderTreeCard(); document.querySelectorAll('#treeStage .tn2').forEach(n => n.classList.toggle('sel', +n.dataset.b === b && +n.dataset.i === i)); if (center) treeCenterOn(b, i); }
     function renderTreeCard() {
@@ -4738,7 +4746,7 @@
       TREE.forEach(([, col], b) => { for (let i = 0; i < 6; i++) { const [x1, y1] = i ? trNodePos(b, i - 1) : TR_LAYS[TR_LAY].core, [x2, y2] = trNodePos(b, i), on = i < save.tree2[b];
         svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on ? col : '#3b3226'}" stroke-width="${on ? 7 : 5}" stroke-linecap="round"${on ? ` style="filter:drop-shadow(0 0 6px ${col})"` : ''}/>`; } });
       svg += '</svg>';
-      let html = svg + `<div class="tr-core" style="left:${TR_LAYS[TR_LAY].core[0]}px;top:${TR_LAYS[TR_LAY].core[1]}px"><span class="tr-core-ic">🌳</span><b>${total}/24</b></div>`;
+      let html = svg + `<div class="tr-core" style="left:${TR_LAYS[TR_LAY].core[0]}px;top:${TR_LAYS[TR_LAY].core[1]}px"><span class="tr-core-ic">⚜️</span><b>${total}/24</b></div>`;
       TREE.forEach(([branch, col, nodes], b) => {
         const [lx, ly] = TR_LAYS[TR_LAY].lab(b); html += `<div class="tr-blabel" style="left:${lx}px;top:${ly}px;color:${col}">${branch}</div>`;
         nodes.forEach(([name], i) => { const [x, y] = trNodePos(b, i), owned = i < save.tree2[b], next = i === save.tree2[b], can = next && save.coins >= COSTS[i];
