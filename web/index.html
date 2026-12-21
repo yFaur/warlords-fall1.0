@@ -621,11 +621,11 @@
     .tcard::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 2px var(--gc, var(--rc, #fde047)), inset 0 0 14px 2px var(--gc, var(--rc, #fde047)); opacity: .25; animation: cglow 1.8s ease-in-out infinite; z-index: 3; }
     .tcard.r-common { --gc: #86efac; } .upgrade-card.el-card { --gc: var(--ec); }
     .cards-grid.hand.locked .tcard { pointer-events: none; }
-    .tcard.picked { z-index: 6; animation: cpick .62s cubic-bezier(.2,.9,.3,1.15) forwards; }
+    .tcard.picked { z-index: 6; box-shadow: 0 0 34px var(--rc), 0 12px 26px rgba(0,0,0,.6); will-change: transform, opacity; animation: cpick .62s cubic-bezier(.2,.9,.3,1.15) forwards; }
     .tcard.picked::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.75), transparent 65%); animation: cflash .62s ease-out forwards; pointer-events: none; }
-    .tcard.dismiss { animation: cgone .42s ease-in forwards; }
+    .tcard.dismiss { will-change: transform, opacity; animation: cgone .42s ease-in forwards; }
     @keyframes cdeal { from { transform: translate(var(--dx, 0px), 340px) rotate(0deg) scale(.45); opacity: 0; } 60% { opacity: 1; } }
-    @keyframes cpick { 0% { transform: rotate(var(--rot, 0deg)) translateY(var(--ty, 0px)) scale(1); } 40% { transform: rotate(0deg) translateY(-40px) scale(1.2); filter: brightness(1.35); box-shadow: 0 0 34px var(--rc), 0 12px 26px rgba(0,0,0,.6); } 75% { opacity: 1; } 100% { transform: rotate(0deg) translateY(-64px) scale(1.28); opacity: 0; filter: brightness(1.5); box-shadow: 0 0 60px var(--rc); } }
+    @keyframes cpick { 0% { transform: rotate(var(--rot, 0deg)) translateY(var(--ty, 0px)) scale(1); } 40% { transform: rotate(0deg) translateY(-40px) scale(1.2); } 75% { opacity: 1; } 100% { transform: rotate(0deg) translateY(-64px) scale(1.28); opacity: 0; } }   /* v259: solo transform y opacidad (fluido en celulares lentos) */
     @keyframes cgone { to { transform: translateY(170px) rotate(calc(var(--rot, 0deg) * 3)) scale(.8); opacity: 0; } }
     @keyframes cflash { 0% { opacity: .9; } 100% { opacity: 0; } }
     @keyframes cglow { 0%, 100% { opacity: .2; } 50% { opacity: .75; } }
@@ -767,6 +767,10 @@
     }
     #sideBtns{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px}
     #sideBtnsL{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px}   /* v257: guardar y salir a la izquierda */
+    .side-btn.daily-btn{display:flex;align-items:center;justify-content:center;opacity:.85}
+    .side-btn.daily-btn.ready{opacity:1;border-color:#fde047;animation:dailyGlow 1.6s ease-in-out infinite}
+    @keyframes dailyGlow{0%,100%{box-shadow:0 0 4px rgba(253,224,71,.5)}50%{box-shadow:0 0 14px 4px rgba(253,224,71,.9)}}
+    .hod-badge{position:absolute;top:8px;left:10px;z-index:7;width:30px;height:30px;border-radius:50%;border:2px solid #fde047;background:radial-gradient(circle,#fef08a,#ca8a04);color:#422006;font:900 15px/26px Georgia,serif;text-align:center;box-shadow:0 0 8px rgba(253,224,71,.7);cursor:pointer;padding:0}
     .side-btn.exit-btn{background:linear-gradient(#c0392b,#7a1a12);border-color:#ff8a7a;font:800 10px/1 system-ui,sans-serif;letter-spacing:.02em;opacity:.85}
     .side-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(232,180,43,.7);background:rgba(20,13,6,.55);color:#fff;font-size:18px;padding:0;line-height:1;opacity:.6;-webkit-tap-highlight-color:transparent}
     .side-btn:active{opacity:1}
@@ -905,7 +909,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v258</div>
+    <div id="titleVer">v259</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -916,7 +920,7 @@
         <div class="sel-title">Preparate</div>
         <div id="menuCoins" aria-label="Monedas">🪙 0</div>
       </div>
-      <div class="sel-scroll"><div id="mapWrap"><div id="mapBar"></div></div><div id="diffBar"></div><div id="heroWrap"><div id="sideBtnsL"><button id="menuSaveBtn" class="side-btn" aria-label="Guardar / cargar partida">💾</button><button id="menuExitBtn" class="side-btn exit-btn" aria-label="Salir del juego" title="Salir" style="display:none">Salir</button></div><div id="sideBtns"><button id="menuMusBtn" class="side-btn" aria-label="Música">🎵</button><button id="menuVolBtn" class="side-btn" aria-label="Volumen">🔊</button><button id="menuCtlBtn" class="side-btn" aria-label="Controles">🎮</button><button id="menuCfgBtn" class="side-btn" aria-label="Configuración" title="Configuración">⚙️</button></div><div id="heroDetail"></div></div></div>
+      <div class="sel-scroll"><div id="mapWrap"><div id="mapBar"></div></div><div id="diffBar"></div><div id="heroWrap"><div id="sideBtnsL"><button id="menuSaveBtn" class="side-btn" aria-label="Guardar / cargar partida">💾</button><button id="menuExitBtn" class="side-btn exit-btn" aria-label="Salir del juego" title="Salir" style="display:none">Salir</button><button id="menuDailyBtn" class="side-btn daily-btn" aria-label="Cofre diario" title="Cofre diario"><svg viewBox="0 0 40 36" width="26" height="24" aria-hidden="true"><path d="M4 16 Q4 4 20 4 Q36 4 36 16 Z" fill="#8b5a2b" stroke="#2a1606" stroke-width="2"/><path d="M8 16 Q8 8 20 8 Q32 8 32 16" fill="none" stroke="#b7793d" stroke-width="2"/><rect x="4" y="16" width="32" height="16" rx="2" fill="#7a4a1f" stroke="#2a1606" stroke-width="2"/><rect x="4" y="15" width="32" height="4" fill="#e8b43a" stroke="#6b3f0a" stroke-width="1"/><rect x="10" y="4.5" width="4" height="27" fill="#e8b43a" stroke="#6b3f0a" stroke-width="1"/><rect x="26" y="4.5" width="4" height="27" fill="#e8b43a" stroke="#6b3f0a" stroke-width="1"/><rect x="16.5" y="14" width="7" height="9" rx="1.5" fill="#fde68a" stroke="#6b3f0a" stroke-width="1.2"/><circle cx="20" cy="18" r="1.4" fill="#2a1606"/></svg></button></div><div id="sideBtns"><button id="menuMusBtn" class="side-btn" aria-label="Música">🎵</button><button id="menuVolBtn" class="side-btn" aria-label="Volumen">🔊</button><button id="menuCtlBtn" class="side-btn" aria-label="Controles">🎮</button><button id="menuCfgBtn" class="side-btn" aria-label="Configuración" title="Configuración">⚙️</button></div><div id="heroDetail"></div></div></div>
       <button id="heroBtn">Héroes</button>
       <button id="selPlay">▶ JUGAR</button>
       <div class="sel-bar">
@@ -925,7 +929,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v258</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v259</div>
     </div>
   </div>
 
@@ -1139,8 +1143,8 @@
         poly(FUR, [34,62, 24,70, 16,84, 26,86, 32,78, 40,72]); poly(FUR, [98,62, 108,70, 116,84, 106,86, 100,78, 92,72]);  // brazos
         oval(FUR2, 20,88,10,9); oval(FUR2, 112,88,10,9);                                                         // manos
         const claw = (x0, y0, x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x2) / 2 + (x1 - (x0 + x2) / 2) * 0.4, y1 - 6, x1, y1); g.lineTo(x2, y2); g.closePath(); g.strokeStyle = '#14101a'; g.lineWidth = 3; g.stroke(); g.fillStyle = CLAW; g.fill(); };
-        claw(8,90, 4,114, 17,95); claw(15,94, 14,119, 25,96); claw(23,93, 28,115, 32,90);                        // garras
-        claw(124,90, 128,114, 115,95); claw(117,94, 118,119, 107,96); claw(109,93, 104,115, 100,90);
+        claw(11,92, 8,107, 17,95); claw(17,95, 16,111, 24,96); claw(24,94, 27,108, 30,91);                       // garras (v259: más chicas)
+        claw(121,92, 124,107, 115,95); claw(115,95, 116,111, 108,96); claw(108,94, 105,108, 102,91);
         poly(FUR, [44,30, 36,2, 58,20]); poly(FUR, [88,30, 96,2, 74,20]);                                         // orejas
         poly(FUR, [34,40, 40,22, 54,16, 66,20, 78,16, 92,22, 98,40, 104,48, 94,52, 96,60, 84,58, 66,64, 48,58, 36,60, 38,52, 28,48]);   // cabeza con mechones
         g.fillStyle = '#b8736a'; g.beginPath(); g.moveTo(44,20); g.lineTo(40,8); g.lineTo(51,17); g.fill(); g.beginPath(); g.moveTo(88,20); g.lineTo(92,8); g.lineTo(81,17); g.fill();   // oreja por dentro
@@ -1152,6 +1156,22 @@
         g.fillStyle = '#14101a'; g.fillRect(52,38,3,4); g.fillRect(77,38,3,4);
         g.strokeStyle = '#14101a'; g.lineWidth = 4; g.beginPath(); g.moveTo(44,32); g.lineTo(60,36); g.moveTo(88,32); g.lineTo(72,36); g.stroke();   // cejas enojadas
         g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.ellipse(52,28,8,4,-0.5,0,6.3); g.fill(); g.beginPath(); g.ellipse(46,68,6,3,-0.6,0,6.3); g.fill();
+      } else if (kind === 'wolfH') {   // v259: Hombre Lobo en forma humana: sin camisa, pantalón corto roto, descalzo
+        const SK = '#e0b08a', SK2 = '#c48d66', HAIR = '#4a3426';
+        poly(SK, [48,104, 60,104, 60,122, 46,122]); poly(SK, [70,104, 82,104, 84,122, 70,122]);                  // piernas
+        box(SK2, 44,120,17,5); box(SK2, 69,120,17,5);                                                             // pies
+        poly('#3f5675', [40,88, 90,88, 92,106, 86,102, 82,108, 76,102, 68,106, 62,102, 56,108, 50,102, 42,106]);   // short roto
+        poly(SK, [38,60, 94,60, 90,90, 42,90]);                                                                    // torso
+        g.strokeStyle = SK2; g.lineWidth = 2.5; g.beginPath(); g.moveTo(66,64); g.lineTo(66,86); g.moveTo(50,70); g.quadraticCurveTo(58,76,64,70); g.moveTo(82,70); g.quadraticCurveTo(74,76,68,70); g.moveTo(56,80); g.lineTo(76,80); g.stroke();   // músculos
+        poly(SK, [38,62, 26,72, 22,90, 32,92, 34,78, 44,70]); poly(SK, [94,62, 106,72, 110,90, 100,92, 98,78, 88,70]);   // brazos
+        oval(SK, 27,94,7,7); oval(SK, 105,94,7,7);                                                                 // manos
+        poly('#e5e7eb', [100,92, 118,80, 121,84, 104,96]); box('#7c4a21', 98,92,7,5);                              // cuchillo
+        oval(SK, 66,40,22,22);                                                                                     // cabeza
+        poly(HAIR, [42,40, 40,22, 50,12, 62,10, 74,8, 86,14, 92,26, 90,40, 84,30, 76,34, 70,26, 62,32, 54,26, 48,34]);   // pelo revuelto
+        poly(HAIR, [52,52, 80,52, 76,60, 66,63, 56,60]);                                                            // barba corta
+        g.fillStyle = '#14101a'; g.fillRect(55,40,7,6); g.fillRect(71,40,7,6);
+        g.fillStyle = '#fbbf24'; g.fillRect(57,41,3,3); g.fillRect(73,41,3,3);                                     // ojos con brillo de lobo
+        g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.ellipse(50,68,6,3,-0.6,0,6.3); g.fill();
       } else if (kind === 'necro') {
         box('#3b2a1a', 98,32,6,90); oval('#e7e2c8', 101,26,11,11);
         g.fillStyle = '#4ade80'; g.fillRect(96,23,3,5); g.fillRect(103,23,3,5);
@@ -1174,16 +1194,23 @@
         g.beginPath(); g.ellipse(66,12,22,7,0,0,6.3); g.strokeStyle='#fde047'; g.lineWidth=5; g.stroke();
         box('#a16207', 98,40,6,82); oval('#fde047', 101,34,10,10);
         oval('#f2c9a0', 96,82,8,8);
-      } else if (kind === 'paladin') {
-        legs('#64748b');
-        poly('#e2e8f0', [30,64, 98,64, 92,108, 36,108]);
-        box('#facc15', 44,92,40,8); poly('#facc15', [58,66, 70,66, 66,92]);
-        oval('#94a3b8', 30,72,13,12);
-        oval('#cbd5e1', 66,44,26,26);
-        box('#0f172a', 50,40,32,7);
-        poly('#2563eb', [62,18, 66,2, 70,18]);
-        box('#7c4a21', 102,38,7,84); box('#94a3b8', 92,26,28,20); box('#facc15', 92,26,28,5);
-        oval('#1d4ed8', 30,88,17,22); oval('#facc15', 30,88,6,7);
+      } else if (kind === 'paladin') {   // v259: armadura plateada, tabardo azul, escudo grande con cruz y martillo de guerra
+        const ST = '#cbd5e1', ST2 = '#94a3b8', GOLD = '#facc15', BLUE = '#1d4ed8';
+        legs('#64748b'); box(ST2, 43,116,20,6); box(ST2, 67,116,20,6);
+        box('#6b4423', 100,30,7,80);                                                                               // mango del martillo
+        poly(ST2, [88,14, 118,14, 120,22, 118,40, 88,40, 86,22]); box(GOLD, 86,24,34,5);                           // cabeza del martillo
+        poly(ST, [34,62, 98,62, 94,104, 38,104]);                                                                  // peto
+        poly(BLUE, [52,62, 80,62, 78,110, 66,116, 54,110]); poly(GOLD, [63,70, 69,70, 69,78, 76,78, 76,84, 69,84, 69,98, 63,98, 63,84, 56,84, 56,78, 63,78]);   // tabardo con cruz
+        box(GOLD, 38,92,56,6);
+        oval(ST, 96,66,12,11); oval(ST2, 104,84,8,8);                                                               // hombro y mano del martillo
+        oval(ST, 66,40,24,24);                                                                                     // yelmo
+        box('#0f172a', 50,38,32,6); box('#0f172a', 63,38,6,16);                                                    // visera en T
+        poly(GOLD, [44,26, 66,18, 88,26, 86,30, 66,23, 46,30]);                                                    // corona del yelmo
+        poly('#2563eb', [60,20, 66,0, 72,20]);                                                                     // penacho
+        poly(GOLD, [8,60, 48,60, 48,96, 28,120, 8,96]);        // escudo con borde dorado
+        g.beginPath(); g.moveTo(15,67); g.lineTo(41,67); g.lineTo(41,93); g.lineTo(28,110); g.lineTo(15,93); g.closePath(); g.fillStyle = BLUE; g.fill();
+        g.fillStyle = '#f8fafc'; g.fillRect(25,74,6,28); g.fillRect(19,82,18,6);                                   // cruz blanca del escudo
+        g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.ellipse(56,30,9,4,-0.5,0,6.3); g.fill(); g.beginPath(); g.ellipse(46,70,6,3,-0.6,0,6.3); g.fill();
       } else if (kind === 'alchemist') {
         legs('#7c2d12');
         poly('#92400e', [36,64, 92,64, 88,108, 40,108]);
@@ -1430,7 +1457,7 @@
       orc: makeSprite('orc'), warrior: makeSprite('warrior'),
       mage: makeSprite('mage'), archer: makeSprite('archer'),
       jester: makeSprite('jester'), count: makeSprite('count'), reaper: makeSprite('reaper'), fabi: makeSprite('fabi'),
-      rogue: makeSprite('rogue'), wolf: makeSprite('wolf'), necro: makeSprite('necro'), cleric: makeSprite('cleric'), paladin: makeSprite('paladin'), alchemist: makeSprite('alchemist')
+      rogue: makeSprite('rogue'), wolf: makeSprite('wolf'), wolfH: makeSprite('wolfH'), necro: makeSprite('necro'), cleric: makeSprite('cleric'), paladin: makeSprite('paladin'), alchemist: makeSprite('alchemist')
     };
 
     const SPRITES = {};
@@ -1651,7 +1678,7 @@
     Object.assign(HERO_DEFS, {
       rogue: { id: 'rogue', name: 'Pícaro', color: '#94a3b8', attackLabel: 'Dagas rápidas al enemigo más cercano · tras esquivar, tu próximo golpe es crítico seguro',
         passiveLabel: '+3% Esquiva', maxHp: 750, armour: 0, regen: 0, luck: 1, damage: 85, attackSpeed: 1.5, critChance: 0.15, critDamage: 0, area: 1.0, extraProjectiles: 0, moveSpeed: 1.25, pickupRadius: 90, dodge: 12 },
-      wolf: { id: 'wolf', name: 'Hombre Lobo', color: '#9ca3af', attackLabel: 'Zarpazos en área a tu alrededor · cada baja te enfurece y sube tu daño',
+      wolf: { id: 'wolf', name: 'Hombre Lobo', color: '#9ca3af', attackLabel: 'Humano: tira cuchillos y cada baja llena la luna · Luna llena: lobo con zarpazos por 15 s',
         passiveLabel: '+4% Vel. de movimiento', maxHp: 1100, armour: 4, regen: 0, luck: 0, damage: 85, attackSpeed: 1.2, critChance: 0.06, critDamage: 0, area: 1.0, extraProjectiles: 0, moveSpeed: 1.3, pickupRadius: 85 },
       necro: { id: 'necro', name: 'Nigromante', color: '#4ade80', attackLabel: 'Invoca esqueletos que persiguen y atacan a los enemigos',
         passiveLabel: '+5% Daño', maxHp: 880, armour: 0, regen: 0, luck: 0, damage: 80, attackSpeed: 1.0, critChance: 0.06, critDamage: 0, area: 1.0, extraProjectiles: 0, moveSpeed: 1.1, pickupRadius: 85 },
@@ -2869,18 +2896,18 @@
       rogue: { txt: 'Derrotar al Gran Jefe sin recibir daño en la pelea', prog: P => [P.nohitFinal ? 1 : 0, 1] },
       count: { txt: 'Curarte 1.000 de vida en una sola partida', prog: P => [Math.min(P.maxHeal || 0, 1000), 1000, n => Math.round(n).toLocaleString('es-AR')] },
       reaper: { txt: 'Derrotar 25 jefes en total, o 5 Grandes Jefes', prog: P => [Math.min(100, Math.round(Math.max(P.bossTotal / 25, P.wins / 5) * 100)), 100, null, `${Math.min(P.bossTotal, 25)} / 25 jefes · ${Math.min(P.wins, 5)} / 5 Grandes Jefes`] },
-      wolf: { txt: 'Derrotar 4 jefes en una sola partida', prog: P => [P.maxBossRun, 4] },
+      wolf: { txt: 'Volvé 7 noches para que salga la luna llena (entrar al juego 7 días distintos)', prog: P => [Math.min(7, (save.daily && save.daily.days) || 0), 7] },
       necro: { txt: 'Derrotar 20.000 enemigos en total', prog: P => [Math.min(P.kills, 20000), 20000, n => n.toLocaleString('es-AR')] },
       alchemist: { txt: 'Ganar una partida con 4 elementos distintos', prog: P => [P.win4el ? 1 : 0, 1] },
       cleric: { txt: 'Ganar una partida con el Guerrero, el Mago y el Arquero', prog: P => [['warrior', 'mage', 'archer'].filter(h => P.winHeroes[h]).length, 3] },
-      paladin: { txt: 'Ganar una partida con el Guerrero', prog: P => [P.winHeroes.warrior ? 1 : 0, 1] }
+      paladin: { txt: 'Conseguir 20 de suerte en una partida', prog: P => [Math.min(20, P.maxLuck || 0), 20] }
     };
     function heroProg() { return save.prog; }
     const heroUnlocked = id => !SOON.has(id) && !!(HERO_BASE[id] || (save.unlocked && save.unlocked[id]));
     function addProg(r) {   // r: registro de una partida {hero,res,time,kills,boss,diff}
       const P = save.prog;
       P.maxTime = Math.max(P.maxTime, r.time || 0); P.kills += r.kills || 0; P.bossTotal += r.boss || 0; P.maxBossRun = Math.max(P.maxBossRun, r.boss || 0);
-      P.maxHeal = Math.max(P.maxHeal || 0, r.heal || 0); if (r.nohit) P.nohitBoss = 1; if (r.nohitF) P.nohitFinal = 1; P.misOk = (P.misOk || 0) + (r.mis || 0);
+      P.maxHeal = Math.max(P.maxHeal || 0, r.heal || 0); P.maxLuck = Math.max(P.maxLuck || 0, r.luck || 0); if (r.nohit) P.nohitBoss = 1; if (r.nohitF) P.nohitFinal = 1; P.misOk = (P.misOk || 0) + (r.mis || 0);
       if (r.res === 'win') { P.wins++; P.winHeroes[r.hero] = 1; if ((r.diff | 0) >= 2) P.hardWin = 1; if ((r.els || 0) >= 3) P.win3el = 1; if ((r.els || 0) >= 4) P.win4el = 1; }
     }
     function checkUnlocks(silent) {
@@ -2926,6 +2953,9 @@
       const dt = $('heroDetail'); dt.style.setProperty('--hc', sel.color);
       dt.innerHTML = `<img class="hd-img" src="${SPRITE_SOURCES[sel.id]}" alt=""><div class="hd-main"><div class="hd-name">${sel.name}</div><div class="hd-hp">❤ ${sel.maxHp} de vida</div><div>⚔ ${sel.attackLabel}</div><div class="hd-pass">✦ ${sel.passiveLabel}</div>${sk ? `<div class="hd-skill">✸ ${sk.name}</div>` : ''}</div>`;
       dt.onclick = () => { heroPick = save.heroSel; renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
+      { let bd = document.getElementById('hodBadge'); if (!bd) { bd = document.createElement('button'); bd.id = 'hodBadge'; bd.className = 'hod-badge'; bd.textContent = '★'; bd.setAttribute('aria-label', 'Héroe del día'); $('heroWrap').appendChild(bd);
+          bd.onclick = ev => { ev.stopPropagation(); showToast('Héroe del día: +5% de oro y da el cofre diario'); }; }
+        bd.style.display = sel.id === heroOfDay() ? '' : 'none'; }   // v259: insignia del héroe del día
       const pb = $('selPlay'), ok = mapPlayable(); pb.classList.toggle('locked', !ok); pb.textContent = ok ? '▶ JUGAR' : '🔒 Mapa bloqueado';
     }
     function updMenuCoins() { const e = document.getElementById('menuCoins'); if (e) e.textContent = '🪙 ' + save.coins; }
@@ -2952,7 +2982,7 @@
       state.swordAngle = 0;
       state.zones = []; state.champCd = 0;
       state.mcd = null; state.duel = false; state.arena = null; state.pendArena = null; state.mbCount = 0; document.getElementById('missionCountdown').style.display = 'none';
-      state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
+      state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.pzone = null; state.wolfF = false; state.wolfT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
       state.bats = []; state.scythes = []; state.scyTimer = 0.6; state.yoyos = []; state.wu = {}; state.yoBoost = 0; state.batTimer = 0.5;
       state.pendingWeapon = 0; state.pendingWU = 0; state.weaponOffers = 0;
       state.scars = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
@@ -4218,6 +4248,20 @@
     if ((save.ctl.v || 0) < 3) { save.ctl.v = 3; if (save.ctl.ks === 'KeyC' || save.ctl.ks === 'AltLeft' || save.ctl.ks === 'AltRight') save.ctl.ks = 'KeyX'; }   // valor por defecto de la habilidad: X (ALT+flecha era Atrás del navegador)   // controles: teclado y mando   // ajustes de calidad de vida
     function persist() { try { localStorage.setItem('horde-save', JSON.stringify(save)); } catch (e) {} }
     save.unlocked = save.unlocked || {};
+    // v259: cofre diario. Cada día, jugar 1 partida con el héroe del día da un cofre de equipo; el 7.º cofre trae una pieza Excelente segura.
+    save.daily = save.daily || { seen: '', days: 0, cyc: 0, done: '' };
+    const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+    function dailyTick() { const k = todayKey(); if (save.daily.seen !== k) { save.daily.seen = k; save.daily.days++; persist(); } }
+    function heroOfDay() {
+      const list = (typeof HEROES !== 'undefined' ? HEROES : []).filter(h => heroUnlocked(h.id) && !HERO_DEFS[h.id].devOnly).map(h => h.id); if (!list.length) return 'warrior';
+      let x = 0; for (const ch of todayKey()) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return list[x % list.length];
+    }
+    function dailyAfterRun() {
+      if (!state.player || state.player.id !== heroOfDay() || save.daily.done === todayKey()) return;
+      save.daily.done = todayKey(); save.daily.cyc = (save.daily.cyc % 7) + 1;
+      save.chests.push({ w: 1, n: 1, daily: save.daily.cyc, exc: save.daily.cyc === 7 ? 1 : 0 }); updEquipBadge();
+      state.dailyMsg = save.daily.cyc === 7 ? '¡Cofre del día 7! Trae una pieza Excelente. Abrilo en Equipo.' : `¡Cofre diario ganado (día ${save.daily.cyc} de 7)! Abrilo en Equipo.`;
+    }
     if (!save.prog) {   // migración: se reconstruye el progreso desde el historial guardado
       save.prog = { maxTime: 0, kills: 0, bossTotal: 0, maxBossRun: 0, wins: 0, winHeroes: {}, hardWin: 0 };
       (save.history || []).forEach(x => { if (x.res !== 'quit') addProg(x); });
@@ -4226,7 +4270,7 @@
     }
 
     function bankCoins(win = false) {
-      const pl = state.player || {}, mult = (pl.coinMult || 1) * D().coin;
+      const pl = state.player || {}, mult = (pl.coinMult || 1) * D().coin * (pl.id && pl.id === heroOfDay() ? 1.05 : 1);   // v259: héroe del día +5% de oro
       const coins = Math.floor((Math.floor(state.kills / 60) + state.bossKills * 5 + state.missionsDone * (5 + (pl.missionCoin || 0)) + (win ? 25 : 0)) * mult);
       save.coins += coins;
       persist();
@@ -4611,10 +4655,16 @@
         }
       } },
       rogue: { name: 'Paso sombra', cd: 9, use: p => { rogueDash(p); p.dashT = Math.max(p.dashT, 0.32); p.inv = Math.max(p.inv, 1.4); state.shadowT = 0.45; state.shadowHit = new Set(); } },
-      wolf: { name: 'Aullido', cd: 14, use: p => { if (!(state.howlT > 0)) { state.howlAS = p.attackSpeed * 0.5; p.attackSpeed += state.howlAS; p.moveSpeed *= 1.3; } state.howlT = 5; } },
+      wolf: { name: 'Aullido', cd: 14, use: p => { if (!(state.howlT > 0)) { state.howlAS = p.attackSpeed * 0.5; p.attackSpeed += state.howlAS; p.moveSpeed *= 1.3; } state.howlT = 5;
+        enemyPool.forEachActive(e => { const d = Math.hypot(e.x - p.x, e.y - p.y) || 1; if (d > 300 || e.type === 'miniboss' || e.type === 'finalboss' || e.type === 'hunter' || e.type === 'nest' || e.dormant) return;   // v259: el aullido asusta: empuja y aturde un momento
+          const q = projectOpen(e.x + (e.x - p.x) / d * 110, e.y + (e.y - p.y) / d * 110, e.radius || 16); e.x = q.x; e.y = q.y; e.stunT = Math.max(e.stunT || 0, 0.8); });
+        if (!state.wolfF) state.moon = Math.min(MOON_NEED, (state.moon || 0) + MOON_NEED * 0.25); } },
       necro: { name: 'Levantar muertos', cd: 14, use: p => { for (let i = 0; i < 5; i++) spawnMinion(p, true, i * 1.256); } },
       cleric: { name: 'Zona sagrada', cd: 15, use: p => { state.holy.push({ x: p.x, y: p.y, r: 175 * Math.sqrt(p.area), life: 6, max: 6, t: 0.2 }); } },
-      paladin: { name: 'Escudo sagrado', cd: 13, use: p => { p.inv = Math.max(p.inv, 3); state.shieldT = 3; } },
+      paladin: { name: 'Bastión sagrado', cd: 25, use: p => {   // v259: caen 6 pilares unidos por luz; adentro se reflejan los ataques (8 s)
+        const R = 170 * Math.sqrt(p.area); state.pzone = { x: p.x, y: p.y, R, t: 0, life: 8, max: 8 };
+        for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 2, x = p.x + Math.cos(a) * R, y = p.y + Math.sin(a) * R; enemyPool.forEachActive(e => { if (Math.hypot(e.x - x, e.y - y) < 46 + e.radius) damageEnemy(e, p.damage * 1.5); }); }
+        state.shake = Math.max(state.shake, 8); sfx(220, 0.4, 'triangle', 0.08); } },
       alchemist: { name: 'Lluvia de frascos', cd: 12, use: p => {   // 8 frascos escalonados, cada uno a un enemigo/lugar distinto
         const near = []; enemyPool.forEachActive(e => { if (Math.hypot(e.x - p.x, e.y - p.y) < FLASK_RANGE) near.push(e); });
         for (let i = near.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [near[i], near[j]] = [near[j], near[i]]; }
@@ -5294,6 +5344,35 @@
       if (e.wt <= 0) { e.wt = 0.4 + Math.random() * 0.4; e.wa = Math.random() * 6.283; }
       const mv = e.speedMult * WORLD_SPEED_PX * 0.62 * 0.6 * dt; e.x += Math.cos(e.wa) * mv; e.y += Math.sin(e.wa) * mv; e.walkPhase += dt * 5;
     }
+    // v259: Hombre Lobo con 2 formas. Humano: tira cuchillos y cada baja llena la luna. Luna llena: lobo por WOLF_T segundos (zarpazos).
+    const MOON_NEED = 35, WOLF_T = 15, WOLF_MS = 1.15;
+    function wolfForm(dt, p) {
+      const dk = state.kills - (state.wkLast || 0); state.wkLast = state.kills;
+      if (state.wolfF) {
+        if ((state.wolfT -= dt) <= 0) {
+          state.wolfF = false; state.moon = 0; p.moveSpeed /= WOLF_MS;
+          burst(p.x, p.y, 14, '#cbd5e1', 160); if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 46, v: 'Vuelve a ser humano', c: '#cbd5e1', life: 1 });
+        }
+        return;
+      }
+      if (dk > 0) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dk);
+      if (state.moon >= MOON_NEED && !state.duelCut) {
+        state.wolfF = true; state.wolfT = WOLF_T; p.moveSpeed *= WOLF_MS; state.clawT = 0;
+        state.rings.push({ x: p.x, y: p.y, r0: 20, r1: 260, life: 0.7, max: 0.7, c: '226, 232, 240', w: 10 }); burst(p.x, p.y, 26, '#e2e8f0', 240); state.shake = Math.max(state.shake, 8);
+        if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 50, v: '¡Luna llena!', c: '#fde68a', life: 1.2 });
+        sfx(180, 0.5, 'sawtooth', 0.07); sfx(320, 0.4, 'triangle', 0.05);
+        return;
+      }
+      state.knT = (state.knT || 0) - dt;   // cuchillos arrojadizos
+      if (state.knT <= 0) {
+        const tg = findClosestEnemy(p.x, p.y, 560);
+        if (!tg) { state.knT = 0; return; }
+        const base = Math.atan2(tg.y - p.y, tg.x - p.x), cnt = 1 + p.extraProjectiles;
+        for (let i = 0; i < cnt; i++) { const ang = base + (i - (cnt - 1) / 2) * 0.18, a = arrowPool.acquire(); Object.assign(a, { w: 'knife', x: p.x, y: p.y, vx: Math.cos(ang) * 560, vy: Math.sin(ang) * 560, radius: 6 * Math.sqrt(p.area), damage: p.damage * 0.6, pierceLeft: 1, life: 1, homing: false, shard: false, bounces: 0, target: null }); a.hitIds.clear(); }
+        state.knT = Math.max(0.15, 0.75 / (p.attackSpeed * wfast('claw')));
+        sfx(760, 0.04, 'triangle', 0.025);
+      }
+    }
     function updateNewWeapons(dt, p) {
       rogueUpdate(dt, p);
       // ---- Pícaro: dagas ----
@@ -5322,7 +5401,8 @@
       }
       // ---- Hombre Lobo: zarpazos ----
       if (state.rageT > 0 && (state.rageT -= dt) <= 0) state.rage = 0;
-      if (hasW('claw')) {
+      if (p.id === 'wolf' && hasW('claw')) wolfForm(dt, p);
+      if (hasW('claw') && (p.id !== 'wolf' || state.wolfF)) {
         state.clawT -= dt;
         const R = 120 * Math.sqrt(p.area) * (hasU('claw', 'savage') ? 1.25 : 1) * (state.evolved ? 1.15 : 1);
         if (state.clawT <= 0) {
@@ -5568,10 +5648,29 @@
         }
         ctx.restore();
       });
+      if (state.pzone) {   // v259: Bastión sagrado: 6 pilares de luz unidos
+        const Z = state.pzone, fin = Math.min(1, Z.life / 0.6), drop = Math.min(1, Z.t / 0.35), pts = [];
+        for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 2; pts.push(worldToScreen(Z.x + Math.cos(a) * Z.R, Z.y + Math.sin(a) * Z.R)); }
+        ctx.save(); ctx.globalAlpha = fin;
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.10)'; ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.fill();
+        if (drop >= 1) { ctx.strokeStyle = `rgba(254, 240, 138, ${0.55 + 0.25 * Math.sin(Z.t * 8)})`; ctx.lineWidth = 4; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 12; ctx.stroke(); ctx.shadowBlur = 0; }
+        pts.forEach(q => { const yTop = q.y - 70 - (1 - drop) * 260;
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.25)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, 16, 7, 0, 0, 6.2832); ctx.fill();
+          const gr = ctx.createLinearGradient(q.x - 9, 0, q.x + 9, 0); gr.addColorStop(0, '#ca8a04'); gr.addColorStop(0.5, '#fef9c3'); gr.addColorStop(1, '#ca8a04');
+          ctx.fillStyle = gr; ctx.fillRect(q.x - 8, yTop, 16, 70); ctx.fillStyle = '#fde047'; ctx.fillRect(q.x - 11, yTop - 5, 22, 6); ctx.fillRect(q.x - 11, yTop + 66, 22, 5); });
+        ctx.restore();
+      }
       if (state.shieldT > 0) {   // escudo sagrado
         const pos = worldToScreen(p.x, p.y), a = Math.min(1, state.shieldT / 0.6);
         ctx.fillStyle = `rgba(250, 204, 21, ${0.16 * a})`; ctx.strokeStyle = `rgba(253, 224, 71, ${0.85 * a})`; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.ellipse(pos.x, pos.y - 20, 34, 42, 0, 0, 6.2832); ctx.fill(); ctx.stroke();
+      }
+      if (p.id === 'wolf' && state.mode !== 'select') {   // v259: barra de luna sobre el Lobo (se llena al matar; en forma de lobo muestra el tiempo que queda)
+        const pos = worldToScreen(p.x, p.y), bw = 46, bx = pos.x - bw / 2, by = pos.y + 10, f = state.wolfF ? Math.max(0, state.wolfT / WOLF_T) : Math.min(1, (state.moon || 0) / MOON_NEED);
+        ctx.fillStyle = 'rgba(10,8,20,.75)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 6);
+        ctx.fillStyle = state.wolfF ? '#f87171' : '#c7d2fe'; ctx.fillRect(bx, by, bw * f, 4);
+        ctx.fillStyle = state.wolfF ? '#fca5a5' : '#e0e7ff'; ctx.beginPath(); ctx.arc(bx - 7, by + 2, 4.5, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = 'rgba(10,8,20,.9)'; ctx.beginPath(); ctx.arc(bx - 5, by + 0.5, 3.6, 0, 6.2832); ctx.fill();   // medialuna
       }
       if (state.howlT > 0) {   // aullido: brillo dorado
         const pos = worldToScreen(p.x, p.y); ctx.strokeStyle = `rgba(251, 191, 36, ${0.4 + 0.3 * Math.sin(t * 10)})`; ctx.lineWidth = 3;
@@ -6622,7 +6721,7 @@
     // ---- íconos propios (estilo A, vectoriales): armas, mods, estadísticas ----
     const ICON_SVG = {"w:sword": "<g transform=\"rotate(45 32 32)\"><polygon class=\"f\" points=\"32,3 38,10 38,40 26,40 26,10\"/><rect class=\"f\" x=\"19\" y=\"40\" width=\"26\" height=\"6\" rx=\"2\"/><rect class=\"f\" x=\"29\" y=\"46\" width=\"6\" height=\"9\"/><circle class=\"f\" cx=\"32\" cy=\"58\" r=\"3.5\"/><line class=\"l\" x1=\"32\" y1=\"11\" x2=\"32\" y2=\"37\"/></g><g transform=\"rotate(-45 32 32)\"><polygon class=\"f\" points=\"32,3 38,10 38,40 26,40 26,10\"/><rect class=\"f\" x=\"19\" y=\"40\" width=\"26\" height=\"6\" rx=\"2\"/><rect class=\"f\" x=\"29\" y=\"46\" width=\"6\" height=\"9\"/><circle class=\"f\" cx=\"32\" cy=\"58\" r=\"3.5\"/><line class=\"l\" x1=\"32\" y1=\"11\" x2=\"32\" y2=\"37\"/></g>", "w:meteor": "<path class=\"f\" d=\"M6 8 L46 26 L26 46 Z\"/><circle class=\"f\" cx=\"42\" cy=\"42\" r=\"15\"/><circle class=\"h\" cx=\"37\" cy=\"38\" r=\"3.5\"/><circle class=\"h\" cx=\"47\" cy=\"47\" r=\"2.5\"/><line class=\"l\" x1=\"14\" y1=\"14\" x2=\"34\" y2=\"28\"/>", "w:arrow": "<g transform=\"rotate(-45 32 32)\"><rect class=\"f\" x=\"29.5\" y=\"10\" width=\"5\" height=\"46\"/><polygon class=\"f\" points=\"32,-4 44,16 20,16\"/><polygon class=\"f\" points=\"32,50 46,64 32,57 18,64\"/><polygon class=\"f\" points=\"32,40 44,52 32,47 20,52\"/></g>", "w:yoyo": "<path class=\"l big\" d=\"M32 24 C32 14 44 14 44 6\"/><circle class=\"f\" cx=\"32\" cy=\"42\" r=\"18\"/><circle class=\"h\" cx=\"32\" cy=\"42\" r=\"9\"/><circle class=\"f\" cx=\"32\" cy=\"42\" r=\"3\"/>", "w:bat": "<path class=\"f\" d=\"M32 22 L38 14 L42 22 L60 12 C58 32 50 42 40 44 L32 58 L24 44 C14 42 6 32 4 12 L22 22 L26 14 Z\"/><circle class=\"h\" cx=\"27\" cy=\"28\" r=\"2.6\"/><circle class=\"h\" cx=\"37\" cy=\"28\" r=\"2.6\"/>", "w:scythe": "<line class=\"l big\" x1=\"14\" y1=\"60\" x2=\"40\" y2=\"8\"/><path class=\"f\" d=\"M38 8 C52 4 62 14 62 30 C54 20 46 18 36 20 Z\"/>", "w:dagger": "<g transform=\"rotate(35 32 32)\"><polygon class=\"f\" points=\"32,2 37,12 37,38 27,38 27,12\"/><rect class=\"f\" x=\"22\" y=\"38\" width=\"20\" height=\"5\" rx=\"2\"/><rect class=\"f\" x=\"29\" y=\"43\" width=\"6\" height=\"12\"/><circle class=\"f\" cx=\"32\" cy=\"58\" r=\"3\"/><line class=\"l\" x1=\"32\" y1=\"10\" x2=\"32\" y2=\"35\"/></g>", "w:claw": "<path class=\"f\" d=\"M12 6 C22 20 24 38 16 58 C8 42 6 22 12 6Z\"/><path class=\"f\" d=\"M30 4 C40 18 42 38 34 60 C26 42 24 20 30 4Z\"/><path class=\"f\" d=\"M48 6 C58 20 60 38 52 58 C44 42 42 22 48 6Z\"/>", "w:minion": "<path class=\"f\" d=\"M32 5 C18 5 9 15 9 28 C9 36 13 41 18 43 L18 55 L46 55 L46 43 C51 41 55 36 55 28 C55 15 46 5 32 5Z\"/><circle class=\"h\" cx=\"23\" cy=\"29\" r=\"6\"/><circle class=\"h\" cx=\"41\" cy=\"29\" r=\"6\"/><polygon class=\"h\" points=\"32,36 28,44 36,44\"/><line class=\"l\" x1=\"26\" y1=\"55\" x2=\"26\" y2=\"47\"/><line class=\"l\" x1=\"32\" y1=\"55\" x2=\"32\" y2=\"47\"/><line class=\"l\" x1=\"38\" y1=\"55\" x2=\"38\" y2=\"47\"/>", "w:orb": "<ellipse class=\"l big\" cx=\"32\" cy=\"32\" rx=\"28\" ry=\"10\" transform=\"rotate(-25 32 32)\"/><circle class=\"f\" cx=\"32\" cy=\"32\" r=\"15\"/><circle class=\"h\" cx=\"27\" cy=\"27\" r=\"4\"/><circle class=\"f\" cx=\"55\" cy=\"22\" r=\"5\"/><circle class=\"f\" cx=\"9\" cy=\"42\" r=\"5\"/>", "w:aura": "<path class=\"f\" d=\"M32 4 L56 13 L56 32 C56 45 46 55 32 60 C18 55 8 45 8 32 L8 13 Z\"/><path class=\"h\" d=\"M28 16 H36 V28 H46 V36 H36 V50 H28 V36 H18 V28 H28 Z\"/>", "w:flask": "<path class=\"f\" d=\"M24 4 H40 V9 H37 V24 L54 52 C57 58 54 60 49 60 H15 C10 60 7 58 10 52 L27 24 V9 H24Z\"/><path class=\"h\" d=\"M16 44 H48 L52 52 H12 Z\"/><circle class=\"h\" cx=\"26\" cy=\"36\" r=\"3\"/><circle class=\"h\" cx=\"36\" cy=\"32\" r=\"2\"/>", "u:explode": "<polygon class=\"f\" points=\"32,2 38,18 54,8 46,24 62,30 46,38 56,54 38,46 32,62 26,46 8,54 18,38 2,30 18,24 10,8 26,18\"/><circle class=\"h\" cx=\"32\" cy=\"32\" r=\"8\"/>", "u:split": "<polygon class=\"f\" points=\"32,4 42,24 22,24\"/><polygon class=\"f\" points=\"10,58 20,38 30,58\"/><polygon class=\"f\" points=\"34,58 44,38 54,58\"/><circle class=\"h\" cx=\"32\" cy=\"42\" r=\"3\"/>", "u:vamp": "<path class=\"f\" d=\"M32 4 C44 22 52 32 52 42 C52 53 43 60 32 60 C21 60 12 53 12 42 C12 32 20 22 32 4Z\"/><polygon class=\"h\" points=\"22,42 28,42 25,52\"/><polygon class=\"h\" points=\"36,42 42,42 39,52\"/>", "u:fast": "<polygon class=\"f\" points=\"38,2 14,36 28,36 22,62 50,24 34,24\"/>", "u:echo": "<circle class=\"f\" cx=\"32\" cy=\"32\" r=\"9\"/><path class=\"l big\" d=\"M16 16 A22 22 0 0 0 16 48\"/><path class=\"l big\" d=\"M48 16 A22 22 0 0 1 48 48\"/><path class=\"l big\" d=\"M8 8 A32 32 0 0 0 8 56\"/><path class=\"l big\" d=\"M56 8 A32 32 0 0 1 56 56\"/>", "u:exec": "<circle class=\"f\" cx=\"32\" cy=\"32\" r=\"22\"/><circle class=\"h\" cx=\"32\" cy=\"32\" r=\"13\"/><circle class=\"f\" cx=\"32\" cy=\"32\" r=\"5\"/><line class=\"l big\" x1=\"32\" y1=\"2\" x2=\"32\" y2=\"16\"/><line class=\"l big\" x1=\"32\" y1=\"48\" x2=\"32\" y2=\"62\"/><line class=\"l big\" x1=\"2\" y1=\"32\" x2=\"16\" y2=\"32\"/><line class=\"l big\" x1=\"48\" y1=\"32\" x2=\"62\" y2=\"32\"/>", "u:brutal": "<g transform=\"rotate(35 32 32)\"><rect class=\"f\" x=\"29\" y=\"22\" width=\"6\" height=\"40\" rx=\"2\"/><rect class=\"f\" x=\"10\" y=\"4\" width=\"44\" height=\"22\" rx=\"4\"/><line class=\"l\" x1=\"20\" y1=\"10\" x2=\"20\" y2=\"20\"/><line class=\"l\" x1=\"44\" y1=\"10\" x2=\"44\" y2=\"20\"/></g>", "s:damage": "<polygon class=\"f\" points=\"32,2 40,10 40,44 24,44 24,10\"/><rect class=\"f\" x=\"14\" y=\"44\" width=\"36\" height=\"7\" rx=\"2\"/><rect class=\"f\" x=\"28\" y=\"51\" width=\"8\" height=\"10\" rx=\"1\"/><line class=\"l\" x1=\"32\" y1=\"10\" x2=\"32\" y2=\"40\"/>", "s:attackSpeed": "<line class=\"l big\" x1=\"2\" y1=\"22\" x2=\"20\" y2=\"22\"/><line class=\"l big\" x1=\"0\" y1=\"34\" x2=\"16\" y2=\"34\"/><line class=\"l big\" x1=\"4\" y1=\"46\" x2=\"18\" y2=\"46\"/><g transform=\"translate(6 0) rotate(38 36 32)\"><polygon class=\"f\" points=\"36,0 42,8 42,40 30,40 30,8\"/><rect class=\"f\" x=\"23\" y=\"40\" width=\"26\" height=\"6\" rx=\"2\"/><rect class=\"f\" x=\"33\" y=\"46\" width=\"6\" height=\"10\"/><circle class=\"f\" cx=\"36\" cy=\"59\" r=\"3.5\"/><line class=\"l\" x1=\"36\" y1=\"8\" x2=\"36\" y2=\"36\"/></g>", "s:critChance": "<rect class=\"f\" x=\"8\" y=\"8\" width=\"48\" height=\"48\" rx=\"9\"/><circle class=\"h\" cx=\"22\" cy=\"22\" r=\"4.5\"/><circle class=\"h\" cx=\"42\" cy=\"22\" r=\"4.5\"/><circle class=\"h\" cx=\"32\" cy=\"32\" r=\"4.5\"/><circle class=\"h\" cx=\"22\" cy=\"42\" r=\"4.5\"/><circle class=\"h\" cx=\"42\" cy=\"42\" r=\"4.5\"/>", "s:critDamage": "<path class=\"f\" d=\"M32 2 L40 24 L62 32 L40 40 L32 62 L24 40 L2 32 L24 24 Z\"/><circle class=\"h\" cx=\"32\" cy=\"32\" r=\"6\"/>", "s:range": "<circle class=\"l big\" cx=\"44\" cy=\"32\" r=\"15\" style=\"fill:none\"/><circle class=\"f\" cx=\"44\" cy=\"32\" r=\"5\"/><line class=\"l\" x1=\"44\" y1=\"10\" x2=\"44\" y2=\"18\"/><line class=\"l\" x1=\"44\" y1=\"46\" x2=\"44\" y2=\"54\"/><line class=\"l\" x1=\"58\" y1=\"32\" x2=\"63\" y2=\"32\"/><line class=\"l big\" x1=\"3\" y1=\"32\" x2=\"30\" y2=\"32\"/><polygon class=\"f\" points=\"37,32 27,25 27,39\"/><line class=\"l\" x1=\"4\" y1=\"24\" x2=\"10\" y2=\"32\"/><line class=\"l\" x1=\"4\" y1=\"40\" x2=\"10\" y2=\"32\"/>", "s:area": "<circle class=\"f\" cx=\"32\" cy=\"32\" r=\"9\"/><circle class=\"l big\" cx=\"32\" cy=\"32\" r=\"19\" style=\"fill:none\"/><polygon class=\"f\" points=\"32,2 38,10 26,10\"/><polygon class=\"f\" points=\"32,62 38,54 26,54\"/><polygon class=\"f\" points=\"2,32 10,26 10,38\"/><polygon class=\"f\" points=\"62,32 54,26 54,38\"/>", "s:armour": "<path class=\"f\" d=\"M32 4 L56 12 L56 32 C56 45 46 55 32 60 C18 55 8 45 8 32 L8 12 Z\"/><path class=\"h\" d=\"M14 20 L32 12 L50 20 L50 28 L32 20 L14 28 Z\"/><path class=\"h\" d=\"M32 28 L50 36 C48 44 42 50 32 54 Z\" style=\"opacity:.0\"/>", "s:dodge": "<line class=\"l big\" x1=\"0\" y1=\"5\" x2=\"46\" y2=\"5\"/><polygon class=\"f\" points=\"63,5 46,0 46,10\"/><line class=\"l big\" x1=\"6\" y1=\"16\" x2=\"46\" y2=\"16\"/><polygon class=\"f\" points=\"63,16 46,11 46,21\"/><g transform=\"translate(3,11) scale(.78)\"><path class=\"f\" d=\"M21.4 19.3 H40.7 V40.4 C40.7 45.7 49.5 45.7 53.9 52.7 C56.6 57.1 53.9 62.4 49.5 62.4 H19.6 C17.8 62.4 17.8 61.5 17.8 59.8 Z\"/><line class=\"l\" x1=\"21.4\" y1=\"54.5\" x2=\"51.3\" y2=\"54.5\"/></g>", "s:luck": "<circle class=\"f\" cx=\"22\" cy=\"22\" r=\"12\"/><circle class=\"f\" cx=\"42\" cy=\"22\" r=\"12\"/><circle class=\"f\" cx=\"22\" cy=\"42\" r=\"12\"/><circle class=\"f\" cx=\"42\" cy=\"42\" r=\"12\"/><circle class=\"h\" cx=\"32\" cy=\"32\" r=\"4\"/><path class=\"l big\" d=\"M32 36 C32 48 38 56 46 60\" style=\"fill:none\"/>", "s:maxHp": "<path class=\"f\" d=\"M32 58 C10 42 4 30 4 20 C4 11 11 5 19 5 C25 5 30 8 32 13 C34 8 39 5 45 5 C53 5 60 11 60 20 C60 30 54 42 32 58 Z\"/><path class=\"h\" d=\"M14 18 C14 14 17 12 20 12\" style=\"fill:none;stroke:#0b0b10;stroke-width:3\" />", "s:moveSpeed": "<path class=\"f\" d=\"M22 6 H44 V30 C44 36 54 36 59 44 C62 49 59 55 54 55 H20 C18 55 18 54 18 52 Z\"/><line class=\"l\" x1=\"22\" y1=\"46\" x2=\"56\" y2=\"46\"/><line class=\"l big\" x1=\"2\" y1=\"18\" x2=\"13\" y2=\"18\"/><line class=\"l big\" x1=\"0\" y1=\"30\" x2=\"11\" y2=\"30\"/><line class=\"l big\" x1=\"3\" y1=\"42\" x2=\"13\" y2=\"42\"/>", "s:regen": "<path class=\"f\" d=\"M31.8 1.5 H36.2 V5.8 H40.5 V10.2 H36.2 V14.5 H31.8 V10.2 H27.5 V5.8 H31.8 Z\"/><path class=\"f\" d=\"M45.3 12.0 H48.7 V15.3 H52.0 V18.7 H48.7 V22.0 H45.3 V18.7 H42.0 V15.3 H45.3 Z\"/><path class=\"f\" d=\"M23.7 14.0 H26.3 V16.7 H29.0 V19.3 H26.3 V22.0 H23.7 V19.3 H21.0 V16.7 H23.7 Z\"/><g transform=\"translate(32 40) scale(.62) translate(-32 -32)\"><path class=\"f\" d=\"M32 58 C10 42 4 30 4 20 C4 11 11 5 19 5 C25 5 30 8 32 13 C34 8 39 5 45 5 C53 5 60 11 60 20 C60 30 54 42 32 58 Z\"/></g>", "s:extraProjectiles": "<polygon class=\"f\" points=\"32,2 38,14 26,14\"/><rect class=\"f\" x=\"30\" y=\"14\" width=\"4\" height=\"14\"/><g transform=\"rotate(-28 32 60)\"><polygon class=\"f\" points=\"32,6 38,18 26,18\"/><rect class=\"f\" x=\"30\" y=\"18\" width=\"4\" height=\"22\"/></g><g transform=\"rotate(28 32 60)\"><polygon class=\"f\" points=\"32,6 38,18 26,18\"/><rect class=\"f\" x=\"30\" y=\"18\" width=\"4\" height=\"22\"/></g><circle class=\"f\" cx=\"32\" cy=\"58\" r=\"4\"/>", "s:xpMult": "<path class=\"f\" d=\"M4 24 C16 18 26 20 32 26 C38 20 48 18 60 24 V56 C48 50 38 52 32 58 C26 52 16 50 4 56 Z\"/><line class=\"l\" x1=\"32\" y1=\"26\" x2=\"32\" y2=\"56\"/><path class=\"f\" d=\"M32 2 L36 11 L45 12 L38 18 L40 27 L32 22 L24 27 L26 18 L19 12 L28 11 Z\" style=\"fill:#e5e7eb\"/>", "t:Omitir": "<polygon class=\"f\" points=\"8,10 36,32 8,54\"/><polygon class=\"f\" points=\"32,10 52,32 32,54\"/><rect class=\"f\" x=\"52\" y=\"10\" width=\"6\" height=\"44\" rx=\"2\"/>", "t:Sacrificio": "<path class=\"f\" d=\"M32 4 C44 22 52 32 52 42 C52 53 43 60 32 60 C21 60 12 53 12 42 C12 32 20 22 32 4Z\"/><polygon class=\"h\" points=\"32,22 24,40 31,40 28,52 40,34 33,34\"/>"};
     const ic = k => ICON_SVG[k] ? `<svg class="ic" viewBox="0 0 64 64">${ICON_SVG[k]}</svg>` : '';
-    const W_ART = { sword: '⚔️', meteor: '☄️', arrow: '🏹', yoyo: '🪀', bat: '🦇', junk: '🍟', scythe: '🌙', dagger: '🗡️', claw: '🐾', minion: '💀', orb: '✝️', aura: '✨', flask: '⚗️' };
+    const W_ART = { knife: '🔪', sword: '⚔️', meteor: '☄️', arrow: '🏹', yoyo: '🪀', bat: '🦇', junk: '🍟', scythe: '🌙', dagger: '🗡️', claw: '🐾', minion: '💀', orb: '✝️', aura: '✨', flask: '⚗️' };
     const TAG_ART = { 'Arma nueva': '🗡️', 'Mod de arma': '✦', 'Sacrificio': '🩸', 'Omitir': '⏭️', 'Rechazar': '✖️' };
     function cardHtml(rar, label, art, title, desc, extra) {
       return `<span class="tc-rib">${label}</span><div class="tc-art"><span class="tc-ai">${art}</span></div><div class="tc-body"><div class="card-title">${title}</div>${desc ? `<div class="card-desc">${desc}</div>` : ''}${extra || ''}</div><i class="tc-gem"></i>`;
@@ -7870,7 +7969,9 @@
         canvas.style.filter = `grayscale(${Math.min(1, D.t / 1.1)}) brightness(${1 - Math.min(0.35, D.t * 0.2)})`;
         if (D.t >= 2.5) { canvas.style.filter = ''; state.dying = null; finishMatch(false); }
       }
-      try { render(); } catch (e) { reportErr('render', e); try { canvas.width = canvas.width; } catch (e2) {} }   // si falla un cuadro, se limpia el lienzo y el juego sigue (antes se congelaba con la pantalla verde)
+      // v259: con las cartas en pantalla el fondo está quieto: se dibuja 3 cuadros y después se deja de redibujar (así la animación de las cartas va fluida)
+      if (state.mode !== 'levelup') state._stillN = 0;
+      if (state.mode !== 'levelup' || (state._stillN = (state._stillN || 0) + 1) <= 3) try { render(); } catch (e) { reportErr('render', e); try { canvas.width = canvas.width; } catch (e2) {} }   // si falla un cuadro, se limpia el lienzo y el juego sigue (antes se congelaba con la pantalla verde)
       requestAnimationFrame(loop);
     }
 
@@ -8288,7 +8389,8 @@
         if (e.contactCd > 0) e.contactCd -= dt;
         if (dist <= e.radius + p.radius && e.contactCd <= 0) {
           e.contactCd = finDuel(e) ? 1.1 : (e.type === 'miniboss' || e.type === 'finalboss') ? btOf(e).contactCd : 0.65;
-          { const d = enemyDamage(e) * (finDuel(e) ? 0.6 : 1); if (d > 0) { hurtPlayer(d); if (finDuel(e)) { const kd = Math.hypot(p.x - e.x, p.y - e.y) || 1; p.x += (p.x - e.x) / kd * 80; p.y += (p.y - e.y) / kd * 80; } } }
+          { const d0 = enemyDamage(e) * (finDuel(e) ? 0.6 : 1), inPZ = state.pzone && Math.hypot(p.x - state.pzone.x, p.y - state.pzone.y) < state.pzone.R, d = inPZ ? d0 * 0.5 : d0; if (inPZ && d0 > 0) { damageEnemy(e, Math.max(d0 * 3, p.damage)); burst(e.x, e.y, 6, '#fde047', 140); }   // v259: dentro del Bastión el golpe rebota
+            if (d > 0) { hurtPlayer(d); if (finDuel(e)) { const kd = Math.hypot(p.x - e.x, p.y - e.y) || 1; p.x += (p.x - e.x) / kd * 80; p.y += (p.y - e.y) / kd * 80; } } }
         }
       });
 
@@ -8389,9 +8491,15 @@
       state.blasts = state.blasts.filter(b => b.life > 0);
       state.texts.forEach(t => { t.life -= dt; t.y -= 40 * dt; });
       state.texts = state.texts.filter(t => t.life > 0);
+      const PZ = state.pzone; if (PZ && (PZ.t += dt, PZ.life -= dt) <= 0) state.pzone = null;
       state.shots.forEach(b => {
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         if (blockedAt(b.x, b.y, 4)) b.life = 0;
+        if (b.refl) {   // v259: disparo reflejado por el Bastión sagrado: ahora daña a los enemigos
+          enemyPool.forEachActive(e => { if (b.life > 0 && Math.hypot(e.x - b.x, e.y - b.y) < e.radius + 8) { b.life = 0; damageEnemy(e, Math.max((b.dmg || dmgFor('shooter')) * 3, p.damage * 1.5)); } });
+          return;
+        }
+        if (state.pzone && b.life > 0 && Math.hypot(b.x - state.pzone.x, b.y - state.pzone.y) < state.pzone.R) { b.refl = 1; b.c = '#fde047'; b.vx *= -1; b.vy *= -1; b.life = 1.4; burst(b.x, b.y, 4, '#fde047', 90); return; }
         if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + 7) { b.life = 0; hurtPlayer((b.dmg || dmgFor('shooter')) * (state.duel ? 1 : 1)); if (b.slow) p.slowT = 2; }
       });
       state.shots = state.shots.filter(b => b.life > 0);
@@ -8413,7 +8521,7 @@
       syncHud();
     }
 
-    const SRC_NAMES = { dagger: 'Dagas', claw: 'Zarpazos', minion: 'Esqueletos', orb: 'Cruz sagrada', aura: 'Aura de luz', flask: 'Frascos', junk: 'Cosas tiradas', sword: 'Espadas', meteor: 'Meteoros', arrow: 'Flechas', yoyo: 'Yoyó', bat: 'Murciélagos', scythe: 'Guadañas', skill: 'Habilidad / esquive', 'el:nitro': 'Nitro', bone: 'Huesos', nitro: 'Nitro', tower: 'Torre', burn: 'Quemadura', poison: 'Veneno', bleed: 'Hemorragia', ally: 'Aliado', otros: 'Otros (mods, elementos)' };
+    const SRC_NAMES = { dagger: 'Dagas', knife: 'Cuchillos', claw: 'Zarpazos', minion: 'Esqueletos', orb: 'Cruz sagrada', aura: 'Aura de luz', flask: 'Frascos', junk: 'Cosas tiradas', sword: 'Espadas', meteor: 'Meteoros', arrow: 'Flechas', yoyo: 'Yoyó', bat: 'Murciélagos', scythe: 'Guadañas', skill: 'Habilidad / esquive', 'el:nitro': 'Nitro', bone: 'Huesos', nitro: 'Nitro', tower: 'Torre', burn: 'Quemadura', poison: 'Veneno', bleed: 'Hemorragia', ally: 'Aliado', otros: 'Otros (mods, elementos)' };
     const KILL_NAMES = { grunt: 'Comunes', runner: 'Corredores', brute: 'Brutos', shooter: 'Tiradores', splitter: 'Splitters', shaman: 'Chamanes', ember: 'Brasas', frost: 'Gélidos', bomber: 'Bombarderos', champion: 'Campeones', miniboss: 'Jefes', finalboss: 'Gran Jefe', gold: 'Dorado', nest: 'Guaridas', normal: 'Comunes', mini: 'Pequeños' };
     const MIS_SHORT = { armor: 'Recolección', gold: 'Dorado', get hunter() { return { m1: 'Berserker', m2: 'Duende cazador', m3: 'Espectro' }[lootTheme()]; }, get zone() { return lootTheme() === 'm3' ? 'Cripta' : 'Torre'; }, escort: 'Escolta', nests: 'Guaridas', shrink: 'Niebla maldita' };
     function srcLabel(k) {   // nombre de la fuente de daño, con el ícono del elemento (o de los dos, si es una fusión)
@@ -8453,8 +8561,9 @@
       save.history.unshift({ ts: Date.now(), hero: state.player.id, name: state.player.name, res: result, map: state.mapId, time: Math.round(state.time), lvl: state.level, kills: state.kills, boss: state.bossKills, diff: state.diff | 0, mis: state.missionsDone, det: runDetail(coins), st: JSON.parse(JSON.stringify(state.stats)) });
       if (save.history.length > 40) save.history.length = 40;
       state.newUnlocks = [];
-      if (result !== 'quit' && !(state.dev && state.dev.godMode)) { addProg({ hero: state.player.id, res: result, time: Math.round(state.time), kills: state.kills, boss: state.bossKills, diff: state.diff, heal: Math.round(state.healRun || 0), nohit: state.noHitBoss ? 1 : 0, nohitF: state.noHitFinal ? 1 : 0, mis: state.stats ? state.stats.miss.filter(m => m.ok).length : 0, els: Object.values(state.elements || {}).filter(v => v > 0).length }); state.newUnlocks = checkUnlocks(); }
+      if (result !== 'quit' && !(state.dev && state.dev.godMode)) { addProg({ hero: state.player.id, res: result, time: Math.round(state.time), kills: state.kills, boss: state.bossKills, diff: state.diff, heal: Math.round(state.healRun || 0), nohit: state.noHitBoss ? 1 : 0, nohitF: state.noHitFinal ? 1 : 0, mis: state.stats ? state.stats.miss.filter(m => m.ok).length : 0, els: Object.values(state.elements || {}).filter(v => v > 0).length, luck: state.player.luck || 0 }); state.newUnlocks = checkUnlocks(); dailyAfterRun(); }
       persist();
+      if (state.dailyMsg) { const m = state.dailyMsg; state.dailyMsg = null; setTimeout(() => showToast(m), 1200); updDaily(); }
     }
     function finishMatch(victory) {
       if (state.mode === 'gameover') return;
@@ -8493,9 +8602,11 @@
     }
     function openSavedChest() {
       if (!save.chests.length) return;
-      const c = save.chests.shift(), items = rollItems(!!c.w, c.n); persist(); updEquipBadge();
+      const c = save.chests.shift(), items = rollItems(!!c.w, c.n);
+      if (c.exc && !items.some(i => i.r === 4)) { const ks = Object.keys(EXC_SETS); items.unshift(makeExc(ks[Math.floor(Math.random() * ks.length)], Math.floor(Math.random() * 5))); }   // v259: cofre del día 7
+      persist(); updEquipBadge();
       const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(5,3,10,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow-y:auto';
-      ov.innerHTML = '<div style="color:#fde047;font-weight:800;font-size:20px;margin-bottom:10px">¡Equipo conseguido!</div>';
+      ov.innerHTML = '<div style="color:#fde047;font-weight:800;font-size:20px;margin-bottom:10px">' + (c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : '¡Equipo conseguido!') + '</div>';
       items.forEach((it, i) => {
         const row = document.createElement('div'); row.style.cssText = `display:flex;gap:10px;align-items:center;justify-content:center;margin:6px 0;padding:10px;width:min(340px,92%);border:2px solid ${RCOL[it.r]};border-radius:12px;background:#120d08;opacity:0;transform:scale(.8);transition:all .5s ${i * 0.35}s;box-shadow:${gearGlow(it.r)}`;
         if (it.r === 4) row.classList.add('gl4');
@@ -8877,7 +8988,7 @@
         ctx.scale(p.facing * sqX, sqY);
       }
 
-      const img = SPRITES[p.id];
+      const img = SPRITES[p.id === 'wolf' && !state.wolfF ? 'wolfH' : p.id];   // v259: el Lobo es humano hasta que se llena la luna
       if (img && img.complete && img.naturalWidth > 0) {
         ctx.drawImage(img, -spriteW * 0.5, -spriteH + 6, spriteW, spriteH);
       } else {
@@ -9734,6 +9845,7 @@
         if (pos.x < -40 || pos.x > canvas.width + 40 || pos.y < -40 || pos.y > canvas.height + 40) return;
         const ang = Math.atan2(a.vy * ISO_TILT_Y, a.vx), ux = Math.cos(ang), uy = Math.sin(ang), py = pos.y - 16;
         if (a.w === 'bone') { ctx.save(); ctx.translate(pos.x, py); ctx.rotate(performance.now() / 70); ctx.fillStyle = '#f5f5f4'; ctx.strokeStyle = '#78716c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(-8, -2.2, 16, 4.4, 2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(-8, -2.5, 2.6, 0, 6.3); ctx.arc(-8, 2.5, 2.6, 0, 6.3); ctx.arc(8, -2.5, 2.6, 0, 6.3); ctx.arc(8, 2.5, 2.6, 0, 6.3); ctx.fill(); ctx.restore(); return; }
+        if (a.w === 'knife') { ctx.save(); ctx.translate(pos.x, py); ctx.rotate(performance.now() / 45); ctx.fillStyle = '#e5e7eb'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-1, -3.5); ctx.lineTo(-1, 3.5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#7c4a21'; ctx.fillRect(-8, -2.5, 7, 5); ctx.restore(); return; }
         if (a.w === 'dagger') { ctx.save(); ctx.translate(pos.x, py); ctx.rotate(ang); ctx.strokeStyle = 'rgba(203,213,225,0.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-8, 0); ctx.stroke(); ctx.fillStyle = '#f1f5f9'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-4, -4.5); ctx.lineTo(-4, 4.5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#92400e'; ctx.fillRect(-9, -3, 4, 6); ctx.restore(); return; }
         if (a.snipe && a.w === 'arrow' && !a.shard && !a.homing) { ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 18; ctx.strokeStyle = 'rgba(253,224,71,0.45)'; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(pos.x - ux * 70, py - uy * 70); ctx.lineTo(pos.x, py); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(pos.x - ux * 40, py - uy * 40); ctx.lineTo(pos.x + ux * 20, py + uy * 20); ctx.stroke(); ctx.restore(); }
         const base = a.shard ? '#f8fafc' : a.homing ? '#4ade80' : '#fde047', glow = acols.length ? acols[ai++ % acols.length] : base;
@@ -10020,7 +10132,7 @@
       canvas.height = Math.round(window.innerHeight / CAMERA_ZOOM);
       buildVignette();
     }
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', () => { state._stillN = 0; resize(); });
     resize();
 
     // v244: con ALT apretado (tecla de habilidad), Alt + ← en el navegador es "Atrás" y cerraba el juego. Se bloquean los atajos del navegador mientras jugás.
@@ -10555,6 +10667,23 @@
         if (pad.focus && !pad.focus.isConnected) { const n = sig && document.querySelector(sig); if (n) padSetFocus(n); else { pad.focus = null; if (menuOpen()) padMoveFocus(0, 0); } }
       }, 40);
     }
+    // v259: botón del cofre diario (brilla si todavía no ganaste el cofre de hoy)
+    function updDaily() { const b = document.getElementById('menuDailyBtn'); if (b) b.classList.toggle('ready', save.daily.done !== todayKey()); }
+    function openDaily() {
+      if (document.getElementById('dailyAsk')) return;
+      const H = HERO_DEFS[heroOfDay()], got = save.daily.done === todayKey(), cyc = save.daily.cyc % 7 === 0 && !got ? 0 : save.daily.cyc;
+      const tiles = [1, 2, 3, 4, 5, 6, 7].map(n => `<div style="flex:1;min-width:0;padding:6px 0;border-radius:8px;border:2px solid ${n <= cyc ? '#4ade80' : n === 7 ? '#f472b6' : '#6b5b3a'};background:${n <= cyc ? 'rgba(74,222,128,.15)' : 'rgba(0,0,0,.35)'};font-size:11px;color:#f3dfae"><b>${n}</b><br>${n <= cyc ? '✓' : n === 7 ? '✦' : '·'}</div>`).join('');
+      const d = document.createElement('div'); d.id = 'dailyAsk'; d.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(5,3,10,.82);display:flex;align-items:center;justify-content:center;padding:16px';
+      d.innerHTML = `<div style="width:min(360px,94vw);padding:16px;border:2px solid #d9a73a;border-radius:16px;background:linear-gradient(#2a1d0e,#120c06);color:#f3dfae;text-align:center;font-size:13px;line-height:1.45">
+        <div style="font:900 20px Georgia,serif;color:#fde047;margin-bottom:8px">Cofre diario</div>
+        <div style="display:flex;gap:4px;margin-bottom:10px">${tiles}</div>
+        <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 10px"><img src="${SPRITE_SOURCES[H.id]}" style="width:54px;height:54px;border-radius:50%;border:2px solid #fde047;background:#1b1209"><div style="text-align:left"><b style="color:#fde047">★ Héroe del día: ${H.name}</b><br><small>+5% de oro jugando con él</small></div></div>
+        <div style="color:${got ? '#4ade80' : '#fde68a'};margin-bottom:12px">${got ? 'Ya ganaste el cofre de hoy. Abrilo en Equipo y volvé mañana.' : `Jugá una partida con ${H.name} (ganes o pierdas) para ganar el cofre de hoy.`}</div>
+        <div style="font-size:11.5px;color:#b9a67c;margin-bottom:12px">Al completar los 7 cofres, el último trae una pieza Excelente.</div>
+        <button class="btn-primary" id="dailyOk">Cerrar</button></div>`;
+      document.body.appendChild(d); const close = () => d.remove(); $('dailyOk').onclick = close; d.onclick = ev => { if (ev.target === d) close(); };
+    }
+    setTimeout(() => { dailyTick(); checkUnlocks(true); updDaily(); const b = document.getElementById('menuDailyBtn'); if (b) b.onclick = () => openDaily(); setInterval(() => { dailyTick(); updDaily(); }, 60000); }, 0);
     // v256: botón Salir (🚪) en el menú principal, solo dentro de la app (APK)
     setTimeout(() => { const b = document.getElementById('menuExitBtn'); if (b && window.WFApp) { b.style.display = ''; b.onclick = () => askExit(); } }, 0);
     function askExit() {   // Esc en el menú principal: ¿salir?
