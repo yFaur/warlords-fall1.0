@@ -909,7 +909,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v260</div>
+    <div id="titleVer">v261</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -929,7 +929,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v260</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v261</div>
     </div>
   </div>
 
@@ -1762,9 +1762,11 @@
       shade: ['Sombra veloz', 'Después de esquivar, tirás dagas el doble de rápido.', 'rogue'],
       fan: ['Abanico', 'Cada lanzamiento suma dos dagas a los costados.', 'rogue'],
       venom: ['Hoja envenenada', 'Las dagas envenenan.', 'rogue'],
-      rend: ['Desgarro', 'Los zarpazos hacen sangrar.', 'wolf'],
-      savage: ['Salvaje', 'Zarpazos más grandes y más fuertes.', 'wolf'],
-      dbl: ['Doble zarpazo', 'Cada zarpazo se repite.', 'wolf'],
+      rend: ['Desgarro', 'Humano: las dagas hacen sangrar. Lobo: los zarpazos sangran más fuerte.', 'wolf'],
+      savage: ['Salvaje', 'Humano: dagas más grandes que atraviesan 1 enemigo más. Lobo: zarpazos más grandes y fuertes.', 'wolf'],
+      dbl: ['Doble', 'Humano: cada abanico de dagas se repite. Lobo: cada zarpazo se repite.', 'wolf'],
+      bloodmoon: ['Luna de sangre', 'Humano: la luna se llena 30% más rápido. Lobo: la transformación dura 5 s más.', 'wolf'],
+      hunger: ['Hambre', 'Humano: cada baja te da velocidad un momento. Lobo: cada baja alarga la transformación 0,3 s.', 'wolf'],
       raise: ['Levantar muertos', 'Lo que matan tus esqueletos puede levantarse de tu lado.', 'necro'],
       bone: ['Huesos lanzados', 'Los esqueletos también tiran huesos.', 'necro'],
       curse: ['Maldición', 'Lo que golpean tus esqueletos queda maldito y recibe más daño.', 'necro'],
@@ -1780,6 +1782,8 @@
       wrath: ['Ira divina', 'Cada tanto el aura suelta una onda fuerte.', 'paladin'],
       radiant: ['Radiante', 'Aura más grande.', 'paladin'],
       ward: ['Resguardo', 'Más armadura y un aura más fuerte.', 'paladin'],
+      hammer: ['Martillo justiciero', 'Cada 4 s un martillazo golpea al enemigo más cercano y deja un círculo de luz que quema.', 'paladin'],
+      mirror: ['Espejo sagrado', 'El Bastión sagrado dura 2 s más y refleja el doble de daño.', 'paladin'],
       volatile: ['Volátil', 'Frascos con explosión más grande.', 'alchemist'],
       chain: ['Reacción en cadena', 'Si un frasco cae en un charco, explotan juntos.', 'alchemist'],
       potion: ['Pócima curativa', 'Cada tanto te tirás una pócima a los pies: el charco verde te cura mientras estés adentro.', 'alchemist'],
@@ -2982,7 +2986,7 @@
       state.swordAngle = 0;
       state.zones = []; state.champCd = 0;
       state.mcd = null; state.duel = false; state.arena = null; state.pendArena = null; state.mbCount = 0; document.getElementById('missionCountdown').style.display = 'none';
-      state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.pzone = null; state.wolfF = false; state.wolfT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
+      state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.pzone = null; state.wolfF = false; state.wolfT = 0; state.wolfMax = 0; state.hungerT = 0; state.hungerOn = 0; state.hamT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
       state.bats = []; state.scythes = []; state.scyTimer = 0.6; state.yoyos = []; state.wu = {}; state.yoBoost = 0; state.batTimer = 0.5;
       state.pendingWeapon = 0; state.pendingWU = 0; state.weaponOffers = 0;
       state.scars = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
@@ -4662,7 +4666,7 @@
       necro: { name: 'Levantar muertos', cd: 14, use: p => { for (let i = 0; i < 5; i++) spawnMinion(p, true, i * 1.256); } },
       cleric: { name: 'Zona sagrada', cd: 15, use: p => { state.holy.push({ x: p.x, y: p.y, r: 175 * Math.sqrt(p.area), life: 6, max: 6, t: 0.2 }); } },
       paladin: { name: 'Bastión sagrado', cd: 25, use: p => {   // v259: caen 6 pilares unidos por luz; adentro se reflejan los ataques (8 s)
-        const R = 170 * Math.sqrt(p.area); state.pzone = { x: p.x, y: p.y, R, t: 0, life: 8, max: 8 };
+        const R = 170 * Math.sqrt(p.area); const L = hasU('aura', 'mirror') ? 10 : 8; state.pzone = { x: p.x, y: p.y, R, t: 0, life: L, max: L, k: hasU('aura', 'mirror') ? 2 : 1 };
         for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 2, x = p.x + Math.cos(a) * R, y = p.y + Math.sin(a) * R; enemyPool.forEachActive(e => { if (Math.hypot(e.x - x, e.y - y) < 46 + e.radius) damageEnemy(e, p.damage * 1.5); }); }
         state.shake = Math.max(state.shake, 8); sfx(220, 0.4, 'triangle', 0.08); } },
       alchemist: { name: 'Lluvia de frascos', cd: 12, use: p => {   // 8 frascos escalonados, cada uno a un enemigo/lugar distinto
@@ -5250,7 +5254,7 @@
       if (!e.active) return;
       if (w === 'dagger' && u.includes('venom')) nwPoison(e, amount);
       if (w === 'minion' && u.includes('plague')) nwPoison(e, amount);
-      if (w === 'claw' && u.includes('rend')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * 0.25); }
+      if ((w === 'claw' || w === 'knife') && hasU('claw', 'rend')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * (w === 'claw' ? 0.35 : 0.2)); }   // v261: Desgarro en las 2 formas
       if (w === 'bat' && u.includes('rabid')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * 0.3); }   // v255: reemplaza a Sed de sangre
     }
     const pickEnemyNear = (p, r) => findClosestEnemy(p.x, p.y, r);
@@ -5348,6 +5352,8 @@
     const MOON_NEED = 35, WOLF_T = 15, WOLF_MS = 1.15;
     function wolfForm(dt, p) {
       const dk = state.kills - (state.wkLast || 0); state.wkLast = state.kills;
+      if (hasU('claw', 'hunger') && dk > 0) { if (state.wolfF) state.wolfT = Math.min(state.wolfMax || WOLF_T, state.wolfT + 0.3 * dk); else state.hungerT = 1.5; }   // v261: Hambre
+      if (state.hungerT > 0) { if (!state.hungerOn) { state.hungerOn = 1; p.moveSpeed *= 1.15; } if ((state.hungerT -= dt) <= 0) { state.hungerOn = 0; p.moveSpeed /= 1.15; } }
       if (state.wolfF) {
         if ((state.wolfT -= dt) <= 0) {
           state.wolfF = false; state.moon = 0; p.moveSpeed /= WOLF_MS;
@@ -5355,9 +5361,9 @@
         }
         return;
       }
-      if (dk > 0) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dk);
+      if (dk > 0) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dk * (hasU('claw', 'bloodmoon') ? 1.3 : 1));
       if (state.moon >= MOON_NEED && !state.duelCut) {
-        state.wolfF = true; state.wolfT = WOLF_T; p.moveSpeed *= WOLF_MS; state.clawT = 0;
+        state.wolfF = true; state.wolfT = state.wolfMax = WOLF_T + (hasU('claw', 'bloodmoon') ? 5 : 0); p.moveSpeed *= WOLF_MS; state.clawT = 0;
         state.rings.push({ x: p.x, y: p.y, r0: 20, r1: 260, life: 0.7, max: 0.7, c: '226, 232, 240', w: 10 }); burst(p.x, p.y, 26, '#e2e8f0', 240); state.shake = Math.max(state.shake, 8);
         if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 50, v: '¡Luna llena!', c: '#fde68a', life: 1.2 });
         sfx(180, 0.5, 'sawtooth', 0.07); sfx(320, 0.4, 'triangle', 0.05);
@@ -5368,7 +5374,8 @@
         const tg = findClosestEnemy(p.x, p.y, 300);   // v260: 3 dagas en abanico a corta distancia, como un zarpazo
         if (!tg) { state.knT = 0; return; }
         const base = Math.atan2(tg.y - p.y, tg.x - p.x), cnt = 3 + p.extraProjectiles, spread = 0.26;
-        for (let i = 0; i < cnt; i++) { const ang = base + (i - (cnt - 1) / 2) * spread, a = arrowPool.acquire(); Object.assign(a, { w: 'knife', x: p.x, y: p.y, vx: Math.cos(ang) * 620, vy: Math.sin(ang) * 620, radius: 6 * Math.sqrt(p.area), damage: p.damage * 0.42, pierceLeft: 1, life: 0.38 * Math.sqrt(p.range || 1), homing: false, shard: false, bounces: 0, target: null }); a.hitIds.clear(); }
+        const sv = hasU('claw', 'savage'), fanOut = () => { for (let i = 0; i < cnt; i++) { const ang = base + (i - (cnt - 1) / 2) * spread, a = arrowPool.acquire(); Object.assign(a, { w: 'knife', x: p.x, y: p.y, vx: Math.cos(ang) * 620, vy: Math.sin(ang) * 620, radius: 6 * Math.sqrt(p.area) * (sv ? 1.3 : 1), damage: p.damage * 0.42 * (sv ? 1.15 : 1), pierceLeft: sv ? 2 : 1, life: 0.38 * Math.sqrt(p.range || 1), homing: false, shard: false, bounces: 0, target: null }); a.hitIds.clear(); } };
+        fanOut(); if (hasU('claw', 'dbl')) setTimeout(() => { if (state.mode === 'playing' && state.player === p && !state.wolfF) fanOut(); }, 160);   // Doble: el abanico se repite
         state.knT = Math.max(0.2, 0.85 / (p.attackSpeed * wfast('claw')));
         sfx(760, 0.04, 'triangle', 0.025);
       }
@@ -5504,6 +5511,16 @@
           const m = 0.55 * (hasU('aura', 'ward') ? 1.3 : 1);
           enemyPool.forEachActive(e => { if (Math.hypot(e.x - p.x, e.y - p.y) <= R + e.radius) nwHit('aura', e, m); });
         }
+        if (hasU('aura', 'hammer') && (state.hamT = (state.hamT || 0) - dt) <= 0) {   // v261: Martillo justiciero
+          const tg = findClosestEnemy(p.x, p.y, 320);
+          if (!tg) state.hamT = 0.3;
+          else {
+            state.hamT = 4; const hx = tg.x, hy = tg.y;
+            enemyPool.forEachActive(e => { if (Math.hypot(e.x - hx, e.y - hy) <= 80 + e.radius) nwHit('aura', e, 2); });
+            state.holy.push({ x: hx, y: hy, r: 70, life: 3, max: 3, t: 0.3, k: 0.4, h: 0, src: 'aura' });
+            state.rings.push({ x: hx, y: hy, r0: 10, r1: 90, life: 0.4, max: 0.4, c: '253, 224, 71', w: 7 }); burst(hx, hy, 12, '#fde047', 180); state.shake = Math.max(state.shake, 4); sfx(140, 0.2, 'square', 0.06);
+          }
+        }
         if (hasU('aura', 'wrath') && (state.wrathT -= dt) <= 0) {
           state.wrathT = 4; const R2 = R * 1.8;
           enemyPool.forEachActive(e => {
@@ -5554,8 +5571,8 @@
         z.life -= dt; z.t -= dt;
         if (z.t > 0) return;
         z.t = 0.5;
-        enemyPool.forEachActive(e => { if (Math.hypot(e.x - z.x, e.y - z.y) <= z.r + e.radius) { SRC = z.ally ? 'ally' : z.trail ? 'orb' : 'skill'; damageEnemy(e, p.damage * (z.k || 0.6)); SRC = null; } });
-        if (Math.hypot(p.x - z.x, p.y - z.y) <= z.r) stealHeal(p.maxHp * (z.h || 0.01) , p.x, p.y - 20, 0);
+        enemyPool.forEachActive(e => { if (Math.hypot(e.x - z.x, e.y - z.y) <= z.r + e.radius) { SRC = z.src || (z.ally ? 'ally' : z.trail ? 'orb' : 'skill'); damageEnemy(e, p.damage * (z.k || 0.6)); SRC = null; } });
+        if (z.h !== 0 && Math.hypot(p.x - z.x, p.y - z.y) <= z.r) stealHeal(p.maxHp * (z.h || 0.01) , p.x, p.y - 20, 0);
       });
       state.holy = state.holy.filter(z => z.life > 0);
       state.claws.forEach(c => c.life -= dt); state.claws = state.claws.filter(c => c.life > 0);
@@ -5666,7 +5683,7 @@
         ctx.beginPath(); ctx.ellipse(pos.x, pos.y - 20, 34, 42, 0, 0, 6.2832); ctx.fill(); ctx.stroke();
       }
       if (p.id === 'wolf' && state.mode !== 'select') {   // v259: barra de luna sobre el Lobo (se llena al matar; en forma de lobo muestra el tiempo que queda)
-        const pos = worldToScreen(p.x, p.y), bw = 46, bx = pos.x - bw / 2, by = pos.y + 10, f = state.wolfF ? Math.max(0, state.wolfT / WOLF_T) : Math.min(1, (state.moon || 0) / MOON_NEED);
+        const pos = worldToScreen(p.x, p.y), bw = 46, bx = pos.x - bw / 2, by = pos.y + 10, f = state.wolfF ? Math.max(0, state.wolfT / (state.wolfMax || WOLF_T)) : Math.min(1, (state.moon || 0) / MOON_NEED);
         ctx.fillStyle = 'rgba(10,8,20,.75)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 6);
         ctx.fillStyle = state.wolfF ? '#f87171' : '#c7d2fe'; ctx.fillRect(bx, by, bw * f, 4);
         ctx.fillStyle = state.wolfF ? '#fca5a5' : '#e0e7ff'; ctx.beginPath(); ctx.arc(bx - 7, by + 2, 4.5, 0, 6.2832); ctx.fill();
@@ -8242,6 +8259,7 @@
             if (isA && hasU('arrow', 'mark') && e.active) e.markT = 5;
             if (!a.shard) weaponHit(a.w || 'arrow', e, amount);
             if (a.w === 'bone') { weaponHit('minion', e, amount); minionFx(e); }
+            if (a.w === 'knife' && e.active && hasU('claw', 'rend')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * 0.2); }   // v261: Desgarro (humano)
             if (a.w === 'dagger' && hasU('dagger', 'stick') && e.active && !(e.stuckT > 0)) { e.stuckT = 2; state.stuck.push(e); }
             else {
               if (a.boom) {
@@ -8389,7 +8407,7 @@
         if (e.contactCd > 0) e.contactCd -= dt;
         if (dist <= e.radius + p.radius && e.contactCd <= 0) {
           e.contactCd = finDuel(e) ? 1.1 : (e.type === 'miniboss' || e.type === 'finalboss') ? btOf(e).contactCd : 0.65;
-          { const d0 = enemyDamage(e) * (finDuel(e) ? 0.6 : 1), inPZ = state.pzone && Math.hypot(p.x - state.pzone.x, p.y - state.pzone.y) < state.pzone.R, d = inPZ ? d0 * 0.5 : d0; if (inPZ && d0 > 0) { damageEnemy(e, Math.max(d0 * 3, p.damage)); burst(e.x, e.y, 6, '#fde047', 140); }   // v259: dentro del Bastión el golpe rebota
+          { const d0 = enemyDamage(e) * (finDuel(e) ? 0.6 : 1), inPZ = state.pzone && Math.hypot(p.x - state.pzone.x, p.y - state.pzone.y) < state.pzone.R, d = inPZ ? d0 * 0.5 : d0; if (inPZ && d0 > 0) { damageEnemy(e, Math.max(d0 * 3, p.damage) * (state.pzone.k || 1)); burst(e.x, e.y, 6, '#fde047', 140); }   // v259: dentro del Bastión el golpe rebota
             if (d > 0) { hurtPlayer(d); if (finDuel(e)) { const kd = Math.hypot(p.x - e.x, p.y - e.y) || 1; p.x += (p.x - e.x) / kd * 80; p.y += (p.y - e.y) / kd * 80; } } }
         }
       });
@@ -8496,10 +8514,10 @@
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         if (blockedAt(b.x, b.y, 4)) b.life = 0;
         if (b.refl) {   // v259: disparo reflejado por el Bastión sagrado: ahora daña a los enemigos
-          enemyPool.forEachActive(e => { if (b.life > 0 && Math.hypot(e.x - b.x, e.y - b.y) < e.radius + 8) { b.life = 0; damageEnemy(e, Math.max((b.dmg || dmgFor('shooter')) * 3, p.damage * 1.5)); } });
+          enemyPool.forEachActive(e => { if (b.life > 0 && Math.hypot(e.x - b.x, e.y - b.y) < e.radius + 8) { b.life = 0; damageEnemy(e, Math.max((b.dmg || dmgFor('shooter')) * 3, p.damage * 1.5) * (b.rk || 1)); } });
           return;
         }
-        if (state.pzone && b.life > 0 && Math.hypot(b.x - state.pzone.x, b.y - state.pzone.y) < state.pzone.R) { b.refl = 1; b.c = '#fde047'; b.vx *= -1; b.vy *= -1; b.life = 1.4; burst(b.x, b.y, 4, '#fde047', 90); return; }
+        if (state.pzone && b.life > 0 && Math.hypot(b.x - state.pzone.x, b.y - state.pzone.y) < state.pzone.R) { b.refl = 1; b.rk = state.pzone.k || 1; b.c = '#fde047'; b.vx *= -1; b.vy *= -1; b.life = 1.4; burst(b.x, b.y, 4, '#fde047', 90); return; }
         if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + 7) { b.life = 0; hurtPlayer((b.dmg || dmgFor('shooter')) * (state.duel ? 1 : 1)); if (b.slow) p.slowT = 2; }
       });
       state.shots = state.shots.filter(b => b.life > 0);
