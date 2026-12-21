@@ -1,0 +1,63 @@
+package ar.yoel.warlordsfall;
+
+import android.app.Activity;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+// La app abre la página del juego. La página se guarda sola en el celular (service worker),
+// así que sin internet se juega la última versión bajada, y con internet se actualiza sola.
+// El progreso queda guardado en el celular (localStorage de la página) y no se pierde al actualizar.
+public class MainActivity extends Activity {
+    static final String URL = "https://yfaur.github.io/warlords-fall1.0/";
+    WebView web;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Window w = getWindow();
+        w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= 28) w.getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        web.setBackgroundColor(0xFF000000);
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                if (r.isForMainFrame()) v.loadDataWithBaseURL(null,
+                    "<html><body style='background:#0b0906;color:#fde68a;font-family:sans-serif;text-align:center;padding-top:40vh'>"
+                    + "<h2>Warlord's Fall</h2><p>La primera vez necesitás internet para bajar el juego.</p>"
+                    + "<p><button style='font-size:18px;padding:10px 20px' onclick=\"location.href='" + URL + "'\">Reintentar</button></p></body></html>",
+                    "text/html", "utf-8", null);
+            }
+        });
+        if (b != null) web.restoreState(b); else web.loadUrl(URL);
+        setContentView(web);
+        hideBars();
+    }
+
+    void hideBars() {
+        web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+    }
+
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); }
+    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
+    @Override protected void onPause() { super.onPause(); web.onPause(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    // Atrás: la app pasa a segundo plano (el juego se pausa solo) en vez de cerrarse
+    @Override public void onBackPressed() { moveTaskToBack(true); }
+}
