@@ -1006,7 +1006,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v311</div>
+    <div id="titleVer">v312</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1026,7 +1026,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v311</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v312</div>
     </div>
   </div>
 
@@ -2028,11 +2028,12 @@
     const HUNTER_TH = {
       m1: { name: 'orco berserker', sprite: 'orc', filter: 'hue-rotate(-25deg) saturate(2) brightness(.85)', trail: '#a16207' },
       m2: { name: 'duende cazador', sprite: 'goblinBrute', filter: 'hue-rotate(60deg) saturate(1.6)', trail: '#c084fc' },
-      m3: { name: 'espectro cazador', sprite: 'ghost', filter: 'hue-rotate(120deg) saturate(2) brightness(1.1)', trail: '#a5b4fc' }
+      m3: { name: 'espectro cazador', sprite: 'ghost', filter: 'hue-rotate(120deg) saturate(2) brightness(1.1)', trail: '#a5b4fc' },
+      m5: { name: 'campeón de la guardia', sprite: 'orc', filter: 'grayscale(1) brightness(.62) sepia(.4) hue-rotate(-30deg) saturate(2.2) contrast(1.3)', trail: '#7f1d1d' }   // v312
     };
     const GOLD_NAME = { m1: 'orco dorado', m2: 'duende dorado', m3: 'esqueleto dorado' };
     function missionName(t) {
-      const th = lootTheme();
+      const th = lootTheme(); if (m5Mis() && M5_MIS[t]) return M5_MIS[t][0];
       if (t === 'hunter') return 'Esquiva al ' + HUNTER_TH[th].name;
       if (t === 'gold') return th === 'm2' ? 'Atrapa al duende ladrón de oro' : th === 'm3' ? 'Atrapa al esqueleto del tesoro' : 'Atrapa al recaudador orco';   // v249: lleva el oro robado a las aldeas al tesoro del Warlord
       if (t === 'zone') return th === 'm3' ? 'Defiende la cripta del aliado' : 'Defiende la torre del aliado';
@@ -3831,7 +3832,7 @@
           if (!enemy.summoned) (state.bossDraftQ = state.bossDraftQ || []).push(enemy.elems || []);   // v296: el minijefe que invoca Zorath no da carta
           addScar(enemy); if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null;
           showToast(`¡${enemy.bossLabel} derrotado!`);
-          holdCards(enemy.custodio ? [{ t: '¡EL CUSTODIO DEL TRONO DERROTADO!', secs: 3 }, { w: 'Mi señor... no lo despiertes...', who: 'EL CUSTODIO DEL TRONO', secs: 3 }] : [{ t: '¡' + (enemy.pname || bossNm(enemy.arch)[0]).toUpperCase() + ' DERROTADO!', secs: 3 }, { w: pickOf(WL_BOSSDOWN), secs: 3 }]);
+          holdCards(enemy.custodio ? [{ t: '¡EL CUSTODIO DEL TRONO DERROTADO!', secs: 3 }, { w: 'Mi señor... no lo despiertes...', who: 'EL CUSTODIO DEL TRONO', secs: 3 }] : [{ t: '¡' + (enemy.pname || bossNm(enemy.arch)[0]).toUpperCase() + ' DERROTADO!', secs: 3 }, { w: pickOf(wlL('down')), secs: 3 }]);
 
           for (let i = 0; i < 8; i++) {
             const ang = (Math.PI * 2 / 8) * i;
@@ -7131,7 +7132,7 @@
       m.total = m.left;
       if (!quiet && !m.waiting) showToast(`Misión: ${m.text}`);
       if (m.waiting) showToast(`Misión: ${m.text} · acércate para empezar`);
-      if (!quiet) bigCall('MISIÓN: ' + m.text.toUpperCase(), (type === 'zone' && lootTheme() === 'm3' ? MIS_GOAL.zone3 : MIS_GOAL[type]) || '', type === 'escort' ? '#4ade80' : type === 'gold' ? '#facc15' : type === 'hunter' ? '#f87171' : '#38bdf8', 5);
+      if (!quiet) bigCall('MISIÓN: ' + m.text.toUpperCase(), misGoal(type) || '', type === 'escort' ? '#4ade80' : type === 'gold' ? '#facc15' : type === 'hunter' ? '#f87171' : '#38bdf8', 5);
     }
 
     // ---- aliado liberado: pelea 15 s con su arma base y se va corriendo ----
@@ -7404,8 +7405,8 @@
       if (m.tower && ok) { m.tower.freed = true; spawnAlly(m.tower.hero, m.tower.x, m.tower.y + 50); }
       if (m.tower) { m.tower.active = false; if (!ok) { m.tower.alive = false; m.tower.hp = 0; } enemyPool.forEachActive(e => { e.tw = false; }); }
       if (state.stats) state.stats.miss.push({ t: m.type, ok: !!ok });
-      if (ok && !state.wlQuiet) holdCards([{ t: 'MISIÓN CUMPLIDA', secs: 3 }, { w: pickOf(WL_WIN), secs: 3 }]);
-      if (!state.wlQuiet) { if (ok) { } else { shout({ t: 'MISIÓN FALLIDA', s: 'El ' + wlN() + ' se hace más fuerte', secs: 3 }); shout({ w: pickOf(WL_LOSE), secs: 3 }); } }
+      if (ok && !state.wlQuiet) holdCards([{ t: 'MISIÓN CUMPLIDA', secs: 3 }, { w: pickOf(wlL('win')), secs: 3 }]);
+      if (!state.wlQuiet) { if (ok) { } else { shout({ t: 'MISIÓN FALLIDA', s: 'El ' + wlN() + ' se hace más fuerte', secs: 3 }); shout({ w: pickOf(wlL('lose')), secs: 3 }); } }
       { const mh = document.getElementById('missionHint'); if (mh) mh.style.display = 'none'; }
       state.mission = null; state.missionIdx += 1;
       document.getElementById('missionBar').style.display = 'none';
@@ -7503,13 +7504,32 @@
       requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = '0.7'; }));
       clearTimeout(bigMidTo); bigMidTo = setTimeout(() => { el.style.opacity = '0'; setTimeout(() => { if (el.style.opacity === '0') el.style.display = 'none'; }, 950); }, Math.max(1, (secs || 3) - 0.9) * 1000);
     }
+    // v312: misiones del mapa 5 (el palacio de Vorgath). Las presenta el Custodio del Trono
+    const M5_MIS = {
+      armor: ['Roba las 5 llaves del Patio del Trono', 'Junta las 5 llaves antes de que se acabe el tiempo', 'Las llaves del patio no salen de estas manos. Ni lo sueñes.'],
+      gold: ['Atrapa al tesorero real', 'Lleva el tributo de las aldeas al tesoro de Vorgath: alcánzalo antes de que llegue', 'El tributo de mi señor siempre llega a su tesoro.'],
+      hunter: ['Esquiva al campeón de la guardia', 'Esquívalo hasta que se canse: no lo puedes lastimar', 'El campeón de la guardia te va a cansar antes de que lo toques.'],
+      zone: ['Defiende la celda del prisionero', 'Acércate a la celda y defiéndela de los guardias', 'Ese prisionero no va a salir de su celda. ¡Guardias!'],
+      escort: ['Libera al prisionero', 'Acércate al prisionero y llévalo hasta la bandera', 'Ningún prisionero escapa del palacio de mi señor.'],
+      nests: ['Destruye los 3 cuarteles de la guardia', 'Rómpelos antes de que se acabe el tiempo', 'Mientras los cuarteles sigan en pie, la guardia nunca se rinde.'],
+      shrink: ['La sombra del trono', 'Corre a la piedra rúnica: es lo único que frena la sombra de Vorgath', 'La sombra de mi señor crece mientras duerme.']
+    };
+    const M5_WL = {
+      win: ['¡Insolente! Mi señor se va a enterar de esto.', 'No importa. El trono sigue en pie.', 'Disfruta tu victoria... será la última.'],
+      lose: ['Así cuida la guardia el sueño de mi señor.', 'Ja. Nadie pasa.', 'Cada fracaso tuyo alimenta el sueño de Vorgath.'],
+      boss: [n => `¡${n}, protege el trono!`, n => `${n}, que no llegue al patio.`, n => `A ver cuánto aguantas contra ${n}, de la guardia real.`],
+      down: ['Un guardián menos... pero el patio te espera.', 'Ese guardián no merecía su lugar.', 'No celebres. Todavía tienes que pasar por mí.']
+    };
+    const m5Mis = () => CUR_MAP.id === 'm5' && !state.corrupt;
+    const wlL = k => m5Mis() ? M5_WL[k] : { win: WL_WIN, lose: WL_LOSE, boss: WL_BOSS, down: WL_BOSSDOWN }[k];
+    const misGoal = t => m5Mis() && M5_MIS[t] ? M5_MIS[t][1] : (t === 'zone' && lootTheme() === 'm3' ? MIS_GOAL.zone3 : MIS_GOAL[t]);
     const MIS_GOAL = { armor: 'Junta las 5 piezas antes de que se acabe el tiempo', gold: 'Lleva el oro robado a las aldeas al tesoro del Warlord: alcánzalo antes de que llegue', hunter: 'Esquívalo hasta que se canse: no lo puedes lastimar', zone: 'Acércate a la torre y defiéndela de los enemigos', zone3: 'Acércate a la cripta y defiéndela de los enemigos', escort: 'Acércate a tu aliado y llévalo hasta la bandera', nests: 'Rompe las 3 antes de que se acabe el tiempo', shrink: 'Corre a la piedra rúnica: es lo único que frena la niebla del Warlord' };
     function showMissionHint(m) {
       const el = document.getElementById('missionHint'); if (!el) return;
       const esc = m.type === 'escort', col = esc ? '#4ade80' : '#38bdf8', k = esc ? 'ally' : mkKind('zone');
-      const place = lootTheme() === 'm3' ? 'la cripta' : 'la torre';
+      const place = m5Mis() ? 'la celda' : lootTheme() === 'm3' ? 'la cripta' : 'la torre';
       el.style.borderColor = col; el.style.setProperty('--ac', col);
-      el.innerHTML = `<svg viewBox="0 0 64 64" class="mkic">${MK_ICON[k]}</svg><b>${esc ? 'Escolta al aliado' : 'Defiende ' + place}</b><span>${esc ? 'Tu aliado está rodeado más lejos. Acércate para que empiece la misión: sigue la flecha verde.' : 'La misión empieza cuando te acerques a ' + place + '. Sigue la flecha azul.'}</span>`;
+      el.innerHTML = `<svg viewBox="0 0 64 64" class="mkic">${MK_ICON[k]}</svg><b>${esc ? (m5Mis() ? 'Libera al prisionero' : 'Escolta al aliado') : 'Defiende ' + place}</b><span>${esc ? 'Tu aliado está rodeado más lejos. Acércate para que empiece la misión: sigue la flecha verde.' : 'La misión empieza cuando te acerques a ' + place + '. Sigue la flecha azul.'}</span>`;
       el.style.display = 'block'; sfx(560, 0.12, 'triangle', 0.06);
       setTimeout(() => { if (el.dataset.k === '' + m.type) el.style.display = 'none'; }, 10000); el.dataset.k = m.type;
     }
@@ -7530,7 +7550,7 @@
           state.mpre.t -= dt; if (state.mpre.t <= 0) { const ty = state.mpre.type; state.mpre = null; startMission(ty, true); }
         } else if (state.missionIdx < 4 && state.time >= MIS_T[state.missionIdx]) {
           const ty = state.missionOrder[state.missionIdx]; state.mpre = { type: ty, t: 5 };
-          shout({ t: 'MISIÓN: ' + (ty === 'zone' ? (lootTheme() === 'm3' ? 'Defiende la cripta' : 'Defiende la torre') : ty === 'escort' ? 'Escolta al aliado' : ty === 'nests' ? (lootTheme() === 'm2' ? 'Destruye las casas de duendes' : lootTheme() === 'm3' ? 'Destruye las tumbas' : 'Destruye los campamentos') : ty === 'shrink' ? 'La niebla maldita' : missionName(ty)).toUpperCase(), s: (ty === 'zone' && lootTheme() === 'm3' ? MIS_GOAL.zone3 : MIS_GOAL[ty]) || '', secs: 5 });
+          shout({ t: 'MISIÓN: ' + (m5Mis() && M5_MIS[ty] ? M5_MIS[ty][0] : ty === 'zone' ? (lootTheme() === 'm3' ? 'Defiende la cripta' : 'Defiende la torre') : ty === 'escort' ? 'Escolta al aliado' : ty === 'nests' ? (lootTheme() === 'm2' ? 'Destruye las casas de duendes' : lootTheme() === 'm3' ? 'Destruye las tumbas' : 'Destruye los campamentos') : ty === 'shrink' ? 'La niebla maldita' : missionName(ty)).toUpperCase(), s: misGoal(ty) || '', secs: 5 });
           sfx(520, 0.15, 'triangle', 0.07);   // la cuenta regresiva de 15 s la muestra el cartel de arriba; no hay pantalla de cuenta aparte
         }
         return;
@@ -8171,7 +8191,7 @@
         if (e.over <= 0) e.heading += Math.max(-HUNT.turn * dt, Math.min(HUNT.turn * dt, diff));
         { const hs = HUNT.spd * (e.weak ? 0.5 : 1), q = projectOpen(e.x + Math.cos(e.heading) * hs * dt, e.y + Math.sin(e.heading) * hs * dt, 0); e.x = q.x; e.y = q.y; }
         e.hitCd -= dt; e.walkPhase += dt * 16; e.facing = Math.cos(e.heading) > 0 ? 1 : -1;
-        if (Math.random() < dt * 40) { const tc = HUNTER_TH[lootTheme()]; state.parts.push({ x: e.x - Math.cos(e.heading) * 14 + (Math.random() - 0.5) * 16, y: e.y - Math.sin(e.heading) * 14 + (Math.random() - 0.5) * 10, z: 4, vx: 0, vy: 0, vz: 18 + Math.random() * 20, life: 0.7, max: 0.7, c: tc.trail, r: 3 + Math.random() * 2 }); }
+        if (Math.random() < dt * 40) { const tc = HUNTER_TH[CUR_MAP.id === 'm5' ? 'm5' : lootTheme()]; state.parts.push({ x: e.x - Math.cos(e.heading) * 14 + (Math.random() - 0.5) * 16, y: e.y - Math.sin(e.heading) * 14 + (Math.random() - 0.5) * 10, z: 4, vx: 0, vy: 0, vz: 18 + Math.random() * 20, life: 0.7, max: 0.7, c: tc.trail, r: 3 + Math.random() * 2 }); }
         if (dist < e.radius + pl.radius + 4 && e.hitCd <= 0) { hurtPlayer(dmgFor('hunter') * HUNT.dmgK); e.hitCd = HUNT.cd; }
         return true;
       }
@@ -9750,9 +9770,9 @@
     function warlordAnnounce(e) {
       shoutClear();
       if (e.k === 'final') { shout({ w: CUR_MAP.id === 'm5' && !state.corrupt ? 'Se acabó. Ahora te las ves conmigo.' : 'Se terminó. Me toca hacer el trabajo sucio.', secs: 4 }); return; }
-      if (e.k.startsWith('mis')) { if (WL_SAY[e.ty]) shout({ w: WL_SAY[e.ty], secs: 4 }); return; }
+      if (e.k.startsWith('mis')) { { const ln = m5Mis() && M5_MIS[e.ty] ? M5_MIS[e.ty][2] : WL_SAY[e.ty]; if (ln) shout({ w: ln, secs: 4 }); } return; }
       const arch = state.bossPlan && state.bossPlan[0], nm = arch && BOSS_ARCH[arch] ? nextBossName() : 'mi guerrero';   // v262: el Warlord lo nombra por su nombre
-      shout({ w: pickOf(WL_BOSS)(nm), secs: 4 });
+      shout({ w: pickOf(wlL('boss'))(nm), secs: 4 });
     }
     function threatCall(t, col) {   // aviso que parpadea, sin contador
       const el = document.getElementById('bigMid'); if (!el) return;
@@ -9974,7 +9994,7 @@
         ctx.strokeText('MUÑECO', 0, -spriteH - 8); ctx.fillText('MUÑECO', 0, -spriteH - 8);
       }
       if (e.type === 'hunter') {
-        const hn = HUNTER_TH[lootTheme()].name.toUpperCase();
+        const hn = HUNTER_TH[CUR_MAP.id === 'm5' ? 'm5' : lootTheme()].name.toUpperCase();
         ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#111'; ctx.fillStyle = '#fecaca';
         ctx.strokeText(hn, 0, -spriteH - 26); ctx.fillText(hn, 0, -spriteH - 26);
       }
@@ -9982,7 +10002,7 @@
       ctx.rotate(tilt);
       ctx.scale(e.facing * esqX * (e.type === 'gold' ? 1.38 : 1), esqY * (e.type === 'gold' ? 1.06 : 1));   // el monstruo dorado es más gordito
 
-      const HT = e.type === 'hunter' ? HUNTER_TH[lootTheme()] : null, skey = HT ? HT.sprite : (e.type === 'finalboss' && e.corrupt) ? e.corrupt : enemySpriteKey(e), img = SPRITES[skey] || SPRITES.orc, isB = e.type === 'miniboss' || e.type === 'finalboss';
+      const HT = e.type === 'hunter' ? HUNTER_TH[CUR_MAP.id === 'm5' ? 'm5' : lootTheme()] : null, skey = HT ? HT.sprite : (e.type === 'finalboss' && e.corrupt) ? e.corrupt : enemySpriteKey(e), img = SPRITES[skey] || SPRITES.orc, isB = e.type === 'miniboss' || e.type === 'finalboss';
       const tint = e.cg ? 'grayscale(1) brightness(.62) sepia(.4) hue-rotate(-30deg) saturate(2.2) contrast(1.3)' : (e.type === 'finalboss' && e.corrupt) ? CORR_TINT : e.vorgath ? (e.rage ? VORG_TINT2 : VORG_TINT) : HT ? HT.filter : e.type === 'gold' ? 'sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.25)' : (e.elite || (CUR_MAP.eliteTint && (e.type === 'champion' || e.type === 'brute') && !e.mixK)) && CUR_MAP.eliteTint ? CUR_MAP.eliteTint : isB && e.arch && ((CUR_MAP.bossFilter && CUR_MAP.bossFilter[e.arch] !== undefined) ? CUR_MAP.bossFilter[e.arch] : BOSS_ARCH[e.arch].filter);
       if (skey === 'ghost') { ctx.globalAlpha = 0.8; ctx.translate(0, -7 - Math.sin(performance.now() / 280 + e.x * 0.01) * 4); }
       const dimg = ((e.spec || TINT_TYPES.includes(e.type)) && e.tv > 0 && !tint && img && img.complete && img.naturalWidth > 0) ? tintedSprite(img, CROWD_TINTS[e.tv]) : img;   // público: colores distintos (precalculados)
