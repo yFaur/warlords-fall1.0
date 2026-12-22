@@ -1043,7 +1043,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v347</div>
+    <div id="titleVer">v348</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1063,7 +1063,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v347</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v348</div>
     </div>
   </div>
 
@@ -3364,7 +3364,7 @@
       [[13, 40, 0], [9.5, 30, 1.5], [6, 20, 1], [3, 11, 0]].forEach(([w, h, o], i) => { g.fillStyle = F[i]; g.beginPath(); g.moveTo(x - w * s, y); g.quadraticCurveTo(x - w * 1.25 * s, y - h * .45 * s, x - w * .35 * s, y - h * .62 * s); g.quadraticCurveTo(x - w * .3 * s, y - h * .85 * s, x + o * s, y - h * s); g.quadraticCurveTo(x + w * .2 * s, y - h * .7 * s, x + w * .55 * s, y - h * .72 * s); g.quadraticCurveTo(x + w * 1.2 * s, y - h * .4 * s, x + w * s, y); g.quadraticCurveTo(x, y + 4 * s, x - w * s, y); g.fill(); });
     }
     function mapShroom(g, R, x, by, top, hw, hh, cap, stem, spots, glow) {   // hongo: pie con vetas, láminas abajo y sombrero con luz
-      if (glow) mapGlow(g, x, top + hh * .6, hw * 1.7, glow, .38);
+      if (glow) mapGlow(g, x, top + hh * .6, Math.min(hw * 1.7, 54), glow, .38);
       const sw = Math.max(2.6, hw * .2); mapShape(g, R, `M${x - sw * 1.5} ${by} Q${x - sw * .8} ${(by + top + hh) / 2} ${x - sw} ${top + hh - 2} H${x + sw} Q${x + sw * .8} ${(by + top + hh) / 2} ${x + sw * 1.5} ${by} Q${x} ${by + 3} ${x - sw * 1.5} ${by} Z`, mapLin(g, x - sw * 1.3, 0, x + sw * 1.4, 0, ...stem), 1.5, () => { for (let i = 0; i < 9; i++) { const q = x + R(-sw, sw); g.strokeStyle = 'rgba(30,20,14,.35)'; g.lineWidth = .8; g.beginPath(); g.moveTo(q, top + hh); g.lineTo(q + R(-1, 1), by); g.stroke(); } g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x - hw, top + hh - 4, hw * 2, hh * .28); });
       mapShape(g, R, `M${x - hw} ${top + hh} Q${x} ${top + hh * .74} ${x + hw} ${top + hh} Q${x} ${top + hh * 1.3} ${x - hw} ${top + hh} Z`, mapLin(g, 0, top + hh * .8, 0, top + hh * 1.2, '#2a1a14', glow ? `rgb(${glow})` : '#a58c6c'), 1.3, () => { g.strokeStyle = 'rgba(20,10,8,.5)'; g.lineWidth = .7; for (let i = -9; i <= 9; i++) { g.beginPath(); g.moveTo(x + i * hw * .04, top + hh * .8); g.lineTo(x + i * hw * .11, top + hh * 1.3); g.stroke(); } });
       mapShape(g, R, `M${x - hw} ${top + hh} C${x - hw * .98} ${top + hh * .1} ${x - hw * .4} ${top} ${x} ${top} C${x + hw * .4} ${top} ${x + hw * .98} ${top + hh * .1} ${x + hw} ${top + hh} Q${x} ${top + hh * .86} ${x - hw} ${top + hh} Z`, (() => { const G = g.createRadialGradient(x - hw * .4, top + hh * .25, 1, x, top + hh * .6, hw * 1.15); cap.forEach((k, i) => G.addColorStop(i / (cap.length - 1), k)); return G; })(), 1.7, () => { mapGrain(g, R, x - hw, top, hw * 2, hh, Math.round(hw * 1.6)); (spots || []).forEach(([a, b, r, c]) => { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + a * hw + .8, top + b * hh + 1, r, r * .78, 0, 0, 6.3); g.fill(); g.fillStyle = c; g.beginPath(); g.ellipse(x + a * hw, top + b * hh, r, r * .78, 0, 0, 6.3); g.fill(); }); g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.ellipse(x - hw * .4, top + hh * .28, hw * .3, hh * .12, -.4, 0, 6.3); g.fill(); });
@@ -4001,16 +4001,9 @@
 
     function generateRegionWorld() {
       const M = CUR_MAP, SC = SC_CUR, R = REGION, W = WORLD_WIDTH, H = WORLD_HEIGHT, obs = [], forest = [];
-      const nT = SC.tree.length, nR = SC.rock.length;
-      for (let tries = 0; tries < 3000 && obs.length < M.obs; tries++) {
-        const x = 200 + Math.random() * (W - 400), y = 200 + Math.random() * (H - 400);
-        if (!inOpen(x, y, 170) || Math.hypot(x - R.cx, y - R.cy) < 300 || obs.some(o => Math.hypot(o.x - x, o.y - y) < 210)) continue;
-        const rock = Math.random() < M.rockP, v = Math.floor(Math.random() * (rock ? nR : nT));
-        obs.push({ x, y, r: rock ? 34 : 26, kind: rock ? 'rock' : 'tree', v, s: 1 });
-        if (Math.random() < 0.35) {
-          const a = Math.random() * 6.28, x2 = x + Math.cos(a) * 62, y2 = y + Math.sin(a) * 62;
-          if (inOpen(x2, y2, 130)) obs.push({ x: x2, y: y2, r: rock ? 34 : 26, kind: rock ? 'rock' : 'tree', v, s: 1 });
-        }
+      if (isWild()) {   // v348: escenas primero; los charcos y lo suelto se acomodan alrededor
+        if (!SC.treeD) SC.treeD = SC.tree.map(darkSprite); if (!SC.rockD) SC.rockD = SC.rock.map(darkSprite);
+        const O = wildScenes(), F = M.id === 'm2' ? wildRimM2() : wildRimM3(); F.forEach(t => { if (!inOpen(t.x, t.y, -300)) t.far = 1; }); F.sort((a, b) => a.y - b.y); state.forest = F; state.obstacles = O; genTerrain(); wildFill(O); return;
       }
       if (!SC.treeD) SC.treeD = SC.tree.map(darkSprite);
       const RM = M.rim;
@@ -4069,7 +4062,7 @@
       for (const kind of kinds) {
         for (let tries = 0; tries < 300; tries++) {
           const r = 120 + Math.random() * 90, x = R.cx + (Math.random() * 2 - 1) * R.a, y = R.cy + (Math.random() * 2 - 1) * R.b;
-          if (!inOpen(x, y, r + 80) || Math.hypot(x - R.cx, y - R.cy) < r + 350 || !offPath(x, y, r) || list.some(z => Math.hypot(z.x - x, z.y - y) < z.r + r + 60)) continue;
+          if (!inOpen(x, y, r + 80) || Math.hypot(x - R.cx, y - R.cy) < r + 350 || !offPath(x, y, r) || (isWild() && state.scn && state.scn.some(q => Math.hypot(q.x - x, q.y - y) < q.r + r * .85 + 10)) || list.some(z => Math.hypot(z.x - x, z.y - y) < z.r + r + 60)) continue;
           const z = { kind, x, y, r, j: [], hl: [], sp: [], bub: [] };
           for (let i = 0; i < 16; i++) z.j.push(0.86 + Math.random() * 0.26);
           for (let i = 0; i < 4; i++) z.hl.push([(Math.random() - 0.5) * r * 1.0, (Math.random() - 0.5) * r * 0.9, r * (0.12 + Math.random() * 0.14)]);
@@ -4429,7 +4422,215 @@
     const inPlan = () => CUR_MAP.id === 'm4' || CUR_MAP.id === 'm5';
     // caminos: [x0, y0, x1, y1] relativos al centro
     const PLAN_ROADS = { m4: [[-130, -1640, 130, 1640], [-1640, -130, 1640, 130]], m5: [[-1290, 180, 1290, 300], [-745, -1240, -635, 180], [635, -1240, 745, 180], [-85, 400, 85, 1390]] };
+    // ===== v348: mapas 1, 2 y 3 con escenas que tienen sentido y bordes nuevos =====
+    // Piezas nuevas (kind 'x'): [ancho, alto, semilla, dibujo]. El piso queda a 12 px del borde de abajo.
+    const WX_DEF = {
+      stump: [60, 46, 401, (g, R) => { mapShadow(g, 30, 36, 25, 7); mapTrunk(g, R, 30, 38, 17, 21, 14); g.beginPath(); g.ellipse(30, 17, 14, 5.5, 0, 0, 6.3); g.fillStyle = mapLin(g, 16, 12, 44, 22, '#c49a66', '#76542f'); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.6; g.stroke(); g.strokeStyle = 'rgba(60,36,16,.7)'; g.lineWidth = .8; [9, 5.5, 2.4].forEach(r => { g.beginPath(); g.ellipse(30, 17, r, r * .4, 0, 0, 6.3); g.stroke(); }); mapGrass(g, R, 8, 52, 39, 7, 12, MAP_GR); }],
+      logs: [112, 74, 402, (g, R) => {   // pila de troncos cortados
+        mapShadow(g, 56, 61, 52, 11);
+        const log = (x, y, l) => { mapShape(g, R, `M${x} ${y - 9} H${x + l} Q${x + l + 5} ${y} ${x + l} ${y + 9} H${x} Z`, mapLin(g, 0, y - 9, 0, y + 9, '#8a6643', '#54391f', '#20140b'), 1.6, () => { for (let i = 0; i < 12; i++) { const q = x + R(6, l); g.strokeStyle = 'rgba(10,6,3,.5)'; g.lineWidth = .9; g.beginPath(); g.moveTo(q, y + R(-7, 7)); g.lineTo(q + R(6, 16), y + R(-7, 7)); g.stroke(); } }); g.beginPath(); g.ellipse(x, y, 6.5, 9, 0, 0, 6.3); g.fillStyle = mapLin(g, x - 6, y - 9, x + 6, y + 9, '#d3aa74', '#7f5b34'); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.5; g.stroke(); g.lineWidth = .7; g.strokeStyle = 'rgba(70,42,18,.75)'; [4, 2].forEach(r => { g.beginPath(); g.ellipse(x, y, r, r * 1.4, 0, 0, 6.3); g.stroke(); }); };
+        log(14, 53, 78); log(20, 36, 72); log(26, 19, 64); g.strokeStyle = MAP_OUT; g.lineWidth = 6; [[36, 8, 30, 62], [82, 8, 88, 62]].forEach(([a, b, c, d]) => { g.lineWidth = 5; g.strokeStyle = MAP_OUT; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); g.lineWidth = 2.6; g.strokeStyle = '#6b4a2c'; g.stroke(); }); mapGrass(g, R, 8, 104, 64, 8, 18, MAP_GR); }],
+      tent: [124, 96, 403, (g, R) => {   // tienda de lona
+        mapShadow(g, 62, 83, 58, 12); g.strokeStyle = '#8b7350'; g.lineWidth = 1.2; [[62, 14, 4, 84], [62, 14, 120, 84]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
+        mapShape(g, R, 'M62 12 L108 82 Q62 90 16 82 Z', mapLin(g, 20, 20, 104, 80, '#a48f68', '#6c5a3e', '#2f2619'), 2, () => { mapGrain(g, R, 16, 12, 92, 74, 120); for (let i = 0; i < 9; i++) { g.strokeStyle = 'rgba(20,12,6,.4)'; g.lineWidth = 1; g.beginPath(); g.moveTo(62, 12); g.quadraticCurveTo(62 + (i - 4) * 7, 50, 62 + (i - 4) * 12.5, 88); g.stroke(); } g.fillStyle = '#7d3a24'; g.fillRect(76, 50, 13, 12); g.strokeStyle = '#d8c39a'; g.lineWidth = 1; g.setLineDash([2, 2]); g.strokeRect(76, 50, 13, 12); g.setLineDash([]); });
+        mapShape(g, R, 'M61 30 L77 85 Q62 88 46 85 Z', '#0c0906', 1.6, () => mapGlow(g, 61, 84, 22, '251,146,60', .3)); mapShape(g, R, 'M61 30 L46 85 L36 84 Q52 62 61 30 Z', mapLin(g, 36, 30, 60, 84, '#b8a27a', '#5f4e35'), 1.4); g.strokeStyle = MAP_OUT; g.lineWidth = 4.5; g.beginPath(); g.moveTo(62, 16); g.lineTo(62, 4); g.stroke(); g.strokeStyle = '#7a5936'; g.lineWidth = 2.2; g.stroke(); mapGrass(g, R, 10, 114, 86, 8, 18, MAP_GR); }],
+      fire: [76, 78, 404, (g, R) => {   // fogón con piedras y olla
+        mapShadow(g, 38, 64, 32, 9); [[18, 60], [27, 66], [38, 68], [49, 66], [58, 60]].forEach(([x, y]) => mapShape(g, R, `M${x - 7} ${y + 3} Q${x - 7} ${y - 6} ${x} ${y - 6} Q${x + 7} ${y - 5} ${x + 7} ${y + 3} Z`, mapLin(g, x - 6, y - 6, x + 6, y + 4, ...ST_GREY), 1.3));
+        g.strokeStyle = MAP_OUT; [[24, 62, 52, 54], [52, 62, 24, 54]].forEach(([a, b, c, d]) => { g.strokeStyle = MAP_OUT; g.lineWidth = 6; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); g.strokeStyle = '#5a3a20'; g.lineWidth = 3.4; g.stroke(); }); mapFire(g, 38, 60, .8);
+        [[12, 66, 34, 12], [64, 66, 42, 12]].forEach(([a, b, c, d]) => { g.strokeStyle = MAP_OUT; g.lineWidth = 4.6; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); g.strokeStyle = '#75532f'; g.lineWidth = 2.4; g.stroke(); }); }],
+      cart: [140, 96, 405, (g, R) => {   // carreta abandonada, sin una rueda
+        mapShadow(g, 70, 83, 62, 12); g.save(); g.translate(70, 52); g.rotate(.13); g.strokeStyle = MAP_OUT; g.lineWidth = 6; g.beginPath(); g.moveTo(44, 8); g.lineTo(72, 20); g.stroke(); g.strokeStyle = '#6b4a2c'; g.lineWidth = 3.4; g.stroke();
+        mapShape(g, R, 'M-48 -14 L44 -14 L50 14 L-42 14 Z', mapLin(g, -40, -14, 40, 16, ...WOOD), 1.9, () => { g.strokeStyle = 'rgba(8,5,2,.75)'; g.lineWidth = 1.3; [-5, 4].forEach(y => { g.beginPath(); g.moveTo(-50, y); g.lineTo(52, y); g.stroke(); }); mapGrain(g, R, -48, -14, 98, 28, 70); }); [-34, 0, 32].forEach(x => mapShape(g, R, `M${x} -18 h6 l1 34 h-6 Z`, '#4a321d', 1.3));
+        mapShape(g, R, 'M-44 -14 Q-36 -34 -22 -26 Q-10 -40 4 -26 Q18 -32 24 -14 Z', mapLin(g, -40, -36, 20, -12, '#b3a07a', '#74643f', '#3a3020'), 1.6, () => mapGrain(g, R, -44, -38, 70, 26, 50)); g.restore();
+        const wheel = (x, y, r, t) => { g.save(); g.translate(x, y); g.scale(1, t || 1); [[MAP_OUT, 7], ['#7a5431', 4.2]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 6.3); g.stroke(); }); for (let i = 0; i < 8; i++) { const a = i * .785 + .2; g.strokeStyle = MAP_OUT; g.lineWidth = 3.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); g.stroke(); g.strokeStyle = '#8a6239'; g.lineWidth = 1.8; g.stroke(); } g.fillStyle = '#3b3f45'; g.beginPath(); g.arc(0, 0, 4.5, 0, 6.3); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.3; g.stroke(); g.restore(); };
+        wheel(38, 66, 16); wheel(116, 80, 14, .42); mapGrass(g, R, 14, 128, 86, 8, 20, MAP_GR); }],
+      sign: [64, 92, 406, (g, R) => { mapShadow(g, 33, 79, 20, 6); mapShape(g, R, 'M29 80 L30 10 L36 8 L37 80 Z', mapLin(g, 28, 0, 38, 0, ...WOOD), 1.6, () => mapGrain(g, R, 28, 8, 10, 72, 20)); [['M8 18 H50 L58 25 L50 32 H8 Z', -.05], ['M56 38 H16 L8 45 L16 52 H56 Z', .06]].forEach(([d, a], k) => { g.save(); g.translate(32, 30); g.rotate(a); g.translate(-32, -30); mapShape(g, R, d, mapLin(g, 8, 16, 58, 50, '#96704a', '#5b3f26', '#2b1b0f'), 1.6, () => { mapGrain(g, R, 8, 16, 50, 38, 40); g.strokeStyle = 'rgba(12,6,2,.8)'; g.lineWidth = 1.6; const y = k ? 45 : 25; g.beginPath(); for (let i = 0; i < 5; i++) { g.moveTo(17 + i * 7, y - 2.5); g.lineTo(20 + i * 7, y + 2.5); } g.stroke(); }); g.restore(); }); mapGrass(g, R, 18, 50, 81, 8, 10, MAP_GR); }],
+      sacks: [72, 60, 407, (g, R) => { mapShadow(g, 36, 48, 32, 8); mapShape(g, R, 'M8 48 V24 Q9 14 20 14 Q31 14 32 24 V48 Q20 53 8 48 Z', mapLin(g, 8, 0, 32, 0, ...WOOD), 1.7, () => { g.strokeStyle = 'rgba(8,5,2,.6)'; g.lineWidth = 1; [14, 20, 26].forEach(x => { g.beginPath(); g.moveTo(x, 12); g.lineTo(x, 52); g.stroke(); }); g.fillStyle = '#4a4f57'; g.fillRect(8, 22, 24, 3.4); g.fillRect(8, 40, 24, 3.4); }); [[44, 34, 13], [57, 41, 11]].forEach(([x, y, r]) => mapShape(g, R, `M${x - r} ${y + r} Q${x - r * 1.2} ${y - r * .5} ${x - r * .3} ${y - r} L${x - r * .5} ${y - r * 1.5} H${x + r * .5} L${x + r * .3} ${y - r} Q${x + r * 1.2} ${y - r * .5} ${x + r} ${y + r} Z`, mapLin(g, x - r, y - r, x + r, y + r, '#bda67b', '#7d6a45', '#3d321f'), 1.6, () => mapGrain(g, R, x - r, y - r, r * 2, r * 2, 26))); mapGrass(g, R, 6, 66, 51, 7, 12, MAP_GR); }],
+      barr: [116, 70, 408, (g, R) => {   // barricada orca de estacas
+        mapShadow(g, 58, 57, 52, 9); g.strokeStyle = MAP_OUT; g.lineWidth = 7; g.beginPath(); g.moveTo(8, 42); g.lineTo(108, 38); g.stroke(); g.strokeStyle = '#5f4126'; g.lineWidth = 4; g.stroke(); for (let i = 0; i < 6; i++) { const x = 14 + i * 17.5, k = i % 2 ? 1 : -1; mapShape(g, R, `M${x - 4 - k * 5} 60 L${x + k * 8 - 3} 16 L${x + k * 11} 5 L${x + k * 8 + 5} 17 L${x + 4 - k * 5} 60 Z`, mapLin(g, x - 8, 0, x + 10, 0, '#98714a', '#573b22', '#22150b'), 1.6, () => mapGrain(g, R, x - 14, 5, 30, 56, 18)); } g.strokeStyle = '#b9a57c'; g.lineWidth = 2.2; [22, 57, 92].forEach(x => { g.beginPath(); g.moveTo(x - 4, 36); g.lineTo(x + 4, 45); g.moveTo(x + 4, 36); g.lineTo(x - 4, 45); g.stroke(); }); mapSkull(g, 58, 22, 9); mapGrass(g, R, 8, 108, 61, 7, 16, MAP_GR); }],
+      flag: [70, 128, 409, (g, R) => { mapShadow(g, 24, 116, 17, 6); mapShape(g, R, 'M20 118 L22 8 H27 L29 118 Z', mapLin(g, 18, 0, 30, 0, ...WOOD), 1.6); mapSkull(g, 24.5, 10, 8); mapShape(g, R, 'M28 24 L62 28 L58 48 L64 66 L54 72 L50 86 L40 74 L28 78 Z', mapLin(g, 28, 24, 64, 80, '#9a2a1e', '#5d130f', '#260607'), 1.7, () => { mapGrain(g, R, 28, 24, 36, 60, 40); for (let i = 0; i < 4; i++) { g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 2; g.beginPath(); g.moveTo(34 + i * 8, 24); g.quadraticCurveTo(38 + i * 8, 50, 33 + i * 8, 84); g.stroke(); } }); mapSkull(g, 45, 48, 8, ['#d9b25a', '#8f6a24', '#4a3410']); mapGrass(g, R, 12, 38, 119, 7, 8, MAP_GR); }],
+      totem: [76, 142, 410, (g, R) => {   // tótem de los duendes
+        mapShadow(g, 38, 130, 26, 8); const f = (y, h, c, e) => mapShape(g, R, `M22 ${y} H54 L56 ${y + h} H20 Z`, mapLin(g, 20, 0, 56, 0, ...c), 1.8, () => { mapGrain(g, R, 20, y, 36, h, 50); g.fillStyle = '#0c0705'; [-1, 1].forEach(k => { g.beginPath(); g.ellipse(38 + k * 8, y + h * .36, 4.6, 5.4, k * .3, 0, 6.3); g.fill(); mapGlow(g, 38 + k * 8, y + h * .36, 6, e, .9); g.fillStyle = `rgb(${e})`; g.beginPath(); g.arc(38 + k * 8, y + h * .38, 1.8, 0, 6.3); g.fill(); g.fillStyle = '#0c0705'; }); g.fillRect(27, y + h * .66, 22, 7); g.fillStyle = '#e8dcc0'; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(28 + i * 4.4, y + h * .66); g.lineTo(32 + i * 4.4, y + h * .66); g.lineTo(30 + i * 4.4, y + h * .66 + 5); g.fill(); } });
+        f(92, 40, ['#6b7f45', '#3c4a26', '#182010'], '163,230,53'); f(54, 38, ['#8a5a36', '#523219', '#1f1209'], '250,204,21'); [-1, 1].forEach(k => mapShape(g, R, `M${38 + k * 16} 62 Q${38 + k * 32} 54 ${38 + k * 36} 40 Q${38 + k * 26} 48 ${38 + k * 16} 48 Z`, mapLin(g, 0, 40, 0, 62, '#d9ccb0', '#7a6b4e'), 1.5)); f(18, 37, ['#7a4f8f', '#432a55', '#1b0f24'], '192,132,252'); mapShape(g, R, 'M20 18 L26 4 L32 14 L38 0 L44 14 L50 4 L56 18 Z', mapLin(g, 20, 0, 56, 18, '#c2ab55', '#5f4c1c'), 1.6); mapGrass(g, R, 12, 64, 132, 9, 18, GR_M2); }],
+      rack: [104, 82, 411, (g, R) => {   // tendedero con pescado y hierbas
+        mapShadow(g, 52, 70, 44, 8); const st = (a, b, c, d, w) => { g.strokeStyle = MAP_OUT; g.lineWidth = w + 2.4; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); g.strokeStyle = '#76552f'; g.lineWidth = w; g.stroke(); }; st(10, 70, 20, 12, 3.4); st(28, 70, 16, 12, 3.4); st(76, 70, 88, 12, 3.4); st(94, 70, 84, 12, 3.4); st(12, 18, 92, 18, 3); [32, 44, 57, 70].forEach((x, i) => { g.strokeStyle = '#c9b88f'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 18); g.lineTo(x, 26); g.stroke(); if (i % 2) mapShape(g, R, `M${x} 25 Q${x + 7} 36 ${x + 1} 48 L${x + 5} 55 H${x - 5} L${x - 1} 48 Q${x - 7} 36 ${x} 25 Z`, mapLin(g, x - 6, 0, x + 6, 0, '#9db4b8', '#4d6469', '#20303a'), 1.4); else for (let k = 0; k < 9; k++) { g.strokeStyle = ['#3f6b38', '#6f9a4a', '#284a28'][k % 3]; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 25); g.quadraticCurveTo(x + R(-6, 6), 36, x + R(-7, 7), R(42, 52)); g.stroke(); } }); mapGrass(g, R, 8, 96, 71, 8, 14, GR_M2); }],
+      roots: [150, 92, 412, (g, R) => {   // raíces gruesas y retorcidas
+        mapShadow(g, 75, 79, 70, 10); [[8, 82, 26, 20, 62, 30, 78, 80, 13], [48, 82, 62, 4, 112, 14, 120, 82, 15], [92, 82, 100, 40, 134, 36, 143, 82, 11], [18, 82, 40, 48, 60, 56, 96, 82, 8]].forEach(([a, b, c, d, e, f, h, i, w]) => { g.strokeStyle = MAP_OUT; g.lineWidth = w + 3.4; g.beginPath(); g.moveTo(a, b); g.bezierCurveTo(c, d, e, f, h, i); g.stroke(); g.strokeStyle = mapLin(g, 0, 14, 0, 84, '#6d5541', '#41312a', '#17110f'); g.lineWidth = w; g.stroke(); g.strokeStyle = 'rgba(170,140,100,.35)'; g.lineWidth = 1.4; g.save(); g.translate(-w * .2, -w * .26); g.stroke(); g.restore(); g.strokeStyle = 'rgba(8,5,4,.5)'; g.lineWidth = 1; g.save(); g.translate(w * .15, w * .15); g.stroke(); g.restore(); });
+        for (let i = 0; i < 60; i++) { const x = R(30, 125), y = R(24, 46); g.fillStyle = ['#2b5736', '#3f7a45', '#1c3d28', '#6fa85a'][i % 4]; g.beginPath(); g.arc(x, y + Math.abs(x - 78) * .3, R(1, 2.6), 0, 6.3); g.fill(); } mapGrass(g, R, 6, 144, 83, 11, 34, GR_M2); }],
+      bramble: [120, 74, 413, (g, R) => {   // zarza con espinas
+        mapShadow(g, 60, 61, 54, 9); for (let i = 0; i < 16; i++) { const x = R(8, 60), x2 = x + R(34, 56), t = R(4, 34); g.strokeStyle = MAP_OUT; g.lineWidth = 5; const p = () => { g.beginPath(); g.moveTo(x, 62); g.bezierCurveTo(x + 4, t, x2 - 6, t - 6, x2, 62); g.stroke(); }; p(); g.strokeStyle = ['#3c4a2c', '#5a3f3a', '#2c3a26', '#4d5a34'][i % 4]; g.lineWidth = 2.8; p(); for (let k = 1; k < 7; k++) { const u = k / 7, v = 1 - u, X = v * v * v * x + 3 * v * v * u * (x + 4) + 3 * v * u * u * (x2 - 6) + u * u * u * x2, Y = v * v * v * 62 + 3 * v * v * u * t + 3 * v * u * u * (t - 6) + u * u * u * 62; g.fillStyle = '#b9a88a'; g.beginPath(); g.moveTo(X - 1.6, Y); g.lineTo(X + 1.6, Y); g.lineTo(X + R(-2, 2), Y - 6); g.fill(); } }
+        for (let i = 0; i < 90; i++) { g.fillStyle = ['#1d452f', '#2f6a42', '#4c8a4d', '#123022'][i % 4]; g.beginPath(); g.ellipse(R(8, 112), R(24, 62), R(2, 4), R(1.2, 2.2), R(0, 3), 0, 6.3); g.fill(); } for (let i = 0; i < 9; i++) { g.fillStyle = '#7f1d3f'; g.beginPath(); g.arc(R(18, 102), R(24, 54), 2.3, 0, 6.3); g.fill(); g.fillStyle = 'rgba(255,190,210,.7)'; g.fillRect(R(18, 102), R(24, 54), 1, 1); } mapGrass(g, R, 6, 114, 64, 10, 24, GR_M2); }],
+      gigas: [150, 206, 414, (g, R) => {   // árbol viejo y enorme, con raíces y hueco
+        mapShadow(g, 75, 194, 66, 13); mapShape(g, R, 'M8 197 Q34 184 40 158 Q46 126 40 96 L58 84 H96 L110 98 Q102 128 110 158 Q116 184 144 197 Q118 190 108 198 Q98 188 86 199 Q74 190 62 199 Q48 189 38 198 Q26 192 8 197 Z', mapLin(g, 34, 0, 116, 0, '#6d5543', '#40302a', '#15100f'), 2.2, () => { for (let i = 0; i < 46; i++) { const x = R(34, 116), y = R(90, 180), l = R(12, 34); g.strokeStyle = i % 3 ? 'rgba(8,5,4,.6)' : 'rgba(180,150,110,.2)'; g.lineWidth = R(.8, 2); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + R(-4, 4), y + l / 2, x + R(-3, 3), y + l); g.stroke(); } }); mapShape(g, R, 'M64 150 Q62 128 75 124 Q88 128 86 150 Q84 164 75 166 Q66 164 64 150 Z', '#060405', 1.8);
+        mapLeafy(g, R, [[24, 74, 23], [126, 72, 23], [50, 86, 24], [98, 88, 24], [32, 44, 25], [118, 42, 25], [58, 26, 24], [94, 24, 24], [75, 56, 32], [75, 88, 20]], ['#12352a', '#1c4c36', '#2c6845', '#5b9a5c', '#071a15'], .13); for (let i = 0; i < 14; i++) { const x = R(14, 136), y = R(88, 104), l = R(16, 44); g.strokeStyle = i % 2 ? '#2b6240' : '#173f2b'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + R(-4, 4), y + l * .6, x + R(-3, 3), y + l); g.stroke(); } mapGrass(g, R, 10, 140, 198, 10, 34, GR_M2); }],
+      eyes: [40, 30, 415, (g) => { [-1, 1].forEach(k => { mapGlow(g, 20 + k * 6, 12, 10, '250,204,21', .5); g.fillStyle = '#fde047'; g.beginPath(); g.ellipse(20 + k * 6, 12, 3.4, 2.3, k * .35, 0, 6.3); g.fill(); g.fillStyle = '#150c02'; g.beginPath(); g.ellipse(20 + k * 6, 12, .9, 2.2, 0, 0, 6.3); g.fill(); }); }],
+      mistm1: [300, 150, 416, g => wildMist(g, '120,150,140', .16)], mistm2: [300, 150, 417, g => wildMist(g, '70,190,120', .24)], mistm3: [300, 150, 418, g => wildMist(g, '150,150,195', .26)],
+      dirtm3: [300, 220, 426, (g, R) => { for (let i = 0; i < 26; i++) { const a = R(0, 6.3), d = Math.sqrt(R()) * 70, x = 150 + Math.cos(a) * d * 1.2, y = 110 + Math.sin(a) * d * .8, r = R(24, 52), G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, 'rgba(44,38,40,.3)'); G.addColorStop(1, 'rgba(44,38,40,0)'); g.fillStyle = G; g.fillRect(x - r, y - r, r * 2, r * 2); } for (let i = 0; i < 90; i++) { const a = R(0, 6.3), d = Math.sqrt(R()) * 88; g.fillStyle = i % 2 ? 'rgba(10,8,10,.5)' : 'rgba(150,145,150,.2)'; g.beginPath(); g.ellipse(150 + Math.cos(a) * d * 1.2, 110 + Math.sin(a) * d * .8, R(1, 3), R(.7, 1.6), 0, 0, 6.3); g.fill(); } }],
+      dirt: [300, 220, 419, (g, R) => { for (let i = 0; i < 26; i++) { const a = R(0, 6.3), d = Math.sqrt(R()) * 70; const x = 150 + Math.cos(a) * d * 1.2, y = 110 + Math.sin(a) * d * .8, r = R(24, 52), G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, 'rgba(70,52,34,.3)'); G.addColorStop(1, 'rgba(70,52,34,0)'); g.fillStyle = G; g.fillRect(x - r, y - r, r * 2, r * 2); } for (let i = 0; i < 90; i++) { const a = R(0, 6.3), d = Math.sqrt(R()) * 88; g.fillStyle = i % 2 ? 'rgba(20,14,9,.45)' : 'rgba(170,140,100,.25)'; g.beginPath(); g.ellipse(150 + Math.cos(a) * d * 1.2, 110 + Math.sin(a) * d * .8, R(1, 3), R(.7, 1.6), 0, 0, 6.3); g.fill(); } }],
+      pil: [44, 104, 420, (g, R) => { mapShadow(g, 22, 92, 20, 6); mapBlock(g, R, 5, 82, 34, 11, G_M3, { cr: 1 }); mapBlock(g, R, 9, 26, 26, 57, G_M3, { rows: 12, cr: 2 }); mapBlock(g, R, 5, 18, 34, 9, G_M3); mapShape(g, R, 'M9 18 L22 5 L35 18 Z', mapLin(g, 9, 5, 35, 18, ...G_M3), 1.6); mapMoss(g, R, 22, 90, 16, 4, 40, MS_M3); }],
+      pilb: [44, 104, 421, (g, R) => { mapShadow(g, 22, 92, 20, 6); mapBlock(g, R, 5, 82, 34, 11, G_M3, { cr: 1 }); mapShape(g, R, 'M9 83 V52 L15 45 L20 51 L27 42 L35 54 V83 Z', mapLin(g, 9, 42, 35, 83, ...G_M3), 1.7, () => { mapGrain(g, R, 9, 42, 26, 40, 40); mapCrack(g, R, 20, 54, 6, 4); }); mapBlock(g, R, 0, 88, 11, 7, G_M3); mapBlock(g, R, 34, 90, 9, 6, G_M3); mapMoss(g, R, 22, 90, 16, 4, 50, MS_M3); }],
+      pils: [44, 104, 422, (g, R) => { mapShadow(g, 22, 92, 20, 6); mapBlock(g, R, 5, 82, 34, 11, G_M3, { cr: 1 }); mapBlock(g, R, 9, 34, 26, 49, G_M3, { rows: 12, cr: 2 }); mapBlock(g, R, 5, 26, 34, 9, G_M3); mapSkull(g, 22, 16, 10.5); mapGlow(g, 18, 17, 4, '74,222,128', .9); mapGlow(g, 26, 17, 4, '74,222,128', .9); mapMoss(g, R, 22, 90, 16, 4, 40, MS_M3); }],
+      gate: [170, 156, 423, (g, R) => {   // portón oxidado, cerrado con cadenas
+        mapShadow(g, 85, 144, 80, 9); [[4, 34], [132, 34]].forEach(([x, w]) => { mapBlock(g, R, x, 134, w, 12, G_M3, { cr: 1 }); mapBlock(g, R, x + 4, 40, w - 8, 95, G_M3, { rows: 13, cr: 4 }); mapBlock(g, R, x, 31, w, 10, G_M3); mapShape(g, R, `M${x + 5} 31 Q${x + w / 2} -2 ${x + w - 5} 31 Z`, mapLin(g, x, 4, x + w, 31, ...G_M3), 1.7); mapSkull(g, x + w / 2, 60, 9); });
+        const ir = (d, w) => { const P = new Path2D(d); g.strokeStyle = MAP_OUT; g.lineWidth = w + 2.4; g.stroke(P); g.strokeStyle = mapLin(g, 38, 40, 132, 140, '#8a6a52', '#5b3f30', '#33231c'); g.lineWidth = w; g.stroke(P); }; for (let i = 0; i < 9; i++) { const x = 44 + i * 10.2, h = 64 - Math.sin((i + .5) / 9 * 3.14) * 34; ir(`M${x} 140 V${h}`, 2.4); mapShape(g, R, `M${x - 3.4} ${h} L${x} ${h - 9} L${x + 3.4} ${h} Z`, '#6b4a38', 1.2); } ir('M38 74 Q85 30 132 74', 3.2); ir('M38 128 H132', 3.2); ir('M38 96 H132', 3); g.strokeStyle = '#0b0b0d'; g.lineWidth = 4; g.setLineDash([5, 3]); g.beginPath(); g.moveTo(68, 88); g.quadraticCurveTo(85, 108, 102, 88); g.moveTo(68, 112); g.quadraticCurveTo(85, 92, 102, 112); g.stroke(); g.strokeStyle = '#8c929b'; g.lineWidth = 2; g.stroke(); g.setLineDash([]); mapShape(g, R, 'M78 98 H92 V112 H78 Z', mapLin(g, 78, 98, 92, 112, ...IRON), 1.5); }],
+      chapel: [230, 236, 424, (g, R) => {   // capilla en ruinas
+        mapShadow(g, 115, 222, 108, 14); mapBlock(g, R, 12, 212, 206, 13, G_M3, { cr: 4 }); mapShape(g, R, 'M24 213 V112 L40 104 L52 112 L64 96 V60 L92 34 H138 L166 60 V104 L178 118 L190 108 L206 126 V213 Z', mapLin(g, 24, 34, 206, 212, ...G_M3), 2.2, () => { mapGrain(g, R, 24, 34, 182, 180, 420); g.strokeStyle = 'rgba(5,5,8,.6)'; g.lineWidth = 1.2; for (let r = 0, y = 48; y < 213; y += 14, r++) { g.beginPath(); g.moveTo(24, y); g.lineTo(206, y); for (let x = 24 + (r % 2 ? 13 : 0); x < 206; x += 26) { g.moveTo(x, y); g.lineTo(x, y + 14); } g.stroke(); } for (let i = 0; i < 9; i++) mapCrack(g, R, R(36, 196), R(60, 150), 8, 7); });
+        mapShape(g, R, 'M58 62 L115 -2 L172 62 L162 66 L140 42 L132 48 L115 22 L96 42 L88 36 L68 66 Z', mapLin(g, 60, 0, 170, 60, '#5d5866', '#37333f', '#17151c'), 2, () => mapGrain(g, R, 58, 0, 114, 66, 90)); g.strokeStyle = MAP_OUT; g.lineWidth = 8; const cr = () => { g.beginPath(); g.moveTo(115, 24); g.lineTo(115, -1); g.moveTo(106, 8); g.lineTo(124, 8); g.stroke(); }; cr(); g.strokeStyle = '#8f93a0'; g.lineWidth = 4.4; cr();
+        g.beginPath(); g.arc(115, 82, 18, 0, 6.3); g.fillStyle = '#07090b'; g.fill(); mapGlow(g, 115, 82, 22, '74,222,128', .55); g.strokeStyle = MAP_OUT; g.lineWidth = 6; g.stroke(); g.strokeStyle = '#7d818d'; g.lineWidth = 3.4; g.stroke(); g.lineWidth = 2.2; for (let i = 0; i < 4; i++) { const a = i * .785; g.beginPath(); g.moveTo(115 - Math.cos(a) * 17, 82 - Math.sin(a) * 17); g.lineTo(115 + Math.cos(a) * 17, 82 + Math.sin(a) * 17); g.stroke(); }
+        mapShape(g, R, 'M88 213 V152 Q115 112 142 152 V213 Z', '#07080a', 2.6, () => mapGlow(g, 115, 208, 48, '74,222,128', .5)); mapShape(g, R, 'M88 213 V152 Q98 134 108 132 L104 213 Z', mapLin(g, 88, 0, 108, 0, ...WOOD), 1.7, () => { g.strokeStyle = 'rgba(5,3,2,.7)'; [94, 100].forEach(x => { g.beginPath(); g.moveTo(x, 130); g.lineTo(x, 214); g.stroke(); }); }); [48, 182].forEach(x => { mapShape(g, R, `M${x - 11} 186 V146 Q${x} 128 ${x + 11} 146 V186 Z`, '#07080a', 2, () => mapGlow(g, x, 178, 20, '74,222,128', .4)); g.strokeStyle = '#4b4e59'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 134); g.lineTo(x, 186); g.moveTo(x - 11, 160); g.lineTo(x + 11, 160); g.stroke(); });
+        [[14, 206, 18, 13], [196, 202, 22, 16], [206, 214, 16, 10], [28, 216, 13, 9]].forEach(([x, y, w, h]) => mapBlock(g, R, x, y, w, h, G_M3, { cr: 1 })); mapMoss(g, R, 60, 208, 40, 8, 160, MS_M3); mapMoss(g, R, 176, 208, 34, 8, 140, MS_M3); mapMoss(g, R, 44, 114, 18, 6, 60, MS_M3); mapGrass(g, R, 14, 216, 225, 10, 44, GR_M3); }],
+      mound: [104, 66, 425, (g, R) => {   // fosa recién cavada con pala
+        mapShadow(g, 52, 52, 48, 9); g.beginPath(); g.ellipse(40, 46, 33, 10, 0, 0, 6.3); g.fillStyle = mapLin(g, 0, 36, 0, 56, '#030303', '#15100d'); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 2; g.stroke(); g.strokeStyle = '#5a4838'; g.lineWidth = 3; g.beginPath(); g.ellipse(40, 47, 35, 11.5, 0, .2, 3); g.stroke(); mapShape(g, R, 'M60 54 Q66 26 82 28 Q98 32 101 54 Q80 60 60 54 Z', mapLin(g, 60, 28, 100, 56, '#6a5443', '#3f3027', '#19120f'), 1.7, () => mapGrain(g, R, 60, 26, 42, 32, 90)); g.strokeStyle = MAP_OUT; g.lineWidth = 5; g.beginPath(); g.moveTo(84, 38); g.lineTo(74, 6); g.stroke(); g.strokeStyle = '#8a6842'; g.lineWidth = 2.6; g.stroke(); g.strokeStyle = MAP_OUT; g.lineWidth = 4; g.beginPath(); g.moveTo(69, 8); g.lineTo(79, 4); g.stroke(); mapGrass(g, R, 6, 98, 56, 7, 14, GR_M3); }]
+    };
+    const G_M3 = ['#a1a5ae', '#646873', '#282a33'], MS_M3 = ['#33472f', '#465d3c', '#25351f'];
+    function wildMist(g, c, a) { for (let i = 0; i < 6; i++) { const x = 70 + i * 32, y = 75 + (i % 2 ? 14 : -12), r = 66 - Math.abs(i - 2.5) * 5, G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, `rgba(${c},${a})`); G.addColorStop(1, `rgba(${c},0)`); g.fillStyle = G; g.fillRect(0, 0, 300, 150); } }
+    const _wx = {}, wx = k => { if (_wx[k]) return _wx[k]; const [w, h, sd, f] = WX_DEF[k], im = mapSprite(w, h, g => f(g, mapRnd(sd))); return _wx[k] = { im, d: 0, w, h }; };
+    const wxDark = k => { const a = wx(k); return a.d || (a.d = darkSprite(a.im)); };
+    // tramos de muro y reja del cementerio: la cara se inclina según la dirección del borde
+    const SEG_W = 120, SEG_H = 74, _seg = {};
+    const segFace = (t, v) => _seg[t + v] || (_seg[t + v] = mapSprite(SEG_W, SEG_H, g => {
+      const R = mapRnd(500 + v * 7 + t.length * 31), base = 66;
+      if (t === 'wall') { mapBlock(g, R, -4, 14, 128, base - 14, G_M3, { rows: 13, cr: 4 }); mapMoss(g, R, 24 + v * 30, base - 3, 26, 5, 60, MS_M3); if (v) mapMoss(g, R, 80, 16, 20, 4, 40, MS_M3); }
+      else if (t === 'ruin') { mapShape(g, R, v ? 'M-4 66 V14 H18 L24 26 L36 24 L42 40 L58 44 L66 54 L82 50 L90 36 L102 40 L108 22 L124 18 V66 Z' : 'M-4 66 V20 L10 24 L20 38 L34 36 L44 50 L60 48 L74 40 L84 24 L98 26 L104 14 H124 V66 Z', mapLin(g, 0, 14, 120, 50, ...G_M3), 1.8, () => { mapGrain(g, R, 0, 14, 120, 54, 200); g.strokeStyle = 'rgba(5,5,6,.65)'; g.lineWidth = 1.1; for (let r = 0, y = 14; y < 66; y += 13, r++) { g.beginPath(); g.moveTo(-4, y); g.lineTo(124, y); for (let x = r % 2 ? 11 : 0; x < 124; x += 22) { g.moveTo(x, y); g.lineTo(x, y + 13); } g.stroke(); } }); [[40, 58, 17, 11], [58, 62, 13, 9], [70, 57, 11, 8]].forEach(([x, y, w, h]) => mapBlock(g, R, x, y, w, h, G_M3, { cr: 1 })); mapMoss(g, R, 50, 58, 34, 7, 90, MS_M3); }
+      else { mapBlock(g, R, -4, 54, 128, 12, G_M3, { cr: 3 }); const out = t === 'bent' ? new Set([4, 5, 6]) : new Set(); [22, 44].forEach(y => { [[MAP_OUT, 4.6], ['#4d505c', 2.2]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-2, y); if (out.size) { g.lineTo(42, y); g.lineTo(50, y + 7); g.moveTo(84, y + 5); g.lineTo(88, y); } g.lineTo(122, y); g.stroke(); }); });
+        for (let i = 0; i < 12; i++) { const x = 5 + i * 10, b = out.has(i), l = t === 'bent' ? (i % 3 - 1) * 2.5 : 0; if (b && i === 5) continue; const x2 = x + l + (b ? (i < 5 ? -13 : 14) : 0), y2 = b ? 26 : 12; [[MAP_OUT, 4], ['#5b5f6c', 1.9]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x, 55); g.quadraticCurveTo(x, 34, x2, y2); g.stroke(); }); g.fillStyle = '#6b6f7c'; g.strokeStyle = MAP_OUT; g.lineWidth = 1.1; g.beginPath(); g.moveTo(x2 - 3, y2); g.lineTo(x2, y2 - 9); g.lineTo(x2 + 3, y2); g.closePath(); g.fill(); g.stroke(); } mapMoss(g, R, 40 + v * 34, 64, 26, 4, 50, MS_M3); }
+    }));
+    function drawSeg(t) {
+      const a = worldToScreen(t.ax, t.ay), b = worldToScreen(t.bx, t.by), W = canvas.width, H = canvas.height; if (Math.max(a.x, b.x) < -20 || Math.min(a.x, b.x) > W + 20 || Math.max(a.y, b.y) < -10 || Math.min(a.y, b.y) - 70 > H) return;
+      const dx = b.x - a.x, dy = b.y - a.y, solid = t.t === 'wall', ox = t.ox, oy = t.oy * ISO_TILT_Y, h = solid ? 52 : 12;
+      ctx.save(); ctx.lineJoin = 'round';
+      if (solid || Math.abs(dx) < 70) { ctx.beginPath(); ctx.moveTo(a.x, a.y - h); ctx.lineTo(b.x, b.y - h); ctx.lineTo(b.x + ox, b.y + oy - h); ctx.lineTo(a.x + ox, a.y + oy - h); ctx.closePath(); ctx.fillStyle = '#7f838e'; ctx.fill(); ctx.strokeStyle = '#0a0b0e'; ctx.lineWidth = 1.8; ctx.stroke(); }
+      ctx.transform(dx / SEG_W, dy / SEG_W, 0, 1, a.x, a.y); ctx.drawImage(segFace(t.t, t.v), 0, -66, SEG_W, SEG_H); ctx.restore();
+      if (solid && Math.abs(dx) < 70) { ctx.fillStyle = 'rgba(8,8,14,.35)'; ctx.beginPath(); ctx.moveTo(a.x, a.y - h); ctx.lineTo(b.x, b.y - h); ctx.lineTo(b.x, b.y); ctx.lineTo(a.x, a.y); ctx.fill(); }
+    }
+    function drawWild(t) {
+      if (t.k === 'seg') return drawSeg(t);
+      const p = worldToScreen(t.x, t.y), a = wx(t.k), s = t.s || 1, w = a.w * s, h = a.h * s; if (p.x < -w / 2 || p.x > canvas.width + w / 2 || p.y - h > canvas.height || p.y < -14 * s) return;
+      if (t.k === 'eyes') { const q = (state.time * .7 + t.ph) % 5; if (q < .16 || (q > 2.2 && q < 3.4)) return; ctx.drawImage(a.im, p.x - w / 2, p.y - t.h - h, w, h); return; }
+      const im = t.dk ? wxDark(t.k) : a.im, y = p.y - h + 12 * s;
+      if (t.f) { ctx.save(); ctx.translate(p.x, 0); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, y, w, h); ctx.restore(); } else ctx.drawImage(im, p.x - w / 2, y, w, h);
+    }
+    // lo alto que queda delante del héroe se vuelve transparente
+    function wildFade(t, hw, hh) {
+      const P = state.player; if (!P || state.mode === 'select') return 1; const s = t.s || 1, d = (t.y - P.y) * ISO_TILT_Y, on = d > 0 && d < hh * s + 8 && Math.abs(t.x - P.x) < hw * s + 12;
+      if (on) t.al = Math.max(.3, (t.al || 1) - .08); else if (t.al < 1) t.al = Math.min(1, t.al + .06); return t.al || 1;
+    }
+
+    // ---- Escenas: cada una es una lista de piezas alrededor de un centro. [tipo, x, y, escala, espejo] ----
+    // tipo: 'T0' árbol, 'R1' piedra o pieza baja, otro nombre = pieza nueva
+    const WX_R = { stump: 22, logs: 44, tent: 46, fire: 24, cart: 50, sign: 14, sacks: 26, barr: 44, flag: 12, totem: 22, rack: 40, mound: 36, roots: 44, bramble: 40, gigas: 44 };
+    const SCENES = {
+      m1: [
+        { n: 1, r: 270, d: 1, name: 'lenadores', p: [['tent', -120, -110], ['tent', 95, -140, .92, 1], ['fire', 0, -10], ['logs', 175, 10], ['R2', -95, 95], ['stump', -185, 40], ['stump', 90, 130, .9], ['stump', -20, 165, 1.1], ['sacks', -200, -60], ['R3', 190, 125]] },
+        { n: 1, r: 250, d: 1, name: 'orcos', p: [['tent', 0, -130], ['flag', -95, -120], ['flag', 95, -120, 1, 1], ['fire', 10, 0], ['barr', -150, 60], ['barr', 150, 60, 1, 1], ['sacks', 120, -50, 1, 1], ['barr', 0, 170]] },
+        { n: 2, r: 150, road: 175, d: 1, name: 'carreta', p: [['cart', 0, 0], ['sacks', 105, 45], ['R1', -115, -35, .9]] },
+        { n: 2, r: 90, road: 165, name: 'cartel', p: [['sign', 0, 0], ['R0', 62, 20, .85]] },
+        { n: 2, r: 180, d: 1, name: 'tala', p: [['logs', 0, -20], ['stump', -110, 40], ['R2', 105, 60], ['stump', 30, 105, .85], ['stump', -60, -110, 1.1]] },
+        { n: 6, r: 190, name: 'arboleda', p: [['T1', 0, -40, 1.25], ['T0', -92, 10, 1.05], ['T0', 78, 30, .9], ['T2', -20, 90, 1.05], ['T1', 120, -80, 1], ['R0', -120, -80, .8]] },
+        { n: 5, r: 150, name: 'robles', p: [['T2', 0, 0, 1.2], ['T4', 105, -35, 1.05], ['R3', -80, 55], ['T2', 45, 95, .9, 1]] },
+        { n: 5, r: 130, name: 'piedras', p: [['R1', 0, 0, 1.35], ['R0', 78, 38, .95], ['R0', -72, 30, .7, 1], ['T3', 45, -70, 1.05]] },
+        { n: 4, r: 130, name: 'caido', p: [['R3', 0, 0, 1.3], ['stump', -92, -20], ['T3', 90, -40, .95], ['T0', -30, -100, .85]] }
+      ],
+      m2: [
+        { n: 3, r: 330, d: 1.3, name: 'aldea', p: [['R3', 0, 0, 1.25], ['T5', -175, -95, 1.15], ['T5', 10, -185, 1.25], ['T5', 185, -80, 1.1, 1], ['T5', -165, 130, 1.05], ['totem', 125, 150], ['rack', 215, 70], ['R1', -70, 60, .9], ['R1', 78, 40, .8, 1], ['sacks', -85, -165]] },
+        { n: 2, r: 180, d: 1, name: 'caza', p: [['T5', -20, -90, 1.15], ['rack', 110, -10], ['fire', -20, 40], ['R1', -120, 20, .9]] },
+        { n: 5, r: 200, name: 'hongos', p: [['T0', 0, -60, 1.35], ['T3', -110, 10, 1.1], ['T1', 105, 0, 1.05], ['T3', 30, 95, .8, 1], ['T0', -60, 105, .7]] },
+        { n: 3, r: 170, name: 'azules', p: [['T1', 0, -30, 1.35], ['T1', 92, 35, .8, 1], ['T3', -90, 40, .9], ['R0', 20, 90, .8]] },
+        { n: 5, r: 210, name: 'viejos', p: [['gigas', 0, -30], ['T4', -140, 30, 1.05], ['T2', 135, 45, 1.1, 1], ['R2', -50, 95, 1.05], ['bramble', 70, 120, .85]] },
+        { n: 5, r: 150, name: 'musgo', p: [['R0', 0, 0, 1.3], ['T4', -88, -45, 1.1], ['R2', 85, 35], ['T3', 60, -70, .75]] },
+        { n: 2, r: 120, name: 'totem', p: [['totem', 0, 0, 1.15], ['T3', -85, 35, .7], ['R1', 80, 40, .85]] },
+        { n: 4, r: 140, name: 'claro', p: [['T2', 0, 0, 1.15], ['R1', 85, 40], ['R2', -88, 30, .9], ['T0', 60, -80, .8]] }
+      ],
+      m3: [
+        { n: 1, r: 330, d: 1.2, name: 'capilla', p: [['chapel', 0, -60, 1.15], ['T3', -190, 40], ['T3', 190, 40, 1, 1], ['T6', -190, -110], ['T6', 190, -110, 1, 1], ['R0', -120, 130], ['R1', 120, 135], ['R0', 215, 150, .9]] },
+        { n: 4, r: 250, d: .9, name: 'parcela', gr: [[-125, 60], [125, 60], [0, 160]], p: [['T1', 0, -150, 1.05], ['R0', -125, -60], ['R1', 0, -45], ['R0', 125, -60, .95], ['R0', 0, 60, .9], ['R1', -125, 165, .9, 1], ['T3', 200, 165, .9]] },
+        { n: 2, r: 250, d: .9, name: 'parcela2', gr: [[-120, 40], [120, 40]], p: [['T6', 0, -135, 1.1], ['R0', -120, -70], ['R0', 120, -70, 1.05], ['R1', 0, 35], ['R1', -120, 150], ['R0', 0, 150, .95], ['T0', 205, -120, 1]] },
+        { n: 3, r: 220, d: .9, name: 'mausoleo', p: [['T5', 0, -60, 1.35], ['T6', -130, -20, .95], ['T6', 130, -20, .95, 1], ['T3', -95, 95, .9], ['T3', 95, 95, .9, 1]] },
+        { n: 3, r: 170, d: .9, name: 'sepulturero', p: [['mound', 0, 20], ['R3', 105, -15], ['T3', -95, -50, .95], ['R0', 5, -65], ['R1', -100, 75, .85]] },
+        { n: 3, r: 160, name: 'ruinas', p: [['T2', 0, -50, 1.2], ['T2', 125, 15, .9, 1], ['R1', -90, 30], ['R2', 40, 85, .9]] },
+        { n: 4, r: 160, name: 'cuervos', p: [['T4', 0, -30, 1.2], ['R2', -75, 50], ['T0', 110, 20, .95], ['R1', 40, 90, .85]] },
+        { n: 4, r: 170, name: 'muertos', p: [['T0', 0, 0, 1.2, 1], ['T0', -110, 45, .9], ['T4', 95, 70, .85, 1], ['R1', 20, -85, .8]] }
+      ]
+    };
+    const wItem = (k, x, y, s, f) => { s = s || 1; const c = k[0], T = c === 'T' && k.length === 2, R = c === 'R' && k.length === 2; return T ? { x, y, r: Math.round((k === 'T5' ? 38 : 26) * Math.min(1.1, s)), kind: 'tree', v: +k[1], s, f } : R ? { x, y, r: Math.round(34 * Math.min(1.15, s)), kind: 'rock', v: +k[1], s, f } : { x, y, r: Math.round((WX_R[k] || 24) * Math.min(1.1, s)), kind: 'x', k, s, f }; };
+    function wildScenes() {   // elige el lugar de cada escena y devuelve sus piezas
+      const O = [], S = state.scn = [], R = REGION, road = CUR_MAP.road, L = SCENES[CUR_MAP.id]; if (!L) return O;
+      L.forEach(D => { for (let i = 0; i < D.n; i++) for (let t = 0; t < 500; t++) {
+        const x = R.cx + (Math.random() * 2 - 1) * R.a, side = Math.random() < .5 ? -1 : 1; let y = R.cy + (Math.random() * 2 - 1) * R.b;
+        if (D.road) y = corrCenter(x) + side * D.road; else if (road && Math.abs(y - corrCenter(x)) < D.r + 60) continue;
+        const gap = t < 300 ? 90 : 30; if (!inOpen(x, y, D.r + 60) || Math.hypot(x - R.cx, y - R.cy) < D.r + 240 || S.some(q => Math.hypot(q.x - x, q.y - y) < q.r + D.r + gap || (q.name === D.name && Math.hypot(q.x - x, q.y - y) < 900 - t * 1.4))) continue;
+        const m = Math.random() < .5 ? -1 : 1; S.push({ x, y, r: D.r, name: D.name });
+        const wild = !D.d && !D.road, SW = { T0: 'T1', T1: 'T0', T2: 'T4', T4: 'T2' }, skip = wild && Math.random() < .5 ? 1 + Math.floor(Math.random() * (D.p.length - 1)) : -1, sq = wild ? .82 + Math.random() * .36 : 1, sq2 = wild ? .82 + Math.random() * .36 : 1;   // las naturales nunca salen dos veces iguales
+        D.p.forEach(([k, dx, dy, s, f], pi) => { if (pi === skip) return; if (wild && CUR_MAP.id !== 'm3' && SW[k] && Math.random() < .3) k = SW[k]; const jx = wild ? 44 : 14, X = x + dx * sq * m + (Math.random() - .5) * jx, Y = y + dy * sq2 + (Math.random() - .5) * jx; if (road && !D.road && Math.abs(Y - corrCenter(X)) < 135) return; const q = wItem(k, X, Y, (s || 1) * (wild ? .86 + Math.random() * .28 : .96 + Math.random() * .08), !!f !== m < 0 ? 1 : 0); if (k === 'chapel') { q.r = 58; O.push(q); [-82, 82].forEach(e => O.push({ x: X + e, y: Y - 8, r: 46, kind: 'none' })); } else O.push(q); });
+        (D.gr || []).forEach(([dx, dy]) => (S.gr = S.gr || []).push({ x: x + dx * m, y: y + dy }));
+        if (D.d && state.gdecals) state.gdecals.push({ x, y, w: D.r * 2.3 * D.d, s: wx(CUR_MAP.id === 'm3' ? 'dirtm3' : 'dirt').im, a: .95, f: m });
+        break;
+      } });
+      return O;
+    }
+    // Piezas sueltas entre escenas: nunca dos iguales cerca, nunca adentro de un charco
+    const FILL = { m1: ['T0', 'T1', 'T2', 'R0', 'T4', 'R1', 'T1', 'T3', 'R3'], m2: ['T4', 'T2', 'R0', 'T0', 'R2', 'T3', 'T1', 'R1'], m3: ['T0', 'R1', 'T4', 'R0', 'R2', 'T1', 'T3'] };
+    function wildFill(O) {
+      const m = CUR_MAP.id, F = FILL[m], R = REGION, S = state.scn || [], Z = state.terrain || []; if (!F) return O; let n = m === 'm3' ? 24 : 34;
+      for (let t = 0; t < 2500 && n > 0; t++) { const x = R.cx + (Math.random() * 2 - 1) * R.a, y = R.cy + (Math.random() * 2 - 1) * R.b, k = F[Math.floor(Math.random() * F.length)];
+        if (!inOpen(x, y, 110) || Math.hypot(x - R.cx, y - R.cy) < 300 || (CUR_MAP.road && Math.abs(y - corrCenter(x)) < 150) || S.some(q => Math.hypot(q.x - x, q.y - y) < q.r + 40) || Z.some(z => Math.hypot(z.x - x, z.y - y) < z.r + 60) || O.some(o => { const d = Math.hypot(o.x - x, o.y - y); return d < 190 || (d < 560 && o.kind[0] === (k[0] === 'T' ? 't' : 'r') && o.v === +k[1]); })) continue;
+        O.push(wItem(k, x, y, .85 + Math.random() * .4, Math.random() < .5 ? 1 : 0)); n--; }
+      if (m === 'm3' && S.gr) state.graves = S.gr.map(g => ({ x: g.x, y: g.y, pend: 0, glow: 0, v: Math.floor(Math.random() * 2) }));   // las tumbas que se levantan van en su parcela
+      state.decorations = (state.decorations || []).filter(d => !S.some(q => Math.hypot(q.x - d.x, q.y - d.y) < q.r * .85) && !Z.some(z => Math.hypot(z.x - d.x, z.y - d.y) < z.r));
+      state.obstacles = O; wildGrid(); return O;
+    }
+    function wildGrid() { const G = new Map(); state.obstacles.forEach(o => { const k = Math.floor(o.x / 200) * 1000 + Math.floor(o.y / 200); if (!G.has(k)) G.set(k, []); G.get(k).push(o); }); state.obsGrid = G; }
+
+    // ---- Bordes ----
+    function rimPts(sp) {   // puntos repartidos sobre el borde, con la dirección hacia afuera
+      const P = REGION.poly, out = []; let acc = 0; for (let k = 1; k < P.length; k++) { const [ax, ay] = P[k - 1], [bx, by] = P[k], L = Math.hypot(bx - ax, by - ay) || 1; for (; acc < L; acc += typeof sp === 'function' ? sp() : sp) { const u = acc / L, x = ax + (bx - ax) * u, y = ay + (by - ay) * u; let nx = (by - ay) / L, ny = -(bx - ax) / L; if (nx * (x - REGION.cx) + ny * (y - REGION.cy) < 0) { nx = -nx; ny = -ny; } out.push({ x, y, nx, ny }); } acc -= L; } return out;
+    }
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    function wildRimM1(F, gate) {   // el bosque queda igual; cada tanto, algo que contar en la orilla
+      const kinds = [['R1', 1.9], ['R3', 1.5], ['cart', 1], ['R0', 2.1], ['R3', 1.7], ['logs', 1.1], ['R1', 1.6]], A = []; let i = Math.floor(Math.random() * kinds.length);
+      rimPts(() => rnd(520, 820)).forEach(p => { const x = p.x + p.nx * 34, y = p.y + p.ny * 34 + (p.ny > 0 ? 16 : 0); if (gate(x, y)) return; const [k, s] = kinds[i++ % kinds.length]; A.push(Object.assign(wItem(k, x, y, s, Math.random() < .5 ? 1 : 0), { r: 0 })); if (k[0] === 'R' && k !== 'R3') A.push(wItem('R0', x + rnd(60, 85), y + rnd(-6, 12), 1.1, 0)); });
+      const B = F.filter(t => !A.some(a => Math.abs(t.x - a.x) < 72 && t.y > a.y - 34 && t.y < a.y + 95)); rimPts(560).forEach(p => B.push({ x: p.x + p.nx * rnd(90, 190), y: p.y + p.ny * rnd(90, 190), kind: 'x', k: 'mistm1', s: rnd(1, 1.7) })); return B.concat(A);
+    }
+    function wildRimM2() {
+      const F = [], add = (k, x, y, s, o) => F.push(Object.assign(wItem(k, x, y, s, Math.random() < .5 ? 1 : 0), o || {})), low = ['roots', 'bramble', 'R2', 'R0', 'bramble', 'roots', 'R2', 'R1']; let q = 0, last = '';
+      const huts = rimPts(() => rnd(1500, 2100)).filter(p => p.ny < .3).map(p => ({ x: p.x + p.nx * 150, y: p.y + p.ny * 150 })), nearHut = (x, y, r) => huts.some(h => Math.abs(h.x - x) < r && y > h.y - 60 && y < h.y + 130);
+      huts.forEach(h => { add('T5', h.x, h.y, 1.35); add('T3', h.x + 85, h.y + 20, .8); });
+      rimPts(() => rnd(44, 74)).forEach((p, i) => {   // orilla: raíces, zarzas, piedras con musgo
+        let k = low[Math.floor(Math.random() * low.length)]; if (k === last) k = low[(low.indexOf(k) + 1 + i % 3) % low.length]; last = k; const o = rnd(16, 34); add(k, p.x + p.nx * o, p.y + p.ny * o + (p.ny > 0 ? 14 : 0), k[0] === 'R' ? rnd(1, 1.5) : rnd(.75, 1.1)); });
+      rimPts(() => rnd(430, 760)).forEach(p => { const m = Math.random() < .5; [[0, 1.7], [-70, 1.05], [62, .8]].forEach(([d, s], i) => { const x = p.x + p.nx * (52 + i * 6) - p.ny * d, y = p.y + p.ny * (52 + i * 6) + p.nx * d + (p.ny > 0 ? 20 : 0); add(i === 1 ? 'T3' : m ? 'T0' : 'T1', x, y, s * rnd(.9, 1.1), { mush: 1 }); }); });   // hongos gigantes en grupo
+      const mush = F.filter(t => t.mush), nearM = (x, y) => mush.some(t => Math.abs(t.x - x) < 60 && y > t.y - 12 && y < t.y + 110);
+      rimPts(() => rnd(50, 86)).forEach(p => { const o = rnd(66, 122), x = p.x + p.nx * o, y = p.y + p.ny * o + (p.ny > 0 ? 24 + 62 * p.ny : 0); if (nearHut(x, y, 80) || nearM(x, y)) return; const z = Math.random(); z < .2 ? add('gigas', x, y, rnd(.85, 1.15)) : add(z < .6 ? 'T4' : 'T2', x, y, rnd(.95, 1.5)); });
+      for (let gx = -1000; gx < WORLD_WIDTH + 1000; gx += 104) for (let gy = -1000; gy < WORLD_HEIGHT + 1000; gy += 104) { const x = gx + rnd(0, 80), y = gy + rnd(0, 80); if (inOpen(x, y, -130) || (y > REGION.cy && inOpen(x, y - 75, -130)) || nearHut(x, y, 80)) continue; Math.random() < .16 ? add('gigas', x, y, rnd(.8, 1.1), { dk: 1 }) : add(Math.random() < .5 ? 'T4' : 'T2', x, y, rnd(.8, 1.45), { dk: 1 }); }
+      rimPts(() => rnd(230, 420)).forEach(p => F.push({ x: p.x + p.nx * rnd(100, 150), y: p.y + p.ny * rnd(100, 150) + 30, kind: 'x', k: 'eyes', s: rnd(.8, 1.2), h: rnd(16, 40), ph: rnd(0, 5) }));
+      rimPts(() => rnd(230, 380)).forEach(p => { const o = rnd(80, 280); F.push({ x: p.x + p.nx * o, y: p.y + p.ny * o, kind: 'x', k: 'mistm2', s: rnd(1, 1.8) }); });
+      return F;
+    }
+    function wildRimM3() {
+      const F = [], add = (k, x, y, s, o) => F.push(Object.assign(wItem(k, x, y, s, Math.random() < .5 ? 1 : 0), o || {})), V = rimPts(330).map(p => Object.assign(p, { o: 26 })); if (Math.hypot(V[0].x - V[V.length - 1].x, V[0].y - V[V.length - 1].y) < 170) V.pop(); const N = V.length, at = p => [p.x + p.nx * p.o, p.y + p.ny * p.o];
+      for (let it = 0; it < 12; it++) for (let i = 0; i < N; i++) { const a = V[i], b = V[(i + 1) % N], [ax, ay] = at(a), [bx, by] = at(b); for (let u = .1; u < 1; u += .2) if (inOpen(ax + (bx - ax) * u, ay + (by - ay) * u, -14)) { a.o += 5; b.o += 5; break; } }
+      let gi = 0, best = 9; V.forEach((p, i) => { const b = V[(i + 1) % N], q = (p.ny + b.ny) / 2 + Math.abs(p.nx + b.nx) * .5; if (q < best) { best = q; gi = i; } });
+      const seq = ['rail', 'wall', 'rail', 'ruin', 'wall', 'bent', 'rail', 'wall', 'ruin'];
+      for (let i = 0; i < N; i++) {
+        const [ax, ay] = at(V[i]), [bx, by] = at(V[(i + 1) % N]), L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L, n = Math.max(2, Math.round(L / 112)); let nx = uy, ny = -ux; if (nx * V[i].nx + ny * V[i].ny < 0) { nx = -nx; ny = -ny; }
+        const ty = i === gi ? 'wall' : seq[i % seq.length], th = ny > 0 ? -1 : 1;
+        for (let k = 0; k < n; k++) {
+          const t = ty === 'ruin' ? (k % 2 ? 'ruin' : 'wall') : ty === 'bent' ? (k === 1 ? 'bent' : 'rail') : ty; let p = [ax + ux * L * k / n, ay + uy * L * k / n], q = [ax + ux * L * (k + 1) / n, ay + uy * L * (k + 1) / n]; if (p[0] > q[0]) [p, q] = [q, p];
+          if (i === gi && k === n >> 1) { const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; F.push({ x: mx, y: my + 6, kind: 'x', k: 'gate', s: 1.15 }); }
+          F.push({ x: (p[0] + q[0]) / 2, y: (p[1] + q[1]) / 2, kind: 'x', k: 'seg', t, v: (i + k) % 2, ax: p[0], ay: p[1], bx: q[0], by: q[1], ox: nx * 15 * th, oy: ny * 15 * th });
+          if (t === 'rail' && k) F.push({ x: ax + ux * L * k / n, y: ay + uy * L * k / n + 3, kind: 'x', k: 'pil', s: .72 });
+        }
+        F.push({ x: ax, y: ay + 5, kind: 'x', k: ty === 'ruin' ? 'pilb' : i % 4 === 1 ? 'pils' : 'pil', s: 1 });
+      }
+      // detrás del muro: mausoleos, estatuas, árboles secos y más tumbas perdidas en la niebla
+      const back = ['T0', 'T5', 'T4', 'T6', 'T0', 'T3', 'T1', 'T4', 'T0', 'T2']; let bi = 0; const S = [];
+      rimPts(() => rnd(120, 230)).forEach(p => { const k = back[bi++ % back.length], o = rnd(70, 125) + (k === 'T5' ? 25 : 0), x = p.x + p.nx * (o + 26), y = p.y + p.ny * (o + 26) + (p.ny > 0 ? 40 : 0); S.push([x, y]); add(k, x, y, k === 'T5' ? 1.4 : k[1] === '0' || k[1] === '4' ? rnd(1.05, 1.5) : rnd(.95, 1.15)); });
+      for (let gx = -900, c = 0; gx < WORLD_WIDTH + 900; gx += 150, c++) for (let gy = -900, r = 0; gy < WORLD_HEIGHT + 900; gy += 170, r++) { const x = gx + rnd(-16, 16), y = gy + rnd(-12, 12); if (inOpen(x, y, -210) || S.some(q => Math.hypot(q[0] - x, q[1] - y) < 90)) continue; const z = (c * 7 + r * 13) % 11; if (z === 0) add('T5', x, y, 1.15, { dk: 1 }); else if (z === 1 || z === 6) add('T0', x, y, rnd(1, 1.5), { dk: 1 }); else if (z === 4) add('T4', x, y, rnd(1, 1.3), { dk: 1 }); else if (z === 8) add('T1', x, y, .95, { dk: 1 }); else if (z === 10) add('T3', x, y, .9); else add(z % 2 ? 'R0' : 'R1', x, y, 1, { dk: 1 }); }
+      rimPts(() => rnd(190, 320)).forEach(p => { const o = rnd(90, 360); F.push({ x: p.x + p.nx * o, y: p.y + p.ny * o, kind: 'x', k: 'mistm3', s: rnd(1.1, 2) }); });
+      return F;
+    }
+    const isWild = () => ['m1', 'm2', 'm3'].includes(CUR_MAP.id);
     function layoutMap() {
+      state.scn = isWild() ? state.scn : null;
       state.plan = null; if (!inPlan() || !REGION) return;
       const m = CUR_MAP.id, cx = REGION.cx, cy = REGION.cy, O = [], put = (kind, v, x, y, s) => { if (inOpen(cx + x, cy + y, 40)) O.push({ x: cx + x, y: cy + y, r: kind === 'rock' ? 34 : 26, kind, v, s: s || 1 }); }, T = (v, x, y, s) => put('tree', v, x, y, s), K = (v, x, y) => put('rock', v, x, y), mir = f => [-1, 1].forEach(f);
       state.plan = m; state.graves = [];
@@ -4547,18 +4748,7 @@
       let xL = 0, xR = WORLD_WIDTH; while (!inOpen(xL, corrCenter(xL))) xL += 10; while (!inOpen(xR, corrCenter(xR))) xR -= 10;   // v336: hasta dónde llega el camino
       state.roadX = [xL - 60, xR + 60];
       state.terrain = []; state.graves = []; state.grates = []; state.btraps = [];
-      const obs = [], forest = [];
-      const sx = WORLD_WIDTH / 2, sy = corrCenter(WORLD_WIDTH / 2);
-      for (let tries = 0; tries < 1200 && obs.length < 110; tries++) {
-        const x = 200 + Math.random() * (WORLD_WIDTH - 400), y = 200 + Math.random() * (WORLD_HEIGHT - 400);
-        if (!inOpen(x, y, 170) || Math.hypot(x - sx, y - sy) < 300 || obs.some(o => Math.hypot(o.x - x, o.y - y) < 210)) continue;
-        const rock = Math.random() < 0.4, v = Math.floor(Math.random() * (rock ? 4 : 5));
-        obs.push({ x, y, r: rock ? 34 : 26, kind: rock ? 'rock' : 'tree', v, s: 1 });
-        if (Math.random() < 0.35) {
-          const a = Math.random() * 6.28, x2 = x + Math.cos(a) * 62, y2 = y + Math.sin(a) * 62;
-          if (inOpen(x2, y2, 100)) obs.push({ x: x2, y: y2, r: rock ? 34 : 26, kind: rock ? 'rock' : 'tree', v, s: 1 });
-        }
-      }
+      const obs = wildScenes(); let forest = [];   // v348: escenas con sentido en vez de piezas al azar
       const W = WORLD_WIDTH, H = WORLD_HEIGHT, M = 1100, step = 84;
       const tree = (x, y, s) => { const q = Math.random(); forest.push({ x, y, kind: 'tree', v: q < 0.36 ? 0 : q < 0.68 ? 1 : q < 0.86 ? 2 : q < 0.93 ? 3 : 4, s }); };   // v330: sobre todo pinos
       // las dos salidas del camino quedan cerradas con rocas grandes
@@ -4577,14 +4767,14 @@
         [[0, -130, 2.6], [0, 0, 2.8], [0, 130, 2.6], [110, -65, 3.0], [110, 65, 3.0], [200, 0, 3.2]].forEach(([dx, dy, sc], i) =>
           forest.push({ x: e + sg * (30 + dx), y: c + dy, kind: 'rock', v: i % 2, s: sc }));
       });
-      forest.forEach(t => { if (!inOpen(t.x, t.y, -240)) t.far = 1; }); forest.sort((a, b) => a.y - b.y);
+      forest = wildRimM1(forest, gate); forest.forEach(t => { if (!inOpen(t.x, t.y, -240)) t.far = 1; }); forest.sort((a, b) => a.y - b.y);
       const grid = new Map();
       obs.forEach(o => {
         const k = Math.floor(o.x / 200) * 1000 + Math.floor(o.y / 200);
         if (!grid.has(k)) grid.set(k, []);
         grid.get(k).push(o);
       });
-      state.obstacles = obs; state.forest = forest; state.obsGrid = grid;
+      state.obstacles = obs; state.forest = forest; state.obsGrid = grid; wildFill(obs);
     }
 
     function blockedAt(x, y, r) {
@@ -4620,19 +4810,26 @@
 
     function drawScenery(t) {
       const pos = worldToScreen(t.x, t.y);
-      if (t.kind === 'hall') return drawHallThing(t);
+      if (t.kind === 'hall') return drawHallThing(t); if (t.kind === 'none') return;
+      const tall = t.kind === 'tree' ? 138 : t.kind === 'x' && t.k !== 'eyes' && t.k[0] !== 'm' && t.k !== 'seg' && WX_DEF[t.k][1] > 86 ? WX_DEF[t.k][1] - 14 : 0;   // v348: lo que tapa al héroe se transparenta
+      if (tall && !t.far) { const al = wildFade(t, t.kind === 'tree' ? 42 : WX_DEF[t.k][0] * .4, tall); if (al < .99) { ctx.save(); ctx.globalAlpha *= al; drawScenery2(t, pos); ctx.restore(); return; } }
+      drawScenery2(t, pos);
+    }
+    function drawScenery2(t, pos) {
+      if (t.kind === 'x') return drawWild(t);
       if (t.kind === 'corner') { ctx.drawImage(cornerSp(CUR_MAP.id), pos.x - 95, pos.y - 312, 190, 330); return; }
       const s = t.s || 1, mg = 30 + 58 * Math.max(1, s);
       if (pos.x < -mg || pos.x > canvas.width + mg) return;
-      const SC = SC_CUR || SCENERY;
+      const SC = SC_CUR || SCENERY; if (pos.y - 140 * s > canvas.height) return;
+      if (t.f && (t.kind === 'tree' || t.kind === 'rock')) { const T = t.kind === 'tree', arr = T ? (t.dk && SC.treeD) || SC.tree : (t.dk && SC.rockD) || SC.rock, im = arr[t.v % arr.length]; ctx.save(); ctx.translate(pos.x, pos.y); ctx.scale(-1, 1); if (T) ctx.drawImage(im, -55 * s, -138 * s, 110 * s, 150 * s); else ctx.drawImage(im, -40 * s, -50 * s, 80 * s, 60 * s); ctx.restore(); return; }
       if (t.kind === 'fence') ctx.drawImage(SC.fence, pos.x - 40 * s, pos.y - 50 * s, 80 * s, 60 * s);
       else if (t.kind === 'fenceV') ctx.drawImage(SC.fenceV, pos.x - 40, pos.y - 100, 80, 110);
-      else if (t.kind === 'rock') ctx.drawImage(SC.rock[t.v % SC.rock.length], pos.x - 40 * s, pos.y - 50 * s, 80 * s, 60 * s);
+      else if (t.kind === 'rock') ctx.drawImage(((t.dk && SC.rockD) || SC.rock)[t.v % SC.rock.length], pos.x - 40 * s, pos.y - 50 * s, 80 * s, 60 * s);
       else { const arr = (t.dk && SC.treeD) || SC.tree; ctx.drawImage(arr[t.v % arr.length], pos.x - 55 * s, pos.y - 138 * s, 110 * s, 150 * s); }
     }
 
     function collectScenery(list) {
-      const topY = camera.y - (canvas.height * 0.54 + 100) / ISO_TILT_Y, botY = camera.y + (canvas.height * 0.46 + 200) / ISO_TILT_Y;
+      const topY = camera.y - (canvas.height * 0.54 + 100) / ISO_TILT_Y, botY = camera.y + (canvas.height * 0.46 + 240) / ISO_TILT_Y;
       const L = camera.x - canvas.width / 2 - 220, R = camera.x + canvas.width / 2 + 220;   // v337: hay piedras de 256 px de ancho; drawScenery descarta lo que no se ve
       const f = state.forest || [];
       let lo = 0, hi = f.length;
@@ -12295,10 +12492,10 @@
       ctx.translate(origin.x, origin.y);
       ctx.scale(1, ISO_TILT_Y);
       ctx.fillStyle = groundPattern;
-      ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      const GX = isWild() ? 1400 : 0; ctx.fillRect(-GX, -GX, WORLD_WIDTH + GX * 2, WORLD_HEIGHT + GX * 2);   // v348: sin corte recto en los costados
       drawDecals();
       if (REGION) {   // lo que queda fuera de la zona jugable se oscurece
-        ctx.beginPath(); ctx.rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+        ctx.beginPath(); ctx.rect(-GX, -GX, WORLD_WIDTH + GX * 2, WORLD_HEIGHT + GX * 2);
         REGION.poly.forEach(([x, y], i) => { if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
         ctx.closePath(); ctx.fillStyle = CUR_MAP.voidShade; ctx.fill('evenodd');
       }
