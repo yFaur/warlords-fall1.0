@@ -1006,7 +1006,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v310</div>
+    <div id="titleVer">v311</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1026,7 +1026,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v310</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v311</div>
     </div>
   </div>
 
@@ -5797,7 +5797,7 @@
       p._nh = p.hp;
     }
     function updateAltar(dt) {
-      const p = state.player;
+      const p = state.player; if (CUR_MAP.id === 'm5') return;   // v311: en El Trono de Vorgath no hay altar de pactos
       if (!state.altar && state.time >= 150) {
         for (let t = 0; t < 60 && !state.altar; t++) {
           const a = Math.random() * 6.28, d = 700 + Math.random() * 700, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
@@ -8549,7 +8549,7 @@
         if (pickedIds.has(template.id) || (template.vals && player[template.stat] >= statCap(template.stat))) continue;
         if (template.stat === 'regen' && player.regen >= CAP.regen) continue;   // la regeneración no pasa de 10
         if (template.stat === 'area' && !player.weapons.some(w => !NO_AREA_W.includes(w))) continue;   // armas que no usan el área: no salen cartas de área
-        if (template.stat === 'range' && !player.weapons.some(w => RANGE_W.includes(w))) continue;   // armas cuerpo a cuerpo (espadas, yoyó…): no sale la carta de Alcance
+        if (template.stat === 'range') continue;   // v311: Yoel sacó la carta de Rango para todos los héroes   // armas cuerpo a cuerpo (espadas, yoyó…): no sale la carta de Alcance
         if (template.id === 'proj' && Math.random() > 0.25) continue;
         pickedIds.add(template.id);
         const rarity = forceLegendary || legNow ? 'legendary' : template.id === 'proj' ? 'rare' : rollRarity(player.luck);
