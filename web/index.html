@@ -1010,7 +1010,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v330</div>
+    <div id="titleVer">v331</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1030,7 +1030,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v330</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v331</div>
     </div>
   </div>
 
@@ -2237,14 +2237,13 @@
     const DMG = { normal: 200, shooter: 100, mini: 100, champion: 250, boss: 320, hunter: 300 };
     const DMG_GROWTH = 1200;      // el daño sube 1x cada 1200 s (x1.5 a los 10 min)
     const IFRAMES = 0.8;          // invulnerabilidad tras recibir un golpe
-    const FIN_LIM = { armour: 60, dodge: 20, regen: 0.004, steal: 0.5 };   // Gran Jefe: la build ya no lo vuelve inofensivo (tope de armadura, esquiva y regeneración; robo de vida a la mitad)
+    const FIN_LIM = { armour: 60, dodge: 20, steal: 0.5 };   // Gran Jefe: la build ya no lo vuelve inofensivo (tope de armadura y esquiva; robo de vida a la mitad)
     const finFight = () => !!state.duel || !!(state.arena && !state.arena.mini);   // pelea contra el Gran Jefe: lo que está en el piso se queda y no cae nada nuevo
     const finLim = () => state.duel && !state.bossDefeated && state.duelLim;   // v246: los topes del duelo entran recién después de la escena del 80%
     function finMsg() {   // el aviso solo nombra lo que tu build realmente pasa de los topes del duelo
       const p = state.player, m = [];
       if (Math.min(p.armour, CAP.armour) > FIN_LIM.armour) m.push('quiebra tu armadura');
       if (p.dodge > FIN_LIM.dodge) m.push('limita tu esquiva');
-      if (Math.min(p.regen, CAP.regen) > p.maxHp * FIN_LIM.regen) m.push('apaga tu regeneración');
       return '¡DUELO FINAL!' + (m.length ? ' El Gran Jefe ' + (m.length > 1 ? m.slice(0, -1).join(', ') + ' y ' + m[m.length - 1] : m[0]) : '');
     }
     const CAP = { armour: 100, regen: 10, steal: 9 };   // v237: robo de vida a la mitad (antes 18)
@@ -6549,13 +6548,16 @@
       const p = state.player; const scap = CAP.steal * (finLim() ? FIN_LIM.steal : 1); if (p.stealPool === undefined) p.stealPool = scap; p.stealPool = Math.min(p.stealPool, scap);
       const h = Math.min(n, p.maxHp - p.hp, p.stealPool, healBudget(p));
       if (!(h > 0)) return 0;
-      p.hp += h; p.stealPool -= h; p.healBud -= h;
+      p.hp += h; p.stealPool -= h; healSpend(p, h);
       if (h >= 0.5 && state.texts.length < 70) state.texts.push({ x, y, dx, v: '+' + Math.round(h), c: '#4ade80', life: 0.7 });
       return h;
     }
     // v243: todo lo que cura (regeneración, robo de vida, vampirismo, combos, aliados) comparte un tope de 10 de vida por segundo. Las pociones no cuentan.
     const HEAL_CAP = 10;
-    function healBudget(p) { if (p.healBud === undefined) p.healBud = HEAL_CAP; return Math.max(0, p.healBud); }
+    // v331 (Yoel): tope fijo de 10 de vida por segundo, nunca un porcentaje. Se guarda lo curado en el último segundo y solo se puede curar lo que falta para llegar a 10
+    function healBudget(p) { return Math.max(0, HEAL_CAP - (p.healLog || []).reduce((n, q) => n + q.h, 0)); }
+    function healSpend(p, h) { if (h > 0) (p.healLog = p.healLog || []).push({ t: 1, h }); }
+    function healTick(p, dt) { if (p.healLog && p.healLog.length) { p.healLog.forEach(q => q.t -= dt); p.healLog = p.healLog.filter(q => q.t > 0); } }
     function healPlayer(n, x, y, dx = 26) { return stealHeal(n, x, y, dx); }
     function say(e, t, c) { if (state.texts.length < 70) state.texts.push({ x: e.x, y: e.y, dx: -28, v: t, c, life: 0.8 }); }
     function fireZone(x, y, r, life, dps) { state.zones.push({ kind: 'fire', x, y, r, life, t: 0.2, dps }); if (state.zones.length > 30) state.zones.shift(); }
@@ -7432,7 +7434,7 @@
         z.life -= dt; z.t -= dt;
         if (z.t > 0) return;
         z.t = 0.5; const tox = hasU('flask', 'toxic');
-        if (z.col === 3) { if (Math.hypot(p.x - z.x, p.y - z.y) < z.r + p.radius && p.hp < p.maxHp) { const hv = Math.min(p.maxHp - p.hp, p.maxHp * 0.015); p.hp += hv; if (state.texts.length < 70) state.texts.push({ x: p.x, y: p.y - 20, dx: 0, v: '+' + Math.round(hv), c: '#f9a8d4', life: 0.7 }); } return; }
+        if (z.col === 3) { if (Math.hypot(p.x - z.x, p.y - z.y) < z.r + p.radius && p.hp < p.maxHp) { const hv = Math.min(p.maxHp - p.hp, p.maxHp * 0.015, healBudget(p)); if (hv <= 0) return; p.hp += hv; healSpend(p, hv); if (state.texts.length < 70) state.texts.push({ x: p.x, y: p.y - 20, dx: 0, v: '+' + Math.round(hv), c: '#f9a8d4', life: 0.7 }); } return; }
         enemyPool.forEachActive(e => {
           if (Math.hypot(e.x - z.x, e.y - z.y) > z.r + e.radius) return;
           if (hasU('flask', 'acid')) e.acidT = 3;
@@ -10201,7 +10203,7 @@
       if (state.redK > 0.22 && !state.duelCut) state.redK = Math.max(0.22, state.redK - dt * 0.55);
       if (state.duel && !state.duelLim && !state.duelCut && !state.bossDefeated && state.arena && state.arena.boss) { const fb = state.arena.boss; if (fb.active && fb.type === 'finalboss' && fb.hp > 0 && fb.hp <= fb.maxHp * 0.8) { startDuelCut(fb); return; } }
       if (!clockFrozen()) state.time += dt;
-      p.reapCd = (p.reapCd || 0) - dt; p.healBud = Math.min(HEAL_CAP, (p.healBud === undefined ? HEAL_CAP : p.healBud) + HEAL_CAP * dt); { const cap = CAP.steal * (finLim() ? FIN_LIM.steal : 1); p.stealPool = Math.min(cap, (p.stealPool === undefined ? cap : p.stealPool) + cap * dt); }
+      p.reapCd = (p.reapCd || 0) - dt; healTick(p, dt); { const cap = CAP.steal * (finLim() ? FIN_LIM.steal : 1); p.stealPool = Math.min(cap, (p.stealPool === undefined ? cap : p.stealPool) + cap * dt); }
       if (state.startGrant > 0 && state.time >= 0.3) { const g = state.startGrant; state.startGrant = 0; state.xp += g; while (state.xp >= state.xpToNext) { state.xp -= state.xpToNext; levelUpOnce(); } checkPendingCardDrafts(); }
       if (!state.storyDone && state.time >= 0.5) { state.storyDone = true; storyIntro(); }
       tutTick(); if (p.key && p.key.fireTrail && p.dashT > 0 && ((p.ftT = (p.ftT || 0) - dt) <= 0)) { p.ftT = 0.035; fireZone(p.x, p.y, 44, 2.5, Math.max(10, p.damage * 0.6)); }   // v287: Alas del Fénix
@@ -10254,12 +10256,12 @@
         p.hp = p.maxHp;
       } else if (p.regen > 0 && p.hp < p.maxHp) {
         p.regenT = (p.regenT || 0) + dt;
-        if (p.regenT >= 1) {
-          p.regenT -= 1;
+        const need = Math.min(p.regen, CAP.regen, p.maxHp - p.hp) - 0.001;
+        if (p.regenT >= 1 && (healBudget(p) >= need || p.regenT >= 1.1)) {   // si el pulso anterior todavía cuenta, espera unos cuadros en vez de perderse
+          p.regenT = Math.min(p.regenT - 1, 0.05);
           if (p.regen > CAP.regen) p.regen = CAP.regen;
           let h = Math.min(p.maxHp - p.hp, Math.min(p.regen, CAP.regen));
-          if (finLim()) h = Math.min(h, p.maxHp * FIN_LIM.regen);   // la regeneración % tiene tope de 1%/s
-          h = Math.min(h, healBudget(p)); p.healBud -= h;   // v243: comparte el tope de 10/s con el resto de la curación
+          h = Math.min(h, healBudget(p)); healSpend(p, h);   // v243: comparte el tope de 10/s con el resto de la curación
           p.hp += h;
           if (h >= 0.5) state.texts.push({ x: p.x, y: p.y, v: '+' + Math.round(h), c: '#4ade80', life: 0.8 });
         }
