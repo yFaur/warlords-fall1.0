@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v302</div>
+    <div id="titleVer">v303</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v302</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v303</div>
     </div>
   </div>
 
@@ -3611,7 +3611,7 @@
 
     let SRC = null, NO_NITRO = false;
     function devRun() { return !!(state.dev && (state.dev.godMode || state.devUsed)); }   // v302: partida tocada con DEV: no cuenta para logros, historia, tronos ni el próximo Warlord
-    function bossCapR(e) { const b = btOf(e); return e.maxHp * (e.type === 'finalboss' ? (state.duel ? 0.018 : 0.027) * b.capMul   /* v302: tope más alto (antes 1,2%/1,8%): pelea mínima ~50 s en vez de ~80 s */ : b.cap); }
+    function bossCapR(e) { const b = btOf(e); if (e.summoned) return e.maxHp * 0.10;   /* v303: minijefe de Zorath: máximo 10% de su vida por segundo */ return e.maxHp * (e.type === 'finalboss' ? (state.duel ? 0.018 : 0.027) * b.capMul   /* v302: tope más alto (antes 1,2%/1,8%): pelea mínima ~50 s en vez de ~80 s */ : b.cap); }
     function damageEnemy(enemy, amount, show = true) {
       if (enemy.type === 'hunter' && !enemy.weak) return;
       if (!enemy.active || enemy.hp <= 0 || enemy.dormant) return;
@@ -3621,9 +3621,9 @@
       if (enemy.holyT > 0) amount *= 1.25;
       { const PK = state.player && state.player.key; if (PK && PK.elemUp && ((SRC && /^(el:|rx:)/.test(SRC)) || show === 'burn' || show === 'poison')) amount *= 1.15; }   // v287: Sello Elemental
       // Jefes: tope de daño por segundo (un % de su vida), así una build muy fuerte no los derrite en segundos
-      if ((enemy.type === 'finalboss' || enemy.type === 'miniboss') && !enemy.dummy && !enemy.summoned) {   // v302: el minijefe que invoca Zorath no tiene tope
+      if ((enemy.type === 'finalboss' || enemy.type === 'miniboss') && !enemy.dummy) {
 
-        if (enemy.bk === undefined) enemy.bk = bossCapR(enemy) * 1.5;
+        if (enemy.bk === undefined) enemy.bk = bossCapR(enemy) * (enemy.summoned ? 1 : 1.5);
         amount = Math.min(amount, enemy.bk); enemy.bk -= amount; if (amount <= 0) return;
       }
       if (state.stats) { const k = SRC || (show === 'burn' || show === 'poison' || show === 'bleed' ? show : 'otros'); state.stats.dmg[k] = (state.stats.dmg[k] || 0) + Math.min(amount, Math.max(0, enemy.hp)); const T0 = state.stats.t0 = state.stats.t0 || {}; if (T0[k] === undefined) T0[k] = state.time; }
@@ -9142,7 +9142,7 @@
       enemyPool.forEachActive(e => {
         if (e.type === 'miniboss' || e.type === 'finalboss') {
           if (!e.dormant || state.duelCut) activeBoss = e;
-          if (!e.dummy) { const R = bossCapR(e); e.bk = Math.min(R * 1.5, (e.bk === undefined ? R * 1.5 : e.bk) + R * dt); } // el tope se recarga con dt real (state.time se congela en misiones/minijefes)
+          if (!e.dummy) { const R = bossCapR(e), RK = e.summoned ? 1 : 1.5; e.bk = Math.min(R * RK, (e.bk === undefined ? R * RK : e.bk) + R * dt); } // el tope se recarga con dt real (state.time se congela en misiones/minijefes)
           if (!e.p2 && e.hp < e.maxHp * 0.5) {
             e.p2 = true; e.speedMult *= 1.2; e.spCd = 2.5;
             showToast(`¡${e.bossLabel} se enfurece!`); state.shake = Math.max(state.shake, 14); sfx(70, 0.5, 'sawtooth', 0.1);
