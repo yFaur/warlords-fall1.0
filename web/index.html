@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v301</div>
+    <div id="titleVer">v302</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v301</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v302</div>
     </div>
   </div>
 
@@ -3282,7 +3282,7 @@
       setMap(devMapPick || (save.mapOwned && save.mapOwned[save.mapSel] ? save.mapSel : 'm1')); devMapPick = null;
       state.mode = 'playing';
       state.tut = (save.tutForce || (!save.tut && !(save.history && save.history.length))) ? { i: 0 } : null; save.tutForce = 0;   // v279: tutorial corto en la primera partida
-      state.corrupt = (save.lastWin && HERO_DEFS[save.lastWin] && CUR_MAP.id !== 'm5') ? save.lastWin : null; state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
+      state.devUsed = false; state.corrupt = (save.lastWin && HERO_DEFS[save.lastWin] && CUR_MAP.id !== 'm5') ? save.lastWin : null; state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
       state.time = 0; state.rcd = {};
       state.kills = 0;
       state.level = 1;
@@ -3610,7 +3610,8 @@
     }
 
     let SRC = null, NO_NITRO = false;
-    function bossCapR(e) { const b = btOf(e); return e.maxHp * (e.type === 'finalboss' ? (state.duel ? 0.012 : 0.018) * b.capMul : b.cap); }
+    function devRun() { return !!(state.dev && (state.dev.godMode || state.devUsed)); }   // v302: partida tocada con DEV: no cuenta para logros, historia, tronos ni el próximo Warlord
+    function bossCapR(e) { const b = btOf(e); return e.maxHp * (e.type === 'finalboss' ? (state.duel ? 0.018 : 0.027) * b.capMul   /* v302: tope más alto (antes 1,2%/1,8%): pelea mínima ~50 s en vez de ~80 s */ : b.cap); }
     function damageEnemy(enemy, amount, show = true) {
       if (enemy.type === 'hunter' && !enemy.weak) return;
       if (!enemy.active || enemy.hp <= 0 || enemy.dormant) return;
@@ -3620,7 +3621,8 @@
       if (enemy.holyT > 0) amount *= 1.25;
       { const PK = state.player && state.player.key; if (PK && PK.elemUp && ((SRC && /^(el:|rx:)/.test(SRC)) || show === 'burn' || show === 'poison')) amount *= 1.15; }   // v287: Sello Elemental
       // Jefes: tope de daño por segundo (un % de su vida), así una build muy fuerte no los derrite en segundos
-      if ((enemy.type === 'finalboss' || enemy.type === 'miniboss') && !enemy.dummy) {
+      if ((enemy.type === 'finalboss' || enemy.type === 'miniboss') && !enemy.dummy && !enemy.summoned) {   // v302: el minijefe que invoca Zorath no tiene tope
+
         if (enemy.bk === undefined) enemy.bk = bossCapR(enemy) * 1.5;
         amount = Math.min(amount, enemy.bk); enemy.bk -= amount; if (amount <= 0) return;
       }
@@ -3646,7 +3648,7 @@
         if (SRC === 'yoyo' && hasU('yoyo', 'juggle')) spawnJuggle(enemy);
         if (SRC === 'sword' && (hasU('sword', 'fury') || hasU('sword', 'storm'))) state.fury = Math.min(30, (state.fury || 0) + 1);
         if (state.stats) state.stats.kills[enemy.type] = (state.stats.kills[enemy.type] || 0) + 1;
-        if (!enemy.dummy) { const bm = save.best[CUR_MAP.id] || (save.best[CUR_MAP.id] = {}), bk = enemy.type === 'finalboss' && enemy.corrupt ? 'corrupt' : enemy.type; bm[bk] = (bm[bk] || 0) + 1; }   // v289: bestiario
+        if (!enemy.dummy && !devRun()) { const bm = save.best[CUR_MAP.id] || (save.best[CUR_MAP.id] = {}), bk = enemy.type === 'finalboss' && enemy.corrupt ? 'corrupt' : enemy.type; bm[bk] = (bm[bk] || 0) + 1; }   // v289: bestiario
         burst(enemy.x, enemy.y, enemy.type === 'miniboss' || enemy.type === 'finalboss' ? 24 : enemy.type === 'champion' ? 16 : 7, DEATH_COL[enemy.type] || '#84cc16', enemy.type === 'finalboss' ? 260 : 170);
         if (enemy.type === 'champion' || enemy.type === 'miniboss' || enemy.type === 'finalboss') state.shake = Math.max(state.shake, 12);
         if (enemy.type === 'gold' && state.mission) state.mission.won = true;
@@ -5339,7 +5341,7 @@
     }
     function storyIntro() {
       const m = CUR_MAP.id, S = STORY[m]; save.story = save.story || {};
-      if (!S || save.story[m] || state.dev.godMode) return;
+      if (!S || save.story[m] || devRun()) return;
       save.story[m] = 1; persist(); showLore(CUR_MAP.icon + ' ' + S.in[0], S.in[1], 'Comenzar');
     }
     function tutTick() {
@@ -5648,7 +5650,7 @@
     const THRONE_MAPS = ['m1', 'm2', 'm3', 'm4', 'm5'];
     function recordThrone(e) {
       const m = CUR_MAP.id; save.thrones = save.thrones || {};
-      if (save.thrones[m] || e.dummy || state.dev.godMode) return;
+      if (save.thrones[m] || e.dummy || devRun()) return;
       const tint = e.corrupt ? CORR_TINT : e.vorgath ? VORG_TINT : (CUR_MAP.bossFilter && CUR_MAP.bossFilter[e.arch] !== undefined ? CUR_MAP.bossFilter[e.arch] : (BOSS_ARCH[e.arch] || {}).filter || '');
       save.thrones[m] = { n: e.pname || '', t: e.corrupt ? 'Un héroe corrompido por el fragmento de la Corona de Hierro.' : THRONE_TXT[m] || '', sp: e.corrupt || enemySpriteKey(e), f: tint };
       persist(); state.newThrone = true;
@@ -8420,6 +8422,7 @@
     const devToggleBtn = document.getElementById('devToggleBtn');
     const devDrawer = document.getElementById('devDrawer');
     const devBody = document.getElementById('devBody');
+    devBody.addEventListener('pointerdown', ev => { if (ev.target.closest('button') && document.getElementById('selectScreen').classList.contains('hidden')) state.devUsed = true; }, true);   // v302: cualquier botón DEV en partida marca la partida
 
     function closeDev() { state.dev.open = false; devDrawer.style.display = 'none'; if (state.mode === 'playing') lastTs = performance.now(); }
     devToggleBtn.onclick = () => {
@@ -8453,7 +8456,7 @@
       showToast('+' + n + ' muñeco' + (n > 1 ? 's' : '') + ' de prueba');
     }
     function devDummyBoss(kind, arch) {
-      if (kind === 'miniboss') { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(arch); } else state.finalArch = arch;
+      if (kind === 'miniboss') { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(arch); } else { state.finalArch = arch; state.corrupt = null; }
       const b = spawnBoss(kind, 'dev', true); if (!b) return;
       const p = state.player; let x = p.x, y = p.y - (kind === 'finalboss' ? 330 : 250);
       if (REGION) { const q = projectOpen(x, y, b.radius); x = q.x; y = q.y; }
@@ -8580,7 +8583,7 @@
         note('Jefe de este mapa (elegí tipo):');
         const g1 = grid(); ['mage', 'troll', 'spider', 'bone'].forEach(k => { const l = tc(bossNm(k)[0]) + ' · ' + el(k); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
         note('Gran Jefe (elegí tipo):');
-        const g2 = grid(); ['orc', 'mage', 'troll', 'bone'].forEach(k => { const l = tc(bossNm(k)[1]); B(g2, l, () => { state.finalArch = k; spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }); });
+        const g2 = grid(); ['orc', 'mage', 'troll', 'bone'].forEach(k => { const l = tc(bossNm(k)[1]); B(g2, l, () => { state.finalArch = k; state.corrupt = null; spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }); });
         { const gT = grid(); B(gT, 'Tutorial en la próxima partida', () => { save.tutForce = 1; persist(); T('El tutorial sale en la próxima partida'); }, { full: true }); }
         note('Warlord corrompido (héroe):');
         const gC = grid(); ['warrior', 'mage', 'archer', 'jester', 'cleric', 'count', 'wolf', 'paladin', 'reaper', 'necro', 'alchemist', 'rogue'].forEach(k => B(gC, HERO_NM[k][0] + ' (' + heroName(k) + ')', () => { state.corrupt = k; spawnBoss('finalboss', 'dev'); T('Warlord: ' + heroFull(k)); }));
@@ -9435,7 +9438,7 @@
       save.history.unshift({ ts: Date.now(), hero: state.player.id, name: state.player.name, res: result, map: state.mapId, time: Math.round(state.time), lvl: state.level, kills: state.kills, boss: state.bossKills, diff: state.diff | 0, mis: state.missionsDone, det: runDetail(coins), st: JSON.parse(JSON.stringify(state.stats)) });
       if (save.history.length > 40) save.history.length = 40;
       state.newUnlocks = [];
-      if (result !== 'quit' && !(state.dev && state.dev.godMode)) { addProg({ hero: state.player.id, res: result, time: Math.round(state.time), kills: state.kills, boss: state.bossKills, diff: state.diff, heal: Math.round(state.healRun || 0), nohit: state.noHitBoss ? 1 : 0, nohitF: state.noHitFinal ? 1 : 0, mis: state.stats ? state.stats.miss.filter(m => m.ok).length : 0, els: Object.values(state.elements || {}).filter(v => v > 0).length, luck: state.player.luck || 0 }); state.newUnlocks = checkUnlocks(); dailyAfterRun(); }
+      if (result !== 'quit' && !devRun()) { addProg({ hero: state.player.id, res: result, time: Math.round(state.time), kills: state.kills, boss: state.bossKills, diff: state.diff, heal: Math.round(state.healRun || 0), nohit: state.noHitBoss ? 1 : 0, nohitF: state.noHitFinal ? 1 : 0, mis: state.stats ? state.stats.miss.filter(m => m.ok).length : 0, els: Object.values(state.elements || {}).filter(v => v > 0).length, luck: state.player.luck || 0 }); state.newUnlocks = checkUnlocks(); dailyAfterRun(); }
       persist();
       if (state.dailyMsg) { const m = state.dailyMsg; state.dailyMsg = null; setTimeout(() => showToast(m), 1200); updDaily(); }
     }
@@ -9446,12 +9449,12 @@
       const p = state.player;
       document.getElementById('endTitle').textContent = victory ? '¡Victoria!' : 'Fin de la partida';
       document.getElementById('retryBtn').textContent = victory ? '↻ Jugar de nuevo' : '↻ Reintentar';
-      if (victory && !state.dev.godMode) save.lastWin = state.betrayed ? null : p.id;
+      if (victory && !devRun()) save.lastWin = state.betrayed ? null : p.id;
       let endTxt = '';
-      if (state.endless) { const et = Math.max(0, state.time - state.endless.t0), old = save.endlessBest[p.id] || 0, rec = et > old; if (rec && !state.dev.godMode) save.endlessBest[p.id] = et;
+      if (state.endless) { const et = Math.max(0, state.time - state.endless.t0), old = save.endlessBest[p.id] || 0, rec = et > old; if (rec && !devRun()) save.endlessBest[p.id] = et;
         endTxt = `<div style="margin:8px 0;padding:8px;border:1px solid #7c3aed;border-radius:10px;background:rgba(124,58,237,.18);color:#e9d5ff;font-size:13px">♾️ Modo sin fin: aguantaste <b>${formatTime(et)}</b> y ${state.endless.wave} ${state.endless.wave === 1 ? 'oleada' : 'oleadas'}.<br>${rec && old ? '¡Nuevo récord de ' + heroFull(p.id) + '!' : rec ? 'Primer récord de ' + heroFull(p.id) + '.' : 'Récord de ' + heroFull(p.id) + ': ' + formatTime(old)}</div>`; }   // v277: el próximo Warlord (traicionado: vuelve el orco)
       save.exc = Math.min(25, Math.round(((save.exc || 0) + (victory ? 0.5 : 0.1)) * 10) / 10);   // chance de pieza Excelente: +0,5% por victoria, +0,1% por derrota (abandonar no cuenta)
-      if (victory) {
+      if (victory && !devRun()) {
         const mid = state.mapId || 'm1', before = save.mapWins[mid] || 0;
         save.mapWins[mid] = before + 1; if (!before && STORY[mid]) state.storyWin = STORY[mid].win;
         const nx = MAPS[MAP_ORDER[MAP_ORDER.indexOf(mid) + 1]];
