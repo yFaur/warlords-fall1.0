@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v293</div>
+    <div id="titleVer">v294</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v293</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v294</div>
     </div>
   </div>
 
@@ -1670,7 +1670,8 @@
       return regionLimit(dx, dy) - Math.hypot(dx, dy);
     }
     const roadPt = (x, r) => { const xx = Math.max(r, Math.min(WORLD_WIDTH - r, x)); return projectOpen(xx, corrCenter(xx), r); };
-    const enemySpriteKey = e => { const sk = CUR_MAP.skin; return sk ? (sk[e.type] || sk.def) : 'orc'; };
+    const ORC_MIX = 0.2, ORC_T = ['grunt', 'runner', 'brute', 'shooter'];   // v294: parte de los enemigos comunes de los mapas 2 y 3 son orcos
+    const enemySpriteKey = e => { const sk = CUR_MAP.skin; return sk && !(e.orcy && ORC_T.includes(e.type)) ? (sk[e.type] || sk.def) : 'orc'; };
     // v262: nombres propios de los jefes (Yoel). Cada jefe de la partida saca uno distinto.
     const BOSS_PNAMES = { m1: ["Yolak Fakar", "Peluk'gar Navac", "Ton'gash Rak", "God'rok Bertum", "Guv'stog Kar", "Portnak Karbm", "Tarug Morroz’k", "Jetumn Kuer'bra", "Biok Baz'or", "Chuk’n Kraver", "Pikum Anrik'oz", "Khaal Mal'ok"], m2: ["Yoelín Fore-Musgo", "Pelukín Bata-Roja", "Tonicillo del Faure", "Godorrio Berterón", "Guvstón Caramelo-Roto", "Portencisco Carbonilla", "Tarugón Marossino", "Getoncito Chierabruja", "Mostachón Buz-Espina", "Chuequín Cravers", "Pikatinta Anramm", "Chalarín Malanoche"], m3: ["Yalum de la Falange Rota", "Pelukra Navaja-de-Cal", "Tónix del Epígrafe", "Godrek Mausoleo-Ciego", "Guv'astor del Clepsidrazo", "Portenmortis Carbón-Eterno", "Tarugoss de la Bóveda", "Geton'kráneo de los Relieves", "Báez-Cerda del Sepulturero", "Chuequix Tibia-Torcida", "Pik'osario de la Cera", "Malanox de la Mortaja"] };
     function nextBossName() {
@@ -3131,7 +3132,7 @@
       state.blasts = []; state.shots = []; state.texts = [];
       state.evolved = false; state.waveTimer = 0;
       state.zaps = [];
-      state.magLast = undefined; state.magnets = []; state.pots = [];  state.endless = null; state.endSavedW = null; state.healFx = []; state.stats = { dmg: {}, kills: {}, hurt: 0, pots: 0, miss: [] }; state.recorded = false; state.allies = [];
+      state.magLast = undefined; state.magnets = []; state.pots = [];  state.endless = null; state.endSavedW = null; state.storyDone = false; state.storyWin = null; state.healFx = []; state.stats = { dmg: {}, kills: {}, hurt: 0, pots: 0, miss: [] }; state.recorded = false; state.allies = [];
       state.chests = []; state.tower = null; state.bossDraftQ = []; state.draftEl = null; state.cardHold = null;
       state.elements = ALL_ELS();
       state.spawnedBossMinutes.clear();
@@ -3592,6 +3593,7 @@
       else if (state.time > 70 && Math.random() < 0.08) { e.type = 'ember'; }
       else if (state.time > 70 && Math.random() < 0.08) { e.type = 'frost'; }
       e.maxHp = state.time < 30 ? 30 : Math.round(hpBase(state.time) * (HP_MULT[e.type] || 1));
+      e.orcy = !!CUR_MAP.skin && ['grunt', 'runner', 'brute', 'shooter'].includes(e.type) && Math.random() < ORC_MIX;   // v294: orcos (con sus colores) también en los otros mapas
       e.fuse = 0; e.flash = 0; e.hitAt = -9; e.yoCd = 0; e.tw = false; e.p2 = false; e.spiral = 0; e.spCd = 5; e.spW = 0;
       e.atk = 1.5; e.wind = 0; e.dash = 0; e.cycle = 0;
       e.hp = e.maxHp;
@@ -5125,6 +5127,17 @@
         { at: 45, t: 'TU OBJETIVO', s: 'Cumplí misiones, vencé a los jefes y aguantá hasta el minuto 10: ahí llega el Warlord.' }
       ];
     }
+    // v294: historia "La caída del Warlord": cartel al entrar por primera vez a cada mapa y al ganarlo por primera vez
+    const STORY = {
+      m1: { in: ['LA CAÍDA DEL WARLORD', 'La avanzada del Warlord saquea las aldeas del bosque. Alguien tiene que frenarlos.'], win: 'Los orcos que sobrevivieron huyen hacia el Bosque de los Duendes...' },
+      m2: { in: ['EL BOSQUE DE LOS DUENDES', 'Los orcos esclavizaron a los duendes. Pelean por miedo, y su rey obedece al Warlord.'], win: 'Los duendes liberados hablan de un cementerio donde los orcos no mueren...' },
+      m3: { in: ['EL CEMENTERIO MALDITO', 'Los chamanes orcos levantan a sus guerreros caídos. Acá, ningún orco descansa.'], win: 'Los huesos señalan el camino a la Fortaleza de Hierro, el hogar del Warlord. (Próximamente)' }
+    };
+    function storyIntro() {
+      const m = CUR_MAP.id, S = STORY[m]; save.story = save.story || {};
+      if (!S || save.story[m] || state.dev.godMode) return;
+      save.story[m] = 1; persist(); shout({ t: S.in[0], s: S.in[1], secs: 6 });
+    }
     function tutTick() {
       const T = state.tut; if (!T || state.mode !== 'playing') return;
       const L = tutTips(); if (T.i >= L.length) { state.tut = null; save.tut = 1; persist(); return; }
@@ -5459,9 +5472,9 @@
     }
     // ===== v289: bestiario =====
     const BEST_N = {
-      m1: { grunt: ['Orco', 'El soldado común de la horda.'], runner: ['Orco corredor', 'Rápido y frágil: llega antes que nadie.'], brute: ['Orco bruto', 'Lento, grande y con mucha vida.'], shooter: ['Orco lanzador', 'Te ataca de lejos.'], splitter: ['Orco divisible', 'Al morir se parte en orquitos.'], mini: ['Orquito', 'Lo que queda de un orco divisible.'], bomber: ['Orco explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Orco de fuego', 'Deja el piso en llamas.'], frost: ['Orco de hielo', 'Sus golpes te frenan.'], shaman: ['Chamán', 'Cura y protege a los suyos.'], champion: ['Campeón', 'Un guerrero de élite con mucha vida.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Nido', 'De acá salen más enemigos.'], miniboss: ['Minijefe', 'Jefe de cada misión.'], finalboss: ['Gran Jefe orco', 'El Warlord original.'], corrupt: ['Warlord corrompido', 'Un héroe que cayó por la sed de poder.'] },
-      m2: { grunt: ['Duende', 'Pequeño y travieso, siempre en grupo.'], runner: ['Duende veloz', 'Corre como el viento.'], brute: ['Duende bruto', 'El más grande del bosque.'], shooter: ['Duende arquero', 'Tira flechas desde lejos.'], splitter: ['Duende divisible', 'Al morir se parte en duendecitos.'], mini: ['Duendecito', 'Chiquito pero molesto.'], bomber: ['Duende explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Duende de fuego', 'Deja el piso en llamas.'], frost: ['Duende de escarcha', 'Sus golpes te frenan.'], shaman: ['Chamán duende', 'Cura y protege a los suyos.'], champion: ['Campeón duende', 'Élite del bosque.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Nido', 'De acá salen más enemigos.'], miniboss: ['Minijefe', 'Jefe de cada misión.'], finalboss: ['Rey de los duendes', 'Gran Jefe del bosque.'], corrupt: ['Warlord corrompido', 'Un héroe que cayó por la sed de poder.'] },
-      m3: { grunt: ['Esqueleto', 'Huesos que no descansan.'], runner: ['Fantasma', 'Flota rápido entre las tumbas.'], brute: ['Esqueleto bruto', 'Huesos enormes y duros.'], shooter: ['Esqueleto arquero', 'Tira flechas desde lejos.'], splitter: ['Esqueleto divisible', 'Al morir se desarma en partes.'], mini: ['Huesito', 'Un pedazo que todavía camina.'], bomber: ['Esqueleto explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Esqueleto ardiente', 'Deja el piso en llamas.'], frost: ['Fantasma gélido', 'Sus golpes te frenan.'], shaman: ['Nigromante', 'Levanta y protege a los muertos.'], champion: ['Campeón no-muerto', 'Élite del cementerio.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Tumba', 'De acá salen más muertos.'], miniboss: ['Minijefe', 'Jefe de cada misión.'], finalboss: ['Señor de los huesos', 'Gran Jefe del cementerio.'], corrupt: ['Warlord corrompido', 'Un héroe que cayó por la sed de poder.'] }
+      m1: { grunt: ['Orco', 'El soldado común de la horda.'], runner: ['Orco corredor', 'Rápido y frágil: llega antes que nadie.'], brute: ['Orco bruto', 'Lento, grande y con mucha vida.'], shooter: ['Orco lanzador', 'Te ataca de lejos.'], splitter: ['Orco divisible', 'Al morir se parte en orquitos.'], mini: ['Orquito', 'Lo que queda de un orco divisible.'], bomber: ['Orco explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Orco de fuego', 'Deja el piso en llamas.'], frost: ['Orco de hielo', 'Sus golpes te frenan.'], champion: ['Campeón', 'Un guerrero de élite con mucha vida.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Nido', 'De acá salen más enemigos.'], miniboss: ['Minijefe', 'Jefe de cada misión.'], finalboss: ['Gran Jefe orco', 'El Warlord original.'], corrupt: ['Warlord corrompido', 'Un héroe que cayó por la sed de poder.'] },
+      m2: { grunt: ['Duende', 'Pequeño y travieso, siempre en grupo.'], runner: ['Duende veloz', 'Corre como el viento.'], brute: ['Duende bruto', 'El más grande del bosque.'], shooter: ['Duende arquero', 'Tira flechas desde lejos.'], splitter: ['Duende divisible', 'Al morir se parte en duendecitos.'], mini: ['Duendecito', 'Chiquito pero molesto.'], bomber: ['Duende explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Duende de fuego', 'Deja el piso en llamas.'], frost: ['Duende de escarcha', 'Sus golpes te frenan.'], champion: ['Campeón duende', 'Élite del bosque.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Nido', 'De acá salen más enemigos.'], miniboss: ['Minijefe', 'Jefe de cada misión.'], finalboss: ['Rey de los duendes', 'Gran Jefe del bosque.'], corrupt: ['Warlord corrompido', 'Un héroe que cayó por la sed de poder.'] },
+      m3: { grunt: ['Esqueleto', 'Huesos que no descansan.'], runner: ['Fantasma', 'Flota rápido entre las tumbas.'], brute: ['Esqueleto bruto', 'Huesos enormes y duros.'], shooter: ['Esqueleto arquero', 'Tira flechas desde lejos.'], splitter: ['Esqueleto divisible', 'Al morir se desarma en partes.'], mini: ['Huesito', 'Un pedazo que todavía camina.'], bomber: ['Esqueleto explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Esqueleto ardiente', 'Deja el piso en llamas.'], frost: ['Fantasma gélido', 'Sus golpes te frenan.'], champion: ['Campeón no-muerto', 'Élite del cementerio.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Tumba', 'De acá salen más muertos.'], miniboss: ['Minijefe', 'Jefe de cada misión.'], finalboss: ['Señor de los huesos', 'Gran Jefe del cementerio.'], corrupt: ['Warlord corrompido', 'Un héroe que cayó por la sed de poder.'] }
     };
     function openBestiary() {
       let mid = save.mapSel && BEST_N[save.mapSel] ? save.mapSel : 'm1';
@@ -8543,6 +8556,7 @@
       if (!clockFrozen()) state.time += dt;
       p.reapCd = (p.reapCd || 0) - dt; p.healBud = Math.min(HEAL_CAP, (p.healBud === undefined ? HEAL_CAP : p.healBud) + HEAL_CAP * dt); { const cap = CAP.steal * (finLim() ? FIN_LIM.steal : 1); p.stealPool = Math.min(cap, (p.stealPool === undefined ? cap : p.stealPool) + cap * dt); }
       if (state.startGrant > 0 && state.time >= 0.3) { const g = state.startGrant; state.startGrant = 0; state.xp += g; while (state.xp >= state.xpToNext) { state.xp -= state.xpToNext; levelUpOnce(); } checkPendingCardDrafts(); }
+      if (!state.storyDone && state.time >= 0.5) { state.storyDone = true; storyIntro(); }
       tutTick(); if (p.key && p.key.fireTrail && p.dashT > 0 && ((p.ftT = (p.ftT || 0) - dt) <= 0)) { p.ftT = 0.035; fireZone(p.x, p.y, 44, 2.5, Math.max(10, p.damage * 0.6)); }   // v287: Alas del Fénix
       updateSkills(dt); updateGiantArrows(dt); updateWaves(dt);
       updateMission(dt);
@@ -9138,7 +9152,7 @@
       save.exc = Math.min(25, Math.round(((save.exc || 0) + (victory ? 0.5 : 0.1)) * 10) / 10);   // chance de pieza Excelente: +0,5% por victoria, +0,1% por derrota (abandonar no cuenta)
       if (victory) {
         const mid = state.mapId || 'm1', before = save.mapWins[mid] || 0;
-        save.mapWins[mid] = before + 1;
+        save.mapWins[mid] = before + 1; if (!before && STORY[mid]) state.storyWin = STORY[mid].win;
         const nx = MAPS[MAP_ORDER[MAP_ORDER.indexOf(mid) + 1]];
         if (nx && nx.need === mid && before < nx.winsNeed && before + 1 >= nx.winsNeed && !save.mapOwned[nx.id]) setTimeout(() => showToast('¡Ya podés comprar el mapa ' + nx.name + '! (menú principal)'), 1200);
       }
@@ -9153,7 +9167,7 @@
       sum.style.cssText = 'text-align:center;line-height:1.5';
       sum.innerHTML = `<div style="margin-bottom:8px;color:#cbd5e1">${heroFull(p.id)} · Nivel ${state.level}</div><div style="display:flex;gap:6px;margin-bottom:8px">${tile('⏱', formatTime(state.realT || state.time), 'Tiempo real')}${tile('☠', state.kills, 'Bajas')}${tile('<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M6 21V3"/><path d="M6 4h12l-3 4.5 3 4.5H6"/></svg>', state.missionsDone + '/4', 'Misiones')}${tile('<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/><path d="M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>', '+' + coins, 'Monedas')}</div>` +
         (dmgE.length ? `<div style="text-align:left;margin:4px 0 2px;font-size:12.5px"><b>Qué pegó más</b> <small style="color:#94a3b8">(daño por segundo)</small>${dmgE.slice(0, 6).map(([k, v, ps]) => `<div style="margin:3px 0"><div style="display:flex;justify-content:space-between"><span>${srcLabel(k)}</span><span><b>${fmtDps(ps)}</b> · ${Math.round(v / dtot * 100)}%</span></div><div style="height:6px;background:#1e293b;border-radius:4px"><div style="height:6px;width:${Math.max(2, ps / dmgE[0][2] * 100)}%;background:${srcCol(k)};border-radius:4px"></div></div></div>`).join('')}</div>` : '') +
-        endTxt + (victory && state.betrayed ? `<div style="margin:8px 0;padding:8px;border:1px solid #7f1d1d;border-radius:10px;background:rgba(127,29,29,.25);color:#fecaca;font-size:13px">🗡️ Te traicionaron por la espalda. El próximo Gran Jefe será un orco.</div>` : victory && !state.dev.godMode ? `<div style="margin:8px 0;padding:8px;border:1px solid #166534;border-radius:10px;background:rgba(22,101,52,.22);color:#bbf7d0;font-size:13px">👑 La sed de poder te espera: el próximo Warlord será ${heroFull(p.id)}.</div>` : '') +
+        endTxt + (victory && state.storyWin ? `<div style="margin:8px 0;padding:8px;border:1px solid #b45309;border-radius:10px;background:rgba(180,83,9,.15);color:#fde68a;font-size:13px;font-style:italic">📜 ${state.storyWin}</div>` : '') + (victory && state.betrayed ? `<div style="margin:8px 0;padding:8px;border:1px solid #7f1d1d;border-radius:10px;background:rgba(127,29,29,.25);color:#fecaca;font-size:13px">🗡️ Te traicionaron por la espalda. El próximo Gran Jefe será un orco.</div>` : victory && !state.dev.godMode ? `<div style="margin:8px 0;padding:8px;border:1px solid #166534;border-radius:10px;background:rgba(22,101,52,.22);color:#bbf7d0;font-size:13px">👑 La sed de poder te espera: el próximo Warlord será ${heroFull(p.id)}.</div>` : '') +
         `<div style="font-size:11.5px;color:#64748b;margin-top:6px">Más detalle en Historial</div>` +
         ((state.newUnlocks || []).length ? `<div style="margin-top:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.12);color:#fde68a;font-weight:800">🔓 ¡Desbloqueaste a ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0])(state.newUnlocks.map(heroName))}!<br><small style="font-weight:400">Lo encontrás en el menú Héroes</small></div>` : '');
       document.getElementById('gameOverScreen').classList.remove('hidden');
