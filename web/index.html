@@ -1006,7 +1006,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v314</div>
+    <div id="titleVer">v315</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1026,7 +1026,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v314</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v315</div>
     </div>
   </div>
 
@@ -1636,7 +1636,7 @@
     // ---- Mapas ----
     // region: zona jugable ovalada e irregular (radio = elipse * (1 + suma de ondas)). Sin region: rectángulo con camino (mapa 1).
     const MAPS = {
-      m1: { id: 'm1', name: 'Camino del Bosque', traps: 14, icon: '🌲', blurb: 'Orcos en un bosque cerrado', W: 5600, H: 2800, region: null, road: true, sc: 'm1',
+      m1: { id: 'm1', name: 'Camino del Bosque', traps: 0, icon: '🌲', blurb: 'Orcos en un bosque cerrado', W: 5600, H: 2800, region: null, road: true, sc: 'm1',
         bg: '#16341b', card: ['#3a2a14', '#1c3a22'],
         bossNames: { orc: ['ORCO BRUTO', 'GRAN SEÑOR ORCO'], mage: ['OGRO MAGO', 'GRAN OGRO MAGO'], troll: ['ORCO DE HIELO', 'GRAN ORCO DE HIELO'], spider: ['ARAÑA GIGANTE', 'REINA ARAÑA'], bone: ['ORCO NO-MUERTO', 'REY ORCO NO-MUERTO'] } },
       m2: { id: 'm2', name: 'Bosque de los Duendes', icon: '🍄', blurb: 'Duendes, hongos gigantes, barro y espinas', W: 6400, H: 3600,
@@ -1659,7 +1659,7 @@
         need: 'm3', winsNeed: 10, price: 4500, catapult: true, eliteTint: 'grayscale(.7) brightness(.85) contrast(1.35)',
         bossNames: { orc: ['ORCO ACORAZADO', 'SEÑOR DE LAS MURALLAS'], mage: ['CHAMÁN DE LA FORJA', 'GRAN CHAMÁN DE LA FORJA'], troll: ['ORCO DE ESCARCHA NEGRA', 'SEÑOR DE LA ESCARCHA NEGRA'], spider: ['ARAÑA DE HIERRO', 'REINA DE HIERRO'], bone: ['VERDUGO NO-MUERTO', 'GRAN VERDUGO'] } },
       // v301: mapa 5, el salón del trono de Vorgath el Inmortal (guardia real, rejillas de fuego y canales de lava)
-      m5: { id: 'm5', name: 'El Trono de Vorgath', icon: '👑', blurb: 'La guardia real, rejillas de fuego y el verdadero Warlord', W: 4600, H: 3800,
+      m5: { id: 'm5', name: 'El Trono de Vorgath', icon: '👑', blurb: 'La guardia real, rejillas de fuego y el verdadero Warlord', W: 4600, H: 5400, regionCy: 3150,
         region: { a: 1800, b: 1450, k: [[4, 0.035, 0.8], [8, 0.015, 2.0]] }, road: false, sc: 'm5', obs: 70, rockP: 0.45, rimRock: 0.2, rim: { low: { kind: 'fence', v: 0 }, tall: 3, acc: 1, outer: 0, bSp: 120, accEvery: 3, outerStep: 240 }, terrain: { lava: 6, grates: 16 },
         bg: '#160f10', voidShade: 'rgba(10,4,6,0.68)', decoRock: '#3f3f46', decoBush: '#52525b', amb: 'ash', card: ['#2a1416', '#991b1b'],
         need: 'm4', winsNeed: 10, price: 6000, eliteTint: 'grayscale(.7) brightness(.85) contrast(1.35)', eliteK: 0.6,
@@ -1679,8 +1679,18 @@
       const dx = x - REGION.cx, dy = y - REGION.cy;
       return Math.hypot(dx, dy) + r < regionLimit(dx, dy);
     }
+    function hallClamp(C, x, y, r) {   // v315: el salón del trono está detrás de la muralla; solo se pasa por las puertas abiertas
+      const gx = Math.abs(x - C.cx) < C.gw;
+      if (C.hallOn) {
+        if (y < C.gy + (gx ? 0 : 40)) return { x: Math.max(C.x0 + r, Math.min(C.x1 - r, x)), y: Math.max(C.y0 + 100 + r, Math.min(C.gy - (gx ? 0 : r), y)) };
+        if (gx && y < C.gy + 90) return { x: Math.max(C.cx - C.gw + r, Math.min(C.cx + C.gw - r, x)), y };
+      }
+      if (y < C.gy + 50 + r && x > C.x0 - 320 && x < C.x1 + 320) return false;
+      return null;
+    }
     function projectOpen(x, y, r = 0) {
       if (!REGION) return { x: Math.max(r, Math.min(WORLD_WIDTH - r, x)), y: Math.max(r, Math.min(WORLD_HEIGHT - r, y)) };
+      { const HC = state.court; if (HC && HC.gy) { const o = hallClamp(HC, x, y, r); if (o) return o; if (o === false) y = HC.gy + 50 + r; } }
       const dx = x - REGION.cx, dy = y - REGION.cy, d = Math.hypot(dx, dy) || 0.0001, lim = regionLimit(dx, dy) - r;
       if (d <= lim) return { x, y };
       const k = Math.max(0, lim) / d;
@@ -1719,7 +1729,7 @@
       const M = MAPS[id] || MAPS.m1; CUR_MAP = M;
       WORLD_WIDTH = M.W; WORLD_HEIGHT = M.H;
       if (M.region) {
-        REGION = { cx: M.W / 2, cy: M.H / 2, a: M.region.a, b: M.region.b, k: M.region.k, poly: [] };
+        REGION = { cx: M.W / 2, cy: M.regionCy || M.H / 2, a: M.region.a, b: M.region.b, k: M.region.k, poly: [] };
         for (let i = 0; i <= 200; i++) { const th = i / 200 * Math.PI * 2, rho = regionRho(th); REGION.poly.push([REGION.cx + rho * REGION.a * Math.cos(th), REGION.cy + rho * REGION.b * Math.sin(th)]); }
       } else REGION = null;
       SC_CUR = SCN[M.sc] || SCENERY;
@@ -2799,80 +2809,104 @@
     // v306: El Trono de Vorgath. Un camino de lajas con velas lleva desde el inicio hasta un trono gigante con calaveras.
     // Vorgath espera sentado toda la partida; al minuto 10 la ronda se arma alrededor del trono y empieza la pelea.
     function genThroneHall() {
-      const R = REGION, sx = WORLD_WIDTH / 2, sy = corrCenter(WORLD_WIDTH / 2);
-      // v309: el Patio del Trono: un cuadrado al pie del trono, cerrado por 10 guardias reales, cadenas y braseros
-      const HW = 480; let T = null, D = 900;
-      for (D = 900; D >= 560 && !T; D -= 40) for (let k = 0.95; k >= 0.5; k -= 0.03) {
-        const ty = R.cy - R.b * k, ok = [[-HW, -110], [HW, -110], [-HW, D + 90], [HW, D + 90], [0, -160]].every(([dx, dy]) => inOpen(R.cx + dx, ty + dy, 30));
-        if (ok && sy - (ty + D) >= 260) { T = { x: R.cx, y: ty }; break; }
-      }
-      if (!T) { T = projectOpen(R.cx, R.cy - R.b * 0.72, ARENA_R + 160); D = Math.max(420, sy - T.y - 260); }
-      state.vThrone = { x: T.x, y: T.y };
-      const C = state.court = { x0: T.x - HW, x1: T.x + HW, y0: T.y - 40, y1: T.y + D, gw: 110, phase: 'idle', lock: false, guards: [] };
-      { const gx = [-HW, -HW, -HW, HW, HW, HW], gy = [0.25, 0.55, 0.85, 0.25, 0.55, 0.85]; for (let i = 0; i < 6; i++) C.guards.push({ x: T.x + gx[i], y: T.y + D * gy[i], f: gx[i] < 0 ? 1 : -1 }); [-HW * 0.72, -HW * 0.3, HW * 0.3, HW * 0.72].forEach(x => C.guards.push({ x: T.x + x, y: C.y1, f: x < 0 ? 1 : -1 })); }
-      for (let y = C.y0; y <= C.y1 + 60; y += 140) for (let x = C.x0; x <= C.x1; x += 140) clearScenery(x, y, 130);
-      const ex = T.x, ey = sy - 120, cx2 = T.x, cy2 = (sy + C.y1) / 2, end = { x: T.x, y: C.y1 + 60 };   // v313: camino recto hasta la entrada del patio
-      const L = Math.hypot(end.x - ex, end.y - ey), n = Math.max(6, Math.round(L / 62)), path = [];
-      for (let i = 0; i <= n; i++) {
-        const u = i / n, x = (1 - u) * (1 - u) * ex + 2 * u * (1 - u) * cx2 + u * u * end.x, y = (1 - u) * (1 - u) * ey + 2 * u * (1 - u) * cy2 + u * u * end.y;
-        const u2 = Math.min(1, u + 0.02), x2 = (1 - u2) * (1 - u2) * ex + 2 * u2 * (1 - u2) * cx2 + u2 * u2 * end.x, y2 = (1 - u2) * (1 - u2) * ey + 2 * u2 * (1 - u2) * cy2 + u2 * u2 * end.y;
-        path.push({ x, y, a: (x2 === x && y2 === y) ? Math.atan2(end.y - ey, end.x - ex) : Math.atan2(y2 - y, x2 - x), c: ['#3f3a36', '#47413c', '#38332f', '#4a4440'][Math.floor(Math.random() * 4)], w: 0.9 + Math.random() * 0.2, cr: Math.random(), cd: i % 3 === 1, ph: Math.random() * 6 });
-      }
+      // v315: el Salón del Trono queda arriba del mapa, FUERA de la zona de pelea, detrás de una muralla con puertas que se abren al minuto 10
+      const R = REGION, cx = R.cx, top = R.cy - regionLimit(0, -1);
+      const HW = 720, gy = top + 70, y0 = Math.max(150, gy - 1500);
+      const T = { x: cx, y: y0 + 340 };
+      state.vThrone = T;
+      const C = state.court = { cx, x0: cx - HW, x1: cx + HW, y0, y1: gy, gy, gw: 150, phase: 'idle', lock: false, doors: 0, hallOn: false, guards: [] };
+      for (let i = 0; i < 5; i++) { const y = T.y + 330 + i * (gy - 230 - T.y - 330) / 4; C.guards.push({ x: C.x0 + 120, y, f: 1 }); C.guards.push({ x: C.x1 - 120, y, f: -1 }); }
+      C.guards.push({ x: T.x - 330, y: T.y + 150, f: 1 }); C.guards.push({ x: T.x + 330, y: T.y + 150, f: -1 });
+      for (let y = C.y0 - 100; y <= gy + 260; y += 130) for (let x = C.x0 - 200; x <= C.x1 + 200; x += 130) clearScenery(x, y, 125);
+      state.forest = (state.forest || []).filter(f => !(f.x > C.x0 - 300 && f.x < C.x1 + 300 && f.y > C.y0 - 400 && f.y < gy + 220));   // el borde del mapa no tapa el salón ni la muralla
+      const ex = cx, ey = R.cy - 60, end = { x: cx, y: gy + 90 };   // camino recto desde el centro hasta las puertas
+      const L = Math.abs(ey - end.y), n = Math.max(6, Math.round(L / 62)), path = [];
+      for (let i = 0; i <= n; i++) { const u = i / n; path.push({ x: ex, y: ey + (end.y - ey) * u, a: -Math.PI / 2, c: ['#3f3a36', '#47413c', '#38332f', '#4a4440'][Math.floor(Math.random() * 4)], w: 0.9 + Math.random() * 0.2, cr: Math.random(), cd: i % 3 === 1, ph: Math.random() * 6 }); }
       state.vPath = path;
       path.forEach(q => clearScenery(q.x, q.y, 150));
+      state.terrain = (state.terrain || []).filter(z => Math.abs(z.x - cx) > z.r + 200 || z.y > ey);
+      state.grates = (state.grates || []).filter(g => Math.abs(g.x - cx) > 260);
     }
-    function drawCourtEdges(C, now, candle) {   // cadenas, braseros y los 10 guardias
-      const T = state.vThrone, W0 = canvas.width, H0 = canvas.height, vis = (x, y) => { const q = worldToScreen(x, y); return q.x > -260 && q.x < W0 + 260 && q.y > -260 && q.y < H0 + 200; };
-      const chain = (x0, y0, x1, y1) => { const a = worldToScreen(x0, y0), b = worldToScreen(x1, y1); ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(a.x, a.y - 34); ctx.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 - 14, b.x, b.y - 34); ctx.stroke(); ctx.strokeStyle = '#78716c'; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]); };
-      const mx = T.x, gap = C.gw;
-      if (vis(C.x0, (C.y0 + C.y1) / 2) || vis(C.x1, (C.y0 + C.y1) / 2) || vis(mx, C.y1)) {
-        chain(C.x0, C.y0 + 60, C.x0, C.y1); chain(C.x1, C.y0 + 60, C.x1, C.y1); chain(C.x0, C.y1, mx - gap, C.y1); chain(mx + gap, C.y1, C.x1, C.y1);
-        if (C.lock) { const a = worldToScreen(mx - gap, C.y1), b = worldToScreen(mx + gap, C.y1); ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 5; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(a.x, a.y - 14 - i * 16); ctx.lineTo(b.x, b.y - 14 - i * 16); ctx.stroke(); } }   // la entrada se cierra
-      }
-      [[C.x0, C.y0 + 40], [C.x1, C.y0 + 40], [C.x0, C.y1], [C.x1, C.y1]].forEach(([x, y], i) => {   // braseros
-        if (!vis(x, y)) return; const q = worldToScreen(x, y), f = 1 + Math.sin(now * 8 + i) * 0.12;
-        ctx.fillStyle = '#292524'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(q.x - 22, q.y - 40); ctx.lineTo(q.x + 22, q.y - 40); ctx.lineTo(q.x + 10, q.y); ctx.lineTo(q.x - 10, q.y); ctx.closePath(); ctx.fill(); ctx.stroke();
-        const fc = state.vDark ? ['rgba(109,40,217,.35)', '#7c3aed', '#c4b5fd'] : ['rgba(251,146,60,.3)', '#f97316', '#fde68a'];
-        ctx.fillStyle = fc[0]; ctx.beginPath(); ctx.arc(q.x, q.y - 56, 34 * f, 0, 6.3); ctx.fill(); ctx.fillStyle = fc[1]; ctx.beginPath(); ctx.ellipse(q.x, q.y - 56, 14, 22 * f, 0, 0, 6.3); ctx.fill(); ctx.fillStyle = fc[2]; ctx.beginPath(); ctx.ellipse(q.x, q.y - 52, 6, 11 * f, 0, 0, 6.3); ctx.fill();
-      });
-      const img = SPRITES[enemySpriteKey({ type: 'brute' })] || SPRITES.orc, sw = 46 * 2.5;
+    const easeIO = u => { u = Math.max(0, Math.min(1, u)); return u * u * u * (u * (u * 6 - 15) + 10); };
+    function drawCrown(x, y, k, glow) {   // la Corona de Hierro
+      const w = 30 * k; ctx.save(); ctx.translate(x, y);
+      if (glow > 0) { const g = ctx.createRadialGradient(0, -w * 0.3, 2, 0, -w * 0.3, w * 3.2); g.addColorStop(0, `rgba(251,191,36,${0.55 * glow})`); g.addColorStop(1, 'rgba(251,191,36,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -w * 0.3, w * 3.2, 0, 6.3); ctx.fill(); }
+      ctx.fillStyle = '#52525b'; ctx.strokeStyle = '#120a06'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(-w, -w * 0.55); ctx.lineTo(-w * 0.5, -w * 0.28); ctx.lineTo(0, -w * 0.8); ctx.lineTo(w * 0.5, -w * 0.28); ctx.lineTo(w, -w * 0.55); ctx.lineTo(w, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; [[-w, -w * 0.55], [0, -w * 0.8], [w, -w * 0.55]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a, b, w * 0.13, 0, 6.3); ctx.fill(); });
+      ctx.fillStyle = '#b91c1c'; ctx.beginPath(); ctx.arc(0, -w * 0.22, w * 0.16, 0, 6.3); ctx.fill();
+      ctx.restore();
+    }
+    function drawCourtEdges(C, now, candle) {   // v315: guardias, braseros, pilares y la muralla con las puertas
+      const T = state.vThrone, W0 = canvas.width, H0 = canvas.height, vis = (x, y, m = 260) => { const q = worldToScreen(x, y); return q.x > -m && q.x < W0 + m && q.y > -m && q.y < H0 + m; };
+      const img = SPRITES[enemySpriteKey({ type: 'brute' })] || SPRITES.orc, sw = 46 * 2.6;
       C.guards.forEach(g => {   // guardias reales, quietos con sus alabardas
         if (g.gone || !vis(g.x, g.y)) return; const q = worldToScreen(g.x, g.y);
         ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(q.x, q.y + 4, 40, 13, 0, 0, 6.3); ctx.fill();
         ctx.strokeStyle = '#44403c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(q.x + g.f * 34, q.y + 2); ctx.lineTo(q.x + g.f * 34, q.y - sw - 30); ctx.stroke();
         ctx.fillStyle = '#a8a29e'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.x + g.f * 34, q.y - sw - 30); ctx.lineTo(q.x + g.f * 58, q.y - sw - 6); ctx.lineTo(q.x + g.f * 34, q.y - sw + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
-        if (img && img.complete && img.naturalWidth > 0) { ctx.save(); ctx.translate(q.x, q.y); ctx.scale(g.f, 1); ctx.drawImage(tintedSprite(img, 'grayscale(1) brightness(.62) sepia(.4) hue-rotate(-30deg) saturate(2.2) contrast(1.3)'), -sw / 2, -sw + 8, sw, sw); ctx.restore(); }
+        if (img && img.complete && img.naturalWidth > 0) { ctx.save(); ctx.translate(q.x, q.y); ctx.scale(g.f, 1); ctx.drawImage(tintedSprite(img, M5_TINT.elite), -sw / 2, -sw + 8, sw, sw); ctx.restore(); }
       });
+      const brazier = (x, y, i) => { if (!vis(x, y)) return; const q = worldToScreen(x, y), f = 1 + Math.sin(now * 8 + i) * 0.12;
+        ctx.fillStyle = '#292524'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(q.x - 26, q.y - 46); ctx.lineTo(q.x + 26, q.y - 46); ctx.lineTo(q.x + 12, q.y); ctx.lineTo(q.x - 12, q.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const fc = state.vDark ? ['rgba(109,40,217,.35)', '#7c3aed', '#c4b5fd'] : ['rgba(251,146,60,.3)', '#f97316', '#fde68a'];
+        ctx.fillStyle = fc[0]; ctx.beginPath(); ctx.arc(q.x, q.y - 64, 40 * f, 0, 6.3); ctx.fill(); ctx.fillStyle = fc[1]; ctx.beginPath(); ctx.ellipse(q.x, q.y - 64, 16, 26 * f, 0, 0, 6.3); ctx.fill(); ctx.fillStyle = fc[2]; ctx.beginPath(); ctx.ellipse(q.x, q.y - 60, 7, 13 * f, 0, 0, 6.3); ctx.fill(); };
+      [[C.x0 + 60, C.y0 + 120], [C.x1 - 60, C.y0 + 120], [C.x0 + 60, C.gy - 90], [C.x1 - 60, C.gy - 90], [T.x - 520, T.y + 40], [T.x + 520, T.y + 40]].forEach(([x, y], i) => brazier(x, y, i));
+      // muralla con torres y puertas (se ve desde la zona de pelea)
+      const a = worldToScreen(C.x0 - 260, C.gy), b = worldToScreen(C.x1 + 260, C.gy), gl = worldToScreen(C.cx - C.gw, C.gy), gr = worldToScreen(C.cx + C.gw, C.gy), WH = 150;
+      if (b.x > -50 && a.x < W0 + 50 && a.y > -40 && a.y - WH < H0 + 40) {
+        const wall = (x0, x1) => { ctx.fillStyle = '#292524'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = 3; ctx.fillRect(x0, a.y - WH, x1 - x0, WH); ctx.strokeRect(x0, a.y - WH, x1 - x0, WH);
+          ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let r = 1; r < 5; r++) { const yy = a.y - WH + r * WH / 5; ctx.moveTo(x0, yy); ctx.lineTo(x1, yy); for (let xx = x0 + (r % 2) * 30; xx < x1; xx += 60) { ctx.moveTo(xx, yy); ctx.lineTo(xx, yy - WH / 5); } } ctx.stroke();
+          ctx.fillStyle = '#1c1917'; for (let xx = x0; xx < x1 - 10; xx += 44) { ctx.fillRect(xx, a.y - WH - 22, 26, 22); ctx.strokeRect(xx, a.y - WH - 22, 26, 22); } };
+        wall(a.x, gl.x - 40); wall(gr.x + 40, b.x);
+        const tower = x => { ctx.fillStyle = '#1c1917'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = 3; ctx.fillRect(x - 46, a.y - WH - 90, 92, WH + 96); ctx.strokeRect(x - 46, a.y - WH - 90, 92, WH + 96); for (let i = 0; i < 3; i++) { ctx.fillRect(x - 50 + i * 36, a.y - WH - 116, 28, 26); ctx.strokeRect(x - 50 + i * 36, a.y - WH - 116, 28, 26); }
+          ctx.fillStyle = '#7f1d1d'; ctx.fillRect(x - 22, a.y - WH - 50, 44, 90); ctx.fillStyle = '#0c0a09'; ctx.beginPath(); ctx.moveTo(x - 22, a.y - WH + 40); ctx.lineTo(x, a.y - WH + 20); ctx.lineTo(x + 22, a.y - WH + 40); ctx.fill(); };
+        tower(gl.x - 40); tower(gr.x + 40);
+        ctx.fillStyle = '#0c0a09'; ctx.fillRect(gl.x - 2, a.y - WH + 10, gr.x - gl.x + 4, WH - 10);   // hueco de la puerta
+        ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.moveTo(gl.x - 4, a.y - WH + 12); ctx.quadraticCurveTo((gl.x + gr.x) / 2, a.y - WH - 40, gr.x + 4, a.y - WH + 12); ctx.lineTo(gr.x + 4, a.y - WH - 30); ctx.lineTo(gl.x - 4, a.y - WH - 30); ctx.closePath(); ctx.fill();
+        const op = easeIO(C.doors), half = (gr.x - gl.x) / 2, lw = half * (1 - op * 0.86);   // dos hojas de madera con hierro que se abren hacia adentro
+        [[gl.x, 1], [gr.x, -1]].forEach(([x, s]) => { const x2 = x + s * lw; ctx.fillStyle = '#3f2a1d'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, a.y); ctx.lineTo(x2, a.y - op * 10); ctx.lineTo(x2, a.y - WH + 18 - op * 10); ctx.lineTo(x, a.y - WH + 14); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#57534e'; ctx.lineWidth = 5; [0.3, 0.7].forEach(k => { const yy = a.y - (WH - 14) * k; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x2, yy - op * 8); ctx.stroke(); }); });
+      }
     }
     function drawThroneHall() {
       const T = state.vThrone; if (!T || !state.vPath) return;
-      const now = performance.now() / 1000, W0 = canvas.width, H0 = canvas.height;
+      const now = performance.now() / 1000, W0 = canvas.width, H0 = canvas.height, C = state.court;
       ctx.save(); ctx.lineJoin = 'round';
-      const C = state.court;
-      if (C) {   // v309: piso del patio
-        const a = worldToScreen(C.x0, C.y0), b2 = worldToScreen(C.x1, C.y1);
-        if (b2.x > -50 && a.x < W0 + 50 && b2.y > -50 && a.y < H0 + 50) {
-          ctx.fillStyle = 'rgba(28,25,23,.78)'; ctx.fillRect(a.x, a.y, b2.x - a.x, b2.y - a.y);
-          ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 2; ctx.beginPath();
+      if (C) {   // v315: piso del salón, alfombra, pilares y muro del fondo con estandartes
+        const a = worldToScreen(C.x0, C.y0), b2 = worldToScreen(C.x1, C.gy);
+        if (b2.x > -50 && a.x < W0 + 50 && b2.y > -300 && a.y - 260 < H0 + 50) {
+          ctx.fillStyle = '#1f1b19'; ctx.fillRect(a.x, a.y, b2.x - a.x, b2.y - a.y);
+          ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2; ctx.beginPath();
           for (let x = C.x0 + 120; x < C.x1; x += 120) { const q = worldToScreen(x, C.y0); ctx.moveTo(q.x, a.y); ctx.lineTo(q.x, b2.y); }
-          for (let y = C.y0 + 120; y < C.y1; y += 120) { const q = worldToScreen(C.x0, y); ctx.moveTo(a.x, q.y); ctx.lineTo(b2.x, q.y); }
+          for (let y = C.y0 + 120; y < C.gy; y += 120) { const q = worldToScreen(C.x0, y); ctx.moveTo(a.x, q.y); ctx.lineTo(b2.x, q.y); }
           ctx.stroke();
-          const mid = worldToScreen(C.x0 + (C.x1 - C.x0) / 2, C.y0); ctx.fillStyle = 'rgba(127,29,29,.45)'; ctx.fillRect(mid.x - 60, a.y, 120, b2.y - a.y);   // alfombra
-          ctx.strokeStyle = '#57534e'; ctx.lineWidth = 6; ctx.strokeRect(a.x, a.y, b2.x - a.x, b2.y - a.y);
+          ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 1; ctx.beginPath(); for (let x = C.x0 + 60; x < C.x1; x += 120) { const q = worldToScreen(x, C.y0); ctx.moveTo(q.x, a.y); ctx.lineTo(q.x, b2.y); } ctx.stroke();
+          const mid = worldToScreen(C.cx, C.y0); ctx.fillStyle = '#6b1414'; ctx.fillRect(mid.x - 80, a.y + 200, 160, b2.y - a.y - 200); ctx.fillStyle = '#b45309'; ctx.fillRect(mid.x - 80, a.y + 200, 8, b2.y - a.y - 200); ctx.fillRect(mid.x + 72, a.y + 200, 8, b2.y - a.y - 200);   // alfombra con borde dorado
+          ctx.fillStyle = '#18181b'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = 3; ctx.fillRect(a.x - 40, a.y - 260, b2.x - a.x + 80, 262); ctx.strokeRect(a.x - 40, a.y - 260, b2.x - a.x + 80, 262);   // muro del fondo
+          ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let r = 1; r < 6; r++) { const yy = a.y - 260 + r * 44; ctx.moveTo(a.x - 40, yy); ctx.lineTo(b2.x + 40, yy); } ctx.stroke();
+          [-560, -300, 300, 560].forEach((dx, i) => { const q = worldToScreen(C.cx + dx, C.y0); ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#0c0a09'; ctx.beginPath(); ctx.moveTo(q.x - 40, a.y - 230); ctx.lineTo(q.x + 40, a.y - 230); ctx.lineTo(q.x + 40, a.y - 40); ctx.lineTo(q.x, a.y - 70); ctx.lineTo(q.x - 40, a.y - 40); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = state.vDark ? '#a78bfa' : '#fbbf24'; ctx.beginPath(); ctx.moveTo(q.x, a.y - 190); ctx.lineTo(q.x + 16, a.y - 160); ctx.lineTo(q.x, a.y - 130); ctx.lineTo(q.x - 16, a.y - 160); ctx.closePath(); ctx.fill(); });
+          ctx.fillStyle = '#0c0a09'; ctx.fillRect(a.x - 40, a.y - 4, 40, b2.y - a.y + 4); ctx.fillRect(b2.x, a.y - 4, 40, b2.y - a.y + 4);   // muros de los costados
+          for (let y = C.y0 + 420; y < C.gy - 120; y += 300) [C.x0 + 230, C.x1 - 230].forEach(x => {   // pilares
+            const q = worldToScreen(x, y); if (q.y < -200 || q.y > H0 + 300) return;
+            ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(q.x, q.y + 4, 46, 14, 0, 0, 6.3); ctx.fill();
+            ctx.fillStyle = '#3f3f46'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = 3; ctx.fillRect(q.x - 26, q.y - 230, 52, 230); ctx.strokeRect(q.x - 26, q.y - 230, 52, 230);
+            ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(q.x - 18, q.y - 226, 10, 222);
+            ctx.fillStyle = '#27272a'; ctx.fillRect(q.x - 36, q.y - 246, 72, 20); ctx.strokeRect(q.x - 36, q.y - 246, 72, 20); ctx.fillRect(q.x - 34, q.y - 14, 68, 14); ctx.strokeRect(q.x - 34, q.y - 14, 68, 14);
+          });
         }
       }
       state.vPath.forEach(q => {   // lajas
         const s = worldToScreen(q.x, q.y); if (s.x < -120 || s.x > W0 + 120 || s.y < -80 || s.y > H0 + 80) return;
-        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(q.a + Math.PI / 2); ctx.scale(q.w, 1);
+        ctx.save(); ctx.translate(s.x, s.y); ctx.scale(q.w, 1);
         ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-74, -26, 148, 60);
         ctx.fillStyle = q.c; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(-70, -28, 68, 54); ctx.rect(2, -28, 68, 54); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = 'rgba(127,29,29,.55)'; ctx.fillRect(-26, -28, 52, 54);   // alfombra roja gastada
+        ctx.fillStyle = 'rgba(127,29,29,.55)'; ctx.fillRect(-26, -28, 52, 54);
         if (q.cr > 0.6) { ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-60, -20); ctx.lineTo(-40, -5); ctx.lineTo(-48, 15); ctx.stroke(); }
         ctx.restore();
       });
-      const candle = (x, y, ph, k) => {   // vela con llama que tiembla
+      const candle = (x, y, ph, k) => {
         k = k || 1; ctx.fillStyle = '#e7e5e4'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.rect(x - 4 * k, y - 22 * k, 8 * k, 22 * k); ctx.fill(); ctx.stroke();
-        if (state.vDark) { ctx.fillStyle = 'rgba(120,113,108,.5)'; ctx.beginPath(); ctx.arc(x, y - 30 * k, 3 * k, 0, 6.3); ctx.fill(); return; }   // v309: velas apagadas
+        if (state.vDark) { ctx.fillStyle = 'rgba(120,113,108,.5)'; ctx.beginPath(); ctx.arc(x, y - 30 * k, 3 * k, 0, 6.3); ctx.fill(); return; }
         const f = 1 + Math.sin(now * 9 + ph) * 0.15 + Math.sin(now * 23 + ph * 2) * 0.08;
         ctx.fillStyle = 'rgba(251,191,36,.18)'; ctx.beginPath(); ctx.arc(x, y - 28 * k, 16 * k * f, 0, 6.3); ctx.fill();
         ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.ellipse(x, y - 28 * k, 4 * k, 8 * k * f, 0, 0, 6.3); ctx.fill();
@@ -2881,51 +2915,54 @@
       const skull = (x, y, k) => { ctx.fillStyle = '#e7e5e4'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 11 * k, 10 * k, 0, 0, 6.3); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(x - 4 * k, y, 2.8 * k, 0, 6.3); ctx.arc(x + 4 * k, y, 2.8 * k, 0, 6.3); ctx.fill(); ctx.fillRect(x - 3 * k, y + 6 * k, 6 * k, 3 * k); };
       state.vPath.forEach(q => {   // velas y calaveras a los costados del camino
         if (!q.cd) return; const s = worldToScreen(q.x, q.y); if (s.x < -200 || s.x > W0 + 200 || s.y < -120 || s.y > H0 + 80) return;
-        const nx = -Math.sin(q.a) * 105, ny = Math.cos(q.a) * 105;
-        skull(s.x + nx * 1.12, s.y + ny * 1.12 + 6, 0.8); skull(s.x - nx * 1.12, s.y - ny * 1.12 + 6, 0.8);
-        candle(s.x + nx, s.y + ny, q.ph); candle(s.x - nx, s.y - ny, q.ph + 2);
+        skull(s.x + 118, s.y + 6, 0.8); skull(s.x - 118, s.y + 6, 0.8); candle(s.x + 105, s.y, q.ph); candle(s.x - 105, s.y, q.ph + 2);
       });
-      const p = worldToScreen(T.x, T.y);
-      if (p.x > -500 && p.x < W0 + 500 && p.y > -720 && p.y < H0 + 360) {
-        const gl = 0.5 + Math.sin(now * 1.3) * 0.12, g = ctx.createRadialGradient(p.x, p.y - 160, 20, p.x, p.y - 160, 520);   // brillo tenue
+      if (C) for (let y = T.y + 420; y < C.gy - 60; y += 160) { const s = worldToScreen(C.cx, y); if (s.y > -80 && s.y < H0 + 80) { candle(s.x - 112, s.y, y * 0.01, 1.1); candle(s.x + 112, s.y, y * 0.01 + 2, 1.1); } }   // velas a lo largo de la alfombra
+      const p = worldToScreen(T.x, T.y), V = state.vCine && state.vCine.kind === 'crown' ? state.vCine : null;
+      if (p.x > -560 && p.x < W0 + 560 && p.y > -720 && p.y < H0 + 400) {
+        const gl = 0.5 + Math.sin(now * 1.3) * 0.12, g = ctx.createRadialGradient(p.x, p.y - 160, 20, p.x, p.y - 160, 560);   // brillo tenue
         if (state.vDark) { g.addColorStop(0, `rgba(109,40,217,${0.38 * gl})`); g.addColorStop(0.5, `rgba(46,16,101,${0.2 * gl})`); } else { g.addColorStop(0, `rgba(220,38,38,${0.32 * gl})`); g.addColorStop(0.5, `rgba(251,146,60,${0.12 * gl})`); } g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g; ctx.fillRect(p.x - 540, p.y - 700, 1080, 1100);
+        ctx.fillStyle = g; ctx.fillRect(p.x - 580, p.y - 720, 1160, 1140);
         ctx.save(); ctx.translate(p.x, p.y - 6); ctx.scale(2, 2); ctx.strokeStyle = '#120a06'; ctx.lineWidth = 3;
-        ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(0, 30, 175, 52, 0, 0, 6.3); ctx.fill();
-        ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.rect(-150, 34, 300, 26); ctx.fill(); ctx.stroke();   // escalones
-        ctx.fillStyle = '#292524'; ctx.beginPath(); ctx.rect(-125, 8, 250, 30); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.moveTo(-42, 60); ctx.lineTo(42, 60); ctx.lineTo(36, 8); ctx.lineTo(-36, 8); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#3f3f46'; ctx.beginPath(); if (state.vBroken) { ctx.moveTo(-88, 10); ctx.lineTo(-96, -120); ctx.lineTo(-60, -150); ctx.lineTo(-30, -95); ctx.lineTo(10, -160); ctx.lineTo(38, -100); ctx.lineTo(72, -140); ctx.lineTo(88, 10); } else { ctx.moveTo(-88, 10); ctx.lineTo(-100, -250); ctx.lineTo(-62, -215); ctx.lineTo(-40, -300); ctx.lineTo(0, -245); ctx.lineTo(40, -300); ctx.lineTo(62, -215); ctx.lineTo(100, -250); ctx.lineTo(88, 10); } ctx.closePath(); ctx.fill(); ctx.stroke();   // respaldo con picos (roto desde el 50%)
-        ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); if (state.vBroken) ctx.rect(-54, -90, 108, 60); else ctx.rect(-54, -205, 108, 175); ctx.fill(); ctx.stroke();
-        if (state.vBroken) { ctx.fillStyle = '#3f3f46'; [[-150, 40, 22], [140, 30, 26], [-60, 50, 16], [90, 56, 18], [20, 46, 12]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 0.4, y - r); ctx.lineTo(x + r, y - r * 0.5); ctx.lineTo(x + r * 0.8, y + r * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke(); }); }
-        ctx.fillStyle = '#18181b'; [[-112, -78], [92, -78]].forEach(([x, y]) => { ctx.beginPath(); ctx.rect(x, y, 20, 86); ctx.fill(); ctx.stroke(); });   // apoyabrazos
-        (state.vBroken ? [[-102, -86], [102, -86]] : [[-102, -86], [102, -86], [-40, -300], [0, -250], [40, -300], [-100, -254], [100, -254]]).forEach(([x, y], i) => skull(x, y, i < 2 ? 1.3 : 0.9));   // calaveras
-        [[-130, 4], [-112, -6], [-142, -6], [130, 4], [112, -6], [142, -6]].forEach(([x, y], i) => skull(x, y + 26, 0.75));   // montoncitos al pie
+        ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(0, 30, 185, 56, 0, 0, 6.3); ctx.fill();
+        ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.rect(-160, 34, 320, 26); ctx.fill(); ctx.stroke();   // escalones rectos
+        ctx.fillStyle = '#292524'; ctx.beginPath(); ctx.rect(-135, 8, 270, 30); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.rect(-40, 8, 80, 52); ctx.fill();
+        ctx.fillStyle = '#3f3f46'; ctx.beginPath(); ctx.moveTo(-88, 10); ctx.lineTo(-100, -250); ctx.lineTo(-62, -215); ctx.lineTo(-40, -300); ctx.lineTo(0, -245); ctx.lineTo(40, -300); ctx.lineTo(62, -215); ctx.lineTo(100, -250); ctx.lineTo(88, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.rect(-54, -205, 108, 175); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#18181b'; [[-112, -78], [92, -78]].forEach(([x, y]) => { ctx.beginPath(); ctx.rect(x, y, 20, 86); ctx.fill(); ctx.stroke(); });
+        [[-102, -86], [102, -86], [-40, -300], [0, -250], [40, -300], [-100, -254], [100, -254]].forEach(([x, y], i) => skull(x, y, i < 2 ? 1.3 : 0.9));
+        [[-140, 4], [-122, -6], [-152, -6], [140, 4], [122, -6], [152, -6]].forEach(([x, y]) => skull(x, y + 26, 0.75));
         ctx.restore();
-        { ctx.fillStyle = '#292524'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = 3; const ay = p.y + 150 * ISO_TILT_Y; ctx.beginPath(); ctx.rect(p.x - 46, ay - 30, 92, 30); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#44403c'; ctx.beginPath(); ctx.rect(p.x - 56, ay - 38, 112, 10); ctx.fill(); ctx.stroke(); if (state.court && state.court.phase === 'altar') { ctx.fillStyle = `rgba(251,191,36,${0.25 + Math.sin(now * 4) * 0.15})`; ctx.beginPath(); ctx.ellipse(p.x, ay - 10, 90, 30, 0, 0, 6.3); ctx.fill(); } }   // v309: altar
-        [[-300, 70, 1.2], [-250, 40, 0.9], [-330, 20, 1], [300, 70, 1.2], [250, 40, 0.9], [330, 20, 1], [-190, 110, 0.8], [190, 110, 0.8]].forEach(([x, y, k], i) => candle(p.x + x, p.y + y, i * 1.7, k * 1.4));
+        const ay = p.y + 190 * ISO_TILT_Y;   // altar
+        ctx.fillStyle = '#292524'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = 3; ctx.beginPath(); ctx.rect(p.x - 50, ay - 34, 100, 34); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#44403c'; ctx.beginPath(); ctx.rect(p.x - 62, ay - 44, 124, 12); ctx.fill(); ctx.stroke();
+        [[-330, 80, 1.2], [-270, 46, 0.9], [-360, 24, 1], [330, 80, 1.2], [270, 46, 0.9], [360, 24, 1], [-200, 130, 0.8], [200, 130, 0.8]].forEach(([x, y, k], i) => candle(p.x + x, p.y + y, i * 1.7, k * 1.4));
         let sleeping = !state.bossDefeated; enemyPool.forEachActive(e => { if (e.vorgath && e.awake) sleeping = false; });
-        if (sleeping) {   // v307: Vorgath duerme sentado, con la cabeza caída y sin corona
-          const img = SPRITES[enemySpriteKey({ type: 'finalboss' })] || SPRITES.orc, sw = 46 * 5.5, W = state.vWake, crowned = W && W.t >= VWAKE.crown, waking = W && W.t >= VWAKE.talk;
+        if (sleeping) {   // Vorgath sentado; en la escena de la corona levanta la cabeza y se para despacio
+          const img = SPRITES[enemySpriteKey({ type: 'finalboss' })] || SPRITES.orc, sw = 46 * 5.5, t = V ? V.t : -1;
+          const lift = V ? easeIO((t - VC.lift0) / (VC.lift1 - VC.lift0)) : 0, stand = V ? easeIO((t - VC.stand0) / (VC.stand1 - VC.stand0)) : 0, eyes = V ? easeIO((t - VC.eyes0) / 0.8) : 0;
           if (img && img.complete && img.naturalWidth > 0) {
-            ctx.save(); ctx.translate(p.x, p.y - 30 + (waking ? 0 : Math.sin(now * 0.9) * 3)); if (!waking) ctx.rotate(0.07);
-            ctx.drawImage(tintedSprite(img, VORG_TINT), -sw / 2, -sw + (waking ? 6 : 16), sw, sw);
-            if (crowned) { const cw2 = sw * 0.2, cy2 = -sw * 0.76; ctx.fillStyle = '#52525b'; ctx.strokeStyle = '#120a06'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-cw2, cy2); ctx.lineTo(-cw2, cy2 - cw2 * 0.5); ctx.lineTo(-cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(0, cy2 - cw2 * 0.7); ctx.lineTo(cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(cw2, cy2 - cw2 * 0.5); ctx.lineTo(cw2, cy2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(251,191,36,.35)'; ctx.beginPath(); ctx.arc(0, cy2 - cw2 * 0.3, cw2 * 1.2, 0, 6.3); ctx.fill(); }
-            if (waking) { ctx.fillStyle = '#ef4444'; [[-14, -sw * 0.6], [14, -sw * 0.6]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.3); ctx.fill(); }); }
+            const bob = (1 - lift) * Math.sin(now * 0.9) * 3, oy = -30 + bob + stand * (120 * ISO_TILT_Y + 30), sc = 1 + stand * 0.06;
+            ctx.save(); ctx.translate(p.x, p.y + oy); ctx.rotate(0.07 * (1 - lift)); ctx.scale(sc, sc);
+            ctx.drawImage(tintedSprite(img, VORG_TINT), -sw / 2, -sw + 16 - lift * 10, sw, sw);
+            if (eyes > 0) { ctx.fillStyle = `rgba(239,68,68,${eyes})`; [[-14, -sw * 0.6], [14, -sw * 0.6]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.3); ctx.fill(); }); ctx.fillStyle = `rgba(239,68,68,${eyes * 0.25})`; ctx.beginPath(); ctx.arc(0, -sw * 0.6, 34, 0, 6.3); ctx.fill(); }
+            if (V && V.t >= VC.crownOn) drawCrown(0, -sw * 0.74 - lift * 10, 1.1, Math.max(0, 1 - (V.t - VC.crownOn) / 1.5) * 0.8 + 0.2);
             ctx.restore();
-            if (!waking) { ctx.save(); ctx.font = 'bold 26px Georgia, serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#0c0a09'; for (let i = 0; i < 3; i++) { const ph = (now * 0.35 + i / 3) % 1; ctx.globalAlpha = Math.sin(ph * 3.14); ctx.fillStyle = '#e0e7ff'; const zx = p.x + 60 + ph * 70, zy = p.y - sw * 0.85 - ph * 110; ctx.font = `bold ${18 + ph * 16}px Georgia, serif`; ctx.strokeText('Z', zx, zy); ctx.fillText('Z', zx, zy); } ctx.restore(); }
+            if (lift < 0.05) { ctx.save(); ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#0c0a09'; for (let i = 0; i < 3; i++) { const ph = (now * 0.35 + i / 3) % 1; ctx.globalAlpha = Math.sin(ph * 3.14) * (V ? Math.max(0, 1 - (V.t - VC.crownOn + 0.6) / 0.6) : 1); ctx.fillStyle = '#e0e7ff'; const zx = p.x + 60 + ph * 70, zy = p.y - sw * 0.85 - ph * 110; ctx.font = `bold ${18 + ph * 16}px Georgia, serif`; ctx.strokeText('Z', zx, zy); ctx.fillText('Z', zx, zy); } ctx.restore(); }
           }
         }
-        if (state.vWake && state.vWake.t < VWAKE.crown) for (let i = 0; i < 4; i++) {   // fragmentos de la corona
-          const q = vWakeShard(i), s = worldToScreen(q.x, q.y); ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(now * 3 + i);
-          ctx.fillStyle = 'rgba(251,146,60,.35)'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, 6.3); ctx.fill();
-          ctx.fillStyle = '#3f3f46'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(9, -3); ctx.lineTo(5, 13); ctx.lineTo(-7, 9); ctx.lineTo(-10, -5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+        if (V) {   // fragmentos y corona de la escena
+          const t = V.t;
+          if (t < VC.merge1) for (let i = 0; i < 4; i++) { const q = worldToScreen(...Object.values(vcShard(V, i))); ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(now * 3 + i);
+            ctx.fillStyle = 'rgba(251,146,60,.35)'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, 6.3); ctx.fill();
+            ctx.fillStyle = '#3f3f46'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(9, -3); ctx.lineTo(5, 13); ctx.lineTo(-7, 9); ctx.lineTo(-10, -5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+          else if (t < VC.crownOn) { const u = easeIO((t - VC.rise0) / (VC.crownOn - VC.rise0)), sw = 46 * 5.5, hy = p.y - 30 - sw * 0.74 + 16, y = (ay - 44) + (hy - (ay - 44)) * u, glow = t < VC.rise0 ? 0.6 + Math.sin(now * 5) * 0.3 : 0.9; drawCrown(p.x, y - Math.sin(u * 3.14) * 40, 1.1, glow); }
         }
       }
       if (C) drawCourtEdges(C, now, candle);
       ctx.restore();
-      if (CUR_MAP.id === 'm5' && state.mode === 'playing' && ((state.pendArena && state.pendArena.fin) || (C && (C.phase === 'go' || C.phase === 'altar')))) {   // flecha hacia el patio o el altar
-        const pl = worldToScreen(state.player.x, state.player.y), tg = C && C.phase === 'go' ? worldToScreen(state.vThrone.x, C.y1) : C && C.phase === 'altar' ? worldToScreen(state.vThrone.x, state.vThrone.y + 150) : p, a = Math.atan2(tg.y - pl.y, tg.x - pl.x), d = Math.hypot(tg.x - pl.x, tg.y - pl.y);
+      if (CUR_MAP.id === 'm5' && state.mode === 'playing' && state.pendArena && state.pendArena.fin) {   // DEV: flecha hacia el jefe
+        const pl = worldToScreen(state.player.x, state.player.y), tg = p, a = Math.atan2(tg.y - pl.y, tg.x - pl.x), d = Math.hypot(tg.x - pl.x, tg.y - pl.y);
         if (d > 260) { ctx.save(); ctx.translate(pl.x + Math.cos(a) * 90, pl.y - 30 + Math.sin(a) * 90); ctx.rotate(a); ctx.globalAlpha = 0.75 + Math.sin(now * 6) * 0.25; ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(-12, -16); ctx.lineTo(-4, 0); ctx.lineTo(-12, 16); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
       }
     }
@@ -3433,7 +3470,7 @@
       setMap(devMapPick || (save.mapOwned && save.mapOwned[save.mapSel] ? save.mapSel : 'm1')); devMapPick = null;
       state.mode = 'playing';
       state.tut = (save.tutForce || (!save.tut && !(save.history && save.history.length))) ? { i: 0 } : null; save.tutForce = 0;   // v279: tutorial corto en la primera partida
-      state.devUsed = false; state.vWake = null; state.vBroken = false; state.vDark = false; state.custodio = null; state.custT = 0; state.corrupt = (save.lastWin && HERO_DEFS[save.lastWin] && CUR_MAP.id !== 'm5') ? save.lastWin : null; state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
+      state.devUsed = false; state.vWake = null; state.vCine = null; state.vBroken = false; state.vDark = false; state.custodio = null; state.custT = 0; state.corrupt = (save.lastWin && HERO_DEFS[save.lastWin] && CUR_MAP.id !== 'm5') ? save.lastWin : null; state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
       state.time = 0; state.rcd = {};
       state.kills = 0;
       state.level = 1;
@@ -4011,9 +4048,8 @@
             if (W.f) shout({ t: 'EL ' + wlN().toUpperCase() + ' LLEGA MÁS FUERTE', s: `Fallaste ${W.f} ${W.f === 1 ? 'misión' : 'misiones'}: +${W.f * 15}% de vida y +${W.f * 8}% de daño`, secs: 4 });
           }, 4200);
         }
-        if (b.vorgath && state.vThrone && state.court && !labelOverride) {   // v309: Vorgath duerme; despierta cuando llevas los fragmentos al altar
-          const T = state.vThrone; b.x = T.x; b.y = T.y; b.th = { x: T.x, y: T.y }; b.seat = 1; b.dormant = true; b.facing = 1; b.awake = 0; state.court.phase = 'altar'; state.court.lock = true;
-          setTimeout(() => { if (state.court && state.court.phase === 'altar') shout({ t: 'VORGATH DUERME', s: 'Deja los 4 fragmentos de la corona en el altar, al pie del trono', secs: 4.5 }); }, 900);
+        if (b.vorgath && state.vThrone && state.court && !labelOverride) {   // v315: se levanta en la escena de la corona y pelea frente al trono
+          const T = state.vThrone; b.x = T.x; b.y = T.y + 120; b.th = { x: T.x, y: T.y }; b.seat = 0; b.awake = 1; b.dormant = false; b.facing = 1; state.duel = true; state.court.lock = true; b.atk = Math.max(b.atk || 0, 2.5); b.lpT = 5; b.axT = 3;
         } else if (b.vorgath && state.vThrone) {   // v306: va al trono y la ronda se arma cuando llegas
           const T = state.vThrone; b.x = T.x; b.y = T.y; b.th = { x: T.x, y: T.y }; b.seat = 1; b.dormant = true; b.facing = 1; b.awake = 0;
           enemyPool.forEachActive(o => { if (o !== b && !['nest', 'gold', 'hunter'].includes(o.type) && !o.tw) { burst(o.x, o.y, 4, '#e2e8f0', 110); o.active = false; } });
@@ -4160,36 +4196,93 @@
       ctx.restore();
     }
     // v308: el Custodio del Trono habla durante todo el mapa 5 y pelea antes de que despiertes a Vorgath
-    function spawnCustodio() {
+    // v315: escenas del Salón del Trono (puertas, llegada, Custodio, corona). El mundo queda quieto y el héroe guarda las armas
+    const VC = { fly0: 0.4, fly1: 2.2, merge1: 3.0, rise0: 3.8, crownOn: 5.8, lift0: 6.0, lift1: 7.4, eyes0: 6.4, talk: 6.8, stand0: 8.8, stand1: 10.0, end: 10.6 };
+    function vcShard(V, i) {   // fragmento i: sale del héroe, vuela al altar y gira hasta formar la corona
+      const T = state.vThrone, t = V.t, alt = { x: T.x, y: T.y + 190 - 60 }, ang = i * 1.5708 + t * 2.2;
+      if (t < VC.fly0) return { x: V.fx + (i - 1.5) * 26, y: V.fy - t * 60 };
+      if (t < VC.fly1) { const u = easeIO((t - VC.fly0) / (VC.fly1 - VC.fly0)), sx = V.fx + (i - 1.5) * 26, sy = V.fy - VC.fly0 * 60, tx = alt.x + Math.cos(ang) * 60, ty = alt.y + Math.sin(ang) * 22; return { x: sx + (tx - sx) * u, y: sy + (ty - sy) * u - Math.sin(u * 3.14) * 160 }; }
+      const u = easeIO((t - VC.fly1) / (VC.merge1 - VC.fly1)), r = 60 * (1 - u); return { x: alt.x + Math.cos(ang) * r, y: alt.y + Math.sin(ang) * r * 0.36 };
+    }
+    function vcStow() { const p = state.player, C = state.court; if (!C.savedW && p.weapons.length) C.savedW = p.weapons; p.weapons = []; resetJoystick(); p.isMoving = false; state.shots = []; state.hazards = []; }
+    function vcArm() { const p = state.player, C = state.court; if (C.savedW) { p.weapons = C.savedW; C.savedW = null; } lastTs = performance.now(); }
+    function vcClearEnemies() { enemyPool.forEachActive(o => { if (!o.vorgath) { burst(o.x, o.y, 5, '#e2e8f0', 120); o.active = false; } }); state.shots = []; state.hazards = []; }
+    function startThroneOpen() {
+      const C = state.court; state.custodio = 'gate';
+      state.mcd = null; state.mpre = null; const mc = document.getElementById('missionCountdown'); if (mc) mc.style.display = 'none';
+      if (state.mission) { state.wlQuiet = true; endMission(false); state.wlQuiet = false; if (state.stats && state.stats.miss.length) state.stats.miss.pop(); }
+      state.missionIdx = 9; vcClearEnemies(); vcStow(); C.phase = 'open';
+      state.vCine = { kind: 'open', t: 0 }; shoutClear();
+      shout({ w: 'Se terminó tu recorrido. Las puertas del trono se abren... ven, si te atreves.', who: 'EL CUSTODIO DEL TRONO', secs: 3.6 });
+    }
+    function vcRoute() {   // del héroe al camino de velas, por el camino hasta las puertas y adentro del salón
+      const p = state.player, C = state.court, P = state.vPath; let bi = 0, bd = 1e9;
+      P.forEach((q, i) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; bi = i; } });
+      const r = P.slice(bi).map(q => ({ x: q.x, y: q.y })); r.push({ x: C.cx, y: C.gy + 20 }, { x: C.cx, y: C.gy - 330 }); return r;
+    }
+    function startCrownCine() {
+      const p = state.player; vcClearEnemies(); vcStow(); state.court.phase = 'crown';
+      state.vCine = { kind: 'crown', t: 0, fx: p.x, fy: p.y - 40 }; shoutClear();
+      shout({ t: 'LA CORONA DE HIERRO', s: 'Los 4 fragmentos vuelven al altar de Vorgath', secs: 3.2 });
+    }
+    function updateVCine(dt) {
+      const V = state.vCine, C = state.court, T = state.vThrone, p = state.player, t0 = V.t; V.t += dt; const t = V.t;
+      p.inv = Math.max(p.inv || 0, 0.6); p.isMoving = false; resetJoystick();
+      const cam = (x, y, k) => { camera.x += (x - camera.x) * Math.min(1, dt * k); camera.y += (y - camera.y) * Math.min(1, dt * k); };
+      const hit = s => t0 < s && t >= s;
+      if (V.kind === 'open') {
+        cam(C.cx, C.gy - 60, 2.2);
+        if (t > 1.2) C.doors = Math.min(1, (t - 1.2) / 2.6);
+        if (hit(1.2)) { state.shake = Math.max(state.shake, 10); sfx(70, 1.4, 'sawtooth', 0.08); shout({ t: 'LAS PUERTAS DEL TRONO SE ABREN', s: 'Vorgath te espera en su salón', secs: 3.2 }); }
+        if (t > 1.2 && t < 3.8 && Math.random() < dt * 18) burst(C.cx + (Math.random() - 0.5) * C.gw * 2.2, C.gy, 3, '#a8a29e', 90);
+        if (t >= 4.4) { C.hallOn = true; V.kind = 'walk'; V.t = 0; V.route = vcRoute(); V.i = 0; }
+      } else if (V.kind === 'walk') {
+        const q = V.route[V.i];
+        if (q) { const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy), sp = 360 * dt; if (d <= sp) { p.x = q.x; p.y = q.y; V.i++; } else { p.x += dx / d * sp; p.y += dy / d * sp; if (Math.abs(dx) > 2) p.facing = dx > 0 ? 1 : -1; } p.walkPhase += dt * 11; p.isMoving = true; }
+        cam(p.x, p.y, 6);
+        if (!q) { V.kind = 'close'; V.t = 0; C.lock = true; }
+      } else if (V.kind === 'close') {
+        C.doors = Math.max(0, 1 - t / 1.1); cam(C.cx, (T.y + C.gy) / 2 + 60, 2.2);
+        if (hit(1.1)) { state.shake = Math.max(state.shake, 8); sfx(55, 0.7, 'square', 0.08); }
+        if (t >= 1.5) { V.kind = 'leap'; V.t = 0; V.sx = T.x + 330; V.sy = T.y + 150; V.lx = C.cx; V.ly = p.y - 330; const g = C.guards.find(g2 => Math.abs(g2.x - V.sx) < 5 && Math.abs(g2.y - V.sy) < 5); if (g) g.gone = true; sfx(180, 0.4, 'triangle', 0.06); }
+      } else if (V.kind === 'leap') {   // el Custodio salta desde el lado del trono
+        cam(C.cx, (V.ly + p.y) / 2 - 60, 2.5);
+        if (hit(1.05)) {
+          spawnCustodio(V.lx, V.ly); burst(V.lx, V.ly, 34, '#a8a29e', 300); state.rings.push({ x: V.lx, y: V.ly, r0: 20, r1: 300, life: 0.7, max: 0.7, c: '168, 162, 158', w: 10 }); state.shake = Math.max(state.shake, 16); sfx(60, 0.7, 'square', 0.1);
+          shout({ w: 'Nadie llega al trono de mi señor. ¡Nadie!', who: 'EL CUSTODIO DEL TRONO', secs: 3 }); shout({ t: '¡EL CUSTODIO DEL TRONO!', s: 'Derrótalo para llegar hasta Vorgath', secs: 3.2 });
+        }
+        if (t >= 3.0) { state.vCine = null; C.phase = 'keeper'; const c = C.keeper; if (c && c.active) c.dormant = false; vcArm(); }
+      } else if (V.kind === 'crown') {
+        cam(T.x, (p.y + T.y) / 2 - 40, 1.8);
+        if (hit(VC.merge1)) { burst(T.x, T.y + 130, 26, '#fbbf24', 200); state.rings.push({ x: T.x, y: T.y + 130, r0: 10, r1: 200, life: 0.8, max: 0.8, c: '251, 191, 36', w: 6 }); sfx(330, 0.6, 'triangle', 0.06); }
+        if (hit(VC.crownOn)) { state.rings.push({ x: T.x, y: T.y - 220, r0: 10, r1: 240, life: 1, max: 1, c: '251, 191, 36', w: 6 }); sfx(110, 1.2, 'sine', 0.08); state.shake = Math.max(state.shake, 5); }
+        if (hit(VC.talk)) shout({ w: 'Recorriste todo el reino para traerme lo que es mío... Gracias, tonto.', who: 'VORGATH', secs: 3.6 });
+        if (hit(VC.stand0)) { sfx(70, 1.2, 'sawtooth', 0.08); state.shake = Math.max(state.shake, 6); }
+        if (hit(VC.stand1)) { state.finalBossSpawned = true; const b = spawnBoss('finalboss', null); burst(T.x, T.y + 120, 40, '#f97316', 320); state.rings.push({ x: T.x, y: T.y + 120, r0: 20, r1: 360, life: 0.9, max: 0.9, c: '249, 115, 22', w: 10 }); state.shake = Math.max(state.shake, 14); shout({ t: '¡VORGATH DESPIERTA!', s: 'El verdadero Warlord se levanta de su trono', secs: 3 }); if (b) b.dormant = true; V.b = b; }
+        if (t >= VC.end) { state.vCine = null; if (V.b) V.b.dormant = false; C.phase = 'vorgath'; vcArm(); }
+      }
+      updateFx(dt);
+      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 30);
+    }
+    function drawVCineFx() {   // el Custodio en el aire durante el salto
+      const V = state.vCine; if (!V || V.kind !== 'leap' || V.t >= 1.05) return;
+      const u = easeIO(V.t / 1.05), x = V.sx + (V.lx - V.sx) * u, y = V.sy + (V.ly - V.sy) * u, h = Math.sin(u * 3.14) * 380, q = worldToScreen(x, y), img = SPRITES.orc, sw = 46 * 3.7;
+      ctx.fillStyle = `rgba(0,0,0,${0.2 + u * 0.3})`; ctx.beginPath(); ctx.ellipse(q.x, q.y, 50 * (0.5 + u * 0.5), 16 * (0.5 + u * 0.5), 0, 0, 6.3); ctx.fill();
+      if (img && img.complete && img.naturalWidth > 0) { ctx.save(); ctx.translate(q.x, q.y - h); ctx.scale(-1, 1); ctx.drawImage(tintedSprite(img, M5_TINT.elite), -sw / 2, -sw + 8, sw, sw); ctx.restore(); }
+    }
+    function spawnCustodio(x, y) {   // v315: aparece al caer del salto (ver updateVCine)
       state.custodio = 'on'; state.custT = 2.5; state.bossPlan = state.bossPlan || []; state.bossPlan.unshift('orc');
       state.nextBossName = 'El Custodio del Trono';
       const c = spawnBoss('miniboss', null, true); if (!c) return;
-      c.custodio = 1; c.elite = 1; c.radius = 58; c.speedMult *= 0.95; c.maxHp = c.hp = Math.round(c.maxHp * 2.6); c.bossLabel = 'EL CUSTODIO DEL TRONO'; c.pname = 'El Custodio del Trono';
-      const p = state.player, C = state.court;
-      enemyPool.forEachActive(o => { if (o !== c && !['nest', 'gold', 'hunter'].includes(o.type) && !o.tw) { burst(o.x, o.y, 4, '#e2e8f0', 110); o.active = false; } });
-      state.shots = []; state.hazards = [];
-      if (C) {   // v309: espera adentro del patio; la pelea empieza cuando entras
-        c.x = state.vThrone.x; c.y = C.y0 + (C.y1 - C.y0) * 0.45; c.dormant = true; c.facing = 1; C.phase = 'go'; C.keeper = c;
-        shoutClear(); shout({ t: 'VE AL TRONO', s: 'Sigue el camino de velas hasta el Patio del Trono', secs: 4 });
-        return;
-      }
-      const q = projectOpen(p.x, p.y - 260, 80); c.x = q.x; c.y = q.y; c.dormant = false;
-      shoutClear(); shout({ w: 'Nadie llega al trono de mi señor. ¡Nadie!', who: 'EL CUSTODIO DEL TRONO', secs: 3.2 }); shout({ t: '¡EL CUSTODIO DEL TRONO!', s: 'Derrótalo para llegar hasta Vorgath', secs: 3.5 });
-      startArena(c, true, (p.x + c.x) / 2, (p.y + c.y) / 2);
+      c.custodio = 1; c.elite = 1; c.elems = []; c.radius = 58; c.speedMult *= 0.95; c.maxHp = c.hp = Math.round(c.maxHp * 2.6); c.bossLabel = 'EL CUSTODIO DEL TRONO'; c.pname = 'El Custodio del Trono';
+      c.x = x; c.y = y; c.dormant = true; c.facing = 1; if (state.court) state.court.keeper = c;
     }
-    function updateCourt(dt) {   // v309: el Patio del Trono
-      const C = state.court; if (!C || C.phase === 'idle') return; const p = state.player, T = state.vThrone;
-      const inside = p.x > C.x0 + 30 && p.x < C.x1 - 30 && p.y > C.y0 + 30 && p.y < C.y1 - 40;
-      if (C.phase === 'go' && inside) {
-        C.phase = 'keeper'; C.lock = true; const c = C.keeper; if (c && c.active) c.dormant = false;
-        state.shake = Math.max(state.shake, 8); sfx(90, 0.6, 'square', 0.08);
-        shoutClear(); shout({ w: 'Nadie llega al trono de mi señor. ¡Nadie!', who: 'EL CUSTODIO DEL TRONO', secs: 3.2 }); shout({ t: '¡EL CUSTODIO DEL TRONO!', s: 'Derrótalo para llegar hasta Vorgath', secs: 3.5 });
-      }
-      if (C.phase === 'altar' && Math.hypot(p.x - T.x, p.y - (T.y + 150)) < 170) { let v = null; enemyPool.forEachActive(e => { if (e.vorgath) v = e; }); if (v) { C.phase = 'wake'; state.duel = true; startVWake(v); } }
+    function updateCourt(dt) {   // v315: el Salón del Trono
+      const C = state.court; if (!C || C.phase === 'idle') return; const p = state.player;
       if (C.phase === 'vorgath' && state.bossDefeated) { C.phase = 'done'; C.lock = false; }
-      if (C.lock) {   // nadie sale del patio
-        p.x = Math.max(C.x0 + 26, Math.min(C.x1 - 26, p.x)); p.y = Math.max(C.y0 + 120, Math.min(C.y1 - 26, p.y));
-        enemyPool.forEachActive(e => { if (e.type === 'finalboss' || e.type === 'miniboss' || e.cg) { e.x = Math.max(C.x0 + 30, Math.min(C.x1 - 30, e.x)); e.y = Math.max(C.y0 + 110, Math.min(C.y1 - 30, e.y)); } });
+      if (C.lock && !state.vCine) {   // nadie sale del salón
+        p.x = Math.max(C.x0 + 26, Math.min(C.x1 - 26, p.x)); p.y = Math.max(C.y0 + 120, Math.min(C.gy - 26, p.y));
+        enemyPool.forEachActive(e => { if (e.type === 'finalboss' || e.type === 'miniboss') { e.x = Math.max(C.x0 + 30, Math.min(C.x1 - 30, e.x)); e.y = Math.max(C.y0 + 110, Math.min(C.gy - 30, e.y)); } });
       }
     }
     function startArena(boss, mini, cx0, cy0, R0, existing) {
@@ -5937,6 +6030,10 @@
     }
     function startEnding(boss) {
       const p = state.player;
+      if (!state.arena && state.court && CUR_MAP.id === 'm5') {   // v315: en el salón no hay público: los guardias reales hacen de público (antes se congelaba)
+        const C = state.court, A = state.arena = { cx: C.cx, cy: (C.y0 + C.gy) / 2, R: 9999, RF: 9999, phase: 'out', t: 0, out: 0, boss, crowd: [], mini: false, helpCd: 99, helped: 0 };
+        C.guards.forEach(g => { if (g.gone) return; g.gone = true; A.crowd.push({ x: g.x, y: g.y, tx: g.x, ty: g.y, a: 0, row: 0, type: 'grunt', walkPhase: 0, facing: g.f, hp: 1, maxHp: 1, flash: 0, radius: 17, delay: 0, k: 1, arrived: true, spec: true, sc: 1.5, tv: 0 }); });
+      }
       resetJoystick(); p.isMoving = false;
       endClear(false);
       burst(boss.x, boss.y, 40, '#fff7ae', 320); state.rings.push({ x: boss.x, y: boss.y, r0: 20, r1: 420, life: 1.2, max: 1.2, c: '255, 255, 255', w: 12 });
@@ -8104,10 +8201,7 @@
         e.rage = 1; e.speedMult *= 1.2; e.lpT = Math.min(e.lpT, 3); state.vDark = true;   // v309: la Corona despierta (el trono queda entero)
         burst(e.x, e.y - 200, 50, '#7c3aed', 360); for (let i = 0; i < 3; i++) state.rings.push({ x: e.x, y: e.y, r0: 20 + i * 60, r1: 520 + i * 80, life: 0.9 + i * 0.25, max: 0.9 + i * 0.25, c: '109, 40, 217', w: 12 - i * 3 }); state.shake = Math.max(state.shake, 18); sfx(55, 1.1, 'sawtooth', 0.1);
         shout({ t: '¡LA CORONA REVELA SU VERDADERO PODER!', s: 'Vorgath se envuelve en sombras violetas', secs: 3.4 });
-        const C = state.court;
-        if (C) { const gs = C.guards.filter(g => !g.gone).sort((a2, b3) => Math.hypot(a2.x - p.x, a2.y - p.y) - Math.hypot(b3.x - p.x, b3.y - p.y)).slice(0, 2);
-          gs.forEach(g => { g.gone = true; const q = { x: Math.max(C.x0 + 60, Math.min(C.x1 - 60, g.x)), y: Math.max(C.y0 + 140, Math.min(C.y1 - 60, g.y)) }; const gg = spawnEnemy(q); if (gg) { gg.x = q.x; gg.y = q.y; gg.type = 'brute'; gg.elite = 1; gg.mixK = ''; gg.cg = 1; gg.radius = 30; gg.speedMult = 0.9; gg.maxHp = Math.round(hpBase(state.time) * 6); gg.hp = gg.maxHp; burst(q.x, q.y, 16, '#a8a29e', 200); } }); }
-        shout({ w: '¡Guardia! ¡Aplasten a esta rata!', who: 'VORGATH', secs: 2.4 });
+        shout({ w: '¡Siente el verdadero poder de la Corona!', who: 'VORGATH', secs: 2.6 });   // v315: sin escoltas (Yoel)
       }
       if (e.lp) { e.lp.t -= dt; if (e.lp.t <= 0) { e.x = e.lp.x; e.y = e.lp.y; e.lp = null; burst(e.x, e.y, 30, '#a8a29e', 300); state.shake = Math.max(state.shake, 14); sfx(60, 0.5, 'square', 0.1); } return true; }
       if (state.duelCut || e.dash > 0 || e.wind > 0) return false;
@@ -9094,7 +9188,8 @@
       if (state.ending) { updateEnding(dt); return; }   // escena final: el mundo está congelado
       if (state.betrayal) { updateBetrayal(dt); return; }   // v277: traición del orco
       if (state.endT > 0) { state.endT -= dt; if (state.endT <= 0) { state.endFade = performance.now(); finishMatch(true); } return; }   // destello final: todo quieto
-      if (state.vWake) { updateVWake(dt); return; }   // v307: Vorgath despierta: el mundo queda quieto
+      if (state.vWake) { updateVWake(dt); return; }
+      if (state.vCine) { updateVCine(dt); return; }   // v315: escenas del Salón del Trono   // v307: Vorgath despierta: el mundo queda quieto
       if (state.duelCut && state.duelCut.t >= DUEL_CUT.wind) { updateDuelCut(dt); return; }   // v246: escena del Gran Jefe al 80%: el mundo queda quieto
       if (state.duelCut) windDuelCut(dt);   // v248: primeros 2 s: el juego sigue, sin armas ni movimiento, para que los efectos terminen solos
       if (state.redK > 0.22 && !state.duelCut) state.redK = Math.max(0.22, state.redK - dt * 0.55);
@@ -9138,7 +9233,10 @@
 
       // Al minuto 10 (600s) sale el Gran Boss
       if (state.time >= MATCH_DURATION_SEC && !state.finalBossSpawned && !state.dev.noSpawn) {
-        if (CUR_MAP.id === 'm5' && !state.corrupt && state.vThrone && !state.custodio) spawnCustodio();   // v308: antes de Vorgath, el Custodio del Trono
+        if (CUR_MAP.id === 'm5' && !state.corrupt && state.court) {   // v315: se abren las puertas, llegas al salón, el Custodio y después la corona
+          if (!state.custodio && state.mode === 'playing' && !state.cardHold) startThroneOpen();
+          else if (state.custodio === 'done' && state.court.phase === 'keeper' && !state.vCine && !state.cardHold && state.mode === 'playing' && (state.custT -= dt) <= 0) startCrownCine();
+        }
         else if (!state.custodio || (state.custodio === 'done' && !state.arena && !state.cardHold && !state.duel && state.mode === 'playing' && (state.custT -= dt) <= 0)) { state.finalBossSpawned = true; spawnBoss('finalboss', null); }
       }
 
@@ -9714,7 +9812,7 @@
       sum.style.cssText = 'text-align:center;line-height:1.5';
       sum.innerHTML = `<div style="margin-bottom:8px;color:#cbd5e1">${heroFull(p.id)} · Nivel ${state.level}</div><div style="display:flex;gap:6px;margin-bottom:8px">${tile('⏱', formatTime(state.realT || state.time), 'Tiempo real')}${tile('☠', state.kills, 'Bajas')}${tile('<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M6 21V3"/><path d="M6 4h12l-3 4.5 3 4.5H6"/></svg>', state.missionsDone + '/4', 'Misiones')}${tile('<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/><path d="M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>', '+' + coins, 'Monedas')}</div>` +
         (dmgE.length ? `<div style="text-align:left;margin:4px 0 2px;font-size:12.5px"><b>Qué pegó más</b> <small style="color:#94a3b8">(daño por segundo)</small>${dmgE.slice(0, 6).map(([k, v, ps]) => `<div style="margin:3px 0"><div style="display:flex;justify-content:space-between"><span>${srcLabel(k)}</span><span><b>${fmtDps(ps)}</b> · ${Math.round(v / dtot * 100)}%</span></div><div style="height:6px;background:#1e293b;border-radius:4px"><div style="height:6px;width:${Math.max(2, ps / dmgE[0][2] * 100)}%;background:${srcCol(k)};border-radius:4px"></div></div></div>`).join('')}</div>` : '') +
-        endTxt + (state.newThrone ? `<div style="margin:8px 0;padding:8px;border:1px solid #b45309;border-radius:10px;background:rgba(127,29,29,.2);color:#fde68a;font-size:13px">👑 Su cabeza ya está en el Salón de los Tronos (menú principal).</div>` : '') + (victory && state.storyWin ? `<div style="margin:8px 0;padding:8px;border:1px solid #b45309;border-radius:10px;background:rgba(180,83,9,.15);color:#fde68a;font-size:13px;font-style:italic">📜 ${state.storyWin}</div>` : '') + (victory && state.betrayed ? `<div style="margin:8px 0;padding:8px;border:1px solid #7f1d1d;border-radius:10px;background:rgba(127,29,29,.25);color:#fecaca;font-size:13px">🗡️ Te traicionaron por la espalda. El próximo Gran Jefe será un orco.</div>` : victory && !state.dev.godMode ? `<div style="margin:8px 0;padding:8px;border:1px solid #166534;border-radius:10px;background:rgba(22,101,52,.22);color:#bbf7d0;font-size:13px">👑 La sed de poder te espera: el próximo Warlord será ${heroFull(p.id)}.</div>` : '') +
+        endTxt + (state.newThrone ? `<div style="margin:8px 0;padding:8px;border:1px solid #b45309;border-radius:10px;background:rgba(127,29,29,.2);color:#fde68a;font-size:13px">👑 Su cabeza ya está en el Salón de los Tronos (menú principal).</div>` : '') + (victory && state.storyWin ? `<div style="margin:8px 0;padding:8px;border:1px solid #b45309;border-radius:10px;background:rgba(180,83,9,.15);color:#fde68a;font-size:13px;font-style:italic">📜 ${state.storyWin}</div>` : '') + (victory && state.betrayed ? `<div style="margin:8px 0;padding:8px;border:1px solid #7f1d1d;border-radius:10px;background:rgba(127,29,29,.25);color:#fecaca;font-size:13px">🗡️ Te traicionaron por la espalda.</div>` : '')   /* v315: sin aviso del próximo Warlord (Yoel) */ +
         `<div style="font-size:11.5px;color:#64748b;margin-top:6px">Más detalle en Historial</div>` +
         ((state.newUnlocks || []).length ? `<div style="margin-top:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.12);color:#fde68a;font-weight:800">🔓 ¡Desbloqueaste a ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0])(state.newUnlocks.map(heroName))}!<br><small style="font-weight:400">Lo encuentras en el menú Héroes</small></div>` : '');
       document.getElementById('gameOverScreen').classList.remove('hidden');
@@ -10008,12 +10106,13 @@
       ctx.scale(e.facing * esqX * (e.type === 'gold' ? 1.38 : 1), esqY * (e.type === 'gold' ? 1.06 : 1));   // el monstruo dorado es más gordito
 
       const HT = e.type === 'hunter' ? HUNTER_TH[CUR_MAP.id === 'm5' ? 'm5' : lootTheme()] : null, skey = HT ? HT.sprite : (e.type === 'finalboss' && e.corrupt) ? e.corrupt : enemySpriteKey(e), img = SPRITES[skey] || SPRITES.orc, isB = e.type === 'miniboss' || e.type === 'finalboss';
-      const tint = e.cg ? 'grayscale(1) brightness(.62) sepia(.4) hue-rotate(-30deg) saturate(2.2) contrast(1.3)' : (e.type === 'finalboss' && e.corrupt) ? CORR_TINT : e.vorgath ? (e.rage ? VORG_TINT2 : VORG_TINT) : HT ? HT.filter : e.type === 'gold' ? 'sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.25)' : (CUR_MAP.id === 'm5' && !isB && m5Tint(e)) ? m5Tint(e) : (e.elite || (CUR_MAP.eliteTint && (e.type === 'champion' || e.type === 'brute') && !e.mixK)) && CUR_MAP.eliteTint ? CUR_MAP.eliteTint : isB && e.arch && ((CUR_MAP.bossFilter && CUR_MAP.bossFilter[e.arch] !== undefined) ? CUR_MAP.bossFilter[e.arch] : BOSS_ARCH[e.arch].filter);
+      const tint = (e.cg || e.custodio) ? M5_TINT.elite : (e.type === 'finalboss' && e.corrupt) ? CORR_TINT : e.vorgath ? (e.rage ? VORG_TINT2 : VORG_TINT) : HT ? HT.filter : e.type === 'gold' ? 'sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.25)' : (CUR_MAP.id === 'm5' && !isB && m5Tint(e)) ? m5Tint(e) : (e.elite || (CUR_MAP.eliteTint && (e.type === 'champion' || e.type === 'brute') && !e.mixK)) && CUR_MAP.eliteTint ? CUR_MAP.eliteTint : isB && e.arch && ((CUR_MAP.bossFilter && CUR_MAP.bossFilter[e.arch] !== undefined) ? CUR_MAP.bossFilter[e.arch] : BOSS_ARCH[e.arch].filter);
       if (skey === 'ghost') { ctx.globalAlpha = CUR_MAP.id === 'm5' ? 0.72 : 0.8; ctx.translate(0, -7 - Math.sin(performance.now() / 280 + e.x * 0.01) * 4); }
       const dimg = ((e.spec || TINT_TYPES.includes(e.type)) && e.tv > 0 && !tint && img && img.complete && img.naturalWidth > 0) ? tintedSprite(img, CROWD_TINTS[e.tv]) : img;   // público: colores distintos (precalculados)
       if (img && img.complete && img.naturalWidth > 0) {
         if (e.vorgath && e.rage) { const pu = 0.5 + Math.sin(performance.now() / 220) * 0.2; ctx.fillStyle = `rgba(46,16,101,${pu * 0.55})`; ctx.beginPath(); ctx.ellipse(0, -spriteH * 0.42, spriteW * 0.62, spriteH * 0.58, 0, 0, 6.3); ctx.fill(); ctx.strokeStyle = `rgba(167,139,250,${pu})`; ctx.lineWidth = 3; ctx.stroke(); }   // v310: aura de sombra violeta
         ctx.drawImage(tint ? tintedSprite(img, tint) : dimg, -spriteW * 0.5, -spriteH + 6 * scale, spriteW, spriteH);   // v243: teñido precalculado
+        if (e.custodio) { const hx = spriteW * 0.34; ctx.strokeStyle = '#44403c'; ctx.lineWidth = Math.max(4, spriteW * 0.03); ctx.beginPath(); ctx.moveTo(hx, 4); ctx.lineTo(hx, -spriteH * 1.08); ctx.stroke(); ctx.fillStyle = '#a8a29e'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx, -spriteH * 1.08); ctx.lineTo(hx + spriteW * 0.16, -spriteH * 0.9); ctx.lineTo(hx, -spriteH * 0.84); ctx.closePath(); ctx.fill(); ctx.stroke(); }   // v315: el Custodio con su alabarda
         if (e.vorgath) { const cw2 = spriteW * 0.2, cy2 = -spriteH * 0.76; if (e.rage) { const pu = 0.55 + Math.sin(performance.now() / 160) * 0.25; ctx.fillStyle = `rgba(139,92,246,${pu * 0.45})`; ctx.beginPath(); ctx.arc(0, cy2 - cw2 * 0.3, cw2 * 2.2, 0, 6.3); ctx.fill(); ctx.fillStyle = '#ddd6fe'; [[-spriteW * 0.07, -spriteH * 0.6], [spriteW * 0.07, -spriteH * 0.6]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, spriteW * 0.018, 0, 6.3); ctx.fill(); }); } ctx.fillStyle = e.rage ? '#6d28d9' : '#52525b'; ctx.strokeStyle = '#120a06'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-cw2, cy2); ctx.lineTo(-cw2, cy2 - cw2 * 0.5); ctx.lineTo(-cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(0, cy2 - cw2 * 0.75); ctx.lineTo(cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(cw2, cy2 - cw2 * 0.5); ctx.lineTo(cw2, cy2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, cy2 - cw2 * 0.2, cw2 * 0.12, 0, 6.3); ctx.fill(); }   // v301: la Corona de Hierro
       } else {
         ctx.fillStyle = '#65a30d';
@@ -10705,7 +10804,7 @@
       ctx.save();
       const sh = save.set.shake ? (hurt ? 14 : state.shake) : 0;
       if (sh > 0.5) ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
-      drawGround25D(); if (CUR_MAP.road) drawRoad(); drawTerrain(); drawTraps(); if (state.vThrone) drawThroneHall(); else drawVorgathThrone();
+      drawGround25D(); if (CUR_MAP.road) drawRoad(); drawTerrain(); drawTraps(); if (state.vThrone) { drawThroneHall(); drawVCineFx(); } else drawVorgathThrone();
 
       state.decorations.forEach(d => {
         const pos = worldToScreen(d.x, d.y);
@@ -11421,6 +11520,18 @@
       const t = e.target; if (!t.dataset || !t.dataset.vol) return;
       persist(); if (t.dataset.vol === 'vs') { lastSfx[660] = 0; sfx(660, 0.12, 'triangle', 0.08); }
     });
+    // v315: contador de FPS opcional, en la esquina que elijas
+    const FPS_POS = ['No', 'Arriba a la izquierda', 'Arriba a la derecha', 'Abajo a la izquierda', 'Abajo a la derecha'];
+    const fpsBox = document.createElement('div'); fpsBox.id = 'fpsBox'; fpsBox.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;font:bold 13px monospace;color:#4ade80;background:rgba(0,0,0,.6);padding:3px 7px;border-radius:7px;display:none;text-shadow:0 1px 2px #000';
+    document.body.appendChild(fpsBox);
+    function applyFps() {
+      const k = save.set.fps | 0; fpsBox.style.display = k ? 'block' : 'none'; if (!k) return;
+      const top = k <= 2, left = k % 2 === 1, sa = 'env(safe-area-inset-', off = '6px';
+      fpsBox.style.top = top ? `calc(${sa}top, 0px) + ${off})` : 'auto'; fpsBox.style.bottom = top ? 'auto' : `calc(${sa}bottom, 0px) + ${off})`;
+      fpsBox.style.left = left ? `calc(${sa}left, 0px) + ${off})` : 'auto'; fpsBox.style.right = left ? 'auto' : `calc(${sa}right, 0px) + ${off})`;
+    }
+    { let fN = 0, fT = performance.now(); const tick = now => { fN++; if (now - fT >= 500) { if (save.set.fps) { const f = Math.round(fN * 1000 / (now - fT)); fpsBox.textContent = f + ' FPS'; fpsBox.style.color = f >= 50 ? '#4ade80' : f >= 30 ? '#facc15' : '#f87171'; } fN = 0; fT = now; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+    applyFps();
     const HP_STYLES = ['Clásica', 'Corazones', 'Bloques', 'Porcentaje', 'Orbe', 'Gemas'], BTN_SHAPES = ['Círculo', 'Cuadrado', 'Rombo', 'Gota'];
     function applyBtnShape() { document.body.dataset.btnf = save.set.btnf | 0; }
     applyBtnShape();
@@ -11446,6 +11557,7 @@
         + `<button class="btn-primary setBtn" data-set="hpst"><span>Barra de vida</span>${hpPrev(save.set.hpst | 0)}<b>${HP_STYLES[save.set.hpst] || HP_STYLES[0]}</b></button>`
         + `<button class="btn-primary setBtn" data-set="btnf"><span>Forma de botones</span>${btnPrev(save.set.btnf | 0)}<b>${BTN_SHAPES[save.set.btnf] || BTN_SHAPES[0]}</b></button>`
         + `<button class="btn-primary setBtn" data-set="cam" style="grid-column:1/3"><span>Cámara</span><b>${CAM_N[save.set.cam | 0]}</b></button>`
+        + `<button class="btn-primary setBtn${save.set.fps ? '' : ' off'}" data-set="fps" style="grid-column:1/3"><span>Mostrar FPS</span><b>${FPS_POS[save.set.fps | 0]}</b></button>`
         + `<button class="btn-primary setBtn${save.set.gfx ? '' : ' off'}" data-set="gfx" style="grid-column:1/3"><span>Gráficos</span><b>${save.set.gfx ? 'Altos' : 'Bajos (celu lento)'}</b></button></div>`
         + `<button class="btn-primary setBtn2" data-act="back" style="margin:10px 0 0;padding:9px;font-size:14px;width:100%">‹ Volver</button>`;
     }
@@ -11462,7 +11574,7 @@
       }
       const b = ev.target.closest && ev.target.closest('.setBtn'); if (!b) return;
       const k = b.dataset.set;
-      if (k === 'joy') { save.set.joy = (save.set.joy + 1) % 3; applyJoySize(); } else if (k === 'hpst') { save.set.hpst = ((save.set.hpst | 0) + 1) % HP_STYLES.length; hpKey = ''; { const g = $('hpGhost'); if (g) g._w = -1; } if (state.player) syncHud(); } else if (k === 'gfx') { save.set.gfx = save.set.gfx ? 0 : 1; } else if (k === 'cam') { save.set.cam = ((save.set.cam | 0) + 1) % CAM_Z.length; resize(); } else if (k === 'btnf') { save.set.btnf = ((save.set.btnf | 0) + 1) % BTN_SHAPES.length; applyBtnShape(); } else { save.set[k] = save.set[k] ? 0 : 1; if (k === 'vib' && save.set.vib) { try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} } }
+      if (k === 'joy') { save.set.joy = (save.set.joy + 1) % 3; applyJoySize(); } else if (k === 'hpst') { save.set.hpst = ((save.set.hpst | 0) + 1) % HP_STYLES.length; hpKey = ''; { const g = $('hpGhost'); if (g) g._w = -1; } if (state.player) syncHud(); } else if (k === 'gfx') { save.set.gfx = save.set.gfx ? 0 : 1; } else if (k === 'cam') { save.set.cam = ((save.set.cam | 0) + 1) % CAM_Z.length; resize(); } else if (k === 'fps') { save.set.fps = ((save.set.fps | 0) + 1) % FPS_POS.length; applyFps(); } else if (k === 'btnf') { save.set.btnf = ((save.set.btnf | 0) + 1) % BTN_SHAPES.length; applyBtnShape(); } else { save.set[k] = save.set[k] ? 0 : 1; if (k === 'vib' && save.set.vib) { try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} } }
       persist(); b.outerHTML = configHtml().match(new RegExp('<button[^>]*data-set="' + k + '"[\\s\\S]*?</button>'))[0];
     }
     $('pauseBody').addEventListener('click', onSettingsClick);
@@ -11481,7 +11593,7 @@
     // v268: guardar la partida en curso. Se guarda sola cada 8 s y al pasar a segundo plano; al volver se ofrece "Continuar partida".
     // Se guarda lo del héroe y el progreso de la partida; los enemigos y efectos en pantalla no (vuelven a aparecer). Un jefe vivo reaparece.
     const RUN_KEY = 'horde-run';
-    const RUN_SKIP = new Set(['mode', 'player', 'keys', 'dev', 'meteors', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'scars', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
+    const RUN_SKIP = new Set(['vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'scars', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
     const runRep = (k, v) => v instanceof Set ? { __set: [...v] } : (v instanceof Map || typeof v === 'function' || (v && typeof v === 'object' && v.active !== undefined && v.hp !== undefined)) ? undefined : v;
     const runRev = (k, v) => v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
     let runBad = new Set();
