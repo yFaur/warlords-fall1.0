@@ -1043,7 +1043,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v346</div>
+    <div id="titleVer">v347</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1063,7 +1063,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v346</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v347</div>
     </div>
   </div>
 
@@ -4425,10 +4425,105 @@
         }
       }
     }
+    // ===== v347: mapas 4 y 5 ordenados (caminos, simetría y trampas a los costados). Todo fijo y relativo al centro =====
+    const inPlan = () => CUR_MAP.id === 'm4' || CUR_MAP.id === 'm5';
+    // caminos: [x0, y0, x1, y1] relativos al centro
+    const PLAN_ROADS = { m4: [[-130, -1640, 130, 1640], [-1640, -130, 1640, 130]], m5: [[-1290, 180, 1290, 300], [-745, -1240, -635, 180], [635, -1240, 745, 180], [-85, 400, 85, 1390]] };
+    function layoutMap() {
+      state.plan = null; if (!inPlan() || !REGION) return;
+      const m = CUR_MAP.id, cx = REGION.cx, cy = REGION.cy, O = [], put = (kind, v, x, y, s) => { if (inOpen(cx + x, cy + y, 40)) O.push({ x: cx + x, y: cy + y, r: kind === 'rock' ? 34 : 26, kind, v, s: s || 1 }); }, T = (v, x, y, s) => put('tree', v, x, y, s), K = (v, x, y) => put('rock', v, x, y), mir = f => [-1, 1].forEach(f);
+      state.plan = m; state.graves = [];
+      if (m === 'm5') {
+        state.terrain = []; state.grates = []; const gr = (x, y, ph) => state.grates.push({ x: cx + x, y: cy + y, r: 58, ph });
+        mir(s => {
+          for (let i = 0; i < 6; i++) T(i % 2 ? 3 : 0, s * 300, -1140 + i * 205);                 // columnata del camino central
+          for (let i = 0; i < 4; i++) T(2, s * 594, -1090 + i * 370, 1.1);                        // guardianes de piedra al costado de las veredas
+          for (let i = 0; i < 3; i++) [480, 900].forEach(x => gr(s * x, -1010 + i * 420, 6 - i * 0.7));   // rejillas: cada fila se prende después de la anterior
+          for (let i = 0; i < 5; i++) T(i % 2 ? 1 : 0, s * 1120, -1140 + i * 290);
+          T(1, s * 330, 470); T(1, s * 330, 860); T(2, s * 560, 560, 1.1);
+          for (let i = 0; i < 3; i++) gr(s * (480 + i * 300), 960, 3.9 - i * 0.7);
+          for (let i = 0; i < 4; i++) T(i % 2 ? 3 : 0, s * (330 + i * 290), 1180);
+          K(0, s * 820, 440); K(2, s * 1000, 440); K(1, s * 1230, 700); K(3, s * 820, 720);
+        });
+      } else {
+        const quad = (sx, sy, L) => L.forEach(([k, v, x, y]) => (k ? T : K)(v, sx * x, sy * y));
+        quad(-1, -1, [[0, 1, 900, 850], [0, 1, 1060, 850], [0, 1, 1220, 850], [0, 2, 900, 1060], [0, 2, 1060, 1060], [0, 2, 1220, 1060], [0, 3, 1420, 850], [0, 3, 1420, 1060], [1, 1, 820, 1300], [1, 1, 1330, 1300]]);   // forja: yunques, fuelles y barriles
+        quad(1, -1, [[1, 3, 900, 1330], [1, 3, 1150, 1330], [1, 3, 1400, 1330], [0, 0, 850, 850], [0, 0, 1010, 850], [0, 0, 1170, 850], [0, 0, 1330, 850], [0, 3, 1000, 1080], [0, 3, 1250, 1080]]);   // cuartel: torres y vallas
+        quad(-1, 1, [[1, 4, 850, 850], [1, 4, 1100, 850], [1, 4, 1350, 850], [1, 2, 850, 1160], [1, 2, 1100, 1160], [1, 2, 1350, 1160]]);   // prisión: horcas y postes
+        quad(1, 1, [[0, 3, 850, 820], [0, 3, 990, 820], [0, 3, 1130, 820], [0, 3, 850, 990], [0, 3, 990, 990], [0, 3, 1130, 990], [1, 3, 1400, 900], [1, 0, 850, 1270], [1, 0, 1100, 1270], [1, 0, 1350, 1270]]);   // depósito: barriles y estandartes
+        mir(s => mir(q => {
+          for (let i = 0; i < 5; i++) T(i % 2 ? 1 : 0, s * 190, q * (400 + i * 255) + (q > 0 ? 40 : 0));   // avenidas con estandartes y antorchas
+          for (let i = 0; i < 4; i++) T(i % 2 ? 1 : 0, s * (480 + i * 290), q * 185 + (q > 0 ? 25 : 0));
+          T(3, s * 215, q * 215 + (q > 0 ? 25 : 0), 1.2);                                                  // las 4 torres de la plaza
+        }));
+        // canales de lava: tramos cortos en fila; cada uno daña como un charco y se dibuja como un pedazo del canal
+        const L = state.terrain = [], P = 66, lava = (x, y, d) => L.push(Object.assign({ kind: 'lava', cn: d, x: cx + x, y: cy + y, r: 41, j: [], hl: [], sp: [], bub: [] }, TERR.lava)), E = 660, N = 6;
+        mir(s => mir(q => { lava(s * E, q * E, 'c' + (s < 0 ? 'l' : 'r') + (q < 0 ? 't' : 'b')); for (let i = 1; i <= N; i++) { const e = i === N ? 'e' : ''; lava(s * (E - i * P), q * E, 'h' + e + (e ? (s < 0 ? 'r' : 'l') : '')); lava(s * E, q * (E - i * P), 'v' + e + (e ? (q < 0 ? 'b' : 't') : '')); } }));
+      }
+      const pads = PLAN_ROADS[m].map(([a, b, c, d]) => [a - 40, b - 40, c + 40, d + 40]).concat(m === 'm4' ? [[-370, -370, 370, 370]] : [[-300, 20, 300, 460], [-150, -1430, 150, 0]]);
+      state.planPads = pads; state.obstacles = (state.obstacles || []).filter(o => o.kind === 'hall').concat(O); planTidy();
+      const grid = new Map(); state.obstacles.forEach(o => { const k = Math.floor(o.x / 200) * 1000 + Math.floor(o.y / 200); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); }); state.obsGrid = grid;
+    }
+    function planTidy() {   // los caminos quedan limpios de pasto y piedritas
+      if (!state.plan || !REGION) return; const cx = REGION.cx, cy = REGION.cy;
+      state.decorations = (state.decorations || []).filter(d => !state.planPads.some(r => d.x > cx + r[0] && d.x < cx + r[2] && d.y > cy + r[1] && d.y < cy + r[3]) && !(state.grates || []).some(g => Math.hypot(g.x - d.x, g.y - d.y) < g.r + 34) && !(state.terrain || []).some(z => z.cn && Math.hypot(z.x - d.x, z.y - d.y) < 80));
+    }
+    // --- dibujo: cada pieza se pinta una vez y después solo se estampa
+    let _plan = {};
+    const planCv = (k, w, h, f) => { if (_plan[k]) return _plan[k]; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.lineCap = g.lineJoin = 'round'; f(g, mapRnd(k.split('').reduce((a, q) => a * 31 + q.charCodeAt(0) | 0, 7) >>> 0)); return _plan[k] = c; };
+    const planSlabs = (g, R, w, h, v) => {   // losas gastadas con canto dorado viejo
+      g.fillStyle = '#0c0a0d'; g.fillRect(0, 0, w, h); const S = hallArt().slab, sh = 46;
+      for (let j = 0; j * sh < h; j++) for (let i = -1; i * 144 < w; i++) g.drawImage(S[(i * 3 + j * 5 + 40) % 4], i * 144 + (j % 2 ? 72 : 0), j * sh, 146, 48);
+      g.fillStyle = 'rgba(12,9,12,.28)'; g.fillRect(0, 0, w, h); for (let i = 0; i < w * h / 700; i++) { g.fillStyle = i % 3 ? 'rgba(4,3,5,.35)' : 'rgba(210,200,220,.08)'; g.fillRect(R(0, w), R(0, h), R(1, 5), R(1, 2.5)); }
+      const edge = (x, y, ww, hh, sx, sy) => { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x, y, ww, hh); g.fillStyle = '#6b4d22'; g.fillRect(x + (sx ? 3 : 0), y + (sy ? 3 : 0), sx ? 5 : ww, sy ? 5 : hh); g.fillStyle = 'rgba(240,200,120,.35)'; g.fillRect(x + (sx ? 3 : 0), y + (sy ? 3 : 0), sx ? 1.4 : ww, sy ? 1.4 : hh); };
+      if (v) { edge(0, 0, 11, h, 1, 0); edge(w - 11, 0, 11, h, 1, 0); } else { edge(0, 0, w, 11, 0, 1); edge(0, h - 11, w, 11, 0, 1); }
+    };
+    function drawPlanRoad(x0, y0, x1, y1) {
+      const a0 = worldToScreen(x0, y0), W0 = Math.round(x1 - x0), H0 = Math.round((y1 - y0) * ISO_TILT_Y), a = { x: Math.round(a0.x), y: Math.round(a0.y) }, b = { x: a.x + W0, y: a.y + H0 }, W = canvas.width, H = canvas.height; if (b.x < 0 || a.x > W || b.y < 0 || a.y > H) return;
+      const w = Math.round(b.x - a.x), h = Math.round(b.y - a.y), v = h > w;
+      if (v) { const P = 460, im = planCv('v' + w, w, P, (g, R) => planSlabs(g, R, w, P, 1)); for (let y = a.y + Math.max(0, Math.floor(-a.y / P)) * P; y < b.y && y < H; y += P) { const q = Math.min(P, b.y - y, H - y); ctx.drawImage(im, 0, 0, w, q, a.x, y, w, q); } }
+      else { const P = 576, im = planCv('h' + h, P, h, (g, R) => planSlabs(g, R, P, h, 0)); for (let x = a.x + Math.max(0, Math.floor(-a.x / P)) * P; x < b.x && x < W; x += P) { const q = Math.min(P, b.x - x, W - x); ctx.drawImage(im, 0, 0, q, h, x, a.y, q, h); } }
+    }
+    function drawPlan() {
+      if (!state.plan || state.plan !== CUR_MAP.id || !REGION) return; const cx = REGION.cx, cy = REGION.cy, m = state.plan;
+      if (m === 'm4') [[-1, -1, 'rgba(120,34,10,.2)'], [1, -1, 'rgba(110,20,24,.17)'], [-1, 1, 'rgba(40,52,84,.24)'], [1, 1, 'rgba(110,76,30,.17)']].forEach(([i, j, c]) => {   // sectores: forja, cuartel, prisión y depósito, cada uno con su piso marcado
+        const a = worldToScreen(cx + i * 1130 - 400, cy + j * 1070 - 345), w = 800, h = 690 * ISO_TILT_Y; if (a.x > canvas.width || a.y > canvas.height || a.x + w < 0 || a.y + h < 0) return;
+        ctx.fillStyle = 'rgba(8,6,8,.3)'; ctx.fillRect(a.x, a.y, w, h); ctx.fillStyle = c; ctx.fillRect(a.x, a.y, w, h); ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 11; ctx.strokeRect(a.x, a.y, w, h); ctx.strokeStyle = '#4b4652'; ctx.lineWidth = 5; ctx.strokeRect(a.x, a.y, w, h); ctx.strokeStyle = 'rgba(210,205,225,.22)'; ctx.lineWidth = 1.2; ctx.strokeRect(a.x - 2, a.y - 2, w, h);
+      });
+      PLAN_ROADS[m].forEach(r => drawPlanRoad(cx + r[0], cy + r[1], cx + r[2], cy + r[3]));
+      const o = m === 'm4' ? [0, 0] : [0, 240], q = worldToScreen(cx + o[0], cy + o[1]), S = m === 'm4' ? 720 : 560, hh = S * ISO_TILT_Y; if (q.x < -S / 2 || q.x > canvas.width + S / 2 || q.y < -hh / 2 || q.y > canvas.height + hh / 2) return;
+      const im = planCv('p' + m, S, Math.round(hh), (g, R) => {   // plaza
+        const w = S, h = Math.round(hh); g.save(); if (m === 'm5') { g.beginPath(); g.ellipse(w / 2, h / 2, w / 2 - 4, h / 2 - 4, 0, 0, 7); g.clip(); }
+        planSlabs(g, R, w, h, 1); g.fillStyle = 'rgba(8,6,9,.42)'; g.fillRect(0, 0, w, h); g.restore();
+        const ring = (k, lw, c) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); m === 'm5' ? g.ellipse(w / 2, h / 2, w / 2 * k - 6, h / 2 * k - 6, 0, 0, 7) : g.rect(w / 2 * (1 - k) + 6, h / 2 * (1 - k) + 6, w * k - 12, h * k - 12); g.stroke(); };
+        ring(1, 11, 'rgba(0,0,0,.7)'); ring(1, 5, '#7a5826'); ring(.86, 2, 'rgba(192,138,52,.4)'); g.strokeStyle = 'rgba(120,20,18,.55)'; g.lineWidth = 16; g.beginPath(); g.ellipse(w / 2, h / 2, 176, 176 * ISO_TILT_Y, 0, 0, 7); g.stroke(); g.strokeStyle = 'rgba(192,138,52,.6)'; g.lineWidth = 2.5; [186, 166].forEach(r => { g.beginPath(); g.ellipse(w / 2, h / 2, r, r * ISO_TILT_Y, 0, 0, 7); g.stroke(); });
+        g.save(); g.translate(w / 2, h / 2); g.scale(1, ISO_TILT_Y); g.globalAlpha = .5; paintOrcSigil(g, 0, 0, 128); g.restore();
+        g.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 420; i++) { g.fillStyle = 'rgba(10,8,10,.5)'; g.fillRect(R(0, w), R(0, h), R(1, 6), R(1, 3)); }
+      });
+      ctx.drawImage(im, Math.round(q.x - S / 2), Math.round(q.y - hh / 2));
+    }
+    function drawCanal(z, now) {   // pedazo de canal de lava
+      const q = worldToScreen(z.x, z.y), W = 104, H = 90, P = 66, py = P * ISO_TILT_Y; if (q.x < -60 || q.x > canvas.width + 60 || q.y < -60 || q.y > canvas.height + 60) return;
+      const k = z.cn, d = k[0], im = planCv('l' + k + (d === 'c' ? '' : ((z.x + z.y) / P | 0) % 3), W * 2, H * 2, (g, R) => {
+        g.scale(2, 2); g.translate(W / 2, H / 2); const hx = P / 2 + .5, hy = py / 2 + .5, open = { l: d === 'h' && k !== 'hel', r: d === 'h' && k !== 'her', t: d === 'v' && k !== 'vet', b: d === 'v' && k !== 'veb' }; if (d === 'c') { open[k[1] === 'l' ? 'r' : 'l'] = 1; open[k[2] === 't' ? 'b' : 't'] = 1; }
+        const B = 11, X0 = open.l ? -hx : -hx - B + 6, X1 = open.r ? hx : hx + B - 6, Y0 = open.t ? -hy : -hy - B + 4, Y1 = open.b ? hy : hy + B - 4;
+        g.fillStyle = '#0a0708'; g.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
+        const lx0 = open.l ? -hx : X0 + B, lx1 = open.r ? hx : X1 - B, ly0 = open.t ? -hy : Y0 + B, ly1 = open.b ? hy : Y1 - B;
+        const st = (x, y, w, h) => mapBlock(g, R, x, y, w, h, ST_DARK, { cr: R() < .3 ? 1 : 0 });
+        if (!open.t) for (let x = X0; x < X1 - 4; x += 33) st(x, Y0, Math.min(33, X1 - x), B); if (!open.b) for (let x = X0; x < X1 - 4; x += 33) st(x, Y1 - B, Math.min(33, X1 - x), B); if (!open.l) for (let y = Y0; y < Y1 - 4; y += 24) st(X0, y, B, Math.min(24, Y1 - y)); if (!open.r) for (let y = Y0; y < Y1 - 4; y += 24) st(X1 - B, y, B, Math.min(24, Y1 - y));
+        g.save(); g.beginPath(); g.rect(lx0, ly0, lx1 - lx0, ly1 - ly0); g.clip(); g.fillStyle = '#9a2f08'; g.fillRect(lx0, ly0, lx1 - lx0, ly1 - ly0);
+        for (let i = 0; i < 26; i++) { g.fillStyle = ['rgba(234,96,24,.5)', 'rgba(251,160,60,.45)', 'rgba(110,30,10,.65)'][i % 3]; g.beginPath(); const x = R(lx0, lx1), y = R(ly0, ly1); g.ellipse(x, y, R(5, 14), R(2, 5), R(-.4, .4), 0, 7); g.fill(); }
+        for (let i = 0; i < 15; i++) { g.fillStyle = 'rgba(28,14,10,.88)'; g.beginPath(); g.ellipse(R(lx0, lx1), R(ly0, ly1), R(3, 12), R(1.6, 5), R(-.5, .5), 0, 7); g.fill(); g.strokeStyle = 'rgba(255,200,90,.35)'; g.lineWidth = .8; g.stroke(); }
+        const sh = g.createLinearGradient(0, ly0, 0, ly0 + 9); sh.addColorStop(0, 'rgba(0,0,0,.65)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); if (!open.t) { g.fillStyle = sh; g.fillRect(lx0, ly0, lx1 - lx0, 9); } g.restore();
+      });
+      ctx.drawImage(im, Math.round(q.x - W / 2), Math.round(q.y - H / 2), W, H); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2 + 0.08 * Math.sin(now * 1.8 + (z.x + z.y) * .006); ctx.drawImage(glowSpr('#f97316'), q.x - 74, q.y - 60, 148, 120); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
     function drawTerrain() {
+      drawPlan();
       const T = state.terrain, G = state.graves; if (!T) return;
       const now = performance.now() / 1000, cw = canvas.width, ch = canvas.height;
       for (const z of T) {
+        if (z.cn) { drawCanal(z, now); continue; }
         const pos = worldToScreen(z.x, z.y), rx = z.r * 1.3;
         if (pos.x < -rx || pos.x > cw + rx || pos.y < -rx * ISO_TILT_Y || pos.y > ch + rx * ISO_TILT_Y) continue;
         ctx.save(); ctx.translate(pos.x, pos.y); ctx.scale(1, ISO_TILT_Y);
@@ -4860,7 +4955,7 @@
       arrowPool.clearAll();
       xpPool.clearAll();
       generateMapDecorations();
-      generateWorld(); genBearTraps();
+      generateWorld(); layoutMap(); genBearTraps();
 
       state.player = {
         ...def,
