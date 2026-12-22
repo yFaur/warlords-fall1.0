@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v290</div>
+    <div id="titleVer">v291</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v290</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v291</div>
     </div>
   </div>
 
@@ -8954,8 +8954,8 @@
       const bossBarWrap = document.getElementById('bossBarWrap');
       if (activeBoss) {
         bossBarWrap.style.display = 'block';
-        { const nl = document.getElementById('bossNameLabel'), key = activeBoss.bossLabel + (activeBoss.p2 ? ' · FURIA' : '') + '|' + (activeBoss.elems || []).join() + (activeBoss.type === 'finalboss' ? '|' + Math.floor(performance.now() / 1100) : '');
-          if (nl._k !== key) { nl._k = key; nl.innerHTML = (activeBoss.elems && activeBoss.elems.length >= 7 ? [activeBoss.elems[Math.floor(performance.now() / 1100) % activeBoss.elems.length]] : (activeBoss.elems || [])).map(k => `<img src="${elemIconUrl(k)}" style="width:${activeBoss.elems.length > 3 ? 22 : 19}px;height:${activeBoss.elems.length > 3 ? 22 : 19}px;vertical-align:-3px;margin-right:2px">`).join('') + (activeBoss.elems && activeBoss.elems.length ? ' ' : '') + ''; nl.appendChild(document.createTextNode(activeBoss.bossLabel + (activeBoss.p2 ? ' · FURIA' : ''))); } }
+        { const nl = document.getElementById('bossNameLabel'), bEl = activeBoss.type === 'finalboss' ? [] : (activeBoss.elems || []), key = activeBoss.bossLabel + (activeBoss.p2 ? ' · FURIA' : '') + '|' + bEl.join();
+          if (nl._k !== key) { nl._k = key; nl.innerHTML = bEl.map(k => `<img src="${elemIconUrl(k)}" style="width:${bEl.length > 3 ? 22 : 19}px;height:${bEl.length > 3 ? 22 : 19}px;vertical-align:-3px;margin-right:2px">`).join('') + (bEl.length ? ' ' : '') + ''; nl.appendChild(document.createTextNode(activeBoss.bossLabel + (activeBoss.p2 ? ' · FURIA' : ''))); } }
         document.getElementById('bossHpLabel').textContent = `${Math.ceil(activeBoss.hp)} / ${activeBoss.maxHp}`;
         document.getElementById('bossHpFill').style.width = `${Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100)}%`;
       } else if (state.mission && (state.mission.type === 'zone' || state.mission.type === 'escort') && state.tower && state.tower.active) {
@@ -9397,7 +9397,7 @@
       if ((e.type === 'miniboss' || e.type === 'finalboss') && e.cast > 0) {
         const kk = 0.4 + 0.6 * Math.abs(Math.sin(performance.now() / 90)); ctx.fillStyle = (BOSS_ARCH[e.arch] || BOSS_ARCH.orc).col; ctx.globalAlpha = 0.85 * kk; ctx.beginPath(); ctx.arc(0, -spriteH - 10, 11 + 6 * kk, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
       }
-      if ((e.type === 'miniboss' || e.type === 'finalboss') && e.elems) {
+      if (e.type === 'miniboss' && e.elems) {   // v291: el Gran Jefe ya no muestra los elementos arriba
         const n = e.elems.length, now = performance.now();
         if (e.type === 'finalboss' && n >= 7) {
           // Gran Jefe: un solo símbolo que va pasando elemento por elemento
