@@ -184,9 +184,9 @@
     #devDrawer {
       position: fixed;
       top: 66px;
-      right: 10px;
-      width: 280px;
-      max-height: 76vh;
+      right: 8px;
+      width: min(350px, calc(100vw - 16px));
+      max-height: 80vh;
       overflow-y: auto;
       background: rgba(20, 26, 38, 0.96);
       border: 1px solid rgba(78, 168, 222, 0.45);
@@ -372,8 +372,8 @@
       color: var(--muted);
       border: 1px solid rgba(255,255,255,0.1);
       border-radius: 7px;
-      padding: 5px 4px;
-      font-size: 11px;
+      padding: 8px 4px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -386,7 +386,8 @@
     .dev-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 7px;
+      margin-bottom: 4px;
     }
 
     .dev-btn {
@@ -394,9 +395,10 @@
       color: var(--text);
       border: 1px solid rgba(255,255,255,0.14);
       border-radius: 8px;
-      padding: 7px 6px;
-      font-size: 11px;
+      padding: 10px 6px;
+      font-size: 13px;
       font-weight: 600;
+      line-height: 1.25;
       cursor: pointer;
       text-align: center;
     }
@@ -1006,7 +1008,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v316</div>
+    <div id="titleVer">v317</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1026,7 +1028,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v316</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v317</div>
     </div>
   </div>
 
@@ -1638,7 +1640,7 @@
     const MAPS = {
       m1: { id: 'm1', name: 'Camino del Bosque', traps: 0, icon: '🌲', blurb: 'Orcos en un bosque cerrado', W: 5600, H: 2800, region: null, road: true, sc: 'm1',
         bg: '#16341b', card: ['#3a2a14', '#1c3a22'],
-        bossNames: { orc: ['ORCO BRUTO', 'GRAN SEÑOR ORCO'], mage: ['OGRO MAGO', 'GRAN OGRO MAGO'], troll: ['ORCO DE HIELO', 'GRAN ORCO DE HIELO'], spider: ['ARAÑA GIGANTE', 'REINA ARAÑA'], bone: ['ORCO NO-MUERTO', 'REY ORCO NO-MUERTO'] } },
+        bossNames: { orc: ['ORCO BRUTO', 'GRAN SEÑOR ORCO'], mage: ['CHAMÁN ORCO', 'GRAN CHAMÁN ORCO'], troll: ['ORCO DE HIELO', 'GRAN ORCO DE HIELO'], spider: ['ARAÑA GIGANTE', 'REINA ARAÑA'], bone: ['ORCO NO-MUERTO', 'REY ORCO NO-MUERTO'] } },
       m2: { id: 'm2', name: 'Bosque de los Duendes', icon: '🍄', blurb: 'Duendes, hongos gigantes, barro y espinas', W: 6400, H: 3600,
         region: { a: 2500, b: 1470, k: [[2, 0.07, 0.6], [3, 0.06, 2.1], [5, 0.035, 4.0]] }, road: false, sc: 'm2', obs: 105, rockP: 0.38, rimRock: 0.22, rim: { low: { kind: 'rock', v: 2 }, tall: 2, acc: 1, outer: 2 }, terrain: { mud: 12, thorn: 8 },
         bg: '#0f2a1a', voidShade: 'rgba(8,28,18,0.55)', decoRock: '#6b7a6a', decoBush: '#2f9e5a', amb: 'fireflies', card: ['#1f5a35', '#4b2a6b'],
@@ -8767,7 +8769,8 @@
       renderDevPanel();
     };
     document.getElementById('devClose').onclick = closeDev;
-    const DEV_MIS = { armor: 'Recolección', get gold() { return { m1: 'Orco dorado', m2: 'Duende dorado', m3: 'Esqueleto dorado' }[lootTheme()]; }, get hunter() { return { m1: 'Orco berserker', m2: 'Duende cazador', m3: 'Espectro cazador' }[lootTheme()]; }, get zone() { return lootTheme() === 'm3' ? 'Cripta' : 'Torre'; }, escort: 'Escolta', nests: 'Guaridas', shrink: 'Niebla maldita' };
+    const DEV_MIS0 = { armor: 'Recolección', get gold() { return { m1: 'Orco dorado', m2: 'Duende dorado', m3: 'Esqueleto dorado' }[lootTheme()]; }, get hunter() { return { m1: 'Orco berserker', m2: 'Duende cazador', m3: 'Espectro cazador' }[lootTheme()]; }, get zone() { return lootTheme() === 'm3' ? 'Cripta' : 'Torre'; }, escort: 'Escolta', nests: 'Guaridas', shrink: 'Niebla maldita' };
+    const DEV_MIS = new Proxy({}, { get: (o, k) => (m5Mis() && M5_MIS[k]) ? M5_MIS[k][0] : CUR_MAP.id === 'm4' && k === 'gold' ? 'Recaudador orco' : CUR_MAP.id === 'm4' && k === 'hunter' ? 'Orco berserker' : DEV_MIS0[k] });   // v317: nombres de misiones según el mapa
     const DEV_MENU = [
       ['Jugador', [['estado', 'Estado'], ['stats', 'Estadísticas'], ['heroe', 'Héroe']]],
       ['Armas', [['elem', 'Elementos'], ['mods', 'Mods'], ['combos', 'Combos']]],
@@ -8816,12 +8819,12 @@
       mk(document.getElementById('devSubs'), DEV_MENU[cat][1], sub, k => { state.dev.sub = k; renderDevPanel(); });
       devBody.innerHTML = '';
       const grid = () => { const g = document.createElement('div'); g.className = 'dev-grid'; devBody.appendChild(g); return g; };
-      const note = (h) => { const d = document.createElement('div'); d.style.cssText = 'font-size:11px;color:#94a3b8;margin:6px 0'; d.innerHTML = h; devBody.appendChild(d); };
+      const note = (h) => { const d = document.createElement('div'); d.style.cssText = 'font-size:12.5px;line-height:1.35;color:#94a3b8;margin:8px 0 6px'; d.innerHTML = h; devBody.appendChild(d); };
       const B = (g, label, fn, o = {}) => { const b = document.createElement('button'); b.className = 'dev-btn' + (o.full ? ' full' : '') + (o.on ? ' on' : ''); b.textContent = label; b.onclick = () => { fn(); if (!o.keep) syncHud(); if (o.re) renderDevPanel(); }; g.appendChild(b); return b; };
       const T = (t) => showToast(t);
       const STAT = (g, label, get, set, fmt) => {
         const row = document.createElement('div'); row.className = 'full'; row.style.cssText = 'display:flex;align-items:center;gap:6px;grid-column:1/3';
-        const nm = document.createElement('span'); nm.style.cssText = 'flex:1;font-size:12px;color:#e2e8f0'; row.appendChild(nm);
+        const nm = document.createElement('span'); nm.style.cssText = 'flex:1;font-size:13px;color:#e2e8f0'; row.appendChild(nm);
         const upd = () => { nm.innerHTML = label + ' <b style="color:#fde68a">' + fmt(get()) + '</b>'; };
         [['−', -1], ['+', 1]].forEach(([t, d]) => { const b = document.createElement('button'); b.className = 'dev-btn'; b.style.minWidth = '40px'; b.textContent = t; b.style.touchAction = 'none';
           const step = () => { set(d); upd(); syncHud(); }; let tm = null, n = 0, pt = false;   // v295: dejar apretado repite (cada vez más rápido)
@@ -8853,7 +8856,7 @@
         const g = grid();
         MAP_ORDER.forEach(id => { const m = MAPS[id]; B(g, m.icon + ' ' + m.name + (m.id === CUR_MAP.id ? ' (actual)' : ''), () => { const hid = state.player.id; recordRun('quit'); closeDev(); devMapPick = m.id; startGame(hid); T('Nueva partida en ' + m.name); }, { full: true }); });
         B(g, 'Desbloquear todos los mapas', () => { MAP_ORDER.forEach(id => { save.mapOwned[id] = 1; }); persist(); renderMapBar(); T('Mapas desbloqueados'); }, { full: true });
-        note('Elegir un mapa reinicia la partida con el mismo héroe. Los mapas 2 y 3 se compran en el menú principal tras 10 victorias en el anterior.');
+        note('Elegir un mapa reinicia la partida con el mismo héroe. Los mapas 2 a 5 se compran en el menú principal tras 10 victorias en el anterior.');
       } else if (key === '0.stats') {
         const g = grid();
         STAT(g, 'Vel. movimiento', () => p.moveSpeed, d => { p.moveSpeed = Math.max(0.3, p.moveSpeed + 0.1 * d); }, v => v.toFixed(2) + 'x');
@@ -8905,7 +8908,7 @@
         B(g2, 'Borrar muñecos', () => { enemyPool.forEachActive(e => { if (e.dummy) e.active = false; }); T('Muñecos borrados'); });
         B(g2, 'Reiniciar medidor', () => { dv.dm = null; T('Medidor en cero'); });
         B(g2, 'Medidor: ' + (dv.meterOff ? 'OCULTO' : 'VISIBLE'), () => { dv.meterOff = !dv.meterOff; }, { on: !dv.meterOff, re: true });
-        note('<b>Jefe de prueba</b> (pasivo y con vida infinita según los botones de arriba). Elige elementos del jefe (sin marcar = los suyos):');
+        note('<b>Jefe de prueba</b> (pasivo y con vida infinita según los botones de arriba). Sus ataques de elemento (sin marcar = los suyos; no se ven en la barra):');
         const g3 = grid(); if (!dv.bossEl) dv.bossEl = [];
         Object.keys(ELEMENTS).forEach(k => B(g3, ELEMENTS[k].name, () => { const i = dv.bossEl.indexOf(k); if (i >= 0) dv.bossEl.splice(i, 1); else dv.bossEl.push(k); }, { on: dv.bossEl.includes(k), re: true }));
         note('Jefe:');
@@ -8913,16 +8916,29 @@
         note('Gran Jefe:');
         const g5 = grid(); ['orc', 'mage', 'troll', 'bone'].forEach(k => B(g5, tc(bossNm(k)[1]), () => devDummyBoss('finalboss', k)));
         let n = 0, d = 0; enemyPool.forEachActive(e => { n++; if (e.dummy) d++; }); note('Enemigos activos: <b>' + n + '</b> (muñecos: ' + d + ')');
-      } else if (key === '2.jefes') {
-        const tc = s => s.charAt(0) + s.slice(1).toLowerCase(), el = k => ELEMENTS[BOSS_ELEM_MAIN[k]].name;
-        note('Jefe de este mapa (elige tipo):');
-        const g1 = grid(); ['mage', 'troll', 'spider', 'bone'].forEach(k => { const l = tc(bossNm(k)[0]) + ' · ' + el(k); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
-        note('Gran Jefe (elige tipo):');
-        const g2 = grid(); ['orc', 'mage', 'troll', 'bone'].forEach(k => { const l = tc(bossNm(k)[1]); B(g2, l, () => { state.finalArch = k; state.corrupt = null; spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }); });
-        { const gT = grid(); B(gT, 'Tutorial en la próxima partida', () => { save.tutForce = 1; persist(); T('El tutorial sale en la próxima partida'); }, { full: true }); }
-        note('Warlord corrompido (héroe):');
-        const gC = grid(); ['warrior', 'mage', 'archer', 'jester', 'cleric', 'count', 'wolf', 'paladin', 'reaper', 'necro', 'alchemist', 'rogue'].forEach(k => B(gC, HERO_NM[k][0] + ' (' + heroName(k) + ')', () => { state.corrupt = k; spawnBoss('finalboss', 'dev'); T('Warlord: ' + heroFull(k)); }));
-        const g3 = grid(); B(g3, 'Elegir elemento de jefe', () => { state.pendingLegendaryDrafts += 1; checkPendingCardDrafts(); }, { full: true });
+      } else if (key === '2.jefes') {   // v317: nombres según el mapa, sin elementos, y vida del jefe al 50% o al 10%
+        const tc = s => s.charAt(0) + s.slice(1).toLowerCase(), m5 = CUR_MAP.id === 'm5';
+        const bossesOn = () => { const L = []; enemyPool.forEachActive(e => { if (e.type === 'miniboss' || e.type === 'finalboss') L.push(e); }); return L; };
+        const setHp = k => { const L = bossesOn(); if (!L.length) return T('No hay ningún jefe vivo'); L.forEach(e => { e.hp = Math.max(1, Math.round(e.maxHp * k)); }); T('Jefe al ' + Math.round(k * 100) + '% de vida'); };
+        note('Vida del jefe que está en pie:');
+        const g0 = grid(); B(g0, 'Jefe al 50%', () => setHp(0.5)); B(g0, 'Jefe al 10%', () => setHp(0.1));
+        if (m5) {
+          note('El Trono de Vorgath:');
+          const g = grid();
+          B(g, 'Abrir las puertas (minuto 10 completo)', () => { if (state.court && !state.custodio) { closeDev(); devTime(0, MATCH_DURATION_SEC); } else T('Ya empezó la pelea final'); }, { full: true });
+          B(g, 'Saltar al despertar de Vorgath', () => { const C = state.court; if (!C || state.finalBossSpawned) return T('Ya despertó'); closeDev(); state.vCine = null; C.hallOn = true; C.doors = 0; C.lock = true; state.custodio = 'done'; state.custT = 0; enemyPool.forEachActive(e => { e.active = false; }); state.player.x = C.cx; state.player.y = C.gy - 330; state.time = Math.max(state.time, MATCH_DURATION_SEC); startCrownCine(); }, { full: true });
+          note('Guardianes del trono (minijefes):');
+          const g1 = grid(); ['mage', 'troll', 'spider', 'bone'].forEach((k, i) => { const l = BOSS_PNAMES.m5[i] || tc(bossNm(k)[0]); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); state.nextBossName = l; spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
+        } else {
+          note('Jefe de este mapa (con un nombre propio al azar):');
+          const g1 = grid(); ['mage', 'troll', 'spider', 'bone'].forEach(k => { const l = tc(bossNm(k)[0]); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
+          note('Gran Jefe (el general de este mapa):');
+          const g2 = grid(); ['orc', 'mage', 'troll', 'bone'].forEach(k => { const l = tc(bossNm(k)[1]); B(g2, l, () => { state.finalArch = k; state.corrupt = null; spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }); });
+          note('Nuevo general corrompido (el último héroe que ganó):');
+          const gC = grid(); ['warrior', 'mage', 'archer', 'jester', 'cleric', 'count', 'wolf', 'paladin', 'reaper', 'necro', 'alchemist', 'rogue'].forEach(k => B(gC, HERO_NM[k][0], () => { state.corrupt = k; spawnBoss('finalboss', 'dev'); T('Nuevo general: ' + heroFull(k)); }));
+        }
+        note('Otros:');
+        const g3 = grid(); B(g3, 'Elegir elemento de jefe', () => { state.pendingLegendaryDrafts += 1; checkPendingCardDrafts(); }); B(g3, 'Tutorial en la próxima partida', () => { save.tutForce = 1; persist(); T('El tutorial sale en la próxima partida'); });
       } else if (key === '2.ctrl') {
         const g = grid();
         B(g, 'Spawn: ' + (state.dev.noSpawn ? 'PAUSADO' : 'ACTIVO'), () => { state.dev.noSpawn = !state.dev.noSpawn; }, { on: state.dev.noSpawn, re: true, full: true });
@@ -8968,9 +8984,9 @@
         B(g, '−1 min', () => { devTime(-60); T('Reloj en ' + clk()); }, { re: true });
         B(g, '+1 min', () => { devTime(60); T('Reloj en ' + clk()); }, { re: true });
         [2, 4, 6, 8].forEach(m => B(g, 'Ir a ' + m + ':00', () => { devTime(0, m * 60); T('Reloj en ' + m + ':00'); }));
-        B(g, 'Ir a 9:50 (Gran Jefe)', () => { devTime(0, 590); T('Reloj en 09:50'); }, { full: true });
+        B(g, CUR_MAP.id === 'm5' ? 'Ir a 9:50 (puertas del trono)' : 'Ir a 9:50 (Gran Jefe)', () => { devTime(0, 590); T('Reloj en 09:50'); }, { full: true });
         B(g, 'Repetir el último cartel', () => { if (state.lastShout) { shoutClear(); shout(Object.assign({}, state.lastShout)); } else T('Todavía no hubo carteles'); }, { full: true });
-        note('Reloj: <b>' + clk() + '</b>. Atrasar no repite eventos que ya pasaron. Adelantar saltea los que quedan en el medio (no aparecen todos juntos).<br>Horario: misiones 1:00 · 3:00 · 5:00 · 7:00 — jefes 2:00 · 4:00 · 6:00 · 8:00 — Gran Jefe 10:00. El Warlord habla 7 s antes. El reloj se frena durante misiones y peleas con jefes.');
+        note('Reloj: <b>' + clk() + '</b>. Atrasar no repite eventos que ya pasaron. Adelantar saltea los que quedan en el medio (no aparecen todos juntos).<br>Horario: misiones 1:00 · 3:00 · 5:00 · 7:00 — jefes 2:00 · 4:00 · 6:00 · 8:00 — Gran Jefe 10:00. El general (en el mapa 5, el Custodio) habla 7 s antes. El reloj se frena durante misiones y peleas con jefes.');
       } else if (key === '4.sis') {
         const g = grid();
         B(g, 'Música: ' + (Music.force === null ? 'Auto' : 'fija ' + Music.force + '/7'), () => { Music.force = Music.force === null ? 0 : Music.force >= Music.levels - 1 ? null : Music.force + 1; Music.start(); if (Music._ready()) Music._control(0.3); }, { re: true, full: true });
