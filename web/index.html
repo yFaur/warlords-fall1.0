@@ -1006,7 +1006,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v313</div>
+    <div id="titleVer">v314</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1026,7 +1026,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v313</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v314</div>
     </div>
   </div>
 
@@ -2946,7 +2946,7 @@
         if (t.shut > 0) { t.shut -= dt; return; }
         if (state.duel || state.arena) return;
         if (Math.hypot(p.x - t.x, p.y - t.y) < 26 + p.radius * 0.5 && !(p.inv > 0)) {
-          t.shut = 14; p.rootT = 1; hurtPlayer(dmgFor('brute') * 0.9); sfx(220, 0.08, 'square', 0.08); sfx(120, 0.2, 'sawtooth', 0.06); burst(t.x, t.y, 10, '#a8a29e', 150); state.shake = Math.max(state.shake, 6);
+          t.shut = 14; p.rootT = 1; hurtPlayer(dmgFor('normal') * 0.6); sfx(220, 0.08, 'square', 0.08); sfx(120, 0.2, 'sawtooth', 0.06); burst(t.x, t.y, 10, '#a8a29e', 150); state.shake = Math.max(state.shake, 6);
           if (!state.trapTip) { state.trapTip = 1; showToast('¡Un cepo! Te deja quieto un segundo'); }
           return;
         }
@@ -2957,7 +2957,7 @@
       G.forEach(g => {   // ciclo de 6 s: 1,3 s brillando (aviso) y 1,2 s de llamas
         const c = (T + g.ph) % 6; g.st = c < 3.5 ? 0 : c < 4.8 ? 1 : 2;
         if (g.st === 2) {
-          if (Math.hypot(p.x - g.x, (p.y - g.y) / 0.8) < g.r && !(p.inv > 0)) { g.hitT = (g.hitT || 0) - dt; if (g.hitT <= 0) { g.hitT = 0.45; hurtPlayer(dmgFor('brute') * 0.55); } }
+          if (Math.hypot(p.x - g.x, (p.y - g.y) / 0.8) < g.r && !(p.inv > 0)) { g.hitT = (g.hitT || 0) - dt; if (g.hitT <= 0) { g.hitT = 0.45; hurtPlayer(dmgFor('normal') * 0.4); } }
           if ((g.eT = (g.eT || 0) - dt) <= 0) { g.eT = 0.4; enemyPool.forEachActive(e => { if (!e.dummy && Math.hypot(e.x - g.x, e.y - g.y) < g.r) damageEnemy(e, hpBase(state.time) * 0.25, 'burn'); }); }
         } else g.hitT = 0;
       });
@@ -5595,7 +5595,7 @@
     function stealHeal(n, x, y, dx = 26) {
       const p = state.player; const scap = CAP.steal * (finLim() ? FIN_LIM.steal : 1); if (p.stealPool === undefined) p.stealPool = scap; p.stealPool = Math.min(p.stealPool, scap);
       const h = Math.min(n, p.maxHp - p.hp, p.stealPool, healBudget(p));
-      if (h <= 0) return 0;
+      if (!(h > 0)) return 0;
       p.hp += h; p.stealPool -= h; p.healBud -= h;
       if (h >= 0.5 && state.texts.length < 70) state.texts.push({ x, y, dx, v: '+' + Math.round(h), c: '#4ade80', life: 0.7 });
       return h;
@@ -5873,7 +5873,7 @@
       state.catT = (state.catT === undefined ? 8 : state.catT) - dt; if (state.catT > 0) return;
       const p = state.player, n = state.time > 360 ? 2 : 1; state.catT = 6 + Math.random() * 4;
       for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, d = i ? 120 + Math.random() * 140 : Math.random() * 90, q = projectOpen(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 20);
-        state.hazards.push({ x: q.x, y: q.y, r: 95, t: 2, max: 2, col: '#fff', dmg: dmgFor('brute') * 1.1, rgb: '168, 162, 158', bcol: '#78716c', rock: 1 }); }
+        state.hazards.push({ x: q.x, y: q.y, r: 95, t: 2, max: 2, col: '#fff', dmg: dmgFor('normal') * 0.8, rgb: '168, 162, 158', bcol: '#78716c', rock: 1 }); }
       sfx(120, 0.25, 'triangle', 0.05);
     }
     // ===== v289: modo sin fin =====
@@ -7816,7 +7816,8 @@
       });
     }
     function hurtPlayer(amount, soft) {
-      const pl = state.player;
+      const pl = state.player; if (!Number.isFinite(amount) || amount <= 0) return;   // v314: un daño inválido nunca deja la vida en NaN
+      if (!Number.isFinite(pl.hp)) pl.hp = pl.maxHp;
       if ((soft ? pl.inv > 1 : pl.inv > 0) || state.dev.godMode || state.mode === 'gameover' || state.dying) return;
       if (!soft && Math.random() * 100 < Math.min(finLim() ? FIN_LIM.dodge : 90, pl.dodge)) {
         pl.inv = 0.2; pl.counterT = 3;
