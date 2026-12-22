@@ -1041,7 +1041,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v342</div>
+    <div id="titleVer">v343</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1061,7 +1061,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v342</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v343</div>
     </div>
   </div>
 
@@ -4058,25 +4058,24 @@
       if (gl) { const q = g.createRadialGradient(0, r * .06, 0, 0, r * .06, r * .42); q.addColorStop(0, `rgba(${gl},.5)`); q.addColorStop(1, `rgba(${gl},0)`); g.fillStyle = q; g.beginPath(); g.arc(0, 0, r * .42, 0, 6.3); g.fill(); }
       const m = Math.round(8 + r / 9); for (let i = 0; i < m; i++) { const a = R(0, 6.283), d = r * R(.36, .85); chunk(Math.cos(a) * d, Math.sin(a) * d, r * R(.05, .13)); }
     }
-    function stampBreak(g, b, C) {
-      const x = b.x - C.x0, y = (b.y - C.y0) * ISO_TILT_Y, W = C.x1 - C.x0, h = Math.round((C.gy - C.y0) * ISO_TILT_Y);
-      g.save(); g.beginPath(); g.rect(0, 16, W, h - 16); g.clip(); g.translate(x, y); g.scale(1, ISO_TILT_Y); g.lineCap = g.lineJoin = 'round'; paintBreak(g, b); g.restore();
-    }
     const _brk = {};
     function breakFloor(o) {   // o: {x, y, k:'c', r} o {x, y, k:'l', a, L, w}; c: color del resplandor ('r,g,b')
       if (!isFinite(o.x) || !isFinite(o.y)) return; const C = state.court && state.court.hallOn ? state.court : null, T = state.vThrone;
       if (o.k === 'l' && C) { const e = projectOpen(o.x + Math.cos(o.a) * o.L, o.y + Math.sin(o.a) * o.L, 10); o.L = Math.hypot(e.x - o.x, e.y - o.y); if (o.L < 50) return; }
       const near = (x, y) => C && T && Math.abs(x - T.x) < 400 && y < T.y + 250; if (near(o.x, o.y) || (o.k === 'l' && near(o.x + Math.cos(o.a) * o.L, o.y + Math.sin(o.a) * o.L))) return;   // el trono y sus escalones no se rompen
-      const L = C ? (C.brk = C.brk || []) : (state.brk = state.brk || []), same = L.filter(q => q.k === o.k && (o.k === 'c' ? Math.hypot(q.x - o.x, q.y - o.y) < Math.max(q.r, o.r) * .7 : Math.hypot(q.x - o.x, q.y - o.y) < 60 && Math.abs(Math.sin((q.a - o.a) / 2)) < .12)); if (same.length) return;   // no se encima sobre lo ya roto
+      const L = state.brk = state.brk || [], same = L.filter(q => !q.die && q.k === o.k && (o.k === 'c' ? Math.hypot(q.x - o.x, q.y - o.y) < Math.max(q.r, o.r) * .7 : Math.hypot(q.x - o.x, q.y - o.y) < 60 && Math.abs(Math.sin((q.a - o.a) / 2)) < .12)); if (same.length) return;   // no se encima sobre lo ya roto
       o.sd = 1 + Math.floor(Math.random() * 9999); L.push(o);
-      if (C) { if (L.length > 110) L.shift(); if (_hallBake && _hallBake.C === C) stampBreak(_hallBake.floor.getContext('2d'), o, C); }   // queda pintado en el piso: no cuesta nada por cuadro
-      else if (L.length > 26) L.shift();
+      o.t0 = state.time; const on = L.filter(q => !q.die); if (on.length > 3) { const q = on[0]; q.die = state.time; burst(q.x, q.y, 10, '#a8a29e', 110); }   // v343: máximo 3; la más vieja se repara de a poco
     }
-    function drawBreaks() {   // en los otros mapas: dibujos ya hechos, solo los que se ven
-      const L = state.brk; if (!L || !L.length) return;
+    function brkSpr(k, v, c) {   // dibujo ya hecho de cada rotura
+      const ky = k + v + (c || ''); return _brk[ky] || (_brk[ky] = (() => { const cv = document.createElement('canvas'), l = k === 'l'; cv.width = l ? 640 : 510; cv.height = l ? 190 : 510; const g = cv.getContext('2d'); g.lineCap = g.lineJoin = 'round'; g.translate(l ? 25 : 255, l ? 95 : 255); paintBreak(g, l ? { k: 'l', a: 0, L: 585, w: 23, sd: 31 + v * 7, c } : { k: 'c', r: 170, sd: 11 + v * 7, c }); return cv; })());
+    }
+    function brkWarm() { [['c', '124,58,237'], ['l', '34,197,94']].forEach(([k, c], i) => [0, 1].forEach(v => setTimeout(() => brkSpr(k, v, c), 120 * (i * 2 + v)))); }
+    function drawBreaks() {   // como mucho 3 y siempre ya dibujadas: casi no cuestan
+      const L = state.brk; if (!L || !L.length) return; for (let i = L.length - 1; i >= 0; i--) if (L[i].die && (state.time - L[i].die > 1.6 || state.time < L[i].die)) L.splice(i, 1);
       L.forEach(b => { const q = worldToScreen(b.x, b.y), m = b.k === 'c' ? b.r * 1.5 : b.L + 30; if (q.x < -m || q.x > canvas.width + m || q.y < -m || q.y > canvas.height + m) return;
-        const v = b.sd % 3, ky = b.k + v, S = _brk[ky] || (_brk[ky] = (() => { const c = document.createElement('canvas'), l = b.k === 'l'; c.width = l ? 440 : 300; c.height = l ? 160 : 300; const g = c.getContext('2d'); g.lineCap = g.lineJoin = 'round'; g.translate(l ? 20 : 150, l ? 80 : 150); paintBreak(g, l ? { k: 'l', a: 0, L: 390, w: 18, sd: 31 + v * 7 } : { k: 'c', r: 100, sd: 11 + v * 7 }); return c; })());
-        ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); if (b.k === 'l') { ctx.rotate(b.a); const z = b.L / 390; ctx.drawImage(S, -20 * z, -80 * .8, 440 * z, 160 * .8); } else { ctx.rotate(b.sd % 6); const z = b.r / 100; ctx.drawImage(S, -150 * z, -150 * z, 300 * z, 300 * z); } ctx.restore(); });
+        const S = brkSpr(b.k, b.sd % 2, b.c), al = b.die ? Math.max(0, 1 - (state.time - b.die) / 1.6) : 1;
+        ctx.save(); ctx.globalAlpha = al; ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); if (b.k === 'l') { ctx.rotate(b.a); const z = b.L / 585; ctx.drawImage(S, -25 * z, -95, 640 * z, 190); } else { ctx.rotate(b.sd % 6); const z = b.r / 170; ctx.drawImage(S, -255 * z, -255 * z, 510 * z, 510 * z); } ctx.restore(); });
     }
     // v340: pilares, monjes, braseros y trono ocupan lugar de verdad y tapan al que pasa por detrás
     function hallSolids() {
@@ -4180,7 +4179,6 @@
       if (!_sigil) { const q = document.createElement('canvas'); q.width = q.height = 104; paintOrcSigil(q.getContext('2d'), 52, 52, 48); _sigil = q; }
       [-900, -600, -300, 300, 600, 900].forEach(dx => { const x = mx + dx; g.drawImage(HA.banner, x - 44, -238, 88, 198); if (dark) mapGlow(g, x, -160, 46, '139,92,246', .7); g.drawImage(_sigil, x - 28, -188, 56, 56); });
       const p = at(T.x, T.y); g.drawImage(throneGlow(dark), p[0] - 580, p[1] - 720, 1160, 1140); g.drawImage(HA.throne, p[0] - 400, p[1] - 666, 800, 820); g.drawImage(HA.altar, p[0] - 70, p[1] + 190 * ISO_TILT_Y - 46, 140, 52);
-      (C.brk || []).forEach(b => stampBreak(g, b, C));   // v340: lo roto sigue roto cuando el salón se oscurece
       let wall = old && old.wall;   // muralla y torres, con el hueco del portón
       if (!wall) { wall = document.createElement('canvas'); wall.width = W + 520; wall.height = 292; const k = wall.getContext('2d'), P = k.createPattern(HA.wall, 'repeat'), gl = C.cx - C.gw - C.x0 + 260, gr = gl + C.gw * 2; k.translate(0, 280);
         [[0, gl - 40], [gr + 40, W + 520]].forEach(([x0, x1]) => { k.save(); k.translate(x0, -150); k.fillStyle = P; k.fillRect(0, 0, x1 - x0, 150); for (let x = 0; x < x1 - x0 - 10; x += 44) { k.fillStyle = '#0a090b'; k.fillRect(x - 2, -24, 30, 24); k.fillStyle = P; k.fillRect(x, -22, 26, 22); k.fillStyle = 'rgba(255,250,240,.16)'; k.fillRect(x, -22, 26, 2.5); } k.fillStyle = '#0a090b'; k.fillRect(0, -2, x1 - x0, 3); k.fillStyle = 'rgba(0,0,0,.45)'; k.fillRect(0, 138, x1 - x0, 12); k.restore(); }); [gl - 40, gr + 40].forEach(x => k.drawImage(HA.tower, x - 54, -271, 108, 278)); }
@@ -5491,6 +5489,7 @@
       const r = P.slice(bi).map(q => ({ x: q.x, y: q.y })); r.push({ x: C.cx, y: C.gy + 20 }, { x: C.cx, y: C.gy - 330 }); return r;
     }
     function startCrownCine() {
+      brkWarm();
       const p = state.player; vcClearEnemies(); vcStow(); state.court.phase = 'crown';
       state.vCine = { kind: 'crown', t: 0, fx: p.x, fy: p.y - 40 }; shoutClear();
       shout({ t: 'LA CORONA DE HIERRO', s: 'Depositas los 4 fragmentos en el altar de Vorgath', secs: 3.2 });
@@ -6263,7 +6262,7 @@
     var CTL_DEF = { kv: 'KeyB', pv: 10, kU: 'KeyW', kDn: 'KeyS', kL: 'KeyA', kR: 'KeyD', kp: 'KeyP', k2: 'KeyQ', k3: 'KeyE', km: 'KeyM', kf: 'KeyF', kr: 'KeyR', pp: 9, p2: 4, p3: 6 };   // teclas y botones configurables (v208)
     save.ctl = Object.assign({ kd: 'Space', ks: 'KeyX', pd: 1, ps: 0, ac: 0, av: 3 }, CTL_DEF, save.ctl || {});
     if ((save.ctl.v || 0) < 3) { save.ctl.v = 3; if (save.ctl.ks === 'KeyC' || save.ctl.ks === 'AltLeft' || save.ctl.ks === 'AltRight') save.ctl.ks = 'KeyX'; }   // valor por defecto de la habilidad: X (ALT+flecha era Atrás del navegador)   // controles: teclado y mando   // ajustes de calidad de vida
-    function persist() { try { localStorage.setItem('horde-save', JSON.stringify(save)); } catch (e) {} }
+    function persist() { if (window.__noSave) return; try { localStorage.setItem('horde-save', JSON.stringify(save)); } catch (e) {} }
     save.unlocked = save.unlocked || {};
     if (save.prog && save.prog.win4el && !save.prog.win4n) save.prog.win4n = 1;   // v262: el Alquimista ahora pide 3 victorias con 4 elementos
     // v259: cofre diario. Cada día, jugar 1 partida con el héroe del día da un cofre de equipo; el 7.º cofre trae una pieza Excelente segura.
@@ -7495,7 +7494,7 @@
       g.gain.setValueAtTime(Math.max(0.0002, 0.045 * save.set.vs), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
       o.connect(g); g.connect(sfxBus()); o.start(t); o.stop(t + 0.055);
     }
-    const END_TXT0 = '¡El Gran Jefe cayó! Desde hoy, tú vas a ser nuestro nuevo líder.', END_TXT5 = '¡Vorgath cayó! La Corona de Hierro está en tu poder... Desde hoy, el Warlord eres tú.';
+    const END_TXT0 = '¡El Gran Jefe cayó! Desde hoy, tú vas a ser nuestro nuevo líder.', END_TXT5 = '¡Vorgath cayó! Ahora el poder te pertenece. Desde hoy, el Warlord eres tú.';
     let END_TXT = END_TXT0;
     const escT = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     function endSched(txt) {   // tiempo en que aparece cada letra (estilo Pokémon: una a una, con pausa en la puntuación)
@@ -9846,7 +9845,7 @@
         hz(q.x, q.y, R, 1.1);
       } else if (k === 'cracks') {   // líneas de grietas que avanzan desde sus pies
         const n = (fin ? 3 : 1) + (rage ? 2 : 0), a0 = aim(); e.cast = 0.9; busy = 1.6;
-        if (fin) { const ex = e.x, ey = e.y; later(1.5, () => { for (let i = 0; i < n; i++) breakFloor({ k: 'l', x: ex, y: ey, a: a0 + (i - (n - 1) / 2) * 0.5, L: 600, w: 18 }); }); }
+        if (fin) { const ex = e.x, ey = e.y; later(1.5, () => breakFloor({ k: 'l', x: ex, y: ey, a: a0, L: 600, w: 18 })); }
         for (let i = 0; i < n; i++) for (let j = 1; j <= 6; j++) { const a = a0 + (i - (n - 1) / 2) * 0.5; hz(e.x + Math.cos(a) * j * 98, e.y + Math.sin(a) * j * 98, 46, 0.85 + j * 0.1, { dmg: D * 0.8 }); }
       } else if (k === 'spikes') {   // púas que salen por donde pisas: hay que seguir moviéndose
         const n = (fin ? 7 : 5) + (rage ? 3 : 0); e.cast = 0.6; busy = n * 0.3 + 0.7;
@@ -9980,19 +9979,24 @@
       const bolt = (x, y, a, v, o) => state.shots.push(Object.assign({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 3.2, dmg: D * 0.42, r: 10, own: 1 }, o || {})), gb = { c: G, poi: 1 };   // v341: furioso, todos los ataques sueltan proyectiles
       const swing = (T, k = 1) => { e.sw = { t: 0, T, k }; };
       if (e.hq.length) for (let i = e.hq.length - 1; i >= 0; i--) { const q = e.hq[i]; if ((q.t -= dt) <= 0) { e.hq.splice(i, 1); q.f(); } }
-      if (e.lp) { e.lp.t -= dt; if (e.lp.t <= 0) { e.x = e.lp.x; e.y = e.lp.y; e.lp = null; breakFloor({ k: 'c', x: e.x, y: e.y, r: 125, c: '124,58,237' }); burst(e.x, e.y, 22, '#a8a29e', 260); state.shake = Math.max(state.shake, 12); sfx(60, 0.5, 'square', 0.1); state.rings.push({ x: e.x, y: e.y, fx: 'quake', r0: 20, r1: 150, life: 1.1, max: 1.1, c: Vr, w: 8 }); } }
+      if (e.lp) { e.lp.t -= dt; if (e.lp.t <= 0) { e.x = e.lp.x; e.y = e.lp.y; e.lp = null; breakFloor({ k: 'c', x: e.x, y: e.y, r: 165, c: '124,58,237' }); burst(e.x, e.y, 22, '#a8a29e', 260); state.shake = Math.max(state.shake, 12); sfx(60, 0.5, 'square', 0.1); state.rings.push({ x: e.x, y: e.y, fx: 'quake', r0: 20, r1: 150, life: 1.1, max: 1.1, c: Vr, w: 8 }); } }
       if (R && !state.vCine) {   // v341: furioso, la Corona ataca por su cuenta mientras él pelea: sombras hacia donde corres y ráfagas dirigidas (no durante el Eclipse)
         const vx = (p.x - (e.ppx === undefined ? p.x : e.ppx)) / dt, vy = (p.y - (e.ppy === undefined ? p.y : e.ppy)) / dt; e.ppx = p.x; e.ppy = p.y; const mv = Math.hypot(vx, vy) < 600 ? 0.65 : 0;
-        if ((e.crT = (e.crT === undefined ? 2 : e.crT) - dt) <= 0) { e.crT = 1.9; e.crN = (e.crN || 0) + 1;
-          if (!(e.vLast === 'eclipse' && e.cast > 0)) {
-            if (e.crN % 2) { const q = projectOpen(p.x + vx * mv, p.y + vy * mv, 30); hz({ x: q.x, y: q.y, r: 82, t: 0.85, dmg: D * 0.7 }); }
-            else { const a = Math.atan2(p.y + vy * mv * 0.7 - e.y, p.x + vx * mv * 0.7 - e.x); for (let i = -2; i <= 2; i++) bolt(e.x, e.y - 60, a + i * 0.17, 290, { c: V, dmg: D * 0.45 }); sfx(420, 0.12, 'sawtooth', 0.05); }
-          } }
+        e.crV = [vx * mv, vy * mv];
       }
       if (e.dash > 0) { dashStep(e, dt); if ((e.sp_t = (e.sp_t || 0) - dt) <= 0) { e.sp_t = 0.05; burst(e.x, e.y, 3, '#4ade80', 140); } return true; }
       if (e.cast > 0) { e.cast -= dt; if (!e.lp) e.facing = dx >= 0 ? 1 : -1; return true; }
       if (e.vGap === undefined || !isFinite(e.vGap)) e.vGap = 1.8;
+      // v343 (Yoel): nunca se pisan dos ataques. Antes de empezar otro espera a que el anterior termine del todo y a que pasen los proyectiles que van hacia ti
+      if ((e.vWt = (e.vWt || 0) + dt) < 2 && (e.hq.length || state.hazards.some(z => !z.done && z.t > 0.3) || state.shots.filter(b => { if (b.refl) return false; const x = p.x - b.x, y = p.y - b.y; return b.ret > 0 || (x * b.vx + y * b.vy > 0 && x * x + y * y < 115600); }).length > 4)) return false;
+      if (R && e.crOn) {   // furioso: en la pausa entre un ataque y otro, la Corona tira lo suyo (una sombra hacia donde corres o una ráfaga)
+        e.crOn = 0; e.vGap = 0.95; e.crN = (e.crN || 0) + 1; const [mx, my] = e.crV || [0, 0];
+        if (e.crN % 2) { const q = projectOpen(p.x + mx, p.y + my, 30); hz({ x: q.x, y: q.y, r: 78, t: 1, dmg: D * 0.7 }); }
+        else { const a = Math.atan2(p.y + my * 0.7 - e.y, p.x + mx * 0.7 - e.x); for (let i = -2; i <= 2; i++) bolt(e.x, e.y - 60, a + i * 0.2, 290, { c: V, dmg: D * 0.45 }); sfx(420, 0.12, 'sawtooth', 0.05); }
+        return false;
+      }
       if ((e.vGap -= dt) > 0) return false;   // entre un ataque y otro camina hacia ti
+      e.vWt = 0;
       // bolsa mezclada: usa todos los ataques antes de repetir; si el tajo no llega, elige el siguiente
       if (!e.vBag || !e.vBag.length) { const L = ['cleave', 'cleave', 'axes', 'leap', 'shadows', 'charge', 'rift', 'legion', 'throneaxe'].concat(R ? ['nova', 'eclipse', 'axerain', 'wall'] : []); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } e.vBag = L; }
       let k; if (e.vNext && e.vNext.length) { k = e.vNext.shift(); const q = e.vBag.indexOf(k); if (q >= 0) e.vBag.splice(q, 1); }
@@ -10000,47 +10004,48 @@
       e.vLast = k; let busy = 1;
       if (state.texts.length < 70) state.texts.push({ x: e.x, y: e.y - 235, v: VORG_TXT[k], c: ['cleave', 'axes', 'charge', 'rift', 'throneaxe', 'axerain'].includes(k) ? '#86efac' : '#ddd6fe', life: 1.1 }); sfx(200, 0.3, 'sawtooth', 0.06);
       if (k === 'cleave') {   // tajos anchos que alternan de lado; furioso, remata con un golpe en redondo
-        const a = aim(), r = 300, n = R ? 3 : 2;
-        for (let i = 0; i < n; i++) later(i * (R ? 0.7 : 0.8), () => { const b = i ? aim() : a, h = 1.05; e.facing = Math.cos(b) >= 0 ? 1 : -1; hz({ a: b, h, r, t: 0.8, mute: 1, keep: 0.05, poi: 1, dmg: D * 0.85 }); later(0.55, () => swing(0.55)); later(0.8, () => { state.rings.push({ x: e.x, y: e.y, fx: 'slash', gr: 1, a: b, h, r0: 0, r1: r, life: 0.42, max: 0.42, c: VENOM_RGB, w: 5 }); if (R) for (let m = -2; m <= 2; m++) bolt(e.x + Math.cos(b) * 90, e.y + Math.sin(b) * 90, b + m * 0.3, 235, gb); state.shake = Math.max(state.shake, 7); sfx(150, 0.22, 'sawtooth', 0.09); }); });
-        busy = n * (R ? 0.7 : 0.8) + 0.3; if (R) { later(n * 0.7 + 0.1, () => { hz({ r: 235, t: 0.95, poi: 1, dmg: D * 0.9 }); later(0.7, () => swing(0.6)); }); busy += 1.05; }
+        const a = aim(), r = 280, n = R ? 3 : 2;
+        for (let i = 0; i < n; i++) later(i * 0.95, () => { const b = i ? aim() : a, h = 0.88; e.facing = Math.cos(b) >= 0 ? 1 : -1; hz({ a: b, h, r, t: 0.95, mute: 1, keep: 0.05, poi: 1, dmg: D * 0.85 }); later(0.7, () => swing(0.55)); later(0.95, () => { state.rings.push({ x: e.x, y: e.y, fx: 'slash', gr: 1, a: b, h, r0: 0, r1: r, life: 0.42, max: 0.42, c: VENOM_RGB, w: 5 }); if (R) for (let m = -2; m <= 2; m++) bolt(e.x + Math.cos(b) * 90, e.y + Math.sin(b) * 90, b + m * 0.3, 235, gb); state.shake = Math.max(state.shake, 7); sfx(150, 0.22, 'sawtooth', 0.09); }); });
+        busy = n * 0.95 + 0.2; if (R) { later(n * 0.95 + 0.25, () => { hz({ r: 235, t: 1, poi: 1, dmg: D * 0.9 }); later(0.75, () => swing(0.6)); }); busy += 1.35; }
       } else if (k === 'axes') {   // hachas de verdad: giran, van y vuelven por los carriles marcados
-        const n = R ? 7 : 3, a0 = aim(); if (R) later(1.15, () => { const a1 = aim(); for (let i = 0; i < 4; i++) hz({ a: a1 + (i - 1.5) * 0.5, L: 440, w: 20, t: 0.8, dmg: 0, mute: 1, keep: 0.05, poi: 1 }); later(0.8, () => { swing(0.5); for (let i = 0; i < 4; i++) { const a = a1 + (i - 1.5) * 0.5; state.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 400, vy: Math.sin(a) * 400, life: 2.2, ret: 1.1, dmg: D * 0.55, c: G, r: 22, vax: 1, poi: 1, own: 1 }); } }); }); for (let i = 0; i < n; i++) hz({ a: a0 + (i - (n - 1) / 2) * 0.42, L: 440, w: 24, t: 0.85, dmg: 0, mute: 1, keep: 0.05, poi: 1 });
-        later(0.6, () => swing(0.5)); later(0.85, () => { e.axOut = 2.3; for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.42; state.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, life: 2.3, ret: 1.15, dmg: D * 0.6, c: G, r: 24, vax: 1, poi: 1, own: 1 }); } sfx(300, 0.3, 'square', 0.06); }); busy = R ? 2.7 : 2.5;
+        const n = R ? 7 : 3, a0 = aim(); if (R) later(2.4, () => { const a1 = aim(); for (let i = 0; i < 4; i++) hz({ a: a1 + (i - 1.5) * 0.5, L: 440, w: 20, t: 0.8, dmg: 0, mute: 1, keep: 0.05, poi: 1 }); later(0.8, () => { swing(0.5); for (let i = 0; i < 4; i++) { const a = a1 + (i - 1.5) * 0.5; state.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 400, vy: Math.sin(a) * 400, life: 2.2, ret: 1.1, dmg: D * 0.55, c: G, r: 22, vax: 1, poi: 1, own: 1 }); } }); }); for (let i = 0; i < n; i++) hz({ a: a0 + (i - (n - 1) / 2) * 0.42, L: 440, w: 24, t: 0.85, dmg: 0, mute: 1, keep: 0.05, poi: 1 });
+        later(0.6, () => swing(0.5)); later(0.85, () => { e.axOut = 2.3; for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.42; state.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, life: 2.3, ret: 1.15, dmg: D * 0.6, c: G, r: 24, vax: 1, poi: 1, own: 1 }); } sfx(300, 0.3, 'square', 0.06); }); busy = R ? 3.9 : 2.5;
       } else if (k === 'leap') {   // cae donde estabas y el suelo se parte en rayos; furioso, salta dos veces
-        const one = () => { const w = 1.25, q = projectOpen(p.x, p.y, 60); e.lp = { x: q.x, y: q.y, t: w }; hz({ x: q.x, y: q.y, r: 130, t: w, dmg: D * 1.05 }); later(w + 0.05, () => { const o = Math.random() * 6.28; if (R) for (let i = 0; i < 18; i++) if (i % 6 < 4) bolt(e.x, e.y - 20, o + i * 0.349, 165, { c: V }); for (let i = 0; i < 6; i++) hz({ a: o + i * 1.0472, L: 330, w: 25, t: 0.75, dmg: D * 0.6, mute: 1, keep: 0.05 }); later(0.75, () => { for (let i = 0; i < 6; i++) breakFloor({ k: 'l', x: e.x + Math.cos(o + i * 1.0472) * 70, y: e.y + Math.sin(o + i * 1.0472) * 70, a: o + i * 1.0472, L: 250, w: 15, c: '124,58,237' }); state.rings.push({ x: e.x, y: e.y, fx: 'quake', r0: 20, r1: 320, life: 0.9, max: 0.9, c: Vr, w: 8 }); state.shake = Math.max(state.shake, 7); sfx(80, 0.3, 'square', 0.08); }); }); };
-        one(); if (R) { later(1.95, one); later(3.9, one); } busy = R ? 5.6 : 2.2;
+        const one = () => { const w = 1.25, q = projectOpen(p.x, p.y, 60); e.lp = { x: q.x, y: q.y, t: w }; hz({ x: q.x, y: q.y, r: 130, t: w, dmg: D * 1.05 }); later(w + 0.05, () => { const o = Math.random() * 6.28; if (R) later(0.7, () => { for (let i = 0; i < 18; i++) if (i % 6 < 4) bolt(e.x, e.y - 20, o + i * 0.349, 190, { c: V, life: 2.4 }); }); for (let i = 0; i < 6; i++) hz({ a: o + i * 1.0472, L: 330, w: 25, t: 0.75, dmg: D * 0.6, mute: 1, keep: 0.05 }); later(0.75, () => { state.rings.push({ x: e.x, y: e.y, fx: 'quake', r0: 20, r1: 320, life: 0.9, max: 0.9, c: Vr, w: 8 }); state.shake = Math.max(state.shake, 7); sfx(80, 0.3, 'square', 0.08); }); }); };
+        one(); if (R) { later(2.35, one); later(4.7, one); } busy = R ? 6.8 : 2.2;
       } else if (k === 'shadows') {   // anillo de sombras a tu alrededor con una salida, y otra en el centro
         const n = 8, w = R ? 1.5 : 1.7, a0 = Math.random() * 6.28, gap = Math.floor(Math.random() * n);
         for (let i = 0; i < n; i++) { if (i === gap || i === (gap + 1) % n) continue; const a = a0 + i * 6.2832 / n, q = open(p.x + Math.cos(a) * 210, p.y + Math.sin(a) * 160); if (q) hz({ x: q.x, y: q.y, r: 72, t: w, dmg: D * 0.8 }); }
-        hz({ x: p.x, y: p.y, r: 90, t: w, dmg: D * 0.9 }); if (R) later(w * 0.75, () => { const c = { x: p.x, y: p.y }, g2 = Math.floor(Math.random() * 7); hz({ x: c.x, y: c.y, r: 85, t: 1.15, dmg: D * 0.9 }); for (let i = 0; i < 7; i++) { if (i === g2 || i === (g2 + 1) % 7) continue; const a = i * 0.8976, q = open(c.x + Math.cos(a) * 200, c.y + Math.sin(a) * 170); if (q) hz({ x: q.x, y: q.y, r: 72, t: 1.15, dmg: D * 0.8 }); } }); sfx(90, 0.5, 'sawtooth', 0.07); busy = R ? 1.9 : w * 0.7;
+        hz({ x: p.x, y: p.y, r: 90, t: w, dmg: D * 0.9 }); if (R) later(w + 0.15, () => { const c = { x: p.x, y: p.y }, g2 = Math.floor(Math.random() * 7); hz({ x: c.x, y: c.y, r: 85, t: 1.15, dmg: D * 0.9 }); for (let i = 0; i < 7; i++) { if (i === g2 || i === (g2 + 1) % 7) continue; const a = i * 0.8976, q = open(c.x + Math.cos(a) * 200, c.y + Math.sin(a) * 170); if (q) hz({ x: q.x, y: q.y, r: 72, t: 1.15, dmg: D * 0.8 }); } }); sfx(90, 0.5, 'sawtooth', 0.07); busy = R ? 2.9 : w * 0.7;
       } else if (k === 'charge') {   // embestida por el carril; detrás queda veneno que brota
-        const n = R ? 4 : 1, w = R ? 0.75 : 0.85; for (let i = 0; i < n; i++) later(i * (R ? 1.45 : 1.6), () => { const a = aim(), far = Math.min(780, Math.hypot(p.x - e.x, p.y - e.y) + 190), end = projectOpen(e.x + Math.cos(a) * far, e.y + Math.sin(a) * far, 80), L = Math.hypot(end.x - e.x, end.y - e.y), a2 = Math.atan2(end.y - e.y, end.x - e.x), sx = e.x, sy = e.y; e.facing = Math.cos(a2) >= 0 ? 1 : -1;
-          hz({ a: a2, L: L + 40, w: 68, t: w, mute: 1, keep: 0.05, poi: 1, dmg: D * 0.85 }); later(w - 0.2, () => swing(0.5)); later(w, () => { e.dirX = Math.cos(a2); e.dirY = Math.sin(a2); e.dash = L / 700; e.dashLen = L; sfx(110, 0.4, 'sawtooth', 0.1); if (R) for (let d = 110; d < L; d += 150) [-1, 1].forEach(q => later(d / 700, () => bolt(sx + Math.cos(a2) * d, sy + Math.sin(a2) * d, a2 + q * 1.5708, 190, gb))); later(L / 700, () => breakFloor({ k: 'l', x: sx, y: sy, a: a2, L, w: 20, c: '34,197,94' })); for (let d = 60; d < L - 60; d += 105) hz({ x: sx + Math.cos(a2) * d, y: sy + Math.sin(a2) * d, r: 50, t: 0.7 + d / 700, poi: 1, dmg: D * 0.45 }); }); }); busy = n * (R ? 1.45 : 1.6) + 0.4;
+        const n = R ? 4 : 1, w = 0.85; for (let i = 0; i < n; i++) later(i * (R ? 1.8 : 1.6), () => { const a = aim(), far = Math.min(780, Math.hypot(p.x - e.x, p.y - e.y) + 190), end = projectOpen(e.x + Math.cos(a) * far, e.y + Math.sin(a) * far, 80), L = Math.hypot(end.x - e.x, end.y - e.y), a2 = Math.atan2(end.y - e.y, end.x - e.x), sx = e.x, sy = e.y; e.facing = Math.cos(a2) >= 0 ? 1 : -1;
+          hz({ a: a2, L: L + 40, w: 68, t: w, mute: 1, keep: 0.05, poi: 1, dmg: D * 0.85 }); later(w - 0.2, () => swing(0.5)); later(w, () => { e.dirX = Math.cos(a2); e.dirY = Math.sin(a2); e.dash = L / 700; e.dashLen = L; sfx(110, 0.4, 'sawtooth', 0.1); if (R) for (let d = 110; d < L; d += 150) [-1, 1].forEach(q => later(d / 700, () => bolt(sx + Math.cos(a2) * d, sy + Math.sin(a2) * d, a2 + q * 1.5708, 190, gb))); later(L / 700, () => breakFloor({ k: 'l', x: sx, y: sy, a: a2, L, w: 20, c: '34,197,94' })); for (let d = 60; d < L - 60; d += 105) hz({ x: sx + Math.cos(a2) * d, y: sy + Math.sin(a2) * d, r: 50, t: 0.7 + d / 700, poi: 1, dmg: D * 0.45 }); }); }); busy = n * (R ? 1.8 : 1.6) + 0.3;
       } else if (k === 'rift') {   // clava el hacha y el veneno avanza por el suelo
-        const n = R ? 7 : 3, a0 = aim(); if (R) later(1.5, () => { const a1 = aim(); swing(0.5); for (let i = 0; i < 9; i++) bolt(e.x, e.y - 20, a1 + (i - 4) * 0.2, 250, gb); }); later(0.35, () => swing(0.5)); later(0.55, () => { state.shake = Math.max(state.shake, 8); sfx(65, 0.4, 'square', 0.09); });
-        for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.52; for (let j = 0; j < 7; j++) { const q = open(e.x + Math.cos(a) * (120 + j * 98), e.y + Math.sin(a) * (120 + j * 98), 24); if (!q) break; later(0.45 + j * 0.13, () => hz({ x: q.x, y: q.y, r: 55, t: 0.75, poi: 1, dmg: D * 0.6 })); } const ex = e.x, ey = e.y; later(1.6, () => breakFloor({ k: 'l', x: ex + Math.cos(a) * 90, y: ey + Math.sin(a) * 90, a, L: 640, w: 24, c: '34,197,94' })); } busy = 2.1;
+        const n = R ? 7 : 3, a0 = aim(); if (R) later(2.3, () => { const a1 = aim(); swing(0.5); for (let i = 0; i < 9; i++) bolt(e.x, e.y - 20, a1 + (i - 4) * 0.2, 250, gb); }); later(0.35, () => swing(0.5)); later(0.55, () => { state.shake = Math.max(state.shake, 8); sfx(65, 0.4, 'square', 0.09); });
+        for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.52; for (let j = 0; j < 7; j++) { const q = open(e.x + Math.cos(a) * (120 + j * 98), e.y + Math.sin(a) * (120 + j * 98), 24); if (!q) break; later(0.45 + j * 0.13, () => hz({ x: q.x, y: q.y, r: 55, t: 0.75, poi: 1, dmg: D * 0.6 })); } if (i === (n - 1) / 2) { const ex = e.x, ey = e.y; later(1.6, () => breakFloor({ k: 'l', x: ex + Math.cos(a) * 90, y: ey + Math.sin(a) * 90, a, L: 640, w: 24, c: '34,197,94' })); } } busy = R ? 2.9 : 2.1;
       } else if (k === 'legion') {   // tres sombras suyas aparecen a tu alrededor y embisten de a una
-        const n = R ? 7 : 3, o = Math.random() * 6.28; for (let i = 0; i < n; i++) later(i * (R ? 0.45 : 0.6), () => { let q = null; for (let t = 0; t < 8 && !q; t++) q = open(p.x + Math.cos(o + i * 2.2 + t * 0.7) * 330, p.y + Math.sin(o + i * 2.2 + t * 0.7) * 280, 30); if (!q) return; const a = Math.atan2(p.y - q.y, p.x - q.x), w = 1.05; hz({ x: q.x, y: q.y, a, L: 640, w: 46, t: w, mute: 1, keep: 0.05, dmg: D * 0.7 }); state.rings.push({ x: q.x, y: q.y, fx: 'vshade', a, L: 640, T: w, r0: 0, r1: 1, life: w + 0.35, max: w + 0.35, c: Vr, w: 5 }); burst(q.x, q.y, 14, '#8b5cf6', 170); later(w, () => { state.shake = Math.max(state.shake, 5); sfx(190, 0.25, 'sawtooth', 0.07); }); }); busy = n * 0.6 + 1.1;
+        const n = R ? 7 : 3, o = Math.random() * 6.28; for (let i = 0; i < n; i++) later(i * (R ? 0.58 : 0.6), () => { let q = null; for (let t = 0; t < 8 && !q; t++) q = open(p.x + Math.cos(o + i * 2.2 + t * 0.7) * 330, p.y + Math.sin(o + i * 2.2 + t * 0.7) * 280, 30); if (!q) return; const a = Math.atan2(p.y - q.y, p.x - q.x), w = 1.05; hz({ x: q.x, y: q.y, a, L: 640, w: 46, t: w, mute: 1, keep: 0.05, dmg: D * 0.7 }); state.rings.push({ x: q.x, y: q.y, fx: 'vshade', a, L: 640, T: w, r0: 0, r1: 1, life: w + 0.35, max: w + 0.35, c: Vr, w: 5 }); burst(q.x, q.y, 14, '#8b5cf6', 170); later(w, () => { state.shake = Math.max(state.shake, 5); sfx(190, 0.25, 'sawtooth', 0.07); }); }); busy = n * 0.6 + 0.9;
       } else if (k === 'throneaxe') {   // gira con el hacha soltando gotas de veneno en espiral
         const n = R ? 26 : 18, a0 = aim() + 0.9; hz({ r: 165, t: 0.8, poi: 1, dmg: D * 0.8 }); later(0.6, () => swing(n * 0.075 + 0.4, 3)); for (let i = 0; i < n; i++) later(0.8 + i * 0.075, () => { for (let m = 0, M = R ? 3 : 2; m < M; m++) { const a = a0 + i * (R ? 0.3 : 0.36) + m * 6.2832 / M; state.shots.push({ x: e.x, y: e.y - 20, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, life: 3, dmg: D * 0.35, c: G, r: 9, poi: 1, own: 1 }); } if (i % 5 === 0) sfx(260, 0.1, 'triangle', 0.04); }); busy = 0.8 + n * 0.075 + 0.3;
       } else if (k === 'nova') {   // dos anillos lentos con un hueco grande cada uno
         state.rings.push({ x: e.x, y: e.y, r0: 160, r1: 30, life: 0.9, max: 0.9, c: '139, 92, 246', w: 8 }); const g0 = Math.floor(Math.random() * 20), a0 = Math.random() * 6.2832, n = 20;
         [0, 1, 2].forEach(q => later(0.9 + q * 0.95, () => { for (let i = 0; i < n; i++) { if (((i - g0 - q * 4 + n * 2) % n) < 4) continue; const a = a0 + i * 6.2832 / n; state.shots.push({ x: e.x, y: e.y - 40, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 4.5, dmg: D * 0.5, r: 10 }); } sfx(120, 0.4, 'sawtooth', 0.07); })); busy = 3.1;
       } else if (k === 'axerain') {   // v341: hachas que caen del techo en cuatro tandas; la primera siempre donde estás
-        for (let v = 0; v < 4; v++) later(v * 0.72, () => { const L = [[p.x, p.y]]; for (let t = 0; t < 40 && L.length < 9; t++) { const a = Math.random() * 6.28, d = 130 + Math.random() * 330, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d * 0.85; if (L.every(q => Math.hypot(q[0] - x, q[1] - y) > 132)) L.push([x, y]); } L.forEach(([x, y]) => { const q = open(x, y, 30); if (q) hz({ x: q.x, y: q.y, r: 62, t: 1.0, poi: 1, hal: 1, vaxf: 1, keep: 0.8, dmg: D * 0.7 }); }); later(1.0, () => { state.shake = Math.max(state.shake, 6); sfx(90, 0.2, 'square', 0.07); }); }); swing(0.8, 2); busy = 3.1;
+        for (let v = 0; v < 4; v++) later(v * 0.92, () => { const L = [[p.x, p.y]]; for (let t = 0; t < 40 && L.length < 9; t++) { const a = Math.random() * 6.28, d = 130 + Math.random() * 330, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d * 0.85; if (L.every(q => Math.hypot(q[0] - x, q[1] - y) > 132)) L.push([x, y]); } L.forEach(([x, y]) => { const q = open(x, y, 30); if (q) hz({ x: q.x, y: q.y, r: 62, t: 1.0, poi: 1, hal: 1, vaxf: 1, keep: 0.8, dmg: D * 0.7 }); }); later(1.0, () => { state.shake = Math.max(state.shake, 6); sfx(90, 0.2, 'square', 0.07); }); }); swing(0.8, 2); busy = 3.8;
       } else if (k === 'wall') {   // v341: tres muros de sombra cruzan el salón, cada uno con un hueco; los pilares también te cubren
-        const o = Math.floor(Math.random() * 4), c = { x: p.x, y: p.y }; for (let v = 0; v < 3; v++) later(v * 1.5, () => { const s = (o + v * (Math.random() < 0.5 ? 1 : 3)) % 4, dir = s * 1.5708, dx0 = Math.cos(dir), dy0 = Math.sin(dir), N = 17, gap = 3 + Math.floor(Math.random() * 9), cx0 = p.x, cy0 = p.y;
-          for (let i = 0; i < N; i++) { if (i >= gap && i < gap + 3) continue; const u = (i - (N - 1) / 2) * 60, x = cx0 - dx0 * 430 - dy0 * u, y = cy0 - dy0 * 430 + dx0 * u; state.rings.push({ x, y, r0: 26, r1: 6, life: 0.7, max: 0.7, c: '139, 92, 246', w: 4 }); later(0.7, () => bolt(x, y, dir, 215, { c: V, r: 13, life: 4.2, dmg: D * 0.5 })); } sfx(120, 0.4, 'sawtooth', 0.06); }); busy = 4.4;
+        const o = Math.floor(Math.random() * 4), c = { x: p.x, y: p.y }; for (let v = 0; v < 3; v++) later(v * 2, () => { const s = (o + v * (Math.random() < 0.5 ? 1 : 3)) % 4, dir = s * 1.5708, dx0 = Math.cos(dir), dy0 = Math.sin(dir), N = 17, gap = 3 + Math.floor(Math.random() * 9), cx0 = p.x, cy0 = p.y;
+          for (let i = 0; i < N; i++) { if (i >= gap && i < gap + 3) continue; const u = (i - (N - 1) / 2) * 60, x = cx0 - dx0 * 430 - dy0 * u, y = cy0 - dy0 * 430 + dx0 * u; state.rings.push({ x, y, r0: 26, r1: 6, life: 0.7, max: 0.7, c: '139, 92, 246', w: 4 }); later(0.7, () => bolt(x, y, dir, 235, { c: V, r: 13, life: 3.3, dmg: D * 0.5 })); } sfx(120, 0.4, 'sawtooth', 0.06); }); busy = 5;
       } else {   // eclipse: todo el salón queda a oscuras menos dos círculos de luz
         const safe = [], o = Math.random() * 6.28; for (let i = 0; i < 12 && safe.length < 2; i++) { const a = o + i * 2.1, q = open(p.x + Math.cos(a) * 190, p.y + Math.sin(a) * 160, 40); if (q && safe.every(s => Math.hypot(s.x - q.x, s.y - q.y) > 170) && Math.hypot(q.x - e.x, q.y - e.y) > 110) safe.push({ x: q.x, y: q.y, r: 92 }); }
         if (!safe.length) safe.push({ x: p.x, y: p.y, r: 92 });
         hz({ x: p.x, y: p.y, r: 1000, safe, t: 2.6, mute: 1, keep: 0.05, dmg: D * 1.05 }); shout({ t: '¡ECLIPSE!', s: 'Corre a uno de los círculos de luz. ¡Y después al otro!', secs: 2.2 }); later(2.6, () => { state.flash = Math.max(state.flash || 0, 0.25); state.shake = Math.max(state.shake, 14); sfx(50, 1, 'sawtooth', 0.11); safe.forEach(s => state.rings.push({ x: s.x, y: s.y, r0: 90, r1: 130, life: 0.6, max: 0.6, c: '253, 224, 71', w: 6 })); }); later(2.7, () => { const q = safe[Math.floor(Math.random() * safe.length)]; let n = null; for (let i = 0; i < 14 && !n; i++) { const a = Math.random() * 6.28, z = open(p.x + Math.cos(a) * 230, p.y + Math.sin(a) * 200, 40); if (z && Math.hypot(z.x - e.x, z.y - e.y) > 110) n = { x: z.x, y: z.y, r: 92 }; } if (!n) n = { x: q.x, y: q.y, r: 92 }; hz({ x: p.x, y: p.y, r: 1000, safe: [n], t: 1.9, mute: 1, keep: 0.05, dmg: D * 1.05 }); later(1.9, () => { state.flash = Math.max(state.flash || 0, 0.25); state.shake = Math.max(state.shake, 14); sfx(50, 1, 'sawtooth', 0.11); }); }); busy = 4.9;
       }
-      e.cast = busy * (R ? 0.8 : 1); e.vGap = R ? 0.35 : 1.7; return true;
+      e.cast = busy; e.vWt = 0; e.crOn = R ? 1 : 0; e.vGap = R ? 0.4 : 1.7; return true;
     }
     // v307: la escena del despertar. Los 4 fragmentos salen del héroe, pasan por el altar, suben y forman la corona sobre su cabeza
     const VWAKE = { altar: 1.6, rise: 3.4, crown: 3.5, talk: 3.8, stand: 7.2, end: 8.2 };
     function startVWake(b) {
+      brkWarm();
       const p = state.player; state.vWake = { t: 0, b, fx: p.x, fy: p.y - 40 }; b.dormant = true; p.inv = Math.max(p.inv || 0, 2); resetJoystick(); p.isMoving = false; state.shots = []; state.hazards = [];
       shoutClear(); sfx(220, 0.6, 'triangle', 0.05);
     }
@@ -10591,7 +10596,7 @@
       ['Armas', [['elem', 'Elementos'], ['mods', 'Mods'], ['combos', 'Combos']]],
       ['Enemigos', [['muneco', 'Muñecos'], ['jefes', 'Jefes'], ['ctrl', 'Control']]],
       ['Misiones', [['mis', 'Misiones'], ['altar', 'Altar'], ['ev', 'Eventos']]],
-      ['Partida', [['tiempo', 'Tiempo'], ['mapa', 'Mapa'], ['sis', 'Sistema']]]
+      ['Partida', [['tiempo', 'Tiempo'], ['mapa', 'Mapa'], ['prog', 'Progreso'], ['cof', 'Cofres'], ['sis', 'Sistema']]]
     ];
     function devPlace(i, n, r0, sx) {
       const p = state.player, ring = Math.floor(i / 8), cnt = Math.min(8, n - ring * 8), k = i % 8;
@@ -10801,6 +10806,28 @@
         B(g, CUR_MAP.id === 'm5' ? 'Ir a 9:50 (puertas del trono)' : 'Ir a 9:50 (Gran Jefe)', () => { devTime(0, 590); T('Reloj en 09:50'); }, { full: true });
         B(g, 'Repetir el último cartel', () => { if (state.lastShout) { shoutClear(); shout(Object.assign({}, state.lastShout)); } else T('Todavía no hubo carteles'); }, { full: true });
         note('Reloj: <b>' + clk() + '</b>. Atrasar no repite eventos que ya pasaron. Adelantar saltea los que quedan en el medio (no aparecen todos juntos).<br>Horario: misiones 1:00 · 3:00 · 5:00 · 7:00 — jefes 2:00 · 4:00 · 6:00 · 8:00 — Gran Jefe 10:00. El general (en el mapa 5, el Custodio) habla 7 s antes. El reloj se frena durante misiones y peleas con jefes.');
+      } else if (key === '4.prog') {   // v343 (Yoel): bloquear, desbloquear, empezar de cero y volver atrás
+        const g = grid(), bak = devBak(), ask = (h, ok, f) => confirmBox(h, ok, f), n = HEROES.filter(h => heroUnlocked(h.id)).length, bs = ['m1', 'm2', 'm3', 'm4'].filter(m => (save.mapWins || {})[m] > 0).length;
+        note(`Personajes desbloqueados: <b>${n} de ${HEROES.length}</b> · Jefes vencidos: <b>${bs} de 4</b>${bak ? '<br>Hay una copia de tu progreso guardada: puedes recuperarla cuando quieras.' : ''}`);
+        const g2 = grid();
+        B(g2, 'Bloquear personajes', () => { devBakUp(); save.unlocked = {}; save.prog = devProg0(); save.heroSel = 'warrior'; persist(); renderHeroSel(); T('Quedan solo los 3 del principio'); }, { re: true });
+        B(g2, 'Desbloquear personajes', () => { save.unlocked = save.unlocked || {}; HEROES.forEach(h => { save.unlocked[h.id] = 1; }); persist(); renderHeroSel(); T('Personajes desbloqueados'); }, { re: true });
+        B(g2, 'Bloquear jefes y mapas', () => { devBakUp(); save.mapWins = { m1: 0 }; save.mapOwned = { m1: 1 }; save.thrones = {}; save.mapSel = 'm1'; persist(); renderMapBar(); T('Jefes y mapas bloqueados'); }, { re: true });
+        B(g2, 'Desbloquear jefes y mapas', () => { devBakUp(); MAP_ORDER.forEach(id => { save.mapOwned[id] = 1; save.mapWins[id] = Math.max(1, save.mapWins[id] || 0); }); persist(); renderMapBar(); T('Jefes y mapas desbloqueados'); }, { re: true });
+        B(g2, 'Ver la portada ahora', () => { saveRun(); devReload(); }, { full: true, keep: true });
+        B(g2, 'Reiniciar el juego desde cero', () => ask('¿Empezar el juego desde cero?<br><small style="color:#b9a67c">Se borran personajes, mapas, monedas, equipo, habilidades e historial. Antes se guarda una copia y después la recuperas desde este mismo menú.</small>', 'Empezar de cero', () => { devBakUp(); try { localStorage.setItem('horde-save', JSON.stringify({ set: save.set, ctl: save.ctl, devFab: 1 })); } catch (e) {} devReload(true); }), { full: true, keep: true });
+        if (bak) B(g2, 'Recuperar mi progreso', () => ask(`¿Volver a tu progreso guardado?<br><small style="color:#b9a67c">Monedas: ${bak.save.coins || 0} · Piezas: ${(bak.save.inv || []).length} · Copia del ${new Date(bak.at).toLocaleString('es-AR')}<br>Reemplaza lo que hiciste después.</small>`, 'Recuperar', () => { try { localStorage.setItem('horde-save', JSON.stringify(bak.save)); localStorage.removeItem('horde-bak'); } catch (e) { return; } devReload(true); }), { full: true, keep: true });
+        note('Bloquear también pone en cero los objetivos de desbloqueo, así no se vuelven a abrir solos. El menú DEV queda a mano después de reiniciar.');
+      } else if (key === '4.cof') {   // v343 (Yoel): cofres cuando quieras
+        const add = c => { save.chests.push(c); persist(); updEquipBadge(); T('Cofre guardado: tienes ' + save.chests.length); };
+        note(`Cofres sin abrir: <b>${save.chests.length}</b>. También se abren en el menú Equipo.`);
+        const g = grid();
+        B(g, '+ Cofre de victoria', () => add({ w: 1, n: 1 }), { re: true }); B(g, '+ Cofre de derrota', () => add({ w: 0, n: 1 }), { re: true });
+        B(g, '+ Cofre doble', () => add({ w: 1, n: 2 }), { re: true }); B(g, '+ Cofre con Excelente', () => add({ w: 1, n: 1, exc: 1 }), { re: true });
+        B(g, '+10 cofres de victoria', () => { for (let i = 0; i < 10; i++) save.chests.push({ w: 1, n: 1 }); persist(); updEquipBadge(); T('Ahora tienes ' + save.chests.length + ' cofres'); }, { re: true, full: true });
+        B(g, 'Cofre diario para reclamar en el menú', () => { save.daily.cyc = (save.daily.cyc % 7) + 1; save.daily.pend = { w: 1, n: 1, daily: save.daily.cyc, exc: save.daily.cyc === 7 ? 1 : 0 }; persist(); T('Cofre diario listo: día ' + save.daily.cyc + ' de 7'); }, { full: true });
+        B(g, save.chests.length ? 'Abrir un cofre ahora (' + save.chests.length + ')' : 'Abrir un cofre ahora', () => { if (!save.chests.length) { T('No tienes cofres: agrega uno'); return; } openSavedChest(document.body); const o = document.body.lastElementChild; o.style.zIndex = 100000; renderDevPanel(); }, { full: true });
+        B(g, 'Borrar los cofres sin abrir', () => { save.chests = []; persist(); updEquipBadge(); T('Cofres borrados'); }, { re: true, full: true });
       } else if (key === '4.sis') {
         const g = grid();
         B(g, 'Música: ' + (Music.force === null ? 'Auto' : 'fija ' + Music.force + '/7'), () => { Music.force = Music.force === null ? 0 : Music.force >= Music.levels - 1 ? null : Music.force + 1; Music.start(); if (Music._ready()) Music._control(0.3); }, { re: true, full: true });
@@ -10808,6 +10835,11 @@
         B(g, 'Borrar combos descubiertos', () => { save.combos = {}; persist(); T('Descubrimientos borrados'); }, { full: true });
       }
     }
+    // copia del progreso antes de tocarlo desde DEV: la primera copia es la buena y no se pisa hasta recuperarla
+    const devBak = () => { try { const o = JSON.parse(localStorage.getItem('horde-bak') || 'null'); return o && o.save ? o : null; } catch (e) { return null; } };
+    function devBakUp() { if (devBak()) return; try { localStorage.setItem('horde-bak', JSON.stringify({ at: Date.now(), save })); } catch (e) {} }
+    const devProg0 = () => ({ maxTime: 0, kills: 0, bossTotal: 0, maxBossRun: 0, wins: 0, winHeroes: {}, hardWin: 0 });
+    function devReload(clean) { if (clean) { window.__noSave = 1; clearRun(); } state.mode = 'select'; location.reload(); }
     function renderDevLegacy(tab) {
       const p = state.player;
 
@@ -13197,6 +13229,7 @@
     let runBad = new Set();
     function saveRun() {
       try {
+        if (window.__noSave) return;
         const m = state.mode; if (!state.player || !(m === 'playing' || m === 'paused' || m === 'levelup') || state.dying || state.ending || state.duelCut || state.player.hp <= 0) return;
         const st = {}; for (const k in state) { if (RUN_SKIP.has(k) || runBad.has(k)) continue; const v = state[k]; if (typeof v === 'function') continue;
           try { const j = JSON.stringify(v, runRep); if (j !== undefined && j.length < 60000) st[k] = JSON.parse(j); } catch (e) { runBad.add(k); } }
@@ -13370,7 +13403,7 @@
         L.eyes = []; const bx = tall ? [.4, .3] : [.32, .225]; for (let i = 0; i < 4; i++) { yield; const [m, id] = BOSSES[i]; const s = i % 2 ? 1 : -1, back = i < 2 ? 0 : 1, x = cx + s * W * bx[back], y = floor + (tall ? hs * (back ? .3 : .66) : hs * (back ? .2 : .42)), z = bs * (back ? .92 : 1.04), open = (save.mapWins || {})[m] > 0; let im = enemyCanvas(id, Math.round(z), null); im = open ? lit(im, '139,92,246', -s) : dark(im, 'rgba(167,139,250,.85)');
           b.save(); b.translate(x, y); b.fillStyle = 'rgba(0,0,0,.55)'; b.beginPath(); b.ellipse(0, 0, z * .34, z * .07, 0, 0, 6.3); b.fill(); b.scale(-s, 1); b.drawImage(im, -z / 2, -z * .955, z, z); b.restore(); }
         // héroes: adelante, mirando al trono; el último que usaste va al centro
-        const sel = HERO_DEFS[save.heroSel] && HERO_ART[save.heroSel] ? save.heroSel : 'warrior', rest = H_ORDER.filter(h => h !== sel && HERO_ART[h]), P = [];
+        const sel = HERO_DEFS[save.heroSel] && HERO_ART[save.heroSel] && heroUnlocked(save.heroSel) ? save.heroSel : 'warrior', rest = H_ORDER.filter(h => h !== sel && HERO_ART[h]), P = [];
         if (tall) { const y0 = Math.min(floor + hs * 2.05, L.btn - hs * 1.12), A = [.14, .315], B = [.105, .27, .4]; [-1, 1].forEach(s => { A.forEach((u, i) => P.push([cx + s * W * (.5 - u) * 1.02, y0 - (i ? 0 : hs * .1), .86, s])); }); [-1, 1].forEach(s => { [.42, .27, .135].forEach((u, i) => P.push([cx + s * W * u, y0 + hs * (.62 + i * .1), .98, s])); }); P.push([cx, y0 + hs * .28, .86, 1]); L.sel = [cx, Math.min(L.btn - hs * .06, y0 + hs * 1.2), 1.32]; P.splice(10, 1); P.push([cx - W * .09, y0 + hs * .1, .84, -1]); }
         else { const y0 = Math.min(floor + hs * 1.0, H - hs * .62); [-1, 1].forEach(s => { [.46, .365, .27].forEach((u, i) => P.push([cx + s * W * (u - .04), y0 - hs * .12 + i * hs * .04, .9, s])); [.435, .33].forEach((u, i) => P.push([cx + s * W * (u - .02), y0 + hs * (.42 + i * .05), 1.04, s])); }); P.push([cx - W * .125, y0 + hs * .2, .98, -1]); L.sel = [cx + W * .02, Math.min(L.btn - hs * .05, y0 + hs * .3), 1.2]; }
         const put = (id, x, y, k, s, main) => { const z = hs * k, open = main || heroUnlocked(id); let im = heroCanvas(id, Math.round(z), null, false); im = open ? (main ? im : lit(im, s < 0 ? '139,92,246' : '52,211,120', s < 0 ? 1 : 1)) : dark(im, s < 0 ? 'rgba(167,139,250,.9)' : 'rgba(74,222,128,.8)'); b.save(); b.translate(x, y); b.fillStyle = 'rgba(0,0,0,.6)'; b.beginPath(); b.ellipse(0, -z * .03, z * .3, z * .065, 0, 0, 6.3); b.fill(); if (main) { const q = b.createRadialGradient(0, -z * .5, 0, 0, -z * .5, z * .75); q.addColorStop(0, 'rgba(251,191,36,.3)'); q.addColorStop(1, 'rgba(251,191,36,0)'); b.fillStyle = q; b.fillRect(-z, -z * 1.3, z * 2, z * 1.6); } b.scale(s > 0 ? -1 : 1, 1); b.drawImage(im, -z / 2, -z * .955, z, z); b.restore(); };
