@@ -1040,7 +1040,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v340</div>
+    <div id="titleVer">v341</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1060,7 +1060,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v340</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v341</div>
     </div>
   </div>
 
@@ -2399,6 +2399,7 @@
     const IFRAMES = 0.8;          // invulnerabilidad tras recibir un golpe
     const FIN_LIM = { armour: 60, dodge: 20, steal: 0.5 };   // Gran Jefe: la build ya no lo vuelve inofensivo (tope de armadura y esquiva; robo de vida a la mitad)
     const finFight = () => !!state.duel || !!(state.arena && !state.arena.mini);   // pelea contra el Gran Jefe: lo que está en el piso se queda y no cae nada nuevo
+    const vorgOn = () => !!(state.court && state.court.phase === 'vorgath' && state.duel && !state.bossDefeated);
     const finLim = () => state.duel && !state.bossDefeated && state.duelLim;   // v246: los topes del duelo entran recién después de la escena del 80%
     function finMsg() {   // el aviso solo nombra lo que tu build realmente pasa de los topes del duelo
       const p = state.player, m = [];
@@ -2477,7 +2478,7 @@
         need: 'm3', winsNeed: 10, price: 4500, catapult: true, eliteTint: 'grayscale(.7) brightness(.85) contrast(1.35)',
         bossNames: { orc: ['ORCO ACORAZADO', 'SEÑOR DE LAS MURALLAS'], mage: ['CHAMÁN DE LA FORJA', 'GRAN CHAMÁN DE LA FORJA'], troll: ['ORCO DE ESCARCHA NEGRA', 'SEÑOR DE LA ESCARCHA NEGRA'], spider: ['ARAÑA DE HIERRO', 'REINA DE HIERRO'], bone: ['VERDUGO NO-MUERTO', 'GRAN VERDUGO'] } },
       // v301: mapa 5, el salón del trono de Vorgath el Inmortal (guardia real, rejillas de fuego y canales de lava)
-      m5: { id: 'm5', name: 'El Trono de Vorgath', icon: '👑', blurb: 'La guardia real, rejillas de fuego y el verdadero Warlord', W: 4600, H: 6100, regionCy: 3850,
+      m5: { id: 'm5', name: 'El Trono de Vorgath', icon: '👑', blurb: 'La guardia real, rejillas de fuego y el verdadero Warlord', W: 4600, H: 6300, regionCy: 4050,
         region: { a: 1430, b: 1430, sq: 1, k: [] }, road: false, sc: 'm5', obs: 70, rockP: 0.45, rimRock: 0.2, rim: { low: { kind: 'fence', v: 0 }, tall: 3, acc: 1, outer: 0, bSp: 120, accEvery: 3, outerStep: 240 }, terrain: { lava: 6, grates: 16 },
         bg: '#160f10', voidShade: 'rgba(10,4,6,0.68)', decoRock: '#3f3f46', decoBush: '#52525b', amb: 'ash', card: ['#2a1416', '#991b1b'],
         need: 'm4', winsNeed: 10, price: 6000, eliteTint: 'grayscale(.7) brightness(.85) contrast(1.35)', eliteK: 0.6,
@@ -3681,7 +3682,7 @@
         else if (r.id === 'alchemist' || r.id === 'count') { const im = fxTex.smoke(r.id === 'count' ? '96,20,60' : '40,160,110'); for (let i = 0; i < 9; i++) { const a = i * 0.698 + u * 2.4, d = r.r1 * (0.3 + 0.6 * u); fxA(im, q.x + Math.cos(a) * d, q.y - 8 + Math.sin(a) * d * ISO_TILT_Y - u * 20, 74, 74, a, (1 - u) * 0.75); } }
       });
       state.hazards.forEach(z => {   // alabardas que caen del techo
-        if (!z.hal || (!z.done && z.t > 0.3)) return; const q = worldToScreen(z.x, z.y), al = z.done ? Math.min(1, z.life * 2) : 1, y = z.done ? 0 : -z.t / 0.3 * 460; fxA(WPN.halberd(), q.x, q.y - 52 + y, 132, 44, 1.5708, al);
+        if (!z.hal || (!z.done && z.t > 0.3)) return; const q = worldToScreen(z.x, z.y), al = z.done ? Math.min(1, z.life * 2) : 1, y = z.done ? 0 : -z.t / 0.3 * 460; if (z.vaxf) { ctx.save(); ctx.globalAlpha = al; ctx.translate(q.x, q.y - 40 + y); ctx.rotate(3.05); ctx.drawImage(vAxe(false), -32, -49, 64, 98); ctx.restore(); } else fxA(WPN.halberd(), q.x, q.y - 52 + y, 132, 44, 1.5708, al);
       });
     }
     // Zonas con forma: carril (L largo, w medio ancho) y arco (h medio ángulo)
@@ -3767,16 +3768,39 @@
       H.banner = mk(176, 396, 541, (g, R) => { g.scale(2, 2); mapBanner(g, R, 5, 4, 78, 188, ['#8f1b1b', '#560d12', '#200406'], 1); g.fillStyle = '#c08a34'; g.fillRect(5, 4, 78, 4); g.fillStyle = 'rgba(192,138,52,.5)'; g.fillRect(11, 8, 2, 140); g.fillRect(75, 8, 2, 140); });
       H.tower = mk(216, 556, 547, (g, R) => { g.scale(2, 2); for (let i = 0; i < 3; i++) mapBlock(g, R, 3 + i * 37, 4, 28, 27, ST_DARK, { cr: 1 }); mapBlock(g, R, 1, 30, 106, 10, ST_DARK); mapBlock(g, R, 8, 40, 92, 236, ST_DARK, { rows: 22, cr: 6 }); mapBanner(g, R, 30, 66, 48, 100, ['#8f1b1b', '#560d12', '#200406']); mapGlow(g, 54, 196, 20, '251,146,60', .55); mapShape(g, R, 'M49 208 V188 Q54 180 59 188 V208 Z', '#fbab2e', 1.8); });
       H.door = mk(200, 264, 553, (g, R) => { g.scale(2, 2); g.fillStyle = mapLin(g, 0, 0, 100, 0, '#5a3d27', '#45301f', '#2c1d12'); g.fillRect(0, 0, 100, 132); for (let x = 0; x < 100; x += 14) { g.fillStyle = 'rgba(6,4,2,.75)'; g.fillRect(x, 0, 1.8, 132); g.fillStyle = 'rgba(255,220,170,.08)'; g.fillRect(x + 1.8, 0, 1.200, 132); } for (let i = 0; i < 60; i++) { g.strokeStyle = 'rgba(14,8,4,.4)'; g.lineWidth = .8; const x = R(0, 100), y = R(0, 120); g.beginPath(); g.moveTo(x, y); g.lineTo(x + R(-1, 1), y + R(8, 24)); g.stroke(); } [26, 66, 106].forEach(y => { g.fillStyle = MAP_OUT; g.fillRect(0, y - 1.5, 100, 11); g.fillStyle = mapLin(g, 0, y, 0, y + 8, ...IRON); g.fillRect(0, y, 100, 8); for (let x = 7; x < 100; x += 14) { g.fillStyle = '#c3cad0'; g.beginPath(); g.arc(x, y + 4, 1.800, 0, 6.3); g.fill(); } }); g.strokeStyle = MAP_OUT; g.lineWidth = 4; g.strokeRect(0, 0, 100, 132); });
-      H.throne = mk(800, 820, 557, (g, R) => {   // el trono: obsidiana en puntas, oro viejo, calaveras y respaldo de cuero rojo
-        g.scale(2, 2); g.translate(200, 330); g.save(); g.filter = 'blur(8px)'; g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.ellipse(0, 34, 178, 40, 0, 0, 6.3); g.fill(); g.restore();
-        mapBlock(g, R, -160, 34, 320, 26, S5, { cr: 6 }); mapBlock(g, R, -135, 8, 270, 30, S5, { cr: 5 }); [-160, 1].forEach((x, i) => { for (let k = 1; k < 5; k++) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(-160 + (i * 4 + k) * 36, 36, 1.6, 23); } }); g.fillStyle = mapLin(g, -40, 0, 40, 0, '#4a0c0d', '#8a1d1b', '#430a0b'); g.fillRect(-40, 8, 80, 52); g.fillStyle = '#c08a34'; g.fillRect(-40, 8, 4, 52); g.fillRect(36, 8, 4, 52); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(-40, 31, 80, 4);
-        const ob = ['#6f6c7a', '#35323d', '#0e0d12'], sp = (d, x0, x1) => mapShape(g, R, d, mapLin(g, x0, -200, x1, -120, ...ob), 2, () => { mapGrain(g, R, x0, -300, x1 - x0, 310, 90); });
-        [[-1], [1]].forEach(([s]) => { sp(`M${s * 84} 8 L${s * 128} -168 L${s * 100} -130 L${s * 72} 8 Z`, -128, 128); sp(`M${s * 90} 8 L${s * 142} -92 L${s * 108} -66 L${s * 84} 8 Z`, -142, 142); });
-        mapShape(g, R, 'M-88 10 L-100 -250 L-74 -206 L-62 -215 L-40 -300 L-18 -238 L0 -262 L18 -238 L40 -300 L62 -215 L74 -206 L100 -250 L88 10 Z', mapLin(g, -100, -250, 100, 0, ...ob), 2.4, () => { mapGrain(g, R, -100, -300, 200, 310, 500); for (let i = 0; i < 7; i++) mapCrack(g, R, R(-85, 85), R(-240, -60), 6, 6); [-80, -66, 66, 80].forEach(x => { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x - 1, -230, 2.4, 240); g.fillStyle = 'rgba(215,205,245,.12)'; g.fillRect(x + 1.4, -230, 1, 240); }); });
-        mapShape(g, R, 'M-60 -28 V-190 Q-58 -214 0 -226 Q58 -214 60 -190 V-28 Z', mapLin(g, -60, 0, 60, 0, ...gold), 2); mapShape(g, R, 'M-52 -30 V-186 Q-50 -206 0 -216 Q50 -206 52 -186 V-30 Z', mapLin(g, -52, -210, 52, -40, '#8f1f1d', '#5c1011', '#25060a'), 1.8, () => { for (let y = -200; y < -30; y += 26) for (let x = -48 + ((y + 200) / 26 % 2) * 14; x < 56; x += 28) { g.strokeStyle = 'rgba(12,2,3,.5)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14, y + 26); g.moveTo(x, y); g.lineTo(x - 14, y + 26); g.stroke(); g.fillStyle = '#c08a34'; g.beginPath(); g.arc(x, y, 1.800, 0, 6.3); g.fill(); } });
-        mapShape(g, R, 'M-62 -34 H62 L70 -8 H-70 Z', mapLin(g, 0, -34, 0, -8, '#7d1a19', '#3a0a0c'), 1.8);
-        [-112, 92].forEach(x => { mapBlock(g, R, x, -78, 20, 86, S5, { cr: 2 }); mapBlock(g, R, x - 4, -84, 28, 8, gold); }); mapBlock(g, R, -88, -8, 176, 18, S5, { cr: 3 });
-        [[-102, -97, 14], [102, -97, 14], [0, -246, 13], [-40, -286, 9], [40, -286, 9], [-98, -240, 9], [98, -240, 9]].forEach(([x, y, r]) => mapSkull(g, x, y, r)); [[-140, 30, 9], [-122, 20, 9], [-154, 20, 8], [140, 30, 9], [122, 20, 9], [154, 20, 8], [-104, 26, 7], [104, 26, 7]].forEach(([x, y, r]) => mapSkull(g, x, y, r)); [-1, 1].forEach(s => { mapBone(g, s * 128, 34, 9, s * .4); mapBone(g, s * 112, 33, 8, -s * .3); });
+      H.throne = mk(800, 820, 557, (g, R) => {   // v341: el trono: abanico de armas de los vencidos, obsidiana, oro labrado, gran calavera con cuernos y brazos con garras
+        g.scale(2, 2); g.translate(200, 330); g.save(); g.filter = 'blur(8px)'; g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.ellipse(0, 36, 186, 42, 0, 0, 6.3); g.fill(); g.restore();
+        const ob = ['#7a7686', '#393643', '#0e0d12'], line = (d, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(new Path2D(d)); }, trim = (d, w = 3) => { line(d, MAP_OUT, w + 2.4); line(d, '#a8782c', w); line(d, 'rgba(255,226,150,.7)', w * .3); };
+        const gem = (x, y, r, c = ['#ff9a9a', '#c81e1e', '#4a0508']) => { mapGlow(g, x, y, r * 2.6, '220,38,38', .5); mapShape(g, R, `M${x} ${y - r * 1.35} L${x + r} ${y} L${x} ${y + r * 1.35} L${x - r} ${y} Z`, mapLin(g, x - r, y - r, x + r, y + r, ...c), 1.6); line(`M${x - r * .45} ${y - r * .1} L${x} ${y - r * .85}`, 'rgba(255,255,255,.7)', 1); };
+        // escalones con filo de oro
+        [[-172, 40, 344, 22], [-150, 22, 300, 22], [-128, 4, 256, 22]].forEach(([x, y, w, h], i) => { mapBlock(g, R, x, y, w, h, S5, { cr: 4 }); g.fillStyle = MAP_OUT; g.fillRect(x, y - 1, w, 5); g.fillStyle = mapLin(g, x, 0, x + w, 0, '#5b3c12', '#d9ad55', '#5b3c12'); g.fillRect(x + 1, y, w - 2, 2.6); for (let k = 1; k < 8; k++) { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x + w * (k + (i % 2) * .5) / 8, y + 5, 1.5, h - 6); } });
+        g.fillStyle = mapLin(g, -42, 0, 42, 0, '#4a0c0d', '#96201d', '#430a0b'); g.fillRect(-42, 4, 84, 58); [22, 40].forEach(y => { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(-42, y - 1, 84, 5); g.fillStyle = 'rgba(255,150,120,.18)'; g.fillRect(-42, y + 4, 84, 2); }); [-42, 38].forEach(x => { g.fillStyle = '#c08a34'; g.fillRect(x, 4, 4, 58); });
+        // abanico de armas clavadas detrás del respaldo
+        const blade = (a, L, k) => { g.save(); g.translate(0, -70); g.rotate(a); const st = mapLin(g, -9, 0, 9, 0, '#8f98a3', '#4c545f', '#1b1f27');
+          if (k === 0) { mapShape(g, R, `M-7 -60 L-8 ${-L + 26} L0 ${-L} L8 ${-L + 26} L7 -60 Z`, st, 2, () => { g.fillStyle = 'rgba(8,10,16,.5)'; g.fillRect(0, -L, 9, L); }); line(`M0 ${-L + 22} V-70`, 'rgba(8,10,14,.7)', 1.6); }
+          else if (k === 1) { mapShape(g, R, `M-3.500 -40 H3.500 V${-L + 4} H-3.500 Z`, '#3a281a', 1.8); [-1, 1].forEach(s => mapShape(g, R, `M${s * 3} ${-L + 12} Q${s * 18} ${-L} ${s * 30} ${-L + 2} Q${s * 36} ${-L + 26} ${s * 26} ${-L + 48} Q${s * 16} ${-L + 38} ${s * 3} ${-L + 38} Z`, mapLin(g, s * 3, 0, s * 34, 0, '#2a2f38', '#6b7480', '#b9c2ca'), 1.9)); }
+          else { mapShape(g, R, `M-3 -40 H3 V${-L + 34} H-3 Z`, '#3a281a', 1.8); mapShape(g, R, `M-9 ${-L + 36} L0 ${-L} L9 ${-L + 36} L0 ${-L + 44} Z`, st, 1.9); } g.restore(); };
+        [[-1.18, 178, 2], [1.18, 178, 2], [-.94, 208, 1], [.94, 208, 1], [-.7, 226, 0], [.7, 226, 0], [-.46, 240, 2], [.46, 240, 2]].forEach(q => blade(...q));
+        // púas de obsidiana y respaldo
+        [-1, 1].forEach(s => { const sp = d => mapShape(g, R, d, mapLin(g, -130 * s, -200, 130 * s, -100, ...ob), 2, () => mapGrain(g, R, -150, -230, 300, 240, 120)); sp(`M${s * 82} 8 L${s * 126} -196 L${s * 102} -146 L${s * 70} 8 Z`); sp(`M${s * 88} 8 L${s * 146} -112 L${s * 110} -78 L${s * 82} 8 Z`); trim(`M${s * 121} -176 L${s * 90} -20`, 2); });
+        const back = 'M-90 10 L-100 -236 L-78 -204 L-64 -218 L-46 -286 L-24 -240 L0 -252 L24 -240 L46 -286 L64 -218 L78 -204 L100 -236 L90 10 Z';
+        mapShape(g, R, back, mapLin(g, -100, -250, 100, 0, ...ob), 2.6, () => { mapGrain(g, R, -100, -300, 200, 310, 500); for (let i = 0; i < 6; i++) mapCrack(g, R, R(-85, 85), R(-240, -60), 6, 6); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(56, -300, 60, 320); });
+        trim('M-84 0 L-92 -214 L-77 -193 L-60 -206 L-45 -266 L-26 -230 L0 -242 L26 -230 L45 -266 L60 -206 L77 -193 L92 -214 L84 0', 3);
+        [-74, 74].forEach(x => { for (let y = -170; y < -20; y += 30) { const s = Math.sign(x); line(`M${x} ${y} q${s * 6} 7 0 14 q${-s * 6} 7 0 14`, 'rgba(8,6,4,.8)', 3.400); line(`M${x} ${y} q${s * 6} 7 0 14 q${-s * 6} 7 0 14`, '#b98a3a', 1.6); } });
+        mapShape(g, R, 'M-62 -28 V-176 Q-60 -206 0 -220 Q60 -206 62 -176 V-28 Z', mapLin(g, -62, -200, 62, 0, '#f3cf7c', '#a5752a', '#432a0c'), 2.2);
+        mapShape(g, R, 'M-53 -30 V-172 Q-50 -197 0 -209 Q50 -197 53 -172 V-30 Z', mapLin(g, -40, -210, 40, -30, '#a02320', '#671213', '#25060a'), 1.8, () => {   // capitoné
+          for (let y = -204, j = 0; y < -20; y += 22, j++) for (let x = -56 + (j % 2) * 14; x < 60; x += 28) { g.fillStyle = 'rgba(255,140,120,.1)'; g.beginPath(); g.ellipse(x + 14, y - 3, 9, 6, 0, 0, 6.3); g.fill(); g.strokeStyle = 'rgba(14,2,3,.6)'; g.lineWidth = 1.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14, y + 22); g.moveTo(x, y); g.lineTo(x - 14, y + 22); g.stroke(); g.fillStyle = '#e0b45a'; g.beginPath(); g.arc(x, y, 2.1, 0, 6.3); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = .8; g.stroke(); }
+          g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(-60, -70, 120, 50); });
+        // asiento
+        mapShape(g, R, 'M-66 -36 Q0 -46 66 -36 L74 -10 H-74 Z', mapLin(g, 0, -40, 0, -8, '#9a2320', '#5a1012', '#2c0709'), 2); trim('M-74 -9 H74', 3.500); mapBlock(g, R, -90, -7, 180, 15, S5, { cr: 3 }); [-56, 0, 56].forEach(x => gem(x, 0, 4.500));
+        // brazos: columnas con garra de oro y calavera
+        [-1, 1].forEach(s => { const x = s * 101; mapBlock(g, R, x - 13, -76, 26, 84, S5, { cr: 2 }); trim(`M${x - 9} -70 V2 M${x + 9} -70 V2`, 1.8); mapBlock(g, R, x - 18, -88, 36, 14, gold); [-10, 0, 10].forEach(q => mapShape(g, R, `M${x + q - 4} -76 Q${x + q - 5} -64 ${x + q} -56 Q${x + q + 5} -64 ${x + q + 4} -76 Z`, mapLin(g, x + q - 4, 0, x + q + 4, 0, '#f0c766', '#6d4715'), 1.4)); mapSkull(g, x, -103, 17); mapGlow(g, x - 6, -103, 7, '220,38,38', .8); mapGlow(g, x + 6, -103, 7, '220,38,38', .8); });
+        // gran calavera con cuernos en lo alto
+        [-1, 1].forEach(s => { mapShape(g, R, `M${s * 14} -252 Q${s * 44} -250 ${s * 56} -276 Q${s * 62} -296 ${s * 50} -318 Q${s * 50} -288 ${s * 34} -274 Q${s * 24} -266 ${s * 10} -268 Z`, mapLin(g, s * 10, -250, s * 58, -310, '#e9dfc4', '#8e7a58', '#2e2416'), 2, () => { for (let i = 0; i < 6; i++) line(`M${s * (22 + i * 6)} ${-280 - i * 5} l${s * 6} 22`, 'rgba(20,12,4,.4)', 1.4); }); });
+        mapSkull(g, 0, -256, 25); mapGlow(g, -9, -256, 11, '220,38,38', .95); mapGlow(g, 9, -256, 11, '220,38,38', .95); gem(0, -286, 6.500);
+        [[-98, -226, 9], [98, -226, 9]].forEach(([x, y, r]) => mapSkull(g, x, y, r));
+        // huesos de los vencidos al pie
+        [[-150, 36, 9], [-134, 26, 9], [-164, 27, 8], [150, 36, 9], [134, 26, 9], [164, 27, 8], [-118, 34, 7], [118, 34, 7]].forEach(([x, y, r]) => mapSkull(g, x, y, r)); [-1, 1].forEach(s => { mapBone(g, s * 142, 42, 9, s * .4); mapBone(g, s * 122, 40, 8, -s * .3); });
       });
       H.altar = mk(280, 104, 563, (g, R) => { g.scale(2, 2); mapBlock(g, R, 18, 12, 104, 36, S5, { cr: 3, rows: 18 }); mapBlock(g, R, 6, 2, 128, 13, S5, { cr: 1 }); mapBlock(g, R, 12, 14, 116, 4, gold); });
       return (_hall = H);
@@ -3987,11 +4011,11 @@
     function genThroneHall() {
       // v315: el Salón del Trono queda arriba del mapa, FUERA de la zona de pelea, detrás de una muralla con puertas que se abren al minuto 10
       const R = REGION, cx = R.cx, top = R.cy - regionLimit(0, -1);
-      const HW = 1080, gy = R.sq ? top : top + 70, y0 = Math.max(150, gy - 2200);   // v340: antes 720 y 1500 (Yoel: más lugar para pelear)
-      const T = { x: cx, y: y0 + 340 };
+      const HW = 1080, gy = R.sq ? top : top + 70, y0 = Math.max(150, gy - 2400);   // v340: antes 720 y 1500 (Yoel: más lugar para pelear)
+      const T = { x: cx, y: y0 + 540 };   // v341: más abajo, para que se vea entero
       state.vThrone = T;
       const C = state.court = { cx, x0: cx - HW, x1: cx + HW, y0, y1: gy, gy, gw: 150, phase: 'idle', lock: false, doors: 0, hallOn: false, guards: [] };
-      C.pillars = []; for (let y = y0 + 520; y < gy - 150; y += 330) [C.x0 + 205, C.x1 - 205].forEach(x => C.pillars.push({ x, y }));
+      C.pillars = []; for (let y = y0 + 720; y < gy - 150; y += 330) [C.x0 + 205, C.x1 - 205].forEach(x => C.pillars.push({ x, y }));
       C.pillars.forEach((q, i) => { const s = q.x < cx ? 1 : -1; [-165, 0].forEach(d => { if (q.y + d > T.y + 250) C.guards.push({ x: s > 0 ? C.x0 + 75 : C.x1 - 75, y: q.y + d, f: s, m: 0 }); }); });   // los monjes, contra la pared y detrás de los pilares
       C.braz = [[C.x0 + 60, y0 + 125], [C.x1 - 60, y0 + 125], [C.x0 + 60, gy - 245], [C.x1 - 60, gy - 245], [T.x - 520, T.y + 40], [T.x + 520, T.y + 40]].map(q => ({ x: q[0], y: q[1] }));
       C.guards.push({ x: T.x - 330, y: T.y + 150, f: 1, m: 0 }); C.guards.push({ x: T.x + 330, y: T.y + 150, f: -1, kp: 1 });   // el de la derecha es el propio Custodio, que espera ahí
@@ -4058,7 +4082,7 @@
       const C = state.court, T = state.vThrone; if (!C || !T) return; const L = [], add = (h, x, y, r, o) => L.push(Object.assign({ x, y, r, s: 1, kind: 'hall', h }, o || {}));
       C.pillars.forEach(q => add('pillar', q.x, q.y, 40)); C.guards.forEach(g => { if (!g.gone) add('monk', g.x, g.y, g.kp ? 38 : 27, { g }); });
       C.braz.forEach((q, i) => add('brazier', q.x, q.y, 28, { i }));
-      [[-250, -40], [-95, -50], [95, -50], [250, -40], [-250, -190], [0, -190], [250, -190]].forEach(([x, y]) => add('', T.x + x, T.y + y, 115));
+      [[-250, -40], [-95, -50], [95, -50], [250, -40], [-250, -190], [0, -190], [250, -190], [-230, -340], [-70, -340], [70, -340], [230, -340]].forEach(([x, y]) => add('', T.x + x, T.y + y, 115)); add('', T.x - 34, T.y + 184, 30); add('', T.x + 34, T.y + 184, 30);
       state.obstacles = (state.obstacles || []).filter(o => o.kind !== 'hall').concat(L);
       const grid = new Map(); state.obstacles.forEach(o => { const k = Math.floor(o.x / 200) * 1000 + Math.floor(o.y / 200); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); }); state.obsGrid = grid;
     }
@@ -4198,7 +4222,7 @@
           const lift = V ? easeIO((t - VC.lift0) / (VC.lift1 - VC.lift0)) : 0, stand = V ? easeIO((t - VC.stand0) / (VC.stand1 - VC.stand0)) : 0, eyes = V ? easeIO((t - VC.eyes0) / 0.8) : 0;
           if (img && img.complete && img.naturalWidth > 0) {
             const bob = (1 - lift) * Math.sin(now * 0.9) * 3, oy = -30 + bob + stand * (120 * ISO_TILT_Y + 30), sc = 1 + stand * 0.06;
-            ctx.save(); ctx.translate(p.x, p.y + oy); ctx.rotate(0.07 * (1 - lift)); ctx.scale(sc, sc);
+            ctx.save(); ctx.translate(p.x, p.y + oy); ctx.scale(sc, sc);   // v341: duerme derecho (Yoel)
             ctx.drawImage(img, -sw / 2, -sw + 16 - lift * 10, sw, sw);
             if (eyes > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = eyes * 0.9; ctx.drawImage(glowSpr('#8b5cf6'), -44, -sw * 0.51 - 40, 100, 80); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
             if (V && V.t >= VC.crownOn && V.t < VC.crownOn + 1.5) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - (V.t - VC.crownOn) / 1.5; ctx.drawImage(glowSpr('#fbbf24'), -120, -sw * 0.72 - lift * 10 - 120, 255, 240); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
@@ -4214,10 +4238,15 @@
           else if (t < VC.crownOn) { const u = easeIO((t - VC.rise0) / (VC.crownOn - VC.rise0)), sw = 46 * 5.5 * 1.22, hy = p.y - 30 - sw * 0.67 + 16, y = (ay - 44) + (hy - (ay - 44)) * u, glow = t < VC.rise0 ? 0.6 + Math.sin(now * 5) * 0.3 : 0.9; drawCrown(p.x, y - Math.sin(u * 3.14) * 40, 1.1, glow); }
         }
       }
+      if (C && C.phase === 'altar') {   // v341: el altar brilla y muestra dónde va cada fragmento
+        const ax = p.x, ay = p.y + 190 * ISO_TILT_Y, pu = 0.5 + 0.5 * Math.sin(now * 3);
+        ctx.save(); ctx.strokeStyle = `rgba(251,191,36,${0.35 + 0.4 * pu})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(ax, ay + 4, 122, 122 * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.35 * pu; ctx.drawImage(glowSpr('#fbbf24'), ax - 130, ay - 130, 260, 200); ctx.globalAlpha = 0.2 + 0.12 * pu; ctx.fillStyle = '#fbbf24'; ctx.fillRect(ax - 34, ay - 175, 68, 145); ctx.fillStyle = '#fef3c7'; ctx.fillRect(ax - 12, ay - 175, 24, 145); ctx.restore();
+        for (let i = 0; i < 4; i++) { const a = i * 1.5708 + now * 1.1, x = ax + Math.cos(a) * 44, y = ay - 74 + Math.sin(a) * 13 + Math.sin(now * 2 + i) * 4; ctx.save(); ctx.translate(x, y); ctx.globalAlpha = 0.35 + 0.35 * pu; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(8, -3); ctx.lineTo(5, 11); ctx.lineTo(-6, 8); ctx.lineTo(-9, -4); ctx.closePath(); ctx.stroke(); ctx.restore(); }
+      }
       if (C) drawCourtEdges(C, now, candle);
       ctx.restore();
-      if (CUR_MAP.id === 'm5' && state.mode === 'playing' && state.pendArena && state.pendArena.fin) {   // DEV: flecha hacia el jefe
-        const pl = worldToScreen(state.player.x, state.player.y), tg = p, a = Math.atan2(tg.y - pl.y, tg.x - pl.x), d = Math.hypot(tg.x - pl.x, tg.y - pl.y);
+      if (CUR_MAP.id === 'm5' && state.mode === 'playing' && ((state.pendArena && state.pendArena.fin) || (C && C.phase === 'altar' && !V))) {   // flecha hacia el jefe (DEV) o hacia el altar
+        const pl = worldToScreen(state.player.x, state.player.y), tg = C && C.phase === 'altar' ? { x: p.x, y: p.y + 190 * ISO_TILT_Y } : p, a = Math.atan2(tg.y - pl.y, tg.x - pl.x), d = Math.hypot(tg.x - pl.x, tg.y - pl.y);
         if (d > 260) { ctx.save(); ctx.translate(pl.x + Math.cos(a) * 90, pl.y - 30 + Math.sin(a) * 90); ctx.rotate(a); ctx.globalAlpha = 0.75 + Math.sin(now * 6) * 0.25; ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(-12, -16); ctx.lineTo(-4, 0); ctx.lineTo(-12, 16); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
       }
     }
@@ -5463,7 +5492,7 @@
     function startCrownCine() {
       const p = state.player; vcClearEnemies(); vcStow(); state.court.phase = 'crown';
       state.vCine = { kind: 'crown', t: 0, fx: p.x, fy: p.y - 40 }; shoutClear();
-      shout({ t: 'LA CORONA DE HIERRO', s: 'Los 4 fragmentos vuelven al altar de Vorgath', secs: 3.2 });
+      shout({ t: 'LA CORONA DE HIERRO', s: 'Depositas los 4 fragmentos en el altar de Vorgath', secs: 3.2 });
     }
     function updateVCine(dt) {
       const V = state.vCine, C = state.court, T = state.vThrone, p = state.player, t0 = V.t; V.t += dt; const t = V.t;
@@ -5502,7 +5531,7 @@
           const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1; V.px = dx / d; V.py = dy / d; V.push = Math.max(0, 420 - d);
         }
         if (t > 1.5 && V.push > 0) { const k = Math.min(V.push, dt * 900); V.push -= k; const q = projectOpen(p.x + V.px * k, p.y + V.py * k, 20); p.x = q.x; p.y = q.y; }
-        if (hit(1.8)) shout({ t: '¡LA CORONA REVELA SU VERDADERO PODER!', s: 'Vorgath ataca más seguido y suma dos poderes: el Anillo y el Eclipse', secs: 3.6 });
+        if (hit(1.8)) shout({ t: '¡LA CORONA REVELA SU VERDADERO PODER!', s: 'Vorgath ataca más seguido y suma cuatro poderes: Anillo, Eclipse, Lluvia de hachas y Muro', secs: 3.6 });
         if (t >= 3.6) { state.vCine = null; b.vGap = 1.6; vcArm(); }
       } else if (V.kind === 'crown') {
         cam(T.x, Math.min(T.y + 420, (p.y + T.y) / 2 - 40), 1.8);
@@ -9528,8 +9557,9 @@
       if (!soft) { pl.hurtT = 0.25; if (hasU('sword', 'reflect')) { swordReflect(); amount *= 0.8; } state.fury = Math.floor((state.fury || 0) / 2); state.stormT = 0; }
       if (pact('elemental')) amount *= 1.3;
       if (state.mission && !state.mission.waiting) amount *= [0.5, 0.75][state.missionIdx] || 1;   // misiones 1 y 2: el héroe todavía es débil, recibe menos daño mientras dura
-      let taken = soft ? amount : Math.max(1, amount - Math.min(Math.min(pl.armour, finLim() ? FIN_LIM.armour : CAP.armour), amount * 0.75));
+      let taken = soft ? amount : Math.max(1, amount - Math.min(Math.min(pl.armour, finLim() || vorgOn() ? FIN_LIM.armour : CAP.armour), amount * 0.75));
       { const ea = state.elements.earth; if (ea) taken = Math.max(1, taken * (ea >= 4 ? 0.84 : ea >= 2 ? 0.89 : 0.94)); }
+      if (vorgOn() && !soft) taken = Math.max(taken, pl.maxHp * 0.2 * Math.min(1, amount / (dmgFor('boss') * 1.25 * (state.wlDmg || 1) * 0.6)));   // v341: Vorgath mata en unos 5 golpes por más vida y armadura que tengas (Yoel); los proyectiles chicos, un poco menos
       if (pl.faith > 0) { const ab = Math.min(pl.faith, taken); pl.faith -= ab; taken -= ab; if (taken < 0.5) { state.texts.push({ x: pl.x, y: pl.y, dx: 22, v: 'Escudo', c: '#fde047', life: 0.6 }); return; } }
       if (pact('cristal') && !soft) taken = Math.max(taken, pl.maxHp * 0.2);
       if (taken >= pl.hp && hasU('minion', 'bond') && !(state.bondCd > 0)) {   // v337: un esqueleto muere en tu lugar
@@ -9922,7 +9952,7 @@
     }
     // ===== v301: Vorgath el Inmortal. Hasta el 50% pelea desde el trono (hachas, guardia real y golpe de cetro); después baja y salta sobre vos =====
     // ===== v339: pelea contra Vorgath rehecha (Yoel: más variada, como la del Custodio). Diez ataques, uno por vez, siempre avisados. Violeta = sombra; verde = hacha envenenada (deja veneno) =====
-    const VORG_TXT = { cleave: '¡TAJO REAL!', axes: '¡HACHAS!', leap: '¡APLASTAR!', shadows: '¡SOMBRAS!', charge: '¡ARROLLAR!', rift: '¡GRIETA VENENOSA!', legion: '¡LEGIÓN CAÍDA!', throneaxe: '¡TORBELLINO!', nova: '¡ANILLO DE SOMBRAS!', eclipse: '¡ECLIPSE!' };
+    const VORG_TXT = { cleave: '¡TAJO REAL!', axes: '¡HACHAS!', leap: '¡APLASTAR!', shadows: '¡SOMBRAS!', charge: '¡ARROLLAR!', rift: '¡GRIETA VENENOSA!', legion: '¡LEGIÓN CAÍDA!', throneaxe: '¡TORBELLINO!', nova: '¡ANILLO DE SOMBRAS!', eclipse: '¡ECLIPSE!', axerain: '¡LLUVIA DE HACHAS!', wall: '¡MURO DE SOMBRAS!' };
     const VENOM_RGB = '74, 222, 128';
     function venom() {   // veneno del hacha: hasta 3 cargas, 4 s; 1% de tu vida por segundo por carga. No mata: te deja en 1
       const p = state.player; p.venS = Math.min(3, (p.venT > 0 ? p.venS || 0 : 0) + 1); p.venT = 4; if (!(p.venK > 0)) p.venK = 0.5;
@@ -9938,7 +9968,7 @@
       if (!e.awake) return true;
       if (e.sw && (e.sw.t += dt) >= e.sw.T) e.sw = null; if (e.axOut > 0) e.axOut -= dt;
       if (!e.rage && e.hp <= e.maxHp * 0.5 && !state.duelCut) {
-        e.rage = 1; e.speedMult *= 1.2; e.lp = null; e.hq = []; e.dash = 0; e.cast = 0; e.sw = null; e.axOut = 0; e.vBag = null; e.vNext = ['nova', 'eclipse'];   // v321: escena: la corona libera su poder (el mundo se detiene)
+        e.rage = 1; e.speedMult *= 1.32; e.lp = null; e.hq = []; e.dash = 0; e.cast = 0; e.sw = null; e.axOut = 0; e.vBag = null; e.crT = 2; e.ppx = undefined; e.ppy = undefined; e.vNext = ['nova', 'axerain', 'eclipse', 'wall'];   // v321: escena: la corona libera su poder (el mundo se detiene)
         state.hazards = state.hazards.filter(z => z.done);
         if (state.court) { vcStow(); state.vCine = { kind: 'rage', t: 0, b: e }; shoutClear(); sfx(220, 0.8, 'triangle', 0.06); } else state.vDark = true;
         return true;
@@ -9946,52 +9976,66 @@
       const D = bossDmg(e), R = e.rage, G = '#22c55e', V = '#6d28d9', Vr = '109, 40, 217';
       const hz = o => { const z = Object.assign({ x: e.x, y: e.y, r: 60, slow: false, rgb: Vr, bcol: V, col: V, dmg: D, own: 1 }, o); if (z.poi) { z.rgb = VENOM_RGB; z.bcol = z.col = G; } z.max = z.t; state.hazards.push(z); return z; };
       const later = (t, f) => e.hq.push({ t, f }), aim = () => Math.atan2(p.y - e.y, p.x - e.x), open = (x, y, r = 20) => { const q = projectOpen(x, y, r); return Math.hypot(q.x - x, q.y - y) > 40 ? null : q; };
+      const bolt = (x, y, a, v, o) => state.shots.push(Object.assign({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 3.2, dmg: D * 0.42, r: 10, own: 1 }, o || {})), gb = { c: G, poi: 1 };   // v341: furioso, todos los ataques sueltan proyectiles
       const swing = (T, k = 1) => { e.sw = { t: 0, T, k }; };
       if (e.hq.length) for (let i = e.hq.length - 1; i >= 0; i--) { const q = e.hq[i]; if ((q.t -= dt) <= 0) { e.hq.splice(i, 1); q.f(); } }
       if (e.lp) { e.lp.t -= dt; if (e.lp.t <= 0) { e.x = e.lp.x; e.y = e.lp.y; e.lp = null; breakFloor({ k: 'c', x: e.x, y: e.y, r: 125, c: '124,58,237' }); burst(e.x, e.y, 22, '#a8a29e', 260); state.shake = Math.max(state.shake, 12); sfx(60, 0.5, 'square', 0.1); state.rings.push({ x: e.x, y: e.y, fx: 'quake', r0: 20, r1: 150, life: 1.1, max: 1.1, c: Vr, w: 8 }); } }
+      if (R && !state.vCine) {   // v341: furioso, la Corona ataca por su cuenta mientras él pelea: sombras hacia donde corres y ráfagas dirigidas (no durante el Eclipse)
+        const vx = (p.x - (e.ppx === undefined ? p.x : e.ppx)) / dt, vy = (p.y - (e.ppy === undefined ? p.y : e.ppy)) / dt; e.ppx = p.x; e.ppy = p.y; const mv = Math.hypot(vx, vy) < 600 ? 0.65 : 0;
+        if ((e.crT = (e.crT === undefined ? 2 : e.crT) - dt) <= 0) { e.crT = 1.9; e.crN = (e.crN || 0) + 1;
+          if (!(e.vLast === 'eclipse' && e.cast > 0)) {
+            if (e.crN % 2) { const q = projectOpen(p.x + vx * mv, p.y + vy * mv, 30); hz({ x: q.x, y: q.y, r: 82, t: 0.85, dmg: D * 0.7 }); }
+            else { const a = Math.atan2(p.y + vy * mv * 0.7 - e.y, p.x + vx * mv * 0.7 - e.x); for (let i = -2; i <= 2; i++) bolt(e.x, e.y - 60, a + i * 0.17, 290, { c: V, dmg: D * 0.45 }); sfx(420, 0.12, 'sawtooth', 0.05); }
+          } }
+      }
       if (e.dash > 0) { dashStep(e, dt); if ((e.sp_t = (e.sp_t || 0) - dt) <= 0) { e.sp_t = 0.05; burst(e.x, e.y, 3, '#4ade80', 140); } return true; }
       if (e.cast > 0) { e.cast -= dt; if (!e.lp) e.facing = dx >= 0 ? 1 : -1; return true; }
       if (e.vGap === undefined || !isFinite(e.vGap)) e.vGap = 1.8;
       if ((e.vGap -= dt) > 0) return false;   // entre un ataque y otro camina hacia ti
       // bolsa mezclada: usa todos los ataques antes de repetir; si el tajo no llega, elige el siguiente
-      if (!e.vBag || !e.vBag.length) { const L = ['cleave', 'cleave', 'axes', 'leap', 'shadows', 'charge', 'rift', 'legion', 'throneaxe'].concat(R ? ['nova', 'eclipse'] : []); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } e.vBag = L; }
+      if (!e.vBag || !e.vBag.length) { const L = ['cleave', 'cleave', 'axes', 'leap', 'shadows', 'charge', 'rift', 'legion', 'throneaxe'].concat(R ? ['nova', 'eclipse', 'axerain', 'wall'] : []); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } e.vBag = L; }
       let k; if (e.vNext && e.vNext.length) { k = e.vNext.shift(); const q = e.vBag.indexOf(k); if (q >= 0) e.vBag.splice(q, 1); }
       else { let i = e.vBag.findIndex(q => q !== e.vLast && (q !== 'cleave' || dist < 330) && (q !== 'charge' || dist > 170) && (dist < 540 || (q !== 'rift' && q !== 'throneaxe' && q !== 'axes'))); if (i < 0) i = 0; k = e.vBag.splice(i, 1)[0]; if (k === 'cleave' && dist > 330) k = dist > 540 ? 'leap' : 'axes'; }
       e.vLast = k; let busy = 1;
-      if (state.texts.length < 70) state.texts.push({ x: e.x, y: e.y - 235, v: VORG_TXT[k], c: ['cleave', 'axes', 'charge', 'rift', 'throneaxe'].includes(k) ? '#86efac' : '#ddd6fe', life: 1.1 }); sfx(200, 0.3, 'sawtooth', 0.06);
+      if (state.texts.length < 70) state.texts.push({ x: e.x, y: e.y - 235, v: VORG_TXT[k], c: ['cleave', 'axes', 'charge', 'rift', 'throneaxe', 'axerain'].includes(k) ? '#86efac' : '#ddd6fe', life: 1.1 }); sfx(200, 0.3, 'sawtooth', 0.06);
       if (k === 'cleave') {   // tajos anchos que alternan de lado; furioso, remata con un golpe en redondo
-        const a = aim(), r = 300, n = 2;
-        for (let i = 0; i < n; i++) later(i * 0.8, () => { const b = i ? aim() : a, h = 1.05; e.facing = Math.cos(b) >= 0 ? 1 : -1; hz({ a: b, h, r, t: 0.8, mute: 1, keep: 0.05, poi: 1, dmg: D * 0.85 }); later(0.55, () => swing(0.55)); later(0.8, () => { state.rings.push({ x: e.x, y: e.y, fx: 'slash', gr: 1, a: b, h, r0: 0, r1: r, life: 0.42, max: 0.42, c: VENOM_RGB, w: 5 }); state.shake = Math.max(state.shake, 7); sfx(150, 0.22, 'sawtooth', 0.09); }); });
-        busy = n * 0.8 + 0.3; if (R) { later(n * 0.8 + 0.1, () => { hz({ r: 235, t: 0.95, poi: 1, dmg: D * 0.9 }); later(0.7, () => swing(0.6)); }); busy += 1.05; }
+        const a = aim(), r = 300, n = R ? 3 : 2;
+        for (let i = 0; i < n; i++) later(i * (R ? 0.7 : 0.8), () => { const b = i ? aim() : a, h = 1.05; e.facing = Math.cos(b) >= 0 ? 1 : -1; hz({ a: b, h, r, t: 0.8, mute: 1, keep: 0.05, poi: 1, dmg: D * 0.85 }); later(0.55, () => swing(0.55)); later(0.8, () => { state.rings.push({ x: e.x, y: e.y, fx: 'slash', gr: 1, a: b, h, r0: 0, r1: r, life: 0.42, max: 0.42, c: VENOM_RGB, w: 5 }); if (R) for (let m = -2; m <= 2; m++) bolt(e.x + Math.cos(b) * 90, e.y + Math.sin(b) * 90, b + m * 0.3, 235, gb); state.shake = Math.max(state.shake, 7); sfx(150, 0.22, 'sawtooth', 0.09); }); });
+        busy = n * (R ? 0.7 : 0.8) + 0.3; if (R) { later(n * 0.7 + 0.1, () => { hz({ r: 235, t: 0.95, poi: 1, dmg: D * 0.9 }); later(0.7, () => swing(0.6)); }); busy += 1.05; }
       } else if (k === 'axes') {   // hachas de verdad: giran, van y vuelven por los carriles marcados
-        const n = R ? 5 : 3, a0 = aim(); for (let i = 0; i < n; i++) hz({ a: a0 + (i - (n - 1) / 2) * 0.42, L: 440, w: 24, t: 0.85, dmg: 0, mute: 1, keep: 0.05, poi: 1 });
-        later(0.6, () => swing(0.5)); later(0.85, () => { e.axOut = 2.3; for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.42; state.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, life: 2.3, ret: 1.15, dmg: D * 0.6, c: G, r: 24, vax: 1, poi: 1, own: 1 }); } sfx(300, 0.3, 'square', 0.06); }); busy = R ? 2.2 : 2.5;
+        const n = R ? 7 : 3, a0 = aim(); if (R) later(1.15, () => { const a1 = aim(); for (let i = 0; i < 4; i++) hz({ a: a1 + (i - 1.5) * 0.5, L: 440, w: 20, t: 0.8, dmg: 0, mute: 1, keep: 0.05, poi: 1 }); later(0.8, () => { swing(0.5); for (let i = 0; i < 4; i++) { const a = a1 + (i - 1.5) * 0.5; state.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 400, vy: Math.sin(a) * 400, life: 2.2, ret: 1.1, dmg: D * 0.55, c: G, r: 22, vax: 1, poi: 1, own: 1 }); } }); }); for (let i = 0; i < n; i++) hz({ a: a0 + (i - (n - 1) / 2) * 0.42, L: 440, w: 24, t: 0.85, dmg: 0, mute: 1, keep: 0.05, poi: 1 });
+        later(0.6, () => swing(0.5)); later(0.85, () => { e.axOut = 2.3; for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.42; state.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, life: 2.3, ret: 1.15, dmg: D * 0.6, c: G, r: 24, vax: 1, poi: 1, own: 1 }); } sfx(300, 0.3, 'square', 0.06); }); busy = R ? 2.7 : 2.5;
       } else if (k === 'leap') {   // cae donde estabas y el suelo se parte en rayos; furioso, salta dos veces
-        const one = () => { const w = 1.25, q = projectOpen(p.x, p.y, 60); e.lp = { x: q.x, y: q.y, t: w }; hz({ x: q.x, y: q.y, r: 130, t: w, dmg: D * 1.05 }); later(w + 0.05, () => { const o = Math.random() * 6.28; for (let i = 0; i < 6; i++) hz({ a: o + i * 1.0472, L: 330, w: 25, t: 0.75, dmg: D * 0.6, mute: 1, keep: 0.05 }); later(0.75, () => { for (let i = 0; i < 6; i++) breakFloor({ k: 'l', x: e.x + Math.cos(o + i * 1.0472) * 70, y: e.y + Math.sin(o + i * 1.0472) * 70, a: o + i * 1.0472, L: 250, w: 15, c: '124,58,237' }); state.rings.push({ x: e.x, y: e.y, fx: 'quake', r0: 20, r1: 320, life: 0.9, max: 0.9, c: Vr, w: 8 }); state.shake = Math.max(state.shake, 7); sfx(80, 0.3, 'square', 0.08); }); }); };
-        one(); if (R) later(2.25, one); busy = R ? 4.4 : 2.2;
+        const one = () => { const w = 1.25, q = projectOpen(p.x, p.y, 60); e.lp = { x: q.x, y: q.y, t: w }; hz({ x: q.x, y: q.y, r: 130, t: w, dmg: D * 1.05 }); later(w + 0.05, () => { const o = Math.random() * 6.28; if (R) for (let i = 0; i < 18; i++) if (i % 6 < 4) bolt(e.x, e.y - 20, o + i * 0.349, 165, { c: V }); for (let i = 0; i < 6; i++) hz({ a: o + i * 1.0472, L: 330, w: 25, t: 0.75, dmg: D * 0.6, mute: 1, keep: 0.05 }); later(0.75, () => { for (let i = 0; i < 6; i++) breakFloor({ k: 'l', x: e.x + Math.cos(o + i * 1.0472) * 70, y: e.y + Math.sin(o + i * 1.0472) * 70, a: o + i * 1.0472, L: 250, w: 15, c: '124,58,237' }); state.rings.push({ x: e.x, y: e.y, fx: 'quake', r0: 20, r1: 320, life: 0.9, max: 0.9, c: Vr, w: 8 }); state.shake = Math.max(state.shake, 7); sfx(80, 0.3, 'square', 0.08); }); }); };
+        one(); if (R) { later(1.95, one); later(3.9, one); } busy = R ? 5.6 : 2.2;
       } else if (k === 'shadows') {   // anillo de sombras a tu alrededor con una salida, y otra en el centro
         const n = 8, w = R ? 1.5 : 1.7, a0 = Math.random() * 6.28, gap = Math.floor(Math.random() * n);
         for (let i = 0; i < n; i++) { if (i === gap || i === (gap + 1) % n) continue; const a = a0 + i * 6.2832 / n, q = open(p.x + Math.cos(a) * 210, p.y + Math.sin(a) * 160); if (q) hz({ x: q.x, y: q.y, r: 72, t: w, dmg: D * 0.8 }); }
-        hz({ x: p.x, y: p.y, r: 90, t: w, dmg: D * 0.9 }); sfx(90, 0.5, 'sawtooth', 0.07); busy = w * 0.7;
+        hz({ x: p.x, y: p.y, r: 90, t: w, dmg: D * 0.9 }); if (R) later(w * 0.75, () => { const c = { x: p.x, y: p.y }, g2 = Math.floor(Math.random() * 7); hz({ x: c.x, y: c.y, r: 85, t: 1.15, dmg: D * 0.9 }); for (let i = 0; i < 7; i++) { if (i === g2 || i === (g2 + 1) % 7) continue; const a = i * 0.8976, q = open(c.x + Math.cos(a) * 200, c.y + Math.sin(a) * 170); if (q) hz({ x: q.x, y: q.y, r: 72, t: 1.15, dmg: D * 0.8 }); } }); sfx(90, 0.5, 'sawtooth', 0.07); busy = R ? 1.9 : w * 0.7;
       } else if (k === 'charge') {   // embestida por el carril; detrás queda veneno que brota
-        const n = R ? 3 : 1, w = 0.85; for (let i = 0; i < n; i++) later(i * 1.6, () => { const a = aim(), far = Math.min(780, Math.hypot(p.x - e.x, p.y - e.y) + 190), end = projectOpen(e.x + Math.cos(a) * far, e.y + Math.sin(a) * far, 80), L = Math.hypot(end.x - e.x, end.y - e.y), a2 = Math.atan2(end.y - e.y, end.x - e.x), sx = e.x, sy = e.y; e.facing = Math.cos(a2) >= 0 ? 1 : -1;
-          hz({ a: a2, L: L + 40, w: 68, t: w, mute: 1, keep: 0.05, poi: 1, dmg: D * 0.85 }); later(w - 0.2, () => swing(0.5)); later(w, () => { e.dirX = Math.cos(a2); e.dirY = Math.sin(a2); e.dash = L / 700; e.dashLen = L; sfx(110, 0.4, 'sawtooth', 0.1); later(L / 700, () => breakFloor({ k: 'l', x: sx, y: sy, a: a2, L, w: 20, c: '34,197,94' })); for (let d = 60; d < L - 60; d += 105) hz({ x: sx + Math.cos(a2) * d, y: sy + Math.sin(a2) * d, r: 50, t: 0.7 + d / 700, poi: 1, dmg: D * 0.45 }); }); }); busy = n * 1.6 + 0.4;
+        const n = R ? 4 : 1, w = R ? 0.75 : 0.85; for (let i = 0; i < n; i++) later(i * (R ? 1.45 : 1.6), () => { const a = aim(), far = Math.min(780, Math.hypot(p.x - e.x, p.y - e.y) + 190), end = projectOpen(e.x + Math.cos(a) * far, e.y + Math.sin(a) * far, 80), L = Math.hypot(end.x - e.x, end.y - e.y), a2 = Math.atan2(end.y - e.y, end.x - e.x), sx = e.x, sy = e.y; e.facing = Math.cos(a2) >= 0 ? 1 : -1;
+          hz({ a: a2, L: L + 40, w: 68, t: w, mute: 1, keep: 0.05, poi: 1, dmg: D * 0.85 }); later(w - 0.2, () => swing(0.5)); later(w, () => { e.dirX = Math.cos(a2); e.dirY = Math.sin(a2); e.dash = L / 700; e.dashLen = L; sfx(110, 0.4, 'sawtooth', 0.1); if (R) for (let d = 110; d < L; d += 150) [-1, 1].forEach(q => later(d / 700, () => bolt(sx + Math.cos(a2) * d, sy + Math.sin(a2) * d, a2 + q * 1.5708, 190, gb))); later(L / 700, () => breakFloor({ k: 'l', x: sx, y: sy, a: a2, L, w: 20, c: '34,197,94' })); for (let d = 60; d < L - 60; d += 105) hz({ x: sx + Math.cos(a2) * d, y: sy + Math.sin(a2) * d, r: 50, t: 0.7 + d / 700, poi: 1, dmg: D * 0.45 }); }); }); busy = n * (R ? 1.45 : 1.6) + 0.4;
       } else if (k === 'rift') {   // clava el hacha y el veneno avanza por el suelo
-        const n = R ? 5 : 3, a0 = aim(); later(0.35, () => swing(0.5)); later(0.55, () => { state.shake = Math.max(state.shake, 8); sfx(65, 0.4, 'square', 0.09); });
+        const n = R ? 7 : 3, a0 = aim(); if (R) later(1.5, () => { const a1 = aim(); swing(0.5); for (let i = 0; i < 9; i++) bolt(e.x, e.y - 20, a1 + (i - 4) * 0.2, 250, gb); }); later(0.35, () => swing(0.5)); later(0.55, () => { state.shake = Math.max(state.shake, 8); sfx(65, 0.4, 'square', 0.09); });
         for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.52; for (let j = 0; j < 7; j++) { const q = open(e.x + Math.cos(a) * (120 + j * 98), e.y + Math.sin(a) * (120 + j * 98), 24); if (!q) break; later(0.45 + j * 0.13, () => hz({ x: q.x, y: q.y, r: 55, t: 0.75, poi: 1, dmg: D * 0.6 })); } const ex = e.x, ey = e.y; later(1.6, () => breakFloor({ k: 'l', x: ex + Math.cos(a) * 90, y: ey + Math.sin(a) * 90, a, L: 640, w: 24, c: '34,197,94' })); } busy = 2.1;
       } else if (k === 'legion') {   // tres sombras suyas aparecen a tu alrededor y embisten de a una
-        const n = R ? 4 : 3, o = Math.random() * 6.28; for (let i = 0; i < n; i++) later(i * 0.6, () => { let q = null; for (let t = 0; t < 8 && !q; t++) q = open(p.x + Math.cos(o + i * 2.2 + t * 0.7) * 330, p.y + Math.sin(o + i * 2.2 + t * 0.7) * 280, 30); if (!q) return; const a = Math.atan2(p.y - q.y, p.x - q.x), w = 1.05; hz({ x: q.x, y: q.y, a, L: 640, w: 46, t: w, mute: 1, keep: 0.05, dmg: D * 0.7 }); state.rings.push({ x: q.x, y: q.y, fx: 'vshade', a, L: 640, T: w, r0: 0, r1: 1, life: w + 0.35, max: w + 0.35, c: Vr, w: 5 }); burst(q.x, q.y, 14, '#8b5cf6', 170); later(w, () => { state.shake = Math.max(state.shake, 5); sfx(190, 0.25, 'sawtooth', 0.07); }); }); busy = n * 0.6 + 1.1;
+        const n = R ? 7 : 3, o = Math.random() * 6.28; for (let i = 0; i < n; i++) later(i * (R ? 0.45 : 0.6), () => { let q = null; for (let t = 0; t < 8 && !q; t++) q = open(p.x + Math.cos(o + i * 2.2 + t * 0.7) * 330, p.y + Math.sin(o + i * 2.2 + t * 0.7) * 280, 30); if (!q) return; const a = Math.atan2(p.y - q.y, p.x - q.x), w = 1.05; hz({ x: q.x, y: q.y, a, L: 640, w: 46, t: w, mute: 1, keep: 0.05, dmg: D * 0.7 }); state.rings.push({ x: q.x, y: q.y, fx: 'vshade', a, L: 640, T: w, r0: 0, r1: 1, life: w + 0.35, max: w + 0.35, c: Vr, w: 5 }); burst(q.x, q.y, 14, '#8b5cf6', 170); later(w, () => { state.shake = Math.max(state.shake, 5); sfx(190, 0.25, 'sawtooth', 0.07); }); }); busy = n * 0.6 + 1.1;
       } else if (k === 'throneaxe') {   // gira con el hacha soltando gotas de veneno en espiral
-        const n = R ? 26 : 18, a0 = aim() + 0.9; hz({ r: 165, t: 0.8, poi: 1, dmg: D * 0.8 }); later(0.6, () => swing(n * 0.075 + 0.4, 3)); for (let i = 0; i < n; i++) later(0.8 + i * 0.075, () => { for (let m = 0; m < 2; m++) { const a = a0 + i * 0.36 + m * Math.PI; state.shots.push({ x: e.x, y: e.y - 20, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, life: 3, dmg: D * 0.35, c: G, r: 9, poi: 1, own: 1 }); } if (i % 5 === 0) sfx(260, 0.1, 'triangle', 0.04); }); busy = 0.8 + n * 0.075 + 0.3;
+        const n = R ? 26 : 18, a0 = aim() + 0.9; hz({ r: 165, t: 0.8, poi: 1, dmg: D * 0.8 }); later(0.6, () => swing(n * 0.075 + 0.4, 3)); for (let i = 0; i < n; i++) later(0.8 + i * 0.075, () => { for (let m = 0, M = R ? 3 : 2; m < M; m++) { const a = a0 + i * (R ? 0.3 : 0.36) + m * 6.2832 / M; state.shots.push({ x: e.x, y: e.y - 20, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, life: 3, dmg: D * 0.35, c: G, r: 9, poi: 1, own: 1 }); } if (i % 5 === 0) sfx(260, 0.1, 'triangle', 0.04); }); busy = 0.8 + n * 0.075 + 0.3;
       } else if (k === 'nova') {   // dos anillos lentos con un hueco grande cada uno
         state.rings.push({ x: e.x, y: e.y, r0: 160, r1: 30, life: 0.9, max: 0.9, c: '139, 92, 246', w: 8 }); const g0 = Math.floor(Math.random() * 20), a0 = Math.random() * 6.2832, n = 20;
-        [0, 1].forEach(q => later(0.9 + q * 1.1, () => { for (let i = 0; i < n; i++) { if (((i - g0 - q * 4 + n * 2) % n) < 4) continue; const a = a0 + i * 6.2832 / n; state.shots.push({ x: e.x, y: e.y - 40, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 4.5, dmg: D * 0.5, r: 10 }); } sfx(120, 0.4, 'sawtooth', 0.07); })); busy = 2.6;
+        [0, 1, 2].forEach(q => later(0.9 + q * 0.95, () => { for (let i = 0; i < n; i++) { if (((i - g0 - q * 4 + n * 2) % n) < 4) continue; const a = a0 + i * 6.2832 / n; state.shots.push({ x: e.x, y: e.y - 40, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 4.5, dmg: D * 0.5, r: 10 }); } sfx(120, 0.4, 'sawtooth', 0.07); })); busy = 3.1;
+      } else if (k === 'axerain') {   // v341: hachas que caen del techo en cuatro tandas; la primera siempre donde estás
+        for (let v = 0; v < 4; v++) later(v * 0.72, () => { const L = [[p.x, p.y]]; for (let t = 0; t < 40 && L.length < 9; t++) { const a = Math.random() * 6.28, d = 130 + Math.random() * 330, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d * 0.85; if (L.every(q => Math.hypot(q[0] - x, q[1] - y) > 132)) L.push([x, y]); } L.forEach(([x, y]) => { const q = open(x, y, 30); if (q) hz({ x: q.x, y: q.y, r: 62, t: 1.0, poi: 1, hal: 1, vaxf: 1, keep: 0.8, dmg: D * 0.7 }); }); later(1.0, () => { state.shake = Math.max(state.shake, 6); sfx(90, 0.2, 'square', 0.07); }); }); swing(0.8, 2); busy = 3.1;
+      } else if (k === 'wall') {   // v341: tres muros de sombra cruzan el salón, cada uno con un hueco; los pilares también te cubren
+        const o = Math.floor(Math.random() * 4), c = { x: p.x, y: p.y }; for (let v = 0; v < 3; v++) later(v * 1.5, () => { const s = (o + v * (Math.random() < 0.5 ? 1 : 3)) % 4, dir = s * 1.5708, dx0 = Math.cos(dir), dy0 = Math.sin(dir), N = 17, gap = 3 + Math.floor(Math.random() * 9), cx0 = p.x, cy0 = p.y;
+          for (let i = 0; i < N; i++) { if (i >= gap && i < gap + 3) continue; const u = (i - (N - 1) / 2) * 60, x = cx0 - dx0 * 430 - dy0 * u, y = cy0 - dy0 * 430 + dx0 * u; state.rings.push({ x, y, r0: 26, r1: 6, life: 0.7, max: 0.7, c: '139, 92, 246', w: 4 }); later(0.7, () => bolt(x, y, dir, 215, { c: V, r: 13, life: 4.2, dmg: D * 0.5 })); } sfx(120, 0.4, 'sawtooth', 0.06); }); busy = 4.4;
       } else {   // eclipse: todo el salón queda a oscuras menos dos círculos de luz
         const safe = [], o = Math.random() * 6.28; for (let i = 0; i < 12 && safe.length < 2; i++) { const a = o + i * 2.1, q = open(p.x + Math.cos(a) * 190, p.y + Math.sin(a) * 160, 40); if (q && safe.every(s => Math.hypot(s.x - q.x, s.y - q.y) > 170) && Math.hypot(q.x - e.x, q.y - e.y) > 110) safe.push({ x: q.x, y: q.y, r: 92 }); }
         if (!safe.length) safe.push({ x: p.x, y: p.y, r: 92 });
-        hz({ x: p.x, y: p.y, r: 1000, safe, t: 2.6, mute: 1, keep: 0.05, dmg: D * 1.05 }); shout({ t: '¡ECLIPSE!', s: 'Corre a uno de los círculos de luz', secs: 2.2 }); later(2.6, () => { state.flash = Math.max(state.flash || 0, 0.25); state.shake = Math.max(state.shake, 14); sfx(50, 1, 'sawtooth', 0.11); safe.forEach(s => state.rings.push({ x: s.x, y: s.y, r0: 90, r1: 130, life: 0.6, max: 0.6, c: '253, 224, 71', w: 6 })); }); busy = 3;
+        hz({ x: p.x, y: p.y, r: 1000, safe, t: 2.6, mute: 1, keep: 0.05, dmg: D * 1.05 }); shout({ t: '¡ECLIPSE!', s: 'Corre a uno de los círculos de luz. ¡Y después al otro!', secs: 2.2 }); later(2.6, () => { state.flash = Math.max(state.flash || 0, 0.25); state.shake = Math.max(state.shake, 14); sfx(50, 1, 'sawtooth', 0.11); safe.forEach(s => state.rings.push({ x: s.x, y: s.y, r0: 90, r1: 130, life: 0.6, max: 0.6, c: '253, 224, 71', w: 6 })); }); later(2.7, () => { const q = safe[Math.floor(Math.random() * safe.length)]; let n = null; for (let i = 0; i < 14 && !n; i++) { const a = Math.random() * 6.28, z = open(p.x + Math.cos(a) * 230, p.y + Math.sin(a) * 200, 40); if (z && Math.hypot(z.x - e.x, z.y - e.y) > 110) n = { x: z.x, y: z.y, r: 92 }; } if (!n) n = { x: q.x, y: q.y, r: 92 }; hz({ x: p.x, y: p.y, r: 1000, safe: [n], t: 1.9, mute: 1, keep: 0.05, dmg: D * 1.05 }); later(1.9, () => { state.flash = Math.max(state.flash || 0, 0.25); state.shake = Math.max(state.shake, 14); sfx(50, 1, 'sawtooth', 0.11); }); }); busy = 4.9;
       }
-      e.cast = busy; e.vGap = R ? 1.1 : 1.7; return true;
+      e.cast = busy * (R ? 0.8 : 1); e.vGap = R ? 0.35 : 1.7; return true;
     }
     // v307: la escena del despertar. Los 4 fragmentos salen del héroe, pasan por el altar, suben y forman la corona sobre su cabeza
     const VWAKE = { altar: 1.6, rise: 3.4, crown: 3.5, talk: 3.8, stand: 7.2, end: 8.2 };
@@ -11020,7 +11064,8 @@
       if (state.time >= MATCH_DURATION_SEC && !state.finalBossSpawned && !state.dev.noSpawn) {
         if (CUR_MAP.id === 'm5' && !state.corrupt && state.court) {   // v315: se abren las puertas, llegas al salón, el Custodio y después la corona
           if (!state.custodio && state.mode === 'playing' && !state.cardHold) startThroneOpen();
-          else if (state.custodio === 'done' && state.court.phase === 'keeper' && !state.vCine && !state.cardHold && state.mode === 'playing' && (state.custT -= dt) <= 0) startCrownCine();
+          else if (state.custodio === 'done' && state.court.phase === 'keeper' && !state.vCine && !state.cardHold && state.mode === 'playing' && (state.custT -= dt) <= 0) { state.court.phase = 'altar'; shout({ t: 'EL ALTAR DE LA CORONA', s: 'Acércate y deposita los 4 fragmentos', secs: 4 }); sfx(330, 0.8, 'triangle', 0.05); }
+          else if (state.court.phase === 'altar' && !state.vCine && !state.cardHold && state.mode === 'playing' && Math.hypot(state.player.x - state.vThrone.x, state.player.y - state.vThrone.y - 190) < 125) startCrownCine();   // v341: la pelea empieza cuando tú quieres
         }
         else if (!state.custodio || (state.custodio === 'done' && !state.arena && !state.cardHold && !state.duel && state.mode === 'playing' && (state.custT -= dt) <= 0)) { state.finalBossSpawned = true; spawnBoss('finalboss', null); }
       }
