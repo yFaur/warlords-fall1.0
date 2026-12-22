@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v295</div>
+    <div id="titleVer">v296</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v295</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v296</div>
     </div>
   </div>
 
@@ -3496,7 +3496,7 @@
         if (enemy.type === 'miniboss' || enemy.type === 'finalboss') {
           state.bossKills += 1;
           if (enemy.type === 'finalboss') { addScar(enemy); if (state.bossFight && !state.bossFight.dmg) state.noHitFinal = 1; if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null; state.bossDefeated = true; if (HORSE_ON && !isBetray()) state.hatchIn = 5; startEnding(enemy); return; }
-          (state.bossDraftQ = state.bossDraftQ || []).push(enemy.elems || []);
+          if (!enemy.summoned) (state.bossDraftQ = state.bossDraftQ || []).push(enemy.elems || []);   // v296: el minijefe que invoca Zorath no da carta
           addScar(enemy); if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null;
           showToast(`¡${enemy.bossLabel} derrotado!`);
           holdCards([{ t: '¡' + (enemy.pname || bossNm(enemy.arch)[0]).toUpperCase() + ' DERROTADO!', secs: 3 }, { w: pickOf(WL_BOSSDOWN), secs: 3 }]);
@@ -3620,7 +3620,7 @@
       const b = enemyPool.acquire();
       b.x = pos.x;
       b.y = pos.y;
-      b.corrupt = null; b.hq = []; b.hcCd = 0; b.sum30 = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
+      b.corrupt = null; b.summoned = 0; b.hq = []; b.hcCd = 0; b.sum30 = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
 
       const scaleByTime = 1 + state.time / 90;
       if (!state.bossPlan || !state.bossPlan.length) state.bossPlan = shuffleArch();
@@ -7710,7 +7710,7 @@
           state.rings.push({ x: q.x, y: q.y, r0: 20, r1: 120, life: 1.1, max: 1.1, c: '74, 222, 128', w: 7 }); burst(q.x, q.y, 24, '#4ade80', 220);
           if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - 160, v: '¡LEVÁNTATE, GUARDIÁN!', c: '#86efac', life: 2 });
           sfx(90, 0.6, 'sawtooth', 0.08); shout({ t: '¡' + heroFull('necro').split(' ')[0].toUpperCase() + ' LEVANTA A UN GUARDIÁN!', s: 'Un minijefe se une a la pelea', secs: 3 });   // v292: cartel (Yoel)
-          e.hq.push({ t: 1.1, f: () => { const mb = spawnBoss('miniboss', 'summon', true); if (!mb) return; mb.x = q.x; mb.y = q.y; mb.bossLabel = mb.pname; mb.dormant = false; burst(q.x, q.y, 30, '#22c55e', 260); state.shake = Math.max(state.shake, 10); } });
+          e.hq.push({ t: 1.1, f: () => { const mb = spawnBoss('miniboss', 'summon', true); if (!mb) return; mb.x = q.x; mb.y = q.y; mb.summoned = 1; mb.bossLabel = mb.pname; mb.dormant = false; burst(q.x, q.y, 30, '#22c55e', 260); state.shake = Math.max(state.shake, 10); } });
         }
         if (e.hq && e.hq.length) for (let i = e.hq.length - 1; i >= 0; i--) { const q = e.hq[i]; if ((q.t -= dt) <= 0) { e.hq.splice(i, 1); try { q.f(); } catch (er) { } } }
         if (state.duelLim && !state.duelCut && !(e.dash > 0) && !(e.wind > 0) && !(e.xT > 0) && !(e.hq && e.hq.length)) {
