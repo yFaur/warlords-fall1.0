@@ -1000,7 +1000,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v334</div>
+    <div id="titleVer">v335</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1020,7 +1020,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v334</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v335</div>
     </div>
   </div>
 
@@ -1103,7 +1103,7 @@
     <textarea id="saveOut" readonly rows="4" style="width:100%;box-sizing:border-box;background:#0d0907;color:#d6c08a;border:1px solid #5b4520;border-radius:8px;padding:8px;font-size:11px;word-break:break-all"></textarea>
     <div style="display:flex;gap:8px;margin-top:6px"><button class="btn-primary" id="saveCopy" style="flex:1;margin:0;padding:9px 6px">📋 Copiar código</button><button class="btn-primary" id="saveDl" style="flex:1;margin:0;padding:9px 6px">⬇ Archivo</button></div>
     <div style="text-align:left;font-weight:700;color:#d6c08a;margin:14px 0 4px">2) Cargar</div>
-    <textarea id="saveIn" rows="3" placeholder="Pega acá tu código…" style="width:100%;box-sizing:border-box;background:#0d0907;color:#d6c08a;border:1px solid #5b4520;border-radius:8px;padding:8px;font-size:11px"></textarea>
+    <textarea id="saveIn" rows="3" placeholder="Pega aquí tu código…" style="width:100%;box-sizing:border-box;background:#0d0907;color:#d6c08a;border:1px solid #5b4520;border-radius:8px;padding:8px;font-size:11px"></textarea>
     <div style="display:flex;gap:8px;margin-top:6px"><button class="btn-primary" id="saveLoad" style="flex:1;margin:0;padding:9px 6px">Cargar código</button><button class="btn-primary" id="saveFileBtn" style="flex:1;margin:0;padding:9px 6px">📂 Desde archivo</button></div>
     <input type="file" id="saveFile" accept=".txt,.json,text/plain" style="display:none">
     <div id="saveMsg" style="min-height:18px;margin-top:8px;font-size:12.5px;color:#fde047"></div>
@@ -2475,7 +2475,7 @@
       },
       archer: {
         id: 'archer',
-        name: 'Arquero',
+        name: 'Arquera',
         color: '#4ade80',
         attackLabel: 'Flechas rápidas (perforan al evolucionar)',
         passiveLabel: '+5% Prob. crítico',
@@ -2508,7 +2508,7 @@
       }
     };
     HERO_DEFS.reaper = {
-      id: 'reaper', name: 'Verdugo', color: '#7c3aed',
+      id: 'reaper', name: 'Segador', color: '#7c3aed',
       attackLabel: 'Lanza guadañas al enemigo más cercano: quedan girando en el lugar 2 s antes de desaparecer',
       passiveLabel: '+4% Daño',
       maxHp: 850, armour: 8, regen: 0, luck: 0, damage: 90, attackSpeed: 1.0,
@@ -2558,7 +2558,7 @@
       big: ['Colosal', 'Espadas giratorias mucho más grandes.'],
       fast: ['Frenético', 'El arma ataca mucho más rápido.'],
       echo: ['Eco', 'Cada golpe se repite un instante después, más débil.'],
-      exec: ['Verdugo', 'Más daño a enemigos dañados.'],
+      exec: ['Verdugo', '35% más daño a enemigos con menos del 70% de vida.'],
       brutal: ['Brutal', 'Cada tanto, un golpe pega muchísimo más.'],
       giant: ['Rompegigantes', 'Pega 40% más a los enemigos grandes: brutos, campeones, explosivos y jefes.'],
       knock: ['Repulsión', 'Cada golpe empuja a los enemigos lejos de ti.'],
@@ -2568,7 +2568,7 @@
       reflect: ['Filo de reflejo', 'Cuando te golpean, tus espadas contraatacan alrededor.', 'warrior'],
       comet: ['Cometa', 'Cada tanto cae un meteoro gigante.', 'mage'],
       nova: ['Nova arcana', 'Cada tanto sueltas una onda que daña y aleja a los enemigos.', 'mage'],
-      mark: ['Marca del cazador', 'Tus flechas marcan: los marcados reciben más daño.', 'archer'],
+      mark: ['Marca del cazador', 'Tus flechas marcan: los marcados reciben 30% más daño de tus flechas.', 'archer'],
       bigshot: ['Flecha colosal', 'Tu habilidad pasa a ser una flecha gigante que atraviesa todo.', 'archer'],
       sniper: ['Tiro certero', 'Cada tanto sale una flecha enorme que atraviesa todo.', 'archer'],
       volley: ['Ráfaga', 'Cada disparo suma dos flechas a los costados.', 'archer'],
@@ -2819,8 +2819,8 @@
         ['Mojar', 'Tus golpes mojan y empujan un poco a los enemigos. Mojados van más lentos y reciben +15% de daño.'],
         ['Marea', 'Empuja más fuerte, frena más, +25% de daño a mojados y cada golpe moja también a los de alrededor.']] },
       earth: { name: 'Tierra', color: '#a16207', levels: [
-        ['Aturdir', 'Tus golpes tienen 15% de chances de aturdir al enemigo: queda quieto, sin atacar y recibe +20% de daño. Además recibes 6% menos daño.'],
-        ['Temblor', 'Más chances (19%) y cada aturdimiento sacude el piso: daña y aturde a los de alrededor. Recibes 11% menos daño.']] }
+        ['Aturdir', 'Tus golpes tienen 18% de chances de aturdir al enemigo: queda quieto, sin atacar y recibe +20% de daño. Además recibes 6% menos daño.'],
+        ['Temblor', 'Más chances (24%) y cada aturdimiento sacude el piso: daña y aturde a los de alrededor. Recibes 11% menos daño.']] }
     };
     const ALL_ELS = () => ({ fire: 0, ice: 0, lightning: 0, poison: 0, nitro: 0, water: 0, earth: 0 });
 
@@ -2914,13 +2914,13 @@
       { id: 'ecotoxico', name: 'Eco tóxico', a: 'm:echo', b: 'e:poison', desc: 'Cada eco suma 2 cargas de veneno.', hint: 'Un eco que lleva algo en la sangre.' },
       { id: 'telurico', name: 'Impacto telúrico', a: 'm:brutal', b: 'e:earth', desc: 'El golpe brutal siempre aturde.', hint: 'El golpe más pesado sacude el suelo.' },
       { id: 'mareal', name: 'Explosión mareal', a: 'm:explode', b: 'e:water', desc: 'Las explosiones mojan y empujan a todos los que alcanzan.', hint: 'Una explosión que arrastra con la corriente.' },
-      { id: 'remate', name: 'Remate explosivo', a: 'm:exec', b: 'e:nitro', desc: 'El Verdugo actúa desde el 45% de vida contra enemigos con nitro acumulado.', hint: 'Rematar al que está a punto de estallar.' },
+      { id: 'remate', name: 'Remate explosivo', a: 'm:exec', b: 'e:nitro', desc: 'El Verdugo actúa desde el 85% de vida (y no el 70%) contra enemigos con nitro acumulado.', hint: 'Rematar al que está a punto de estallar.' },
       { id: 'ecoglacial', name: 'Eco glacial', a: 'm:echo', b: 'e:ice', desc: 'Cada eco congela al enemigo.', hint: 'Un eco helado.' },
       { id: 'ciclon', name: 'Ciclón de acero', a: 'm:whirl', b: 'm:throw', desc: 'Durante el torbellino lanzas espadas 3 veces más seguido.', hint: 'Girar y lanzar: una tormenta de filos.' },
       { id: 'apocalipsis', name: 'Apocalipsis', a: 'm:comet', b: 'm:nova', desc: 'Cada cometa gigante dispara además una nova arcana.', hint: 'Cuando cae una estrella enorme, el aire también estalla.' },
       { id: 'perforante', name: 'Lluvia perforante', a: 'm:volley', b: 'm:pierce', desc: 'Las flechas laterales pegan con el 100% del daño.', hint: 'Más flechas que atraviesan, todas de verdad.' },
       { id: 'demolicion', name: 'Bola de demolición', a: 'm:yoboom', b: 'm:spring', desc: 'La explosión del yoyó es mucho más grande y pega el doble.', hint: 'Rebotar con fuerza y explotar.' },
-      { id: 'danza', name: 'Danza macabra', a: 'm:twin', b: 'm:tether', desc: 'Las guadañas giradoras cortan el doble de seguido.', hint: 'Dos hoces bailando pegadas a vos.' }
+      { id: 'danza', name: 'Danza macabra', a: 'm:twin', b: 'm:tether', desc: 'Las guadañas giradoras cortan el doble de seguido.', hint: 'Dos hoces bailando pegadas a ti.' }
     ];
     const anyMod = u => !!(state.player && state.player.weapons.some(w => hasU(w, u)));
     const keyHas = k => k[0] === 'm' ? anyMod(k.slice(2)) : (state.elements[k.slice(2)] || 0) > 0;
@@ -2951,7 +2951,7 @@
       rogue: 'Evolución: lanzas una daga extra por vez',
       wolf: 'Evolución: los zarpazos llegan más lejos y la furia dura más',
       necro: 'Evolución: un esqueleto más a la vez',
-      cleric: 'Evolución: un orbe sagrado más',
+      cleric: 'Evolución: una cruz sagrada más',
       paladin: 'Evolución: el aura pega más seguido',
       alchemist: 'Evolución: los charcos duran más y son más grandes'
     };
@@ -4238,6 +4238,7 @@
       active: false, x: 0, y: 0, vx: 0, vy: 0, radius: 6,
       damage: 90, pierceLeft: 3, life: 1.7, hitIds: new Set(), w: 'arrow'
     }), 100);
+    { const acq = arrowPool.acquire; arrowPool.acquire = function () { const a = acq.call(this); a.w = 'arrow'; a.src = null; a.boom = a.frost = a.snipe = a.homing = a.shard = false; a.bounces = 0; a.target = null; return a; }; }   // v335: un fragmento podía heredar 'daga clavada', 'hueso' o la explosión del proyectil anterior
 
     const xpPool = new Pool(() => ({
       active: false, x: 0, y: 0, value: 15, radius: 6, magnetized: false
@@ -4335,7 +4336,7 @@
       wolf: { txt: 'Vuelve 7 noches para que salga la luna llena (entrar al juego 7 días distintos)', prog: P => [Math.min(7, (save.daily && save.daily.days) || 0), 7] },
       necro: { txt: 'Derrotar 20.000 enemigos en total', prog: P => [Math.min(P.kills, 20000), 20000, n => n.toLocaleString('es-AR')] },
       alchemist: { txt: 'Ganar 3 partidas con 4 elementos distintos', prog: P => [Math.min(3, P.win4n || 0), 3] },
-      cleric: { txt: 'Ganar una partida con el Guerrero, el Mago y el Arquero', prog: P => [['warrior', 'mage', 'archer'].filter(h => P.winHeroes[h]).length, 3] },
+      cleric: { txt: 'Ganar una partida con el Guerrero, el Mago y la Arquera', prog: P => [['warrior', 'mage', 'archer'].filter(h => P.winHeroes[h]).length, 3] },
       paladin: { txt: 'Conseguir 20 de suerte en una partida', prog: P => [Math.min(20, P.maxLuck || 0), 20] }
     };
     function heroProg() { return save.prog; }
@@ -4438,7 +4439,7 @@
       state.swordAngle = 0;
       state.zones = []; state.champCd = 0;
       state.mcd = null; state.duel = false; state.arena = null; state.pendArena = null; state.mbCount = 0; document.getElementById('missionCountdown').style.display = 'none';
-      state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.usedBossNames = []; state.nextBossName = null; state.pzone = null; state.wolfF = false; state.wolfT = 0; state.wolfMax = 0; state.hungerT = 0; state.hungerOn = 0; state.hamT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
+      state.fan2 = null; state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.usedBossNames = []; state.nextBossName = null; state.pzone = null; state.wolfF = false; state.wolfT = 0; state.wolfMax = 0; state.hungerT = 0; state.hungerOn = 0; state.hamT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
       state.bats = []; state.scythes = []; state.scyTimer = 0.6; state.yoyos = []; state.wu = {}; state.yoBoost = 0; state.batTimer = 0.5;
       state.pendingWeapon = 0; state.pendingWU = 0; state.weaponOffers = 0;
       state.scars = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
@@ -4530,9 +4531,9 @@
     }
 
     const REACTION = { 'fire+ice': 'Vapor', 'fire+lightning': 'Sobrecarga', 'ice+lightning': 'Conductor', 'fire+poison': 'Gas tóxico', 'ice+poison': 'Toxina gélida', 'lightning+poison': 'Neurotoxina', 'fire+nitro': 'Explosión ígnea', 'ice+nitro': 'Cristal estallado', 'lightning+nitro': 'Detonador', 'nitro+poison': 'Bomba de esporas' };
-    const REACTION_DESC = { Vapor: 'nube que quema y ralentiza', Sobrecarga: 'explosión que empuja y prende fuego', Conductor: 'el rayo salta entre enemigos fríos', 'Gas tóxico': 'los enemigos que arden y están envenenados explotan en una nube', 'Toxina gélida': 'el veneno hace +50% de daño a enemigos fríos', Neurotoxina: 'el rayo hace +50% a enemigos envenenados', 'Explosión ígnea': 'la explosión del nitro prende fuego a los de alrededor', 'Cristal estallado': 'los enemigos fríos o congelados reciben +50% de la explosión', Detonador: 'el rayo detona el nitro al instante', 'Bomba de esporas': 'la explosión envenena a los de alrededor' };
+    const REACTION_DESC = { Vapor: 'nube que quema y ralentiza', Sobrecarga: 'explosión que empuja y prende fuego', Conductor: 'el rayo salta entre enemigos fríos', 'Gas tóxico': 'los enemigos que arden y están envenenados explotan en una nube', 'Toxina gélida': 'el veneno hace +25% de daño a enemigos fríos', Neurotoxina: 'el rayo hace +20% a enemigos envenenados', 'Explosión ígnea': 'la explosión del nitro prende fuego a los de alrededor', 'Cristal estallado': 'los enemigos fríos o congelados reciben +50% de la explosión', Detonador: 'el rayo detona el nitro al instante', 'Bomba de esporas': 'la explosión envenena a los de alrededor' };
     Object.assign(REACTION, { 'earth+nitro': 'Onda sísmica', 'earth+water': 'Barro', 'fire+water': 'Géiser', 'ice+water': 'Congelación húmeda', 'lightning+water': 'Electrocución', 'poison+water': 'Aguas turbias', 'earth+fire': 'Magma', 'earth+ice': 'Roca helada', 'earth+lightning': 'Pararrayos', 'earth+poison': 'Esporas' });
-    Object.assign(REACTION_DESC, { 'Onda sísmica': 'la explosión del nitro aturde a los de alrededor', Barro: 'los mojados se hunden: ralentización fuerte', 'Géiser': 'el que arde y está mojado explota en vapor y empuja', 'Congelación húmeda': 'los mojados se congelan al ser golpeados', 'Electrocución': 'el rayo salta más lejos y hace +50% a los mojados', 'Aguas turbias': 'el veneno suma el doble de cargas en mojados', Magma: 'los aturdidos se prenden fuego', 'Roca helada': 'el aturdimiento dura +60% en enemigos fríos', Pararrayos: 'el rayo hace +50% a los aturdidos', Esporas: 'cada aturdimiento envenena al enemigo' });
+    Object.assign(REACTION_DESC, { 'Onda sísmica': 'la explosión del nitro aturde a los de alrededor', Barro: 'los mojados se hunden: ralentización fuerte', 'Géiser': 'el que arde y está mojado explota en vapor y empuja', 'Congelación húmeda': 'los mojados se congelan al ser golpeados', 'Electrocución': 'el rayo salta más lejos y hace +20% a los mojados', 'Aguas turbias': 'el veneno suma el doble de cargas en mojados', Magma: 'los aturdidos se prenden fuego', 'Roca helada': 'el aturdimiento dura +30% en enemigos fríos', Pararrayos: 'el rayo hace +15% a los aturdidos', Esporas: 'cada aturdimiento envenena al enemigo' });
     const DEATH_COL = { grunt: '#84cc16', runner: '#a3e635', brute: '#4d7c0f', shooter: '#e879f9', splitter: '#22d3ee', charger: '#f97316', shaman: '#4ade80', ember: '#ef4444', frost: '#60a5fa', bomber: '#facc15', champion: '#fb923c', miniboss: '#ef4444', finalboss: '#f59e0b', mini: '#bef264' };
     function dropFarthest(arr) { const p = state.player; let bi = 0, bd = -1; arr.forEach((o, i) => { const d = Math.hypot(o.x - p.x, o.y - p.y); if (d > bd) { bd = d; bi = i; } }); arr.splice(bi, 1); }   // el que está más lejos del jugador
     function sparks(x, y, n, c) {   // chispas: rayitas brillantes
@@ -6155,7 +6156,7 @@
       const T = gearTotals(), cnt = setInfo(), rows = GS_ROWS.filter(([k]) => Math.abs(T[k]) > 0.004);
       const fmt = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
       let html = `<div style="font-weight:800;color:#fde68a;margin-bottom:5px;font-size:${narrow ? 12 : 13}px">Mejoras activas</div>`;
-      if (!rows.length && !T.keys.length) html += '<div style="color:#8c7a52">Sin piezas puestas. Equipa algo y acá vas a ver lo que te da.</div>';
+      if (!rows.length && !T.keys.length) html += '<div style="color:#8c7a52">Sin piezas puestas. Equipa algo y aquí verás lo que te da.</div>';
       else html += rows.map(([k, ic, nm, u]) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:2px 0;border-bottom:1px solid #2c2113"><span style="color:#d6c08a;min-width:0">${ic} ${nm}</span><b style="color:#4ade80;white-space:nowrap">+${fmt(T[k])}${u}</b></div>`).join('');
       if (T.keys.length) html += T.keys.map(k => { const S = Object.values(EXC_SETS).find(x => x.key === k);   // v288: efectos especiales del equipo
         const nm = S ? S.keyName : k === 'elemUp' ? 'Elementos +15% daño' : k, tx = S ? S.keyTxt : '';
@@ -6759,7 +6760,7 @@
 
     function weaponHit(w, e, amount) { SRC = w; try { weaponHit0(w, e, amount); } finally { SRC = null; } }
     function weaponHit0(w, e, amount) {
-      const p = state.player, u = state.wu[w] || [], C = state.combos;
+      const p = state.player, u = state.wu[w === 'knife' ? 'claw' : w] || [], C = state.combos;   // v335: las dagas del Lobo humano usan los mods de sus garras
       if (!u.length) return;
       nwMods(w, u, e, amount);
       let killed = !e.active;
@@ -6793,7 +6794,7 @@
         const n = C.has('metralla') ? 6 : 3;
         for (let i = 0; i < n; i++) {
           const a = arrowPool.acquire(), ang = Math.random() * 6.28;
-          Object.assign(a, { x: e.x, y: e.y, vx: Math.cos(ang) * 420, vy: Math.sin(ang) * 420, radius: 6, damage: amount * 0.35, pierceLeft: 1, life: 0.5, homing: false, shard: true, boom: C.has('metralla'), frost: C.has('esquirlas') });
+          Object.assign(a, { x: e.x, y: e.y, vx: Math.cos(ang) * 420, vy: Math.sin(ang) * 420, radius: 6, damage: amount * 0.35, pierceLeft: 1, life: 0.5, homing: false, shard: true, src: w, boom: C.has('metralla'), frost: C.has('esquirlas') });
           a.hitIds.clear(); a.hitIds.add(e);
         }
       }
@@ -7014,7 +7015,7 @@
       const best = save.endlessBest[state.player.id];
       ov.innerHTML = `<div style="width:min(380px,100%);background:linear-gradient(#1b1610,#0f0c09);border:2px solid #b8862b;border-radius:14px;padding:16px;color:#e9dcc0;text-align:center;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.8)">
         <div style="font-size:21px;font-weight:800;color:#fde68a;margin-bottom:6px">¡El cofre es tuyo!</div>
-        <div style="font-size:13.5px;margin-bottom:12px">¿Terminas acá o sigues peleando en el <b style="color:#c4b5fd">modo sin fin</b>?<br>Las hordas no paran y se ponen cada vez más duras. Cuando caigas, la partida cuenta igual como victoria, con monedas extra por cada minuto.${best ? `<br><span style="color:#a78bfa">Tu récord con ${heroFull(state.player.id)}: ${formatTime(best)}</span>` : ''}</div>
+        <div style="font-size:13.5px;margin-bottom:12px">¿Terminas aquí o sigues peleando en el <b style="color:#c4b5fd">modo sin fin</b>?<br>Las hordas no paran y se ponen cada vez más duras. Cuando caigas, la partida cuenta igual como victoria, con monedas extra por cada minuto.${best ? `<br><span style="color:#a78bfa">Tu récord con ${heroFull(state.player.id)}: ${formatTime(best)}</span>` : ''}</div>
         <div style="display:flex;gap:8px"><button class="btn-primary" id="eaEnd" style="flex:1;margin:0;padding:12px 8px">🏁 Terminar</button><button class="btn-primary" id="eaGo" style="flex:1;margin:0;padding:12px 8px;background:linear-gradient(#7c3aed,#5b21b6);color:#fff;border-color:#a78bfa">♾️ Seguir</button></div></div>`;
       document.body.appendChild(ov);
       ov.querySelector('#eaEnd').onclick = () => { ov.remove(); state.mode = 'playing'; state.endT = 2; state.endWhite = true; state.endFade = 0; resetJoystick(); };
@@ -7039,11 +7040,11 @@
     }
     // ===== v289: bestiario =====
     const BEST_N = {
-      m1: { grunt: ['Orco', 'El soldado común de la horda.'], runner: ['Orco corredor', 'Rápido y frágil: llega antes que nadie.'], brute: ['Orco bruto', 'Lento, grande y con mucha vida.'], shooter: ['Orco lanzador', 'Te ataca de lejos.'], splitter: ['Orco divisible', 'Al morir se parte en orquitos.'], mini: ['Orquito', 'Lo que queda de un orco divisible.'], bomber: ['Orco explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Orco de fuego', 'Deja el piso en llamas.'], frost: ['Orco de hielo', 'Sus golpes te frenan.'], champion: ['Campeón', 'Un guerrero de élite con mucha vida.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Nido', 'De acá salen más enemigos.'], miniboss: ['Minijefe', 'Jefe de cada misión.'], finalboss: ['Gran Jefe orco', 'El general de Vorgath en el bosque.'], corrupt: ['Héroe corrompido', 'Un héroe que cayó por la sed de poder.'] },
-      m2: { grunt: ['Duende', 'Pequeño y travieso, siempre en grupo.'], runner: ['Duende veloz', 'Corre como el viento.'], brute: ['Duende bruto', 'El más grande del bosque.'], shooter: ['Duende arquero', 'Tira flechas desde lejos.'], splitter: ['Duende divisible', 'Al morir se parte en duendecitos.'], mini: ['Duendecito', 'Chiquito pero molesto.'], bomber: ['Duende explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Duende de fuego', 'Deja el piso en llamas.'], frost: ['Duende de escarcha', 'Sus golpes te frenan.'], champion: ['Campeón duende', 'Élite del bosque.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Nido', 'De acá salen más enemigos.'], miniboss: ['Minijefe', 'Jefe de cada misión.'], finalboss: ['Rey de los duendes', 'Gran Jefe del bosque.'], corrupt: ['Héroe corrompido', 'Un héroe que cayó por la sed de poder.'] },
-      m4: { grunt: ['Orco de la fortaleza', 'Soldado de Vorgath.'], runner: ['Orco explorador', 'Rápido y frágil.'], brute: ['Orco acorazado', 'Armadura de hierro: aguanta mucho.'], shooter: ['Orco ballestero', 'Dispara desde lejos.'], splitter: ['Orco divisible', 'Al morir se parte en orquitos.'], mini: ['Orquito', 'Lo que queda de un orco divisible.'], bomber: ['Zapador orco', 'Prende la mecha y explota al llegar.'], ember: ['Herrero de la forja', 'Deja el piso en llamas.'], frost: ['Orco de escarcha negra', 'Sus golpes te frenan.'], champion: ['Campeón de hierro', 'La guardia personal de Vorgath.'], gold: ['Recaudador del Warlord', 'Guarda el oro de la fortaleza.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Campamento', 'De acá salen más orcos.'], miniboss: ['Capitán de la fortaleza', 'Jefe de cada misión.'], finalboss: ['Señor de las murallas', 'El general más fiel de Vorgath.'], corrupt: ['Héroe corrompido', 'Un héroe que cayó por la sed de poder.'] },
-      m5: { grunt: ['Guardia real', 'Orco elegido para custodiar el trono.'], runner: ['Mensajero orco', 'Rápido y frágil.'], brute: ['Guardia acorazado', 'Armadura de hierro negro: aguanta mucho.'], shooter: ['Ballestero real', 'Dispara desde lejos.'], splitter: ['Orco divisible', 'Al morir se parte en orquitos.'], mini: ['Orquito', 'Lo que queda de un orco divisible.'], bomber: ['Zapador real', 'Prende la mecha y explota al llegar.'], ember: ['Brujo de la corona', 'Deja el piso en llamas.'], frost: ['Carcelero real', 'Sus cadenas te frenan.'], champion: ['Campeón del trono', 'El mejor guerrero de Vorgath.'], gold: ['Tesorero real', 'Lleva el tributo de las aldeas al tesoro de Vorgath.'], hunter: ['Campeón de la guardia', 'Te persigue hasta que se cansa.'], nest: ['Cuartel de la guardia', 'De acá salen más guardias.'], miniboss: ['Guardián del trono', 'Uno de los 4 guardianes de Vorgath.'], finalboss: ['Vorgath el Inmortal', 'El verdadero Warlord, dueño de la Corona de Hierro.'] },
-      m3: { grunt: ['Esqueleto', 'Huesos que no descansan.'], runner: ['Fantasma', 'Flota rápido entre las tumbas.'], brute: ['Esqueleto bruto', 'Huesos enormes y duros.'], shooter: ['Esqueleto arquero', 'Tira flechas desde lejos.'], splitter: ['Esqueleto divisible', 'Al morir se desarma en partes.'], mini: ['Huesito', 'Un pedazo que todavía camina.'], bomber: ['Esqueleto explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Esqueleto ardiente', 'Deja el piso en llamas.'], frost: ['Fantasma gélido', 'Sus golpes te frenan.'], champion: ['Campeón no-muerto', 'Élite del cementerio.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Tumba', 'De acá salen más muertos.'], miniboss: ['Minijefe', 'Jefe de cada misión.'], finalboss: ['Señor de los huesos', 'Gran Jefe del cementerio.'], corrupt: ['Héroe corrompido', 'Un héroe que cayó por la sed de poder.'] }
+      m1: { grunt: ['Orco', 'El soldado común de la horda.'], runner: ['Orco corredor', 'Rápido y frágil: llega antes que nadie.'], brute: ['Orco bruto', 'Lento, grande y con mucha vida.'], shooter: ['Orco lanzador', 'Te ataca de lejos.'], splitter: ['Orco divisible', 'Al morir se parte en orquitos.'], mini: ['Orquito', 'Lo que queda de un orco divisible.'], bomber: ['Orco explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Orco de fuego', 'Deja el piso en llamas.'], frost: ['Orco de hielo', 'Sus golpes te frenan.'], champion: ['Campeón', 'Un guerrero de élite con mucha vida.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Nido', 'De aquí salen más enemigos.'], miniboss: ['Minijefe', 'Jefe de cada misión.'], finalboss: ['Gran Jefe orco', 'El general de Vorgath en el bosque.'], corrupt: ['Héroe corrompido', 'Un héroe que cayó por la sed de poder.'] },
+      m2: { grunt: ['Duende', 'Pequeño y travieso, siempre en grupo.'], runner: ['Duende veloz', 'Corre como el viento.'], brute: ['Duende bruto', 'El más grande del bosque.'], shooter: ['Duende arquero', 'Tira flechas desde lejos.'], splitter: ['Duende divisible', 'Al morir se parte en duendecitos.'], mini: ['Duendecito', 'Chiquito pero molesto.'], bomber: ['Duende explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Duende de fuego', 'Deja el piso en llamas.'], frost: ['Duende de escarcha', 'Sus golpes te frenan.'], champion: ['Campeón duende', 'Élite del bosque.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Nido', 'De aquí salen más enemigos.'], miniboss: ['Minijefe', 'Jefe de cada misión.'], finalboss: ['Rey de los duendes', 'Gran Jefe del bosque.'], corrupt: ['Héroe corrompido', 'Un héroe que cayó por la sed de poder.'] },
+      m4: { grunt: ['Orco de la fortaleza', 'Soldado de Vorgath.'], runner: ['Orco explorador', 'Rápido y frágil.'], brute: ['Orco acorazado', 'Armadura de hierro: aguanta mucho.'], shooter: ['Orco ballestero', 'Dispara desde lejos.'], splitter: ['Orco divisible', 'Al morir se parte en orquitos.'], mini: ['Orquito', 'Lo que queda de un orco divisible.'], bomber: ['Zapador orco', 'Prende la mecha y explota al llegar.'], ember: ['Herrero de la forja', 'Deja el piso en llamas.'], frost: ['Orco de escarcha negra', 'Sus golpes te frenan.'], champion: ['Campeón de hierro', 'La guardia personal de Vorgath.'], gold: ['Recaudador del Warlord', 'Guarda el oro de la fortaleza.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Campamento', 'De aquí salen más orcos.'], miniboss: ['Capitán de la fortaleza', 'Jefe de cada misión.'], finalboss: ['Señor de las murallas', 'El general más fiel de Vorgath.'], corrupt: ['Héroe corrompido', 'Un héroe que cayó por la sed de poder.'] },
+      m5: { grunt: ['Guardia real', 'Orco elegido para custodiar el trono.'], runner: ['Mensajero orco', 'Rápido y frágil.'], brute: ['Guardia acorazado', 'Armadura de hierro negro: aguanta mucho.'], shooter: ['Ballestero real', 'Dispara desde lejos.'], splitter: ['Orco divisible', 'Al morir se parte en orquitos.'], mini: ['Orquito', 'Lo que queda de un orco divisible.'], bomber: ['Zapador real', 'Prende la mecha y explota al llegar.'], ember: ['Brujo de la corona', 'Deja el piso en llamas.'], frost: ['Carcelero real', 'Sus cadenas te frenan.'], champion: ['Campeón del trono', 'El mejor guerrero de Vorgath.'], gold: ['Tesorero real', 'Lleva el tributo de las aldeas al tesoro de Vorgath.'], hunter: ['Campeón de la guardia', 'Te persigue hasta que se cansa.'], nest: ['Cuartel de la guardia', 'De aquí salen más guardias.'], miniboss: ['Guardián del trono', 'Uno de los 4 guardianes de Vorgath.'], finalboss: ['Vorgath el Inmortal', 'El verdadero Warlord, dueño de la Corona de Hierro.'] },
+      m3: { grunt: ['Esqueleto', 'Huesos que no descansan.'], runner: ['Fantasma', 'Flota rápido entre las tumbas.'], brute: ['Esqueleto bruto', 'Huesos enormes y duros.'], shooter: ['Esqueleto arquero', 'Tira flechas desde lejos.'], splitter: ['Esqueleto divisible', 'Al morir se desarma en partes.'], mini: ['Huesito', 'Un pedazo que todavía camina.'], bomber: ['Esqueleto explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Esqueleto ardiente', 'Deja el piso en llamas.'], frost: ['Fantasma gélido', 'Sus golpes te frenan.'], champion: ['Campeón no-muerto', 'Élite del cementerio.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Tumba', 'De aquí salen más muertos.'], miniboss: ['Minijefe', 'Jefe de cada misión.'], finalboss: ['Señor de los huesos', 'Gran Jefe del cementerio.'], corrupt: ['Héroe corrompido', 'Un héroe que cayó por la sed de poder.'] }
     };
     function openBestiary() {
       let mid = save.mapSel && BEST_N[save.mapSel] ? save.mapSel : 'm1';
@@ -7428,13 +7429,14 @@
         sfx(180, 0.5, 'sawtooth', 0.07); sfx(320, 0.4, 'triangle', 0.05);
         return;
       }
+      if (state.fan2 && (state.fan2.t -= dt) <= 0) { const f2 = state.fan2.f; state.fan2 = null; if (f2) f2(); }
       state.knT = (state.knT || 0) - dt;   // cuchillos arrojadizos
       if (state.knT <= 0) {
         const tg = findClosestEnemy(p.x, p.y, 300);   // v260: 3 dagas en abanico a corta distancia, como un zarpazo
         if (!tg) { state.knT = 0; return; }
         const base = Math.atan2(tg.y - p.y, tg.x - p.x), cnt = 3 + p.extraProjectiles, spread = 0.26;
         const sv = hasU('claw', 'savage'), fanOut = () => { for (let i = 0; i < cnt; i++) { const ang = base + (i - (cnt - 1) / 2) * spread, a = arrowPool.acquire(); Object.assign(a, { w: 'knife', x: p.x, y: p.y, vx: Math.cos(ang) * 620, vy: Math.sin(ang) * 620, radius: 6 * Math.sqrt(p.area) * (sv ? 1.3 : 1), damage: p.damage * 0.42 * (sv ? 1.15 : 1), pierceLeft: sv ? 2 : 1, life: 0.38 * Math.sqrt(p.range || 1), homing: false, shard: false, bounces: 0, target: null }); a.hitIds.clear(); } };
-        fanOut(); if (hasU('claw', 'dbl')) setTimeout(() => { if (state.mode === 'playing' && state.player === p && !state.wolfF) fanOut(); }, 160);   // Doble: el abanico se repite
+        fanOut(); state.fan2 = hasU('claw', 'dbl') ? { t: 0.16, f: fanOut } : null;   // Doble: el abanico se repite
         state.knT = Math.max(0.2, 0.85 / (p.attackSpeed * wfast('claw')));
         sfx(760, 0.04, 'triangle', 0.025);
       }
@@ -8090,17 +8092,17 @@
       if (hasU('orb', 'holymark')) enemyPool.forEachActive(e => {
         if (!(e.holyT > 0)) return;
         const q = worldToScreen(e.x, e.y); if (q.x < -30 || q.x > canvas.width + 30 || q.y < -30 || q.y > canvas.height + 30) return;
-        ctx.save(); ctx.globalAlpha = Math.min(1, e.holyT); ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 8; ctx.fillStyle = '#fef08a'; ctx.fillText('✝', q.x, q.y - e.radius - 12); ctx.restore();
+        drawMark('holy', q.x, q.y - e.radius - 12, e.holyT);
       });
       if (hasU('flask', 'acid')) enemyPool.forEachActive(e => {
         if (!(e.acidT > 0)) return;
         const q = worldToScreen(e.x, e.y); if (q.x < -30 || q.x > canvas.width + 30 || q.y < -30 || q.y > canvas.height + 30) return;
-        ctx.save(); ctx.globalAlpha = Math.min(1, e.acidT); ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#a3e635'; ctx.fillText('☣', q.x, q.y - e.radius - 12); ctx.restore();
+        drawMark('acid', q.x, q.y - e.radius - 12, e.acidT);
       });
       if (hasU('minion', 'curse')) enemyPool.forEachActive(e => {
         if (!(e.curseT > 0)) return;
         const q = worldToScreen(e.x, e.y); if (q.x < -30 || q.x > canvas.width + 30 || q.y < -30 || q.y > canvas.height + 30) return;
-        ctx.save(); ctx.globalAlpha = Math.min(1, e.curseT); ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#a78bfa'; ctx.fillText('☠', q.x, q.y - e.radius - 12); ctx.restore();
+        drawMark('curse', q.x, q.y - e.radius - 12, e.curseT);
       });
       (state.stuck || []).forEach(e => {
         if (!(e.stuckT > 0)) return;
@@ -9949,7 +9951,7 @@
           ? CARD_POOL.find(c => c.id === 'area')
           : CARD_POOL[Math.floor(Math.random() * CARD_POOL.length)];
         if (pickedIds.has(template.id) || (template.vals && player[template.stat] >= statCap(template.stat))) continue;
-        if (template.stat === 'regen' && player.regen >= CAP.regen) continue;   // la regeneración no pasa de 10
+        if ((template.stat === 'regen' && player.regen >= CAP.regen) || (template.stat === 'armour' && player.armour >= CAP.armour)) continue;   // la regeneración no pasa de 10
         if (template.stat === 'area' && !player.weapons.some(w => !NO_AREA_W.includes(w))) continue;   // armas que no usan el área: no salen cartas de área
         if (template.stat === 'range') continue;   // v311: Yoel sacó la carta de Rango para todos los héroes   // armas cuerpo a cuerpo (espadas, yoyó…): no sale la carta de Alcance
         if (template.id === 'proj' && Math.random() > 0.25) continue;
@@ -10413,7 +10415,7 @@
         devBody.querySelectorAll('[data-cb]').forEach(btn => btn.onclick = () => {
           const c = COMBOS.find(x => x.id === btn.dataset.cb);
           state.devTouched = true; grant(c.a); grant(c.b); refreshCombos(); renderDevPanel();
-          if (!state.combos.has(c.id)) showToast('Faltó una pieza: ya tienes 2 elementos. Usá "Quitar mods y elementos"');
+          if (!state.combos.has(c.id)) showToast('Faltó una pieza: ya tienes 2 elementos. Usa "Quitar mods y elementos"');
         });
         document.getElementById('devClrMods').onclick = () => { state.wu = {}; state.elements = ALL_ELS(); state.echoes = []; refreshCombos(); renderDevPanel(); syncHud(); };
         document.getElementById('devClrDisc').onclick = () => { save.combos = {}; persist(); renderDevPanel(); showToast('Descubrimientos borrados'); };
@@ -10441,7 +10443,7 @@
     }
     const selScr = document.getElementById('selectScreen');
     function loop(ts) {
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (ts - lastTs) / 1000));
       if (state.mode !== 'select' && state.mode !== 'paused' && !document.hidden) state.realT = (state.realT || 0) + Math.min(1, (ts - lastTs) / 1000);   // tiempo real de la partida (sin pausas)
       lastTs = ts; warmTick();
       state.flash = Math.max(0, state.flash - dt * 1.2); state.shake = Math.max(0, state.shake - dt * 30);
@@ -10748,12 +10750,11 @@
             if (a.w === 'dagger') { if (hasU('dagger', 'ambush') && e.hp >= e.maxHp * 0.999) { dm *= 2.5; if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - 18, v: '¡Emboscada!', c: '#fca5a5', life: 0.6 }); } if (hasU('dagger', 'opport') && hasStatus(e)) dm *= 2; }
             if (isA && hasU('arrow', 'mark') && e.markT > 0) dm *= 1.3;
             const { amount, isCrit } = rollDamage(dm, p);
-            SRC = a.w || 'arrow'; damageEnemy(e, amount);
+            SRC = a.src || a.w || 'arrow'; damageEnemy(e, amount);
             applyElementsOnHit(e, amount, p, isCrit); SRC = null;
             if (isA && hasU('arrow', 'mark') && e.active) e.markT = 5;
             if (!a.shard) weaponHit(a.w || 'arrow', e, amount);
             if (a.w === 'bone') { weaponHit('minion', e, amount); minionFx(e); }
-            if (a.w === 'knife' && e.active && hasU('claw', 'rend')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * 0.25); }   // v262: Desgarro (humano) un poco más fuerte
             if (a.w === 'dagger' && hasU('dagger', 'stick') && e.active && !(e.stuckT > 0)) { e.stuckT = 2; state.stuck.push(e); }
             else {
               if (a.boom) {
@@ -11441,7 +11442,7 @@
       ctx.scale(e.facing * esqX * (e.type === 'gold' ? 1.38 : 1), esqY * (e.type === 'gold' ? 1.06 : 1));   // el monstruo dorado es más gordito
 
       const HT = e.type === 'hunter' ? HUNTER_TH[CUR_MAP.id === 'm5' ? 'm5' : lootTheme()] : null, skey = HT ? (CUR_MAP.id === 'm4' ? 'irHunt' : HT.sprite) : (e.type === 'finalboss' && e.corrupt) ? e.corrupt : enemySpriteKey(e), img = enemyFrame(skey, e.mb > 0.25 ? ((Math.floor(e.walkPhase * 0.5 / (Math.PI / 4)) % 8) + 8) % 8 : -1, scale > 1.6) || SPRITES[skey] || SPRITES.orc, isB = e.type === 'miniboss' || e.type === 'finalboss';
-      const tint = (e.cg || e.custodio) ? '' : (e.type === 'finalboss' && e.corrupt) ? CORR_TINT : e.vorgath ? (e.rage && state.vDark ? VORG_TINT2 : VORG_TINT) : HT ? HT.filter : e.type === 'gold' ? 'sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.25)' : (e.elite && e.type === 'shooter' && CUR_MAP.eliteTint) ? CUR_MAP.eliteTint : isB && isMageB(e) ? (MAGE_TINT[CUR_MAP.id] || '') : isB && e.arch && ((CUR_MAP.bossFilter && CUR_MAP.bossFilter[e.arch] !== undefined) ? CUR_MAP.bossFilter[e.arch] : BOSS_ARCH[e.arch].filter);
+      const tint = e.charmT > 0 ? 'hue-rotate(250deg) saturate(1.7) brightness(1.15)' : (e.cg || e.custodio) ? '' : (e.type === 'finalboss' && e.corrupt) ? CORR_TINT : e.vorgath ? (e.rage && state.vDark ? VORG_TINT2 : VORG_TINT) : HT ? HT.filter : e.type === 'gold' ? 'sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.25)' : (e.elite && e.type === 'shooter' && CUR_MAP.eliteTint) ? CUR_MAP.eliteTint : isB && isMageB(e) ? (MAGE_TINT[CUR_MAP.id] || '') : isB && e.arch && ((CUR_MAP.bossFilter && CUR_MAP.bossFilter[e.arch] !== undefined) ? CUR_MAP.bossFilter[e.arch] : BOSS_ARCH[e.arch].filter);
       if (skey === 'ghost') { ctx.globalAlpha = CUR_MAP.id === 'm5' ? 0.72 : 0.8; ctx.translate(0, -7 - Math.sin(performance.now() / 280 + e.x * 0.01) * 4); }
       const dimg = ((e.spec || TINT_TYPES.includes(e.type)) && e.tv > 0 && !tint && img && img.complete && img.naturalWidth > 0) ? tintedSprite(img, CROWD_TINTS[e.tv]) : img;   // público: colores distintos (precalculados)
       if (img && img.complete && img.naturalWidth > 0) {
@@ -12045,7 +12046,7 @@
       renderables.sort((a, b) => a.y - b.y);
       renderables.forEach(r => {
         if (r.kind === 'scenery') drawScenery(r.obj);
-        else if (r.kind === 'orc') { if (r.obj.charmT > 0) { ctx.save(); ctx.filter = 'hue-rotate(250deg) saturate(1.7) brightness(1.15)'; drawOrc25D(r.obj); ctx.restore(); } else drawOrc25D(r.obj); }   // los contagiados cambian de color
+        else if (r.kind === 'orc') { drawOrc25D(r.obj); }   // los contagiados cambian de color
         else { drawHero25D(r.obj); if (r.obj === state.player) drawHeroCrown(r.obj); }
       });
 
@@ -12133,8 +12134,7 @@
       if (hasU('arrow', 'mark')) enemyPool.forEachActive(e => {
         if (!(e.markT > 0)) return;
         const q = worldToScreen(e.x, e.y); if (q.x < -30 || q.x > canvas.width + 30 || q.y < -30 || q.y > canvas.height + 30) return;
-        const yy = q.y - e.radius - 18, al = Math.min(1, e.markT);
-        ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, yy, 7, 0, 6.3); ctx.moveTo(q.x - 11, yy); ctx.lineTo(q.x - 3, yy); ctx.moveTo(q.x + 3, yy); ctx.lineTo(q.x + 11, yy); ctx.moveTo(q.x, yy - 11); ctx.lineTo(q.x, yy - 3); ctx.moveTo(q.x, yy + 3); ctx.lineTo(q.x, yy + 11); ctx.stroke(); ctx.restore();
+        drawMark('aim', q.x, q.y - e.radius - 18, e.markT);
       });
       drawFxAir();
       state.meteors.forEach(m => {
@@ -12158,9 +12158,8 @@
       state.parts.forEach(q => {
         const pos = worldToScreen(q.x, q.y), al = Math.max(0, q.life / q.max);
         if (q.k === 'spark') { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = al; ctx.strokeStyle = q.c; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(pos.x, pos.y - q.z); ctx.lineTo(pos.x - q.vx * 0.04, pos.y - q.z - q.vy * 0.04 * ISO_TILT_Y + q.vz * 0.03); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; return; }
-        if (q.k === 'smoke') { ctx.globalAlpha = al * 0.35; ctx.fillStyle = `rgb(${q.c})`; ctx.beginPath(); ctx.arc(pos.x, pos.y - q.z - 10, q.r, 0, 6.3); ctx.fill(); return; }
-        ctx.globalAlpha = al; ctx.fillStyle = q.c;
-        ctx.beginPath(); ctx.arc(pos.x, pos.y - q.z, q.r, 0, 6.3); ctx.fill();
+        if (q.k === 'smoke') { if (q.r > 0) { ctx.globalAlpha = al * 0.35; ctx.drawImage(dotSpr(`rgb(${q.c})`), pos.x - q.r, pos.y - q.z - 10 - q.r, q.r * 2, q.r * 2); } return; }
+        ctx.globalAlpha = al; ctx.drawImage(dotSpr(q.c), pos.x - q.r, pos.y - q.z - q.r, q.r * 2, q.r * 2);
       });
       ctx.globalAlpha = 1;
       drawGlows();
@@ -12170,10 +12169,7 @@
       ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
       state.texts.forEach(t => {
         const pos = worldToScreen(t.x, t.y);
-        ctx.font = t.big ? 'bold 26px system-ui' : 'bold 17px system-ui';
-        ctx.fillStyle = t.c;
-        ctx.strokeText(t.v, pos.x + (t.dx || 0), pos.y - 40);
-        ctx.fillText(t.v, pos.x + (t.dx || 0), pos.y - 40);
+        if (pos.x > -80 && pos.x < canvas.width + 80 && pos.y > -20 && pos.y < canvas.height + 80) drawFloatText(t.v, pos.x + (t.dx || 0), pos.y - 40, t.c || '#fff', t.big);
       });
 
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -12235,6 +12231,43 @@
     }
     const GRADE = { m1: 'rgba(30,80,100,0.22)', m2: 'rgba(160,90,30,0.18)', m3: 'rgba(40,50,150,0.26)', m4: 'rgba(150,50,20,0.2)', m5: 'rgba(140,10,20,0.24)' };
     const GLOW_CACHE = {};
+    // v335: textos flotantes y marcas en lienzos ya pintados (antes: contorno + relleno de texto por cada número y por cuadro)
+    const _digC = {}, _wordC = new Map(), _dotC = {}, _mkC = {};
+    function digAtlas(col, big) {   // dígitos de un color y tamaño, al doble de resolución
+      const k = col + (big ? 'b' : ''); if (_digC[k]) return _digC[k];
+      const f = big ? 26 : 17, H = f * 2 + 16, c = document.createElement('canvas'), g = c.getContext('2d'), font = 'bold ' + f * 2 + 'px system-ui', ch = '0123456789'; g.font = font;
+      const w = [...ch].map(q => g.measureText(q).width), W = Math.ceil(Math.max(...w)) + 14; c.width = W * 10; c.height = H;
+      g.font = font; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = 8; g.strokeStyle = 'rgba(0,0,0,0.75)'; g.fillStyle = col;
+      [...ch].forEach((q, i) => { g.strokeText(q, i * W + 7, f * 2); g.fillText(q, i * W + 7, f * 2); });
+      return (_digC[k] = { c, w, W, H, b: f * 2 });
+    }
+    function drawFloatText(v, x, y, col, big) {   // x = centro, y = línea de base
+      const s = String(v);
+      if (/^[0-9]+$/.test(s)) {
+        const A = digAtlas(col, big); let t = 0; for (let i = 0; i < s.length; i++) t += A.w[s.charCodeAt(i) - 48];
+        let px = x - t / 4; for (let i = 0; i < s.length; i++) { const d = s.charCodeAt(i) - 48; ctx.drawImage(A.c, d * A.W, 0, A.W, A.H, px - 3.5, y - A.b / 2, A.W / 2, A.H / 2); px += A.w[d] / 2; }
+        return;
+      }
+      const k = col + (big ? 'b' : '') + s; let o = _wordC.get(k);
+      if (!o) {
+        const f = big ? 26 : 17, c = document.createElement('canvas'), g = c.getContext('2d'), font = 'bold ' + f * 2 + 'px system-ui'; g.font = font; c.width = Math.ceil(g.measureText(s).width) + 16; c.height = f * 2 + 28;
+        g.font = font; g.lineJoin = 'round'; g.lineWidth = 8; g.strokeStyle = 'rgba(0,0,0,0.75)'; g.fillStyle = col; g.strokeText(s, 8, f * 2 + 4); g.fillText(s, 8, f * 2 + 4);
+        if (_wordC.size > 160) _wordC.delete(_wordC.keys().next().value); o = { c, b: f * 2 + 4 }; _wordC.set(k, o);
+      }
+      ctx.drawImage(o.c, x - o.c.width / 4, y - o.b / 2, o.c.width / 2, o.c.height / 2);
+    }
+    function dotSpr(col) {   // puntito redondo por color (partículas)
+      if (_dotC[col]) return _dotC[col];
+      const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = col; g.beginPath(); g.arc(16, 16, 15, 0, 6.3); g.fill(); return (_dotC[col] = c);
+    }
+    function markSpr(k) {   // marcas sobre los enemigos: cruz sagrada, ácido, maldición y mira
+      if (_mkC[k]) return _mkC[k];
+      const c = document.createElement('canvas'); c.width = c.height = 88; const g = c.getContext('2d'); g.scale(2, 2); g.textAlign = 'center';
+      if (k === 'aim') { g.translate(22, 22); g.strokeStyle = '#ef4444'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 7, 0, 6.3); [[-11, 0, -3, 0], [3, 0, 11, 0], [0, -11, 0, -3], [0, 3, 0, 11]].forEach(q => { g.moveTo(q[0], q[1]); g.lineTo(q[2], q[3]); }); g.stroke(); }
+      else { const [t, f, col] = { holy: ['✝', 'bold 16px sans-serif', '#fef08a'], acid: ['☣', '14px sans-serif', '#a3e635'], curse: ['☠', '15px sans-serif', '#a78bfa'] }[k]; if (k === 'holy') { g.shadowColor = '#fde047'; g.shadowBlur = 16; } g.font = f; g.fillStyle = col; g.fillText(t, 22, 28); }
+      return (_mkC[k] = c);
+    }
+    function drawMark(k, x, y, a) { ctx.globalAlpha = Math.min(1, a); ctx.drawImage(markSpr(k), x - 22, y - (k === 'aim' ? 22 : 28), 44, 44); ctx.globalAlpha = 1; }
     function glowSpr(col) {   // brillo suave reutilizable por color
       if (GLOW_CACHE[col]) return GLOW_CACHE[col];
       const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -12597,7 +12630,7 @@
     // v268: guardar la partida en curso. Se guarda sola cada 8 s y al pasar a segundo plano; al volver se ofrece "Continuar partida".
     // Se guarda lo del héroe y el progreso de la partida; los enemigos y efectos en pantalla no (vuelven a aparecer). Un jefe vivo reaparece.
     const RUN_KEY = 'horde-run';
-    const RUN_SKIP = new Set(['vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'scars', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
+    const RUN_SKIP = new Set(['fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'scars', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
     const runRep = (k, v) => v instanceof Set ? { __set: [...v] } : (v instanceof Map || typeof v === 'function' || (v && typeof v === 'object' && v.active !== undefined && v.hp !== undefined)) ? undefined : v;
     const runRev = (k, v) => v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
     let runBad = new Set();
