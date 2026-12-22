@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v287</div>
+    <div id="titleVer">v288</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v287</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v288</div>
     </div>
   </div>
 
@@ -4690,19 +4690,22 @@
       bx.appendChild(row); ov.appendChild(bx); ov.onclick = e => { if (e.target === ov) ov.remove(); }; document.body.appendChild(ov);
     }
     // Suma de todo lo que dan las piezas puestas (base de cada pieza + extra de Excelentes + bonus de set), tal como se aplica en la partida
-    const GS_ROWS = [['dmg', '⚔️', 'Daño', '%'], ['hp', '❤️', 'Vida máx.', '%'], ['atk', '⚡', 'Vel. ataque', '%'], ['mov', '👟', 'Vel. mov.', '%'], ['arm', '🛡️', 'Armadura', ''], ['crit', '🎯', 'Crítico', '%'], ['luck', '🍀', 'Suerte', ''], ['dodge', '💨', 'Esquiva', '%'], ['regen', '💚', 'Vida/s', ''], ['area', '🔆', 'Área', '%']];
+    const GS_ROWS = [['dmg', '⚔️', 'Daño', '%'], ['hp', '❤️', 'Vida máx.', '%'], ['atk', '⚡', 'Vel. ataque', '%'], ['mov', '👟', 'Vel. mov.', '%'], ['arm', '🛡️', 'Armadura', ''], ['crit', '🎯', 'Crítico', '%'], ['cdmg', '💥', 'Daño crítico', '%'], ['luck', '🍀', 'Suerte', ''], ['dodge', '💨', 'Esquiva', '%'], ['regen', '💚', 'Vida/s', ''], ['area', '🔆', 'Área', '%']];
     function gearTotals() {
-      const p0 = { damage: 1, maxHp: 100000, attackSpeed: 1, moveSpeed: 1, armour: 0, critChance: 0, luck: 0, dodge: 0, regen: 0, area: 1 };
+      const p0 = { damage: 1, maxHp: 100000, attackSpeed: 1, moveSpeed: 1, armour: 0, critChance: 0, critDamage: 0, luck: 0, dodge: 0, regen: 0, area: 1 };
       applyEquip(p0);
-      return { dmg: (p0.damage - 1) * 100, hp: (p0.maxHp - 100000) / 1000, atk: (p0.attackSpeed - 1) * 100, mov: (p0.moveSpeed - 1) * 100, area: (p0.area - 1) * 100, arm: p0.armour, crit: p0.critChance * 100, luck: p0.luck, dodge: p0.dodge, regen: p0.regen };
+      return { cdmg: p0.critDamage * 100, keys: Object.keys(p0.key || {}), dmg: (p0.damage - 1) * 100, hp: (p0.maxHp - 100000) / 1000, atk: (p0.attackSpeed - 1) * 100, mov: (p0.moveSpeed - 1) * 100, area: (p0.area - 1) * 100, arm: p0.armour, crit: p0.critChance * 100, luck: p0.luck, dodge: p0.dodge, regen: p0.regen };
     }
     function gearStatsPanel(narrow) {
       const d = document.createElement('div'); d.style.cssText = `flex:1;min-width:0;max-width:${narrow ? 190 : 230}px;padding:${narrow ? '8px 8px' : '10px 12px'};border:2px solid #8a6a2b;border-radius:6px;background:linear-gradient(#17110b,#0d0907);text-align:left;font-size:${narrow ? 11.5 : 12.5}px;line-height:1.35;align-self:stretch`;
       const T = gearTotals(), cnt = setInfo(), rows = GS_ROWS.filter(([k]) => Math.abs(T[k]) > 0.004);
       const fmt = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
       let html = `<div style="font-weight:800;color:#fde68a;margin-bottom:5px;font-size:${narrow ? 12 : 13}px">Mejoras activas</div>`;
-      if (!rows.length) html += '<div style="color:#8c7a52">Sin piezas puestas. Equipá algo y acá vas a ver lo que te da.</div>';
+      if (!rows.length && !T.keys.length) html += '<div style="color:#8c7a52">Sin piezas puestas. Equipá algo y acá vas a ver lo que te da.</div>';
       else html += rows.map(([k, ic, nm, u]) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:2px 0;border-bottom:1px solid #2c2113"><span style="color:#d6c08a;min-width:0">${ic} ${nm}</span><b style="color:#4ade80;white-space:nowrap">+${fmt(T[k])}${u}</b></div>`).join('');
+      if (T.keys.length) html += T.keys.map(k => { const S = Object.values(EXC_SETS).find(x => x.key === k);   // v288: efectos especiales del equipo
+        const nm = S ? S.keyName : k === 'elemUp' ? 'Elementos +15% daño' : k, tx = S ? S.keyTxt : '';
+        return `<div style="padding:3px 0;border-bottom:1px solid #2c2113;color:${S ? S.col : '#c084fc'}"><b>★ ${nm}</b>${tx ? `<div style="color:#b9a77a;font-size:10.5px;line-height:1.3">${tx}</div>` : ''}</div>`; }).join('');
       const sets = Object.keys(cnt).filter(k => cnt[k] >= EXC_SETS[k].bon[0][0]);
       if (sets.length) html += `<div style="margin-top:6px;color:#8c7a52;font-size:10.5px">Incluye bonus de set: ${sets.map(k => `<span style="color:${EXC_SETS[k].col}">${EXC_SETS[k].name} (${cnt[k]}/${EXC_SETS[k].max})</span>`).join(', ')}</div>`;
       d.innerHTML = html; return d;
