@@ -1010,7 +1010,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v327</div>
+    <div id="titleVer">v328</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1030,7 +1030,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v327</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v328</div>
     </div>
   </div>
 
@@ -2881,9 +2881,10 @@
     }
     const elemIconUrl = k => ELEM_ICON_U[k] || (ELEM_ICON_U[k] = elemIconCanvas(k).toDataURL());
     const BOSS_ELEM_MAIN = { orc: 'earth', mage: 'fire', troll: 'ice', spider: 'poison', bone: 'nitro' };
+    const FIN_ELEMS = { orc: ['earth', 'nitro'], bone: ['poison'], troll: ['ice', 'water'], mage: ['fire', 'lightning'] };
     function pickBossElems(kind, arch) {
       const all = Object.keys(ELEMENTS);
-      if (kind === 'finalboss') return all.slice();
+      if (kind === 'finalboss') return (!state.corrupt && FIN_ELEMS[arch] || all).slice();   // v328: cada Gran Jefe tiene sus elementos; el corrompido los usa todos
       const minMark = Math.max(2, Math.floor(state.time / 60)), count = minMark >= 6 ? 2 : 1;
       const main = BOSS_ELEM_MAIN[arch] || all[Math.floor(Math.random() * 3)], out = [main];
       if (count > 1) { const rest = all.filter(k => k !== main); out.push(rest[Math.floor(Math.random() * rest.length)]); }
@@ -4677,7 +4678,7 @@
       if (CUR_MAP.id === 'm5' && ORC_T.includes(e.type)) { const r = Math.random(); if (r < 0.14 && e.type !== 'brute') { e.mixK = 'ghost'; e.speedMult *= 1.3; e.maxHp = Math.round(e.maxHp * 0.7); } else if (r < 0.6) { e.elite = 1; e.maxHp = Math.round(e.maxHp * 1.5); } }   // v313: guardia real, acorazados y sombras del trono (sin duendes ni esqueletos)
       else if (CUR_MAP.id === 'm4' && ORC_T.includes(e.type)) { const r = Math.random(); if (r < 0.1) e.mixK = 'goblin'; else if (r < 0.2) e.mixK = 'skeleton'; else if (r < 0.5) { e.elite = 1; e.maxHp = Math.round(e.maxHp * 1.5); } }   // v300: duendes esclavos, no-muertos y orcos acorazados
       e.fuse = 0; e.flash = 0; e.hitAt = -9; e.yoCd = 0; e.tw = false; e.p2 = false; e.spiral = 0; e.spCd = 5; e.spW = 0;
-      e.atk = 1.5; e.wind = 0; e.dash = 0; e.cycle = 0;
+      e.atk = 1.5; e.wind = 0; e.dash = 0; e.cycle = 0; e.noWalk = 0; e.sink = 0; e.hop = null; e.bur = null; e.sld = null;
       e.hp = e.maxHp;
       if (state.pact === 'avaricia') { e.maxHp = Math.round(e.maxHp * 1.4); e.hp = e.maxHp; }
       e.walkPhase = Math.random() * Math.PI * 2;
@@ -4738,9 +4739,11 @@
         b.maxHp = Math.round(2400 * scaleByTime * A.hp * D().hp);
       }
 
-      b.elems = (labelOverride && state.dev.bossEl && state.dev.bossEl.length) ? state.dev.bossEl.slice() : pickBossElems(kind, b.arch); if (b.vorgath) b.elems = [];   // v308: Vorgath no usa elementos (todo violeta) b.elCd = undefined; b.elIdx = 0;
+      b.elems = (labelOverride && state.dev.bossEl && state.dev.bossEl.length) ? state.dev.bossEl.slice() : pickBossElems(kind, b.arch); if (b.vorgath) b.elems = [];   // v308: Vorgath no usa elementos (todo violeta)
+      b.elCd = undefined; b.elIdx = 0; b.fGap = 2; b.fN = 0; b.fLast = ''; b.fBeam = 0; b.fSpin = 0; b.hop = null; b.bur = null; b.sink = 0; b.sld = null;
       if (state.pact === 'marca') b.maxHp = Math.round(b.maxHp * 1.5);
       b.hp = b.maxHp;
+      b.p2 = false; b.spiral = 0; b.spW = 0; b.spCd = 5; b.cycle = 0; b.noWalk = 0;   // v328: un jefe nuevo nunca hereda la furia del anterior
       b.atk = 3; b.wind = 0; b.dash = 0; b.atkType = ''; b.fuse = 0; b.flash = 0; b.yoCd = 0;
       b.walkPhase = 0;
       b.facing = 1;
@@ -4832,6 +4835,7 @@
       const H = projectOpen(cx + sd * 150, cy, 30), B = projectOpen(cx - sd * 150, cy, 50);
       state.duelCut = { t: 0, b, h0: { x: p.x, y: p.y }, b0: { x: b.x, y: b.y }, h1: H, b1: B, sd, al: state.allies.map((a, i) => ({ a, x0: a.x, y0: a.y, x1: H.x + sd * (70 + 40 * (i >> 1)), y1: H.y + (i % 2 ? -50 : 50) })) };
       (state.minions || []).forEach(m => burst(m.x, m.y, 6, '#4ade80', 120)); state.minions = [];   // v283: los esqueletos se deshacen en la escena (vuelven solos después)
+      b.hq = []; b.hop = b.bur = b.sld = null; b.sink = 0; b.wind = b.dash = b.cast = b.fSpin = b.fBeam = b.fN = 0;   // v328: corta lo que estuviera haciendo
       state.duelCut.w = p.weapons; p.weapons = []; b.dormant = true; resetJoystick(); p.isMoving = false;   // las armas dejan de disparar y el jefe se queda quieto; lo que ya estaba en el aire termina solo
       p.inv = Math.max(p.inv || 0, 1); sfx(110, 0.5, 'sawtooth', 0.06); state.shake = Math.max(state.shake || 0, 3);
     }
@@ -8861,6 +8865,13 @@
       state.blasts.push({ x, y, radius, life: 0.3 });
     }
 
+    // v328: un cuadro de embestida. Recorre justo lo marcado: sin pasarse en el último cuadro y sin sumar los pasos de la caminata (e.noWalk). Devuelve true si la frenó el Bastión
+    function dashStep(e, dt) {
+      const t = Math.min(dt, e.dash); e.dash -= dt; e.noWalk = 1;
+      { const Z = state.pzone; if (Z && e.type !== 'finalboss' && Math.hypot(e.x + e.dirX * 700 * dt - Z.x, e.y + e.dirY * 700 * dt - Z.y) < Z.R + (e.radius || 20)) {   // v262: el Bastión frena las embestidas
+            e.dash = 0; e.stunT = Math.max(e.stunT || 0, 0.8); burst(e.x, e.y, 12, '#fde047', 200); state.rings.push({ x: e.x, y: e.y, r0: 10, r1: 70, life: 0.3, max: 0.3, c: '253, 224, 71', w: 6 }); if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - 30, v: '¡Frenado!', c: '#fde047', life: 0.8 }); return true; } }
+      e.x += e.dirX * 700 * t; e.y += e.dirY * 700 * t; return false;
+    }
     // Ataques propios de cada tipo de jefe. Devuelve true (no camina), false (camina) o undefined (sigue el flujo normal).
     function archAbility(e, dt, dx, dy, dist) {
       const pl = state.player, fin = e.type === 'finalboss', A = BOSS_ARCH[e.arch];
@@ -8916,6 +8927,132 @@
         return false;
       }
       return undefined;
+    }
+    // v328: cada tipo de jefe (minijefe y Gran Jefe) tiene sus habilidades y su forma de moverse, sin repetir. Una por vez, siempre avisada; 'rage' se suma al 50% de vida
+    const FIN_KIT = {
+      orc: { base: ['charge', 'leap', 'cracks'], rage: [] },            // fuerza bruta: embestidas seguidas, salto con onda y grietas (al 50%, más de cada una)
+      bone: { base: ['spikes', 'boomerang', 'crown'], rage: ['spiral'] }, // huesos: púas que te siguen, huesos que van y vuelven, corona doble y espiral
+      troll: { base: ['frost', 'shards', 'avalanche'], rage: ['breath'] }, // hielo: suelo helado, esquirlas, avalancha con una salida y aliento
+      spider: { base: ['webs', 'pounce', 'charge', 'brood'], rage: ['webring'] }, // telarañas, saltos encima tuyo y crías
+      mage: { base: [], rage: ['rays'] }                                // hechizos y teletransporte (archAbility) y rayos cruzados
+    };
+    const ownKit = e => (e.type === 'finalboss' || (e.type === 'miniboss' && e.arch !== 'mage')) && !e.corrupt && !e.vorgath && !e.custodio && !!FIN_KIT[e.arch];
+    const FIN_TXT = { webs: '¡TELARAÑAS!', pounce: '¡SALTO!', brood: '¡CRÍAS!', webring: '¡RED!', charge: '¡EMBESTIDA!', leap: '¡SALTO!', cracks: '¡GRIETAS!', spikes: '¡PÚAS!', boomerang: '¡HUESOS!', crown: '¡CORONA DE HUESOS!', spiral: '¡TORBELLINO!', frost: '¡SUELO HELADO!', shards: '¡ESQUIRLAS!', avalanche: '¡AVALANCHA!', breath: '¡ALIENTO HELADO!', rays: '¡RAYOS!' };
+    function finArchAI(e, dt, dx, dy, dist) {
+      if (state.duelCut) { e.hq = []; return false; }
+      const p = state.player, rage = e.p2, fin = e.type === 'finalboss', col = e.arch === 'mage' ? mageCol() : BOSS_ARCH[e.arch].col, rgb = rgbOf(col), D = bossDmg(e) * (finDuel(e) ? 0.8 : 1), S = dmgFor('shooter');
+      const hz = (x, y, r, w, o) => { const q = projectOpen(x, y, 20); state.hazards.push(Object.assign({ x: q.x, y: q.y, r, t: w, max: w, slow: false, rgb, bcol: col, col, dmg: D }, o || {})); };
+      const shot = (a, v, o) => state.shots.push(Object.assign({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 3, dmg: S, c: col }, o || {}));
+      const later = (t, f) => e.hq.push({ t, f }), aim = () => Math.atan2(p.y - e.y, p.x - e.x);
+      const windCharge = w => { const a = aim(), d = Math.hypot(p.x - e.x, p.y - e.y); e.atkType = 'charge'; e.wind = w; e.dirX = Math.cos(a); e.dirY = Math.sin(a); e.dashLen = Math.min(800, d + 150); };
+      if (e.hq.length) for (let i = e.hq.length - 1; i >= 0; i--) { const q = e.hq[i]; if ((q.t -= dt) <= 0) { e.hq.splice(i, 1); q.f(); } }
+      const hopTo = (x, y, T, h, f) => { const q = projectOpen(x, y, 60); e.hop = { x0: e.x, y0: e.y, x1: q.x, y1: q.y, t: 0, T, h, f }; e.facing = q.x >= e.x ? 1 : -1; return q; };
+      if (e.hop) {   // en el aire
+        const H = e.hop; H.t += dt; const u = Math.min(1, H.t / H.T); e.x = H.x0 + (H.x1 - H.x0) * u; e.y = H.y0 + (H.y1 - H.y0) * u;
+        if (u >= 1) { e.hop = null; if (H.f) H.f(); }
+        return true;
+      }
+      if (e.bur) {   // el jefe de huesos se hunde, viaja bajo tierra y sale donde estabas (con aviso)
+        const B = e.bur, t0 = B.t; B.t += dt;
+        if (B.t < 0.5) e.sink = B.t / 0.5;
+        else if (B.t < 1.6) {
+          if (t0 < 0.5) { const q = projectOpen(p.x, p.y, 60); B.x0 = e.x; B.y0 = e.y; B.x1 = q.x; B.y1 = q.y; hz(q.x, q.y, fin ? 125 : 90, 1.1); }
+          const u = (B.t - 0.5) / 1.1; e.sink = 1; e.x = B.x0 + (B.x1 - B.x0) * u; e.y = B.y0 + (B.y1 - B.y0) * u;
+          if ((B.k = (B.k || 0) - dt) <= 0) { B.k = 0.09; burst(e.x, e.y, 5, '#a8a29e', 130); burst(e.x, e.y, 3, '#e7e5e4', 170); }
+        } else {
+          if (t0 < 1.6) { burst(e.x, e.y, 26, '#e7e5e4', 280); state.shake = Math.max(state.shake, 9); sfx(80, 0.35, 'square', 0.08); const n = fin ? 8 : 6, r = fin ? 205 : 150; for (let i = 0; i < n; i++) hz(e.x + Math.cos(i * 6.2832 / n) * r, e.y + Math.sin(i * 6.2832 / n) * r, fin ? 48 : 38, 0.7, { dmg: D * 0.7 }); }
+          e.sink = Math.max(0, 1 - (B.t - 1.6) / 0.3); if (B.t >= 1.9) { e.bur = null; e.sink = 0; }
+        }
+        return true;
+      }
+      if (e.sld) {   // el jefe de hielo patina alrededor tuyo y deja una estela que congela
+        const L = e.sld; L.t += dt; const u = Math.min(1, L.t / L.T), s = u * u * (3 - 2 * u), a = L.a0 + L.dir * 2 * s, r = L.r0 + (L.r1 - L.r0) * s, q = projectOpen(L.cx + Math.cos(a) * r, L.cy + Math.sin(a) * r, 60);
+        e.facing = q.x >= e.x ? 1 : -1; e.x = q.x; e.y = q.y;
+        if ((L.k = (L.k || 0) - dt) <= 0) { L.k = 0.13; hz(e.x, e.y, fin ? 66 : 48, 0.9, { slow: true, dmg: D * 0.6 }); burst(e.x, e.y, 5, '#e0f2fe', 150); }
+        if (u >= 1) e.sld = null;
+        return true;
+      }
+      if (e.dash > 0) {
+        if (dashStep(e, dt)) return false;
+        if (e.dash <= 0 && e.fN > 0) { e.fN--; windCharge(0.65); e.gcd = Math.max(e.gcd, 1.8); }
+        return false;
+      }
+      if (e.wind > 0) {
+        e.wind -= dt;
+        if (e.wind <= 0) {
+          if (e.atkType === 'charge') e.dash = e.dashLen / 700;
+          else { state.blasts.push({ x: e.x, y: e.y, radius: 150, life: 0.3 }); sfx(60, 0.35, 'sawtooth', 0.1); if (dist < 150 + p.radius) hurtPlayer(D); }
+        }
+        return true;
+      }
+      if (e.fSpin > 0) {   // torbellino de huesos: tres brazos que giran
+        e.fSpin -= dt; e.sp_t -= dt;
+        if (e.sp_t <= 0) { e.sp_t = 0.1; e.sp_a += 0.5; for (let i = 0; i < 3; i++) shot(e.sp_a + i * 2.0944, 180, { life: 3.5 }); }
+        return true;
+      }
+      if (e.fBeam > 0) {   // aliento helado: el chorro gira despacio hacia ti
+        e.fBeam -= dt; e.sp_t -= dt;
+        let d = aim() - e.sp_a; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; e.sp_a += Math.max(-0.7 * dt, Math.min(0.7 * dt, d));
+        if (e.sp_t <= 0) { e.sp_t = 0.1; for (let i = 0; i < 2; i++) shot(e.sp_a + (Math.random() - 0.5) * 0.42, 300 + Math.random() * 60, { life: 1.7, slow: true, r: 9, ice: 1 }); }
+        return true;
+      }
+      if (e.arch === 'mage') { if (e.cast > 0) return archAbility(e, dt, dx, dy, dist); }
+      else if (e.cast > 0) { e.cast -= dt; return true; }
+      e.fGap -= dt; e.blinkCd -= dt;
+      if (e.blinkCd <= 0 && !(e.gcd > 0) && !e.dummy && e.arch !== 'mage' && e.arch !== 'orc') {   // su forma de moverse, como el teletransporte del mago
+        let m = 0;
+        if (e.arch === 'bone' && dist > 240) { e.bur = { t: 0 }; m = 1.9; e.blinkCd = fin ? 6 : 9; sfx(110, 0.4, 'sawtooth', 0.06); burst(e.x, e.y, 16, '#a8a29e', 200); }
+        else if (e.arch === 'troll' && dist < 420) { e.sld = { t: 0, T: 1.1, cx: p.x, cy: p.y, a0: Math.atan2(-dy, -dx), dir: Math.random() < 0.5 ? 1 : -1, r0: dist, r1: fin ? 320 : 250 }; m = 1.1; e.blinkCd = fin ? 7 : 9; sfx(900, 0.4, 'sine', 0.05); }
+        else if (e.arch === 'spider' && dist < 190) { const a = Math.atan2(-dy, -dx) + (Math.random() < 0.5 ? 1.2 : -1.2); hopTo(p.x + Math.cos(a) * 330, p.y + Math.sin(a) * 330, 0.55, 90); m = 0.55; e.blinkCd = 5; sfx(520, 0.15, 'square', 0.05); }
+        if (m) { e.gcd = m + 0.3; e.fGap = Math.max(e.fGap, m + 0.7); return true; }
+      }
+      const kit = FIN_KIT[e.arch], pool = kit.base.concat(rage ? kit.rage : []);
+      if (e.fGap > 0 || e.gcd > 0 || !pool.length || dist > 620) return e.arch === 'mage' ? archAbility(e, dt, dx, dy, dist) : false;   // entre habilidades camina hacia ti
+      if (e.arch === 'orc' && dist < 150) { e.atkType = 'slam'; e.wind = 0.9; e.fGap = 0.9 + (fin ? (rage ? 1.3 : 1.9) : 2.6); e.gcd = 1.6; e.atk = 2.2; return true; }
+      const opts = pool.filter(k => k !== e.fLast || pool.length === 1), k = opts[Math.floor(Math.random() * opts.length)];
+      e.fLast = k; e.atk = Math.max(e.atk, 2.2); let busy = 0.9;   // busy: lo que dura la habilidad; hasta que termina no sale ningún ataque de elemento
+      state.rings.push({ x: e.x, y: e.y, r0: 110, r1: 30, life: 0.6, max: 0.6, c: rgb, w: 6 }); sfx(300, 0.3, 'sawtooth', 0.06);
+      if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - (fin ? 270 : 130), v: FIN_TXT[k], c: col, life: 1 });
+      if (k === 'charge') { e.fN = (fin ? 1 : 0) + (rage && e.arch === 'orc' ? 1 : 0); windCharge(0.9); busy = 1 + e.fN * 0.9; }
+      else if (k === 'leap') {   // cae donde estabas y la onda sale hacia afuera
+        const n = (fin ? 9 : 7) + (rage ? 3 : 0), R = fin ? 130 : 95; busy = 1.7;
+        const q = hopTo(p.x, p.y, 1.1, fin ? 230 : 160, () => {
+          burst(e.x, e.y, 22, '#a8a29e', 260); state.shake = Math.max(state.shake, 10); sfx(60, 0.4, 'square', 0.09);
+          for (let i = 0; i < n; i++) { const a = i * 6.2832 / n; hz(e.x + Math.cos(a) * R * 1.65, e.y + Math.sin(a) * R * 1.65, R * 0.4, 0.7, { dmg: D * 0.7 }); }
+        });
+        hz(q.x, q.y, R, 1.1);
+      } else if (k === 'cracks') {   // líneas de grietas que avanzan desde sus pies
+        const n = (fin ? 3 : 1) + (rage ? 2 : 0), a0 = aim(); e.cast = 0.9; busy = 1.6;
+        for (let i = 0; i < n; i++) for (let j = 1; j <= 6; j++) { const a = a0 + (i - (n - 1) / 2) * 0.5; hz(e.x + Math.cos(a) * j * 98, e.y + Math.sin(a) * j * 98, 46, 0.85 + j * 0.1, { dmg: D * 0.8 }); }
+      } else if (k === 'spikes') {   // púas que salen por donde pisas: hay que seguir moviéndose
+        const n = (fin ? 7 : 5) + (rage ? 3 : 0); e.cast = 0.6; busy = n * 0.3 + 0.7;
+        for (let i = 0; i < n; i++) later(0.1 + i * 0.3, () => hz(p.x, p.y, fin ? 56 : 46, 0.75, { dmg: D * 0.7 }));
+      } else if (k === 'boomerang') {
+        const n = (fin ? 5 : 3) + (rage ? 2 : 0), a0 = aim(); e.cast = 0.8; busy = 2.6;
+        later(0.75, () => { for (let i = 0; i < n; i++) shot(a0 + (i - (n - 1) / 2) * 0.3, 330, { life: 2.3, ret: 1.15, r: 12, bone: 1 }); sfx(420, 0.15, 'square', 0.05); });
+      } else if (k === 'crown') {
+        e.cast = 0.8; busy = 1.4;
+        later(0.75, () => { const n = fin ? 20 : 14, s = 6.2832 / n; for (let i = 0; i < n; i++) { shot(i * s, 200); shot((i + 0.5) * s, 130, { life: 4 }); } });
+      } else if (k === 'spiral') { e.cast = 0.6; e.fSpin = fin ? 2.6 : 1.8; e.sp_t = 0; e.sp_a = Math.random() * 6.28; busy = 3.4; }
+      else if (k === 'frost') { hz(e.x, e.y, (fin ? 260 : 190) + (rage ? 30 : 0), 1.2, { slow: true }); e.cast = 1.2; busy = 1.4; }
+      else if (k === 'shards') { e.cast = 0.8; busy = 1.3; later(0.75, () => { const r0 = Math.random(), n = fin ? 16 : 12; for (let i = 0; i < n; i++) shot(r0 + i * 6.2832 / n, 190, { slow: true, r: 9, ice: 1 }); }); }
+      else if (k === 'avalanche') {   // filas de hielo que pasan por encima tuyo; cada una deja una salida cerca de la anterior
+        const a = aim(), ux = Math.cos(a), uy = Math.sin(a), rows = (fin ? 4 : 3) + (rage ? 1 : 0), px = p.x, py = p.y; let gap = 2 + Math.floor(Math.random() * 3); e.cast = 0.9; busy = 1.2 + rows * 0.4;
+        for (let j = 0; j < rows; j++) {
+          for (let i = 0; i < 8; i++) { if (i === gap || i === gap + 1) continue; const o = (i - 3.5) * 84, f = (j - (rows - 1) / 2) * 90; hz(px + ux * f - uy * o, py + uy * f + ux * o, 46, 1.3 + j * 0.4, { slow: true, dmg: D * 0.7 }); }
+          gap = Math.max(1, Math.min(5, gap + (Math.random() < 0.5 ? 1 : -1)));
+        }
+      } else if (k === 'breath') { e.cast = 0.8; e.fBeam = fin ? 2.3 : 1.6; e.sp_t = 0; e.sp_a = aim(); busy = 3.3; }
+      else if (k === 'webs') { e.cast = 0.6; busy = 1.1; later(0.55, () => { const n = rage ? 5 : 3, a0 = aim(); for (let i = 0; i < n; i++) shot(a0 + (i - (n - 1) / 2) * 0.3, 260, { slow: true, r: 11, web: 1 }); }); }
+      else if (k === 'pounce') { busy = 1.2; const q = hopTo(p.x, p.y, 0.9, 150, () => { burst(e.x, e.y, 16, '#a8a29e', 220); state.shake = Math.max(state.shake, 6); sfx(90, 0.25, 'square', 0.07); }); hz(q.x, q.y, fin ? 120 : 88, 0.9); }
+      else if (k === 'brood') { e.cast = 0.6; for (let i = 0; i < (state.duel ? 0 : 4); i++) { const m = spawnEnemy(); if (!m) continue; m.type = 'runner'; m.x = e.x + Math.cos(i * 1.6) * 70; m.y = e.y + Math.sin(i * 1.6) * 70; } }
+      else if (k === 'webring') { e.cast = 0.8; busy = 1.4; later(0.75, () => { const n = 18, gap = Math.floor(Math.random() * n); for (let i = 0; i < n; i++) if ((i - gap + n) % n > 2) shot(i * 6.2832 / n, 170, { slow: true, life: 3.6, r: 10, web: 1 }); }); }
+      else if (k === 'rays') {
+        e.cast = 0.8; e.pend = 'none'; busy = 1.4;
+        later(0.75, () => { const a0 = aim() + 0.39; for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) shot(a0 + i * 0.7854, 170 + j * 50, { life: 3.4 }); sfx(330, 0.2, 'sawtooth', 0.06); });
+      }
+      e.gcd = busy; e.fGap = busy + (e.arch === 'mage' ? 5.5 : (rage ? 1.2 : 1.8) + (fin ? 0 : 0.9) - (e.arch === 'bone' ? 0.6 : 0));
+      return true;
     }
     function updateHazards(dt) {
       const p = state.player;
@@ -9176,6 +9313,7 @@
         return false;
       }
       if (e.vorgath && !e.dormant) return vorgathAI(e, dt, dx, dy, dist);   // v320: Vorgath usa solo sus habilidades (antes se le sumaban las del Gran Jefe y se pisaban)
+      if (!e.dormant && ownKit(e)) return finArchAI(e, dt, dx, dy, dist);   // v328: cada jefe pelea a su manera
       if (e.type === 'finalboss' && e.corrupt && !e.dormant) {   // v277: Warlord corrompido: desde la escena del 80%, cada 9 s usa la habilidad del héroe (siempre avisada)
         if (e.corrupt === 'necro' && !e.sum30 && !state.duelCut && e.hp <= e.maxHp * 0.3) {   // v286: Zorath, al 30%, levanta a un minijefe
           e.sum30 = 1; const q = projectOpen(e.x + (state.player.x > e.x ? 160 : -160), e.y + 40, 60);
@@ -9247,11 +9385,7 @@
       }
       if (boss) {
         if (e.dash > 0) {
-          e.dash -= dt;
-          { const Z = state.pzone; if (Z && e.type !== 'finalboss' && Math.hypot(e.x + e.dirX * 700 * dt - Z.x, e.y + e.dirY * 700 * dt - Z.y) < Z.R + (e.radius || 20)) {   // v262: el Bastión frena las embestidas
-            e.dash = 0; e.stunT = Math.max(e.stunT || 0, 0.8); burst(e.x, e.y, 12, '#fde047', 200); state.rings.push({ x: e.x, y: e.y, r0: 10, r1: 70, life: 0.3, max: 0.3, c: '253, 224, 71', w: 6 }); if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - 30, v: '¡Frenado!', c: '#fde047', life: 0.8 }); return false; } }
-          e.x += e.dirX * 700 * dt; e.y += e.dirY * 700 * dt;
-          return false;
+          dashStep(e, dt); return false;
         }
         if (e.wind > 0) {
           e.wind -= dt;
@@ -10449,7 +10583,7 @@
         if (isB && a0 <= 0.1 && e.atk > 0.5) e.gcd = bt.gap + (e.type === 'finalboss' ? 0.5 : 0);   // pausa mínima entre dos habilidades seguidas
         if (abil) return;
         const earlyK = (e.type === 'miniboss' || e.type === 'finalboss' || state.time >= 240) ? 1 : EASE.spd + (1 - EASE.spd) * state.time / 240; // rampa suave: más lentos al inicio, normales tras el 2° jefe
-        const movePx = e.speedMult * slowMult * earlyK * WORLD_SPEED_PX * 0.62 * dt;
+        const movePx = e.noWalk ? 0 : e.speedMult * slowMult * earlyK * WORLD_SPEED_PX * 0.62 * dt; e.noWalk = 0;
         // anti-atasco: si casi no avanza contra un árbol/piedra, rodea el obstáculo por un lado un rato
         e.sT = (e.sT || 0) + dt;
         if (e.sT >= 0.5) {
@@ -10573,6 +10707,7 @@
       const PZ = state.pzone; if (PZ && hasU('aura', 'aegis')) { PZ.x = p.x; PZ.y = p.y; } if (PZ && (PZ.t += dt, PZ.life -= dt) <= 0) state.pzone = null;
       state.shots.forEach(b => {
         if (b.home > 0) { b.home -= dt; const cur = Math.atan2(b.vy, b.vx), sp = Math.hypot(b.vx, b.vy); let d = Math.atan2(p.y - b.y, p.x - b.x) - cur; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; const na = cur + Math.max(-2.1 * dt, Math.min(2.1 * dt, d)); b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp; }   // v318: orbes del mago que te persiguen un rato
+        if (b.ret > 0 && !b.refl && (b.ret -= dt) <= 0) { b.vx *= -1; b.vy *= -1; }   // v328: huesos que van y vuelven
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         if (blockedAt(b.x, b.y, 4)) b.life = 0;
         if (b.refl) {   // v259: disparo reflejado por el Bastión sagrado: ahora daña a los enemigos
@@ -10889,6 +11024,38 @@
       if (!m[f]) { const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height; const g = c.getContext('2d'); g.filter = f; g.drawImage(img, 0, 0); m[f] = c; }
       return m[f];
     }
+    // v328: efectos propios de cada tipo de jefe (el mago tiene su círculo de runas): grietas al rojo, huesos que giran, cristales de hielo y telaraña
+    function drawBossAura(e, w, h, front) {
+      const now = performance.now() / 1000, on = e.cast > 0 || e.wind > 0 || e.fSpin > 0 || e.fBeam > 0, k = on ? 1 : 0.5, rr = w * 0.56, col = BOSS_ARCH[e.arch].col;
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (!front) {
+        ctx.scale(1, 0.38); ctx.strokeStyle = col; ctx.globalAlpha = 0.25 + 0.5 * k;
+        if (e.arch === 'orc') {
+          ctx.globalAlpha = 0.45 + 0.5 * k;
+          const pu = 0.75 + 0.25 * Math.sin(now * (on ? 14 : 4));
+          [['#b91c1c', 16], ['#fdba74', 6]].forEach(([c, lw]) => { ctx.strokeStyle = c; ctx.lineWidth = lw * pu; ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.2, l = rr * (0.85 + (i % 3) * 0.14) * (on ? 1.2 : 1); ctx.moveTo(Math.cos(a) * rr * 0.25, Math.sin(a) * rr * 0.25); ctx.lineTo(Math.cos(a + 0.14) * l * 0.6, Math.sin(a + 0.14) * l * 0.6); ctx.lineTo(Math.cos(a - 0.06) * l, Math.sin(a - 0.06) * l); } ctx.stroke(); });
+        } else if (e.arch === 'troll') {
+          ctx.fillStyle = 'rgba(186,230,253,.22)'; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 6.3); ctx.fill(); ctx.lineWidth = 4; ctx.stroke(); ctx.rotate(now * (on ? 1.6 : 0.35)); ctx.lineWidth = 3.5; ctx.beginPath();
+          for (let i = 0; i < 6; i++) { const a = i * 1.0472, c = Math.cos(a), s = Math.sin(a); ctx.moveTo(0, 0); ctx.lineTo(c * rr, s * rr); [0.45, 0.72].forEach(q => [0.6, -0.6].forEach(o => { ctx.moveTo(c * rr * q, s * rr * q); ctx.lineTo(c * rr * q + Math.cos(a + o) * rr * 0.22, s * rr * q + Math.sin(a + o) * rr * 0.22); })); } ctx.stroke();
+        } else if (e.arch === 'spider') {
+          ctx.strokeStyle = '#f5f5f4'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * 0.7854; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * rr * 1.15, Math.sin(a) * rr * 1.15); }
+          [0.4, 0.7, 1].forEach(q => { for (let i = 0; i < 8; i++) { const a = i * 0.7854, b = a + 0.7854, m = a + 0.3927; ctx.moveTo(Math.cos(a) * rr * q, Math.sin(a) * rr * q); ctx.quadraticCurveTo(Math.cos(m) * rr * q * 0.8, Math.sin(m) * rr * q * 0.8, Math.cos(b) * rr * q, Math.sin(b) * rr * q); } }); ctx.stroke();
+        } else { ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 6.3); ctx.stroke(); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, rr * 0.8, 0, 6.3); ctx.stroke(); }
+        ctx.scale(1, 1 / 0.38);
+      }
+      ctx.globalAlpha = 1;
+      if (e.arch === 'bone' || e.arch === 'troll') {   // giran alrededor: la mitad de atrás se dibuja antes que el cuerpo
+        const n = e.arch === 'bone' ? 6 : 5, sz = w * 0.05;
+        for (let i = 0; i < n; i++) {
+          const a = now * (on ? 3.4 : 1.1) + i * 6.2832 / n; if ((Math.sin(a) > 0) !== front) continue;
+          ctx.save(); ctx.translate(Math.cos(a) * w * 0.56, -h * 0.36 + Math.sin(a) * w * 0.17 + Math.sin(now * 2 + i) * w * 0.02);
+          if (e.arch === 'bone') { ctx.rotate(a * 1.5 + i); [['#292524', sz * 0.95, sz * 0.62], ['#e7e5e4', sz * 0.6, sz * 0.44]].forEach(([c, lw, r]) => { ctx.strokeStyle = ctx.fillStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(-sz, 0); ctx.lineTo(sz, 0); ctx.stroke(); [[-1.2, -0.4], [-1.2, 0.4], [1.2, -0.4], [1.2, 0.4]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x * sz, y * sz, r, 0, 6.3); ctx.fill(); }); }); }
+          else { ctx.fillStyle = '#7dd3fc'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -sz * 2); ctx.lineTo(sz * 0.75, 0); ctx.lineTo(0, sz * 1.6); ctx.lineTo(-sz * 0.75, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.moveTo(0, -sz * 1.7); ctx.lineTo(sz * 0.2, 0); ctx.lineTo(-sz * 0.45, 0); ctx.closePath(); ctx.fill(); }
+          ctx.restore();
+        }
+      } else if (e.arch === 'orc' && front) for (let i = 0; i < 7; i++) { const u = (now * 0.6 + i * 0.143) % 1; ctx.globalAlpha = (1 - u) * (0.5 + 0.5 * k); ctx.fillStyle = i % 2 ? '#fde047' : '#fb923c'; ctx.beginPath(); ctx.arc(Math.sin(i * 2.7 + now) * w * 0.45, -u * h * 0.9, w * 0.014 + 1, 0, 6.3); ctx.fill(); }
+      ctx.restore();
+    }
     function drawOrc25D(e) {
       if (e.type === 'nest') return drawNest(e);
       if (e.vorgath && !e.awake && state.vThrone) return;   // v307: dormido lo dibuja el trono
@@ -10963,6 +11130,7 @@
         ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#111'; ctx.fillStyle = '#fecaca';
         ctx.strokeText(hn, 0, -spriteH - 26); ctx.fillText(hn, 0, -spriteH - 26);
       }
+      if (e.hop) { const u = e.hop.t / e.hop.T; ctx.translate(0, -e.hop.h * 4 * u * (1 - u)); }   // v328: salto visible (la sombra queda en el piso)
       ctx.translate(0, -bob);
       ctx.rotate(tilt);
       ctx.scale(e.facing * esqX * (e.type === 'gold' ? 1.38 : 1), esqY * (e.type === 'gold' ? 1.06 : 1));   // el monstruo dorado es más gordito
@@ -10978,7 +11146,10 @@
           ctx.rotate(now2 * (e.cast > 0 ? 2.4 : 0.6)); ctx.lineWidth = 3; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * 1.0472; ctx.moveTo(Math.cos(a) * rr * 0.72, Math.sin(a) * rr * 0.72); ctx.lineTo(Math.cos(a + 2.094) * rr * 0.72, Math.sin(a + 2.094) * rr * 0.72); } ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1; }
         if (e.vorgath) { const rg = e.rage && state.vDark, pu = 0.85 + Math.sin(performance.now() / (rg ? 160 : 320)) * 0.15, R = spriteW * (rg ? 1.05 : 0.85) * pu; ctx.globalAlpha = rg ? 1 : 0.85; ctx.drawImage(vorgGlow(), -R, -spriteH * 0.45 - R, R * 2, R * 2); ctx.globalAlpha = 1; }   // v321: brillo violeta fuerte y oscuro
         if (e.vorgath && e.rage && state.vDark) { const pu = 0.5 + Math.sin(performance.now() / 220) * 0.2; ctx.fillStyle = `rgba(46,16,101,${pu * 0.55})`; ctx.beginPath(); ctx.ellipse(0, -spriteH * 0.42, spriteW * 0.62, spriteH * 0.58, 0, 0, 6.3); ctx.fill(); ctx.strokeStyle = `rgba(167,139,250,${pu})`; ctx.lineWidth = 3; ctx.stroke(); }   // v310: aura de sombra violeta
+        const kitB = isB && !mgB && ownKit(e); if (kitB && !e.sink && !e.hop) drawBossAura(e, spriteW, spriteH, false);
+        if (e.sink > 0) { ctx.save(); ctx.beginPath(); ctx.rect(-spriteW, -spriteW * 2, spriteW * 2, spriteW * 2 + 6 * scale); ctx.clip(); ctx.translate(0, e.sink * spriteW * 1.05); }
         { const z = scale > 1.6 ? 1 : 1.12, dw = spriteW * z; ctx.drawImage(tint ? tintedSprite(img, tint) : dimg, -dw * 0.5, 6 * scale - dw, dw, dw); }   // v243: teñido precalculado; v326: los comunes un poco más grandes
+        if (e.sink > 0) { ctx.restore(); if (e.bur) { const m = spriteW * 0.34, j = Math.sin(performance.now() / 45) * 2; ctx.lineWidth = 3; ctx.strokeStyle = '#1c1917'; [['#57534e', 0, 1], ['#78716c', -0.55, 0.55], ['#78716c', 0.5, 0.62]].forEach(([c, x, q]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x * m, 6 * scale + j * q, m * q, m * 0.55 * q, 0, 3.1416, 6.2832); ctx.closePath(); ctx.fill(); ctx.stroke(); }); } } else if (kitB && !e.hop) drawBossAura(e, spriteW, spriteH, true);
         if (e.vorgath) { const cw2 = spriteW * 0.2, cy2 = -spriteH * 0.76; if (e.rage) { const pu = 0.55 + Math.sin(performance.now() / 160) * 0.25; ctx.fillStyle = `rgba(139,92,246,${pu * 0.45})`; ctx.beginPath(); ctx.arc(0, cy2 - cw2 * 0.3, cw2 * 2.2, 0, 6.3); ctx.fill(); ctx.fillStyle = '#ddd6fe'; [[-spriteW * 0.07, -spriteH * 0.6], [spriteW * 0.07, -spriteH * 0.6]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, spriteW * 0.018, 0, 6.3); ctx.fill(); }); } ctx.fillStyle = e.rage ? '#6d28d9' : '#52525b'; ctx.strokeStyle = '#120a06'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-cw2, cy2); ctx.lineTo(-cw2, cy2 - cw2 * 0.5); ctx.lineTo(-cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(0, cy2 - cw2 * 0.75); ctx.lineTo(cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(cw2, cy2 - cw2 * 0.5); ctx.lineTo(cw2, cy2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, cy2 - cw2 * 0.2, cw2 * 0.12, 0, 6.3); ctx.fill(); }   // v301: la Corona de Hierro
       } else {
         ctx.fillStyle = '#65a30d';
@@ -11820,7 +11991,7 @@
         const pos = worldToScreen(e.x, e.y);
         ctx.fillStyle = ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
         if (e.atkType === 'charge') {
-          const end = worldToScreen(e.x + e.dirX * (e.dashLen || 300), e.y + e.dirY * (e.dashLen || 300));
+          const end = worldToScreen(e.x + e.dirX * ((e.dashLen || 300) + e.radius), e.y + e.dirY * ((e.dashLen || 300) + e.radius));   // v328: la marca llega hasta donde termina el cuerpo
           ctx.lineWidth = e.radius * 2;
           ctx.beginPath(); ctx.moveTo(pos.x, pos.y); ctx.lineTo(end.x, end.y); ctx.stroke();
         } else {
@@ -12004,6 +12175,9 @@
       state.shots.forEach(b => {
         const pos = worldToScreen(b.x, b.y), sp = Math.hypot(b.vx, b.vy) || 1;
         const sc = b.c || '#e879f9';
+        if (b.ice) { const r = b.r || 9; ctx.save(); ctx.translate(pos.x, pos.y - 16); ctx.rotate(Math.atan2(b.vy * ISO_TILT_Y, b.vx)); ctx.fillStyle = '#7dd3fc'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r * 1.9, 0); ctx.lineTo(0, r * 0.7); ctx.lineTo(-r * 1.3, 0); ctx.lineTo(0, -r * 0.7); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(r * 1.5, 0); ctx.lineTo(0, -r * 0.45); ctx.lineTo(-r * 0.6, 0); ctx.closePath(); ctx.fill(); ctx.restore(); return; }   // v328: esquirla de hielo
+        if (b.web) { const r = b.r || 10; ctx.strokeStyle = '#fafaf9'; ctx.fillStyle = 'rgba(250,250,249,.35)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, r, 0, 6.3); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, r * 0.5, 0, 6.3); for (let i = 0; i < 3; i++) { const a = i * 1.0472 + b.life * 3, c = Math.cos(a) * r * 1.25, d = Math.sin(a) * r * 1.25; ctx.moveTo(pos.x - c, pos.y - 16 - d); ctx.lineTo(pos.x + c, pos.y - 16 + d); } ctx.stroke(); return; }   // v328: ovillo de telaraña
+        if (b.bone) { ctx.save(); ctx.translate(pos.x, pos.y - 16); ctx.rotate(performance.now() / 70); ctx.lineCap = 'round'; [['#44403c', 11, 7.5], ['#f5f5f4', 7, 5.5]].forEach(([c, w, r]) => { ctx.strokeStyle = ctx.fillStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.stroke(); [[-14, -5], [-14, 5], [14, -5], [14, 5]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); }); }); ctx.restore(); return; }   // v328: hueso que gira
         const br = b.r || 7; if (b.vg) { ctx.fillStyle = 'rgba(20, 6, 40, .55)'; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br + 7, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br + 2, 0, 6.3); ctx.stroke(); } ctx.globalAlpha = 0.28; ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x - b.vx / sp * 8, pos.y - 16 - b.vy / sp * 5, br + 1, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
         if (b.arc) { ctx.globalAlpha = 0.35; ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br * 1.9, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1; }
         ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br, 0, Math.PI * 2); ctx.fill();
