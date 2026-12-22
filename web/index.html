@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v286</div>
+    <div id="titleVer">v287</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v286</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v287</div>
     </div>
   </div>
 
@@ -3203,7 +3203,8 @@
     function rollDamage(baseDmg, player) {
       const isCrit = Math.random() < player.critChance || (player.id === 'rogue' && player.counterT > 0);   // Pícaro: tras esquivar, crítico seguro
       state.critNext = isCrit;
-      const dmg = (isCrit ? baseDmg * (1 + critDmgOf(player)) : baseDmg) * (player.counterT > 0 ? 1.4 : 1) * (state.bannerIn ? BANNER.dmg : 1);
+      let dmg = (isCrit ? baseDmg * (1 + critDmgOf(player)) : baseDmg) * (player.counterT > 0 ? 1.4 : 1) * (state.bannerIn ? BANNER.dmg : 1);
+      if (state.shadowNext && player === state.player) { state.shadowNext = false; dmg *= 2; }   // v287: Paso sombrío
       return { amount: dmg, isCrit };
     }
 
@@ -3330,24 +3331,24 @@
       if (state.combos.has('polvora') && hits) healPlayer(Math.min(9, 3 * hits), p.x, p.y - 20);
     }
     function applyStatus(enemy, hit) {
-      const el = state.elements;
+      const el = state.elements, SL = state.player && state.player.key && state.player.key.statusLong ? 1.5 : 1;   // v287: Estados duraderos
       const boss = enemy.type === 'miniboss' || enemy.type === 'finalboss';
       if (el.fire > 0 && enemy.type !== 'ember') {
-        enemy.burnTimer = el.fire >= 2 ? 4 : 3;
+        enemy.burnTimer = (el.fire >= 2 ? 4 : 3) * SL;
         enemy.burnDps = Math.max(enemy.burnDps, hit * (el.fire >= 2 ? 0.35 : 0.25) * elK('fire') * (enemy.type === 'frost' ? 1.5 : 1));
       }
       if (el.water > 0) enemy.wetT = 3;
       if (el.poison > 0) {
         const cap = boss ? (el.poison >= 2 ? 5 : 3) : (el.poison >= 2 ? 8 : 4);
-        enemy.poisonStk = Math.min(cap, (enemy.poisonStk || 0) + (el.water && enemy.wetT > 0 ? 2 : 1)); enemy.poisonT = 4;
+        enemy.poisonStk = Math.min(cap, (enemy.poisonStk || 0) + (el.water && enemy.wetT > 0 ? 2 : 1)); enemy.poisonT = 4 * SL;
         enemy.poisonDps = Math.max(enemy.poisonDps || 0, hit * (el.poison >= 2 ? 0.12 : 0.10) * elK('poison'));
       }
       if (el.nitro > 0 && !NO_NITRO) addNitro(enemy, hit);   // v237: los golpes en área (cadena de rayo, salpicaduras) ya no contagian nitro
       if (el.ice > 0 && enemy.type !== 'frost') {
-        enemy.chillTimer = boss ? 2.2 : 1.5;
+        enemy.chillTimer = (boss ? 2.2 : 1.5) * SL;
         enemy.chillSlow = boss ? 0.25 : 0.30;
         if (enemy.freezeCd <= 0 && (el.ice >= 2 || Math.random() < 0.08)) {   // nivel I: chance chica de congelar
-          enemy.freezeTimer = (boss ? 0.5 : 0.8) * (el.ice >= 3 ? 1.6 : 1);   // nivel III: congela más tiempo
+          enemy.freezeTimer = (boss ? 0.5 : 0.8) * (el.ice >= 3 ? 1.6 : 1) * SL;   // nivel III: congela más tiempo
           burst(enemy.x, enemy.y, 6, '#bae6fd', 100);
           enemy.freezeCd = boss ? 6 : 5;
         }
@@ -3399,6 +3400,7 @@
     }
 
     function applyElementsOnHit(enemy, hitDamage, player) {
+      if (state.critNext && player && player.key && player.key.critBleed && enemy.active) { enemy.bleedT = 3; enemy.bleedDps = Math.max(enemy.bleedDps || 0, hitDamage * 0.3); }   // v287: Ojo del Cazador
       applyStatus(enemy, hitDamage);
       reaction(enemy, hitDamage);
       applyDirect(enemy, hitDamage, player);
@@ -3434,6 +3436,7 @@
       if (enemy.curseT > 0) amount *= 1.25;
       if (enemy.acidT > 0) amount *= 1.25;
       if (enemy.holyT > 0) amount *= 1.25;
+      { const PK = state.player && state.player.key; if (PK && PK.elemUp && ((SRC && /^(el:|rx:)/.test(SRC)) || show === 'burn' || show === 'poison')) amount *= 1.15; }   // v287: Sello Elemental
       // Jefes: tope de daño por segundo (un % de su vida), así una build muy fuerte no los derrite en segundos
       if ((enemy.type === 'finalboss' || enemy.type === 'miniboss') && !enemy.dummy) {
         if (enemy.bk === undefined) enemy.bk = bossCapR(enemy) * 1.5;
@@ -4552,26 +4555,37 @@
       m => `+${Math.round(2 * m)}% crítico`, m => `+${Math.round(m)} suerte`, m => `+${Math.round(2 * m)}% esquiva`, m => `+${Math.round(3 * m)}% vel. ataque`
     ];
     // Sets de piezas Excelentes (verdes): 3, 4 y 5 piezas del mismo set dan bonus acumulables
-    const EXC_BASE = ['Yelmo', 'Coraza', 'Guanteletes', 'Grebas', 'Botas'];
-    const EXC_FEM = [0, 1, 0, 1, 1], EXC_PLU = [0, 0, 1, 1, 1];   // género y número de cada pieza, para que el nombre concuerde
+    const EXC_BASE = ['Yelmo', 'Coraza', 'Guanteletes', 'Grebas', 'Botas', 'Anillo', 'Pendiente', 'Capa', 'Alas'];
+    const EXC_FEM = [0, 1, 0, 1, 1, 0, 0, 1, 1], EXC_PLU = [0, 0, 1, 1, 1, 0, 0, 0, 1];   // género y número de cada pieza, para que el nombre concuerde
     function agree(adj, fem, plu) {
       if (/o$/.test(adj)) return adj.slice(0, -1) + (fem ? 'a' : 'o') + (plu ? 's' : '');
       return plu ? adj + (/í$/.test(adj) ? 'es' : 's') : adj;
     }
     const excName = (setId, slot) => EXC_BASE[slot] + ' ' + agree(EXC_SETS[setId].suf, EXC_FEM[slot], EXC_PLU[slot]);
-    const STAT_LBL = { dmg: '% daño', hp: '% vida máx.', atk: '% vel. ataque', mov: '% vel. mov.', arm: ' armadura', crit: '% crítico', luck: ' suerte', dodge: '% esquiva', regen: ' vida/s', area: '% área' };
+    const STAT_LBL = { dmg: '% daño', hp: '% vida máx.', atk: '% vel. ataque', mov: '% vel. mov.', arm: ' armadura', crit: '% crítico', luck: ' suerte', dodge: '% esquiva', regen: ' vida/s', area: '% área', cdmg: '% daño crítico' };
     const EXC_SETS = {
-      colmillo: { name: 'Colmillo Carmesí', suf: 'Carmesí', col: '#f87171', sec: ['dmg', 2], key: 'exec', keyName: 'Ejecución', keyTxt: 'los enemigos con menos del 15% de vida mueren de un golpe (no jefes ni campeones)', bon: [[3, [['dmg', 6]]], [4, [['crit', 6]]], [5, [['dmg', 10], ['atk', 6]]]] },
-      bastion: { name: 'Bastión Eterno', suf: 'Eterno', col: '#60a5fa', sec: ['hp', 3], key: 'revive', keyName: 'Segundo aliento', keyTxt: 'una vez por partida, al morir revivís con el 50% de vida', bon: [[3, [['hp', 6]]], [4, [['arm', 16]]], [5, [['hp', 8], ['regen', 2], ['dodge', 4]]]] },
-      viento: { name: 'Viento Errante', suf: 'Errante', col: '#a5f3fc', sec: ['mov', 2], key: 'dashBlast', keyName: 'Esquive explosivo', keyTxt: 'tu esquive daña en área a los enemigos cercanos', bon: [[3, [['mov', 6]]], [4, [['atk', 7]]], [5, [['mov', 8], ['dodge', 6], ['area', 10]]]] },
-      fortuna: { name: 'Fortuna Dorada', suf: 'Dorado', col: '#fde047', sec: ['luck', 1], key: 'doubleChest', keyName: 'Cofre doble', keyTxt: 'el cofre de recompensa final da 2 piezas de equipo', bon: [[3, [['luck', 3]]], [4, [['crit', 4]]], [5, [['luck', 4], ['dmg', 7], ['hp', 7]]]] }
+      colmillo: { name: 'Colmillo Carmesí', suf: 'Carmesí', col: '#f87171', sec: ['dmg', 2], key: 'exec', keyName: 'Ejecución', keyTxt: 'los enemigos con menos del 15% de vida mueren de un golpe (no jefes ni campeones)', bon: [[3, [['dmg', 6]]], [4, [['crit', 6]]], [5, [['dmg', 10], ['atk', 6]]]], slots: [0, 1, 2, 3, 4], max: 5 },
+      bastion: { name: 'Bastión Eterno', suf: 'Eterno', col: '#60a5fa', sec: ['hp', 3], key: 'revive', keyName: 'Segundo aliento', keyTxt: 'una vez por partida, al morir revivís con el 50% de vida', bon: [[3, [['hp', 6]]], [4, [['arm', 16]]], [5, [['hp', 8], ['regen', 2], ['dodge', 4]]]], slots: [0, 1, 2, 3, 4], max: 5 },
+      viento: { name: 'Viento Errante', suf: 'Errante', col: '#a5f3fc', sec: ['mov', 2], key: 'dashBlast', keyName: 'Esquive explosivo', keyTxt: 'tu esquive daña en área a los enemigos cercanos', bon: [[3, [['mov', 6]]], [4, [['atk', 7]]], [5, [['mov', 8], ['dodge', 6], ['area', 10]]]], slots: [0, 1, 2, 3, 4], max: 5 },
+      fortuna: { name: 'Fortuna Dorada', suf: 'Dorado', col: '#fde047', sec: ['luck', 1], key: 'doubleChest', keyName: 'Cofre doble', keyTxt: 'el cofre de recompensa final da 2 piezas de equipo', bon: [[3, [['luck', 3]]], [4, [['crit', 4]]], [5, [['luck', 4], ['dmg', 7], ['hp', 7]]]], slots: [0, 1, 2, 3, 4], max: 5 },
+      // v287: combos de joyas (2 anillos + pendiente) y de espalda (capa + alas)
+      cazador: { name: 'Ojo del Cazador', suf: 'Certero', col: '#fb923c', sec: ['crit', 2], key: 'critBleed', keyName: 'Crítico sangrante', keyTxt: 'tus críticos hacen sangrar', bon: [[2, [['cdmg', 20]]], [3, [['crit', 3]]]], slots: [5, 6], max: 3 },
+      elemental: { name: 'Sello Elemental', suf: 'Elemental', col: '#c084fc', sec: ['dmg', 2], key: 'statusLong', keyName: 'Estados duraderos', keyTxt: 'quemaduras, venenos, ralentizados y congelamientos duran 50% más', bon: [[2, [['key', 'elemUp']]], [3, [['dmg', 5]]]], slots: [5, 6], max: 3 },
+      fenix: { name: 'Alas del Fénix', suf: 'Ígneo', col: '#f97316', sec: ['atk', 2], key: 'fireTrail', keyName: 'Estela de fuego', keyTxt: 'al esquivar dejás una estela de fuego que quema a los enemigos', bon: [[2, [['atk', 5]]]], slots: [7, 8], max: 2 },
+      sombra: { name: 'Manto de Sombra', suf: 'Sombrío', col: '#94a3b8', sec: ['dodge', 2], key: 'shadow', keyName: 'Paso sombrío', keyTxt: 'después de esquivar, durante 1 s no te pueden pegar y tu próximo golpe pega el doble', bon: [[2, [['dodge', 4]]]], slots: [7, 8], max: 2 }
     };
+    const KEY_TXT = { elemUp: 'tus elementos pegan 15% más' };
+    function randExc() {   // v287: pieza Excelente de cualquier parte (armadura, joyas o espalda) y de un set que vaya en esa parte
+      const slot = Math.floor(Math.random() * 9), ks = Object.keys(EXC_SETS).filter(k => EXC_SETS[k].slots.includes(slot));
+      return makeExc(ks[Math.floor(Math.random() * ks.length)], slot);
+    }
     function addStat(p, k, v) {
       if (k === 'dmg') p.damage *= 1 + v / 100; else if (k === 'hp') p.maxHp = Math.round(p.maxHp * (1 + v / 100)); else if (k === 'atk') p.attackSpeed *= 1 + v / 100;
       else if (k === 'mov') p.moveSpeed *= 1 + v / 100; else if (k === 'arm') p.armour += v; else if (k === 'crit') p.critChance += v / 100;
       else if (k === 'luck') p.luck = Math.min(20, p.luck + v); else if (k === 'dodge') p.dodge += v; else if (k === 'regen') p.regen += v; else if (k === 'area') p.area *= 1 + v / 100;
+      else if (k === 'cdmg') p.critDamage += v / 100; else if (k === 'key') K(p, v);
     }
-    const statTxt = (k, v) => `+${String(v).replace('.', ',')}${STAT_LBL[k]}`;
+    const statTxt = (k, v) => k === 'key' ? KEY_TXT[v] : `+${String(v).replace('.', ',')}${STAT_LBL[k]}`;
     function gearLine(it) {
       let s = GEAR_STAT[it.slot](RMUL[it.r]);
       if (it.set) { const [k, v] = EXC_SETS[it.set].sec; s += ' · ' + statTxt(k, v); }
@@ -4579,23 +4593,23 @@
     }
     function setInfo() {   // cuántas piezas Excelentes de cada set tenés puestas
       const cnt = {};
-      [0, 1, 2, 3, 4].forEach(s => { const it = save.inv.find(i => i.id === save.equip[s]); if (it && it.set) cnt[it.set] = (cnt[it.set] || 0) + 1; });
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(s => { const it = save.inv.find(i => i.id === save.equip[s]); if (it && it.set && EXC_SETS[it.set]) cnt[it.set] = (cnt[it.set] || 0) + 1; });
       return cnt;
     }
     function setHtml(cnt, only) {
       return Object.keys(EXC_SETS).filter(k => only ? k === only : cnt[k]).map(k => {
         const S = EXC_SETS[k], n = cnt[k] || 0;
-        return `<div style="margin:6px 0;padding:6px 8px;border:1px solid ${S.col}66;border-radius:6px;text-align:left;font-size:11.5px;line-height:1.45"><b style="color:${S.col}">${S.name} ${n}/5</b>` +
-          S.bon.map(([need, st]) => `<br><span style="color:${n >= need ? '#4ade80' : '#6b5b3a'}">${need} piezas: ${st.map(([a, b]) => statTxt(a, b)).join(', ')}${need === 5 && S.key ? `<br>★ ${S.keyName} (ÚNICA): ${S.keyTxt}` : ''}</span>`).join('') + '</div>';
+        return `<div style="margin:6px 0;padding:6px 8px;border:1px solid ${S.col}66;border-radius:6px;text-align:left;font-size:11.5px;line-height:1.45"><b style="color:${S.col}">${S.name} ${n}/${S.max}</b>` +
+          S.bon.map(([need, st]) => `<br><span style="color:${n >= need ? '#4ade80' : '#6b5b3a'}">${need} piezas: ${st.map(([a, b]) => statTxt(a, b)).join(', ')}${need === S.max && S.key ? `<br>★ ${S.keyName} (ÚNICA): ${S.keyTxt}` : ''}</span>`).join('') + '</div>';
       }).join('');
     }
     function makeExc(setId, slot) {
       const S = EXC_SETS[setId], it = { id: save.nid++, slot, r: 4, set: setId, name: excName(setId, slot) };
-      save.inv.push(it); if (save.equip[slot] === undefined) save.equip[slot] = it.id; return it;
+      save.inv.push(it); if (save.equip[slot] === undefined) save.equip[slot] = it.id; else if (slot === 5 && save.equip[9] === undefined) save.equip[9] = it.id; return it;
     }
     save.inv.forEach(i => { if (i.set && EXC_SETS[i.set]) i.name = excName(i.set, i.slot); });   // corrige nombres guardados sin concordancia
     function applyEquip(p) {
-      { const cnt = setInfo(); Object.keys(cnt).forEach(k => { EXC_SETS[k].bon.forEach(([need, st]) => { if (cnt[k] >= need) st.forEach(([a, b]) => addStat(p, a, b)); }); if (cnt[k] >= 5 && EXC_SETS[k].key) K(p, EXC_SETS[k].key); }); }
+      { const cnt = setInfo(); Object.keys(cnt).forEach(k => { EXC_SETS[k].bon.forEach(([need, st]) => { if (cnt[k] >= need) st.forEach(([a, b]) => addStat(p, a, b)); }); if (cnt[k] >= EXC_SETS[k].max && EXC_SETS[k].key) K(p, EXC_SETS[k].key); }); }
       Object.keys(save.equip).forEach(sl => {
         const it = save.inv.find(i => i.id === save.equip[sl]); if (!it) return;
         const m = RMUL[it.r];
@@ -4632,7 +4646,7 @@
       // pieza Excelente: base 2% (30% de eso si perdés) + el contador de mala suerte que sube con cada partida
       const chance = save.exc || 0;   // el % sube al terminar cada partida (ver finishMatch)
       if (Math.random() * 100 < chance) {
-        const keys = Object.keys(EXC_SETS), it = makeExc(keys[Math.floor(Math.random() * keys.length)], Math.floor(Math.random() * 5));
+        const it = randExc();
         const last = out.pop(); if (last) { save.inv = save.inv.filter(i => i !== last); if (save.equip[last.slot] === last.id) { delete save.equip[last.slot]; const f = save.inv.find(i => i.slot === last.slot && i !== it); if (f) save.equip[last.slot] = f.id; if (last.slot === 5 && save.equip[9] === last.id) delete save.equip[9]; } }
         out.unshift(it); save.exc = 0;
       }
@@ -4689,8 +4703,8 @@
       let html = `<div style="font-weight:800;color:#fde68a;margin-bottom:5px;font-size:${narrow ? 12 : 13}px">Mejoras activas</div>`;
       if (!rows.length) html += '<div style="color:#8c7a52">Sin piezas puestas. Equipá algo y acá vas a ver lo que te da.</div>';
       else html += rows.map(([k, ic, nm, u]) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:2px 0;border-bottom:1px solid #2c2113"><span style="color:#d6c08a;min-width:0">${ic} ${nm}</span><b style="color:#4ade80;white-space:nowrap">+${fmt(T[k])}${u}</b></div>`).join('');
-      const sets = Object.keys(cnt).filter(k => cnt[k] >= 3);
-      if (sets.length) html += `<div style="margin-top:6px;color:#8c7a52;font-size:10.5px">Incluye bonus de set: ${sets.map(k => `<span style="color:${EXC_SETS[k].col}">${EXC_SETS[k].name} (${cnt[k]}/5)</span>`).join(', ')}</div>`;
+      const sets = Object.keys(cnt).filter(k => cnt[k] >= EXC_SETS[k].bon[0][0]);
+      if (sets.length) html += `<div style="margin-top:6px;color:#8c7a52;font-size:10.5px">Incluye bonus de set: ${sets.map(k => `<span style="color:${EXC_SETS[k].col}">${EXC_SETS[k].name} (${cnt[k]}/${EXC_SETS[k].max})</span>`).join(', ')}</div>`;
       d.innerHTML = html; return d;
     }
     let eqSel = null;   // id de la pieza seleccionada
@@ -4774,7 +4788,7 @@
           save.inv = save.inv.filter(i => !ids.has(i.id));
           const up = Math.random() < FUSE_UP[fr], nr = up ? fr + 1 : fr;
           let it;
-          if (nr === 4) { const keys = Object.keys(EXC_SETS); it = makeExc(keys[Math.floor(Math.random() * keys.length)], Math.floor(Math.random() * 5)); }
+          if (nr === 4) it = randExc();
           else it = makeItem(Math.floor(Math.random() * 9), nr);
           persist(); const res = { it, from: fr }; sel = new Set(); busy = true; fuseAnim(used, nr > fr, () => { busy = false; result = res; sfx(nr > fr ? 880 : 300, 0.3, 'triangle', 0.09); render(); });
         };
@@ -5067,6 +5081,7 @@
       p.dashCd = 4 * p.cdMult * (p.dashMult || 1); p.dashT = 0.18; p.inv = p.key && p.key.longDash ? 0.6 : 0.4;
       sfx(440, 0.15, 'sine', 0.06);
       if (p.id === 'rogue') rogueDash(p);
+      if (p.key && p.key.shadow) { p.inv = Math.max(p.inv, 1); state.shadowNext = true; if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 40, v: '¡Sombra!', c: '#cbd5e1', life: 0.8 }); }   // v287: Manto de Sombra
       if (p.key && p.key.dashBlast) { areaHit(p.x, p.y, 150 * p.area, p.damage * 2); state.rings.push({ x: p.x, y: p.y, r0: 10, r1: 170 * p.area, life: 0.35, max: 0.35, c: '74, 222, 128', w: 7 }); }
       state.rings.push({ x: p.x, y: p.y, r0: 10, r1: 70, life: 0.3, max: 0.3, c: '125, 211, 252', w: 4 }); burst(p.x, p.y, 8, '#e2e8f0', 140);
     }
@@ -8467,7 +8482,8 @@
       if (!clockFrozen()) state.time += dt;
       p.reapCd = (p.reapCd || 0) - dt; p.healBud = Math.min(HEAL_CAP, (p.healBud === undefined ? HEAL_CAP : p.healBud) + HEAL_CAP * dt); { const cap = CAP.steal * (finLim() ? FIN_LIM.steal : 1); p.stealPool = Math.min(cap, (p.stealPool === undefined ? cap : p.stealPool) + cap * dt); }
       if (state.startGrant > 0 && state.time >= 0.3) { const g = state.startGrant; state.startGrant = 0; state.xp += g; while (state.xp >= state.xpToNext) { state.xp -= state.xpToNext; levelUpOnce(); } checkPendingCardDrafts(); }
-      tutTick(); updateSkills(dt); updateGiantArrows(dt); updateWaves(dt);
+      tutTick(); if (p.key && p.key.fireTrail && p.dashT > 0 && ((p.ftT = (p.ftT || 0) - dt) <= 0)) { p.ftT = 0.035; fireZone(p.x, p.y, 44, 2.5, Math.max(10, p.damage * 0.6)); }   // v287: Alas del Fénix
+      updateSkills(dt); updateGiantArrows(dt); updateWaves(dt);
       updateMission(dt);
       if (state.hatchIn > 0 && (state.hatchIn -= dt) <= 0) { const a = Math.random() * 6.28; state.horse = { ...projectOpen(p.x + Math.cos(a) * 1000, p.y + Math.sin(a) * 1000, 50), ph: 0, face: 1, wait: false, age: 0 }; showToast('¡Se oyen cascos! Tu corcel llegó a buscarte'); sfx(300, 0.3, 'sawtooth', 0.06); sfx(450, 0.3, 'triangle', 0.06); }
       if (state.horse) {
@@ -9084,7 +9100,7 @@
     function openSavedChest(parent) {
       if (!save.chests.length) return;
       const c = save.chests.shift(), items = rollItems(!!c.w, c.n);
-      if (c.exc && !items.some(i => i.r === 4)) { const ks = Object.keys(EXC_SETS); items.unshift(makeExc(ks[Math.floor(Math.random() * ks.length)], Math.floor(Math.random() * 5))); }   // v259: cofre del día 7
+      if (c.exc && !items.some(i => i.r === 4)) { items.unshift(randExc()); }   // v259: cofre del día 7
       persist(); updEquipBadge();
       const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(5,3,10,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow-y:auto';
       ov.innerHTML = '<div style="color:#fde047;font-weight:800;font-size:20px;margin-bottom:10px">' + (c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : '¡Equipo conseguido!') + '</div>';
