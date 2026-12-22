@@ -1010,7 +1010,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v328</div>
+    <div id="titleVer">v329</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1030,7 +1030,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v328</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v329</div>
     </div>
   </div>
 
@@ -2881,31 +2881,43 @@
     }
     const elemIconUrl = k => ELEM_ICON_U[k] || (ELEM_ICON_U[k] = elemIconCanvas(k).toDataURL());
     const BOSS_ELEM_MAIN = { orc: 'earth', mage: 'fire', troll: 'ice', spider: 'poison', bone: 'nitro' };
-    const FIN_ELEMS = { orc: ['earth', 'nitro'], bone: ['poison'], troll: ['ice', 'water'], mage: ['fire', 'lightning'] };
-    function pickBossElems(kind, arch) {
+    // v329 (Yoel): los jefes ya no usan elementos. Cada uno tiene un solo color para todo lo que lanza (bossCol) y sus propios dibujos de zonas en el piso (BOSS_PAT)
+    const BOSS_PAT = { orc: ['earth'], bone: ['nitro'], troll: ['ice', 'water'], spider: ['poison'], mage: ['fire', 'lightning'] };
+    const bossPats = e => (e.vorgath || e.custodio) ? [] : e.corrupt ? Object.keys(ELEMENTS) : BOSS_PAT[e.arch] || [];
+    const bossCol = e => e.corrupt ? '#4ade80' : e.custodio ? '#dc2626' : e.arch === 'mage' ? mageCol() : (BOSS_ARCH[e.arch] || BOSS_ARCH.orc).col;
+    // pinta con el color del jefe todo lo que acaba de lanzar (desde las posiciones guardadas en n0)
+    const bossMarks = () => [state.hazards.length, state.shots.length, state.rings.length, state.blasts.length];
+    function bossPaint(e, n0) {
+      const c = bossCol(e), rgb = rgbOf(c);
+      for (let i = n0[0]; i < state.hazards.length; i++) Object.assign(state.hazards[i], { rgb, bcol: c, col: c });
+      for (let i = n0[1]; i < state.shots.length; i++) state.shots[i].c = c;
+      for (let i = n0[2]; i < state.rings.length; i++) state.rings[i].c = rgb;
+      for (let i = n0[3]; i < state.blasts.length; i++) state.blasts[i].c = rgb;
+    }
+    function pickBossElems(kind, arch) {   // solo decide qué elemento ofrece la carta al vencerlo
       const all = Object.keys(ELEMENTS);
-      if (kind === 'finalboss') return (!state.corrupt && FIN_ELEMS[arch] || all).slice();   // v328: cada Gran Jefe tiene sus elementos; el corrompido los usa todos
+      if (kind === 'finalboss') return all.slice();
       const minMark = Math.max(2, Math.floor(state.time / 60)), count = minMark >= 6 ? 2 : 1;
       const main = BOSS_ELEM_MAIN[arch] || all[Math.floor(Math.random() * 3)], out = [main];
       if (count > 1) { const rest = all.filter(k => k !== main); out.push(rest[Math.floor(Math.random() * rest.length)]); }
       return out;
     }
-    // Ataque elemental del jefe: siempre con aviso en el piso; los esquivás saliendo del círculo
+    // Zonas en el piso de cada jefe (los nombres son solo la forma del dibujo): siempre con aviso en el piso; los esquivás saliendo del círculo
     function bossElemAttack(e, dt) {
-      if (!e.elems || !e.elems.length || e.freezeTimer > 0) return;
+      const pats = bossPats(e); if (!pats.length || e.freezeTimer > 0) return;
       e.elCd = (e.elCd === undefined ? 4.5 : e.elCd) - dt / btOf(e).rate;
       if (e.elCd > 0 || e.gcd > 0) return;
       const fin = e.type === 'finalboss', pl = state.player;
       e.gcd = btOf(e).gap + (e.type === 'finalboss' ? 0.5 : 0);
-      e.elCd = (fin ? (state.duel ? 3.6 : 4.2) : 6.5) + Math.random() * 1.2; if (state.duel) e.atk = Math.max(e.atk || 0, 2.2); e.elIdx = ((e.elIdx || 0) + 1) % e.elems.length;
-      const k = e.elems[e.elIdx], d = dmgFor('shooter') * 1.3 * (finDuel(e) ? 1 : 1), push = (x, y, r, w, extra) => state.hazards.push(Object.assign({ x, y, r, t: w, max: w, col: '#fff', dmg: d, el: k }, extra));
-      if (k === 'fire') { const n = fin ? 4 : 3; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, dd = i ? 40 + Math.random() * 190 : 0; push(pl.x + Math.cos(a) * dd, pl.y + Math.sin(a) * dd, 70, 1.25 + i * 0.15, { rgb: '251, 146, 60', bcol: '#fb923c' }); }; }
-      else if (k === 'ice') { push(pl.x, pl.y, fin ? 150 : 120, 1.3, { slow: true, rgb: '103, 232, 249', bcol: '#a5f3fc' }); }
-      else if (k === 'water') { const a0 = Math.atan2(pl.y - e.y, pl.x - e.x), px = -Math.sin(a0), py = Math.cos(a0), n = fin ? 9 : 7; for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 70; push(pl.x + px * o, pl.y + py * o, 48, 1.1 + Math.abs(i - (n - 1) / 2) * 0.07, { slow: true, rgb: '37, 99, 235', bcol: '#60a5fa' }); }; }
-      else if (k === 'earth') { const n = fin ? 8 : 6, r0 = Math.random() * 6.28; for (let i = 0; i < n; i++) { const a = r0 + i / n * 6.28; push(pl.x + Math.cos(a) * 140, pl.y + Math.sin(a) * 120, 48, 1.0 + i * 0.04, { rgb: '161, 98, 7', bcol: '#a16207' }); } push(pl.x, pl.y, 60, 1.7, { rgb: '161, 98, 7', bcol: '#a16207' }); }
-      else if (k === 'poison') { const n = fin ? 5 : 4; for (let i = 0; i < n; i++) { const a = i / n * 6.28 + 0.5, dd = i ? 130 : 0; push(pl.x + Math.cos(a) * dd, pl.y + Math.sin(a) * dd * 0.8, 80, 1.4 + i * 0.12, { rgb: '168, 85, 247', bcol: '#a855f7' }); }; }
-      else if (k === 'nitro') { const o = fin ? [[0, 0], [70, 70], [-70, -70], [70, -70], [-70, 70], [140, 140], [-140, -140], [140, -140], [-140, 140]] : [[0, 0], [70, 70], [-70, -70], [70, -70], [-70, 70]]; o.forEach(([dx, dy], i) => push(pl.x + dx, pl.y + dy, 46, 1.1 + (i ? 0.1 : 0), { rgb: '225, 29, 72', bcol: '#e11d48' })); }
-      else { const a0 = Math.atan2(pl.y - e.y, pl.x - e.x), n = fin ? 6 : 4; for (let i = 1; i <= n; i++) push(e.x + Math.cos(a0) * (i * 110), e.y + Math.sin(a0) * (i * 110), 55, 0.9 + i * 0.12, { rgb: '253, 224, 71', bcol: '#fde047' }); }
+      e.elCd = (fin ? (state.duel ? 3.6 : 4.2) : 6.5) + Math.random() * 1.2; if (state.duel) e.atk = Math.max(e.atk || 0, 2.2); e.elIdx = ((e.elIdx || 0) + 1) % pats.length;
+      const k = pats[e.elIdx], d = dmgFor('shooter') * 1.3 * (finDuel(e) ? 1 : 1), push = (x, y, r, w, extra) => state.hazards.push(Object.assign({ x, y, r, t: w, max: w, col: '#fff', dmg: d }, extra));
+      if (k === 'fire') { const n = fin ? 4 : 3; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, dd = i ? 40 + Math.random() * 190 : 0; push(pl.x + Math.cos(a) * dd, pl.y + Math.sin(a) * dd, 70, 1.25 + i * 0.15, {}); }; }
+      else if (k === 'ice') { push(pl.x, pl.y, fin ? 150 : 120, 1.3, { slow: true }); }
+      else if (k === 'water') { const a0 = Math.atan2(pl.y - e.y, pl.x - e.x), px = -Math.sin(a0), py = Math.cos(a0), n = fin ? 9 : 7; for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 70; push(pl.x + px * o, pl.y + py * o, 48, 1.1 + Math.abs(i - (n - 1) / 2) * 0.07, { slow: true }); }; }
+      else if (k === 'earth') { const n = fin ? 8 : 6, r0 = Math.random() * 6.28; for (let i = 0; i < n; i++) { const a = r0 + i / n * 6.28; push(pl.x + Math.cos(a) * 140, pl.y + Math.sin(a) * 120, 48, 1.0 + i * 0.04, {}); } push(pl.x, pl.y, 60, 1.7, {}); }
+      else if (k === 'poison') { const n = fin ? 5 : 4; for (let i = 0; i < n; i++) { const a = i / n * 6.28 + 0.5, dd = i ? 130 : 0; push(pl.x + Math.cos(a) * dd, pl.y + Math.sin(a) * dd * 0.8, 80, 1.4 + i * 0.12, {}); }; }
+      else if (k === 'nitro') { const o = fin ? [[0, 0], [70, 70], [-70, -70], [70, -70], [-70, 70], [140, 140], [-140, -140], [140, -140], [-140, 140]] : [[0, 0], [70, 70], [-70, -70], [70, -70], [-70, 70]]; o.forEach(([dx, dy], i) => push(pl.x + dx, pl.y + dy, 46, 1.1 + (i ? 0.1 : 0), {})); }
+      else { const a0 = Math.atan2(pl.y - e.y, pl.x - e.x), n = fin ? 6 : 4; for (let i = 1; i <= n; i++) push(e.x + Math.cos(a0) * (i * 110), e.y + Math.sin(a0) * (i * 110), 55, 0.9 + i * 0.12, {}); }
     }
     // ---- Combos secretos: dos piezas (mod 'm:' o elemento 'e:') que juntas hacen algo nuevo ----
     const COMBOS = [
@@ -4694,7 +4706,7 @@
       orc: { name: 'ORCO', fin: 'GRAN SEÑOR ORCO', hp: 1, spd: 0.88, filter: '', col: '#ef4444' },
       mage: { name: 'CHAMÁN ORCO', fin: 'GRAN CHAMÁN ORCO', hp: 0.8, spd: 0.8, filter: 'hue-rotate(235deg) saturate(1.5)', col: '#a78bfa' },
       troll: { name: 'ORCO DE HIELO', fin: 'GRAN ORCO DE HIELO', hp: 1.3, spd: 0.7, filter: 'hue-rotate(110deg) saturate(1.3) brightness(1.25)', col: '#67e8f9' },
-      spider: { name: 'ARAÑA GIGANTE', fin: 'REINA ARAÑA', hp: 0.85, spd: 1.3, filter: 'hue-rotate(-45deg) saturate(1.8) brightness(0.7)', col: '#fb923c' },
+      spider: { name: 'ARAÑA GIGANTE', fin: 'REINA ARAÑA', hp: 0.85, spd: 1.3, filter: 'hue-rotate(-45deg) saturate(1.8) brightness(0.7)', col: '#facc15' },
       bone: { name: 'SEÑOR DE LOS HUESOS', fin: 'REY DE LOS HUESOS', hp: 1.05, spd: 0.85, filter: 'grayscale(.7) brightness(1.12) contrast(1.05)', col: '#e5e7eb' }
     };
     // v318: jefes magos rehechos: báculo con orbe, círculo de runas, se teletransportan, orbes que persiguen y anillo con un hueco
@@ -4739,7 +4751,7 @@
         b.maxHp = Math.round(2400 * scaleByTime * A.hp * D().hp);
       }
 
-      b.elems = (labelOverride && state.dev.bossEl && state.dev.bossEl.length) ? state.dev.bossEl.slice() : pickBossElems(kind, b.arch); if (b.vorgath) b.elems = [];   // v308: Vorgath no usa elementos (todo violeta)
+      b.elems = pickBossElems(kind, b.arch); if (b.vorgath) b.elems = [];   // v308: Vorgath no usa elementos (todo violeta)
       b.elCd = undefined; b.elIdx = 0; b.fGap = 2; b.fN = 0; b.fLast = ''; b.fBeam = 0; b.fSpin = 0; b.hop = null; b.bur = null; b.sink = 0; b.sld = null;
       if (state.pact === 'marca') b.maxHp = Math.round(b.maxHp * 1.5);
       b.hp = b.maxHp;
@@ -8940,7 +8952,7 @@
     const FIN_TXT = { webs: '¡TELARAÑAS!', pounce: '¡SALTO!', brood: '¡CRÍAS!', webring: '¡RED!', charge: '¡EMBESTIDA!', leap: '¡SALTO!', cracks: '¡GRIETAS!', spikes: '¡PÚAS!', boomerang: '¡HUESOS!', crown: '¡CORONA DE HUESOS!', spiral: '¡TORBELLINO!', frost: '¡SUELO HELADO!', shards: '¡ESQUIRLAS!', avalanche: '¡AVALANCHA!', breath: '¡ALIENTO HELADO!', rays: '¡RAYOS!' };
     function finArchAI(e, dt, dx, dy, dist) {
       if (state.duelCut) { e.hq = []; return false; }
-      const p = state.player, rage = e.p2, fin = e.type === 'finalboss', col = e.arch === 'mage' ? mageCol() : BOSS_ARCH[e.arch].col, rgb = rgbOf(col), D = bossDmg(e) * (finDuel(e) ? 0.8 : 1), S = dmgFor('shooter');
+      const p = state.player, rage = e.p2, fin = e.type === 'finalboss', col = bossCol(e), rgb = rgbOf(col), D = bossDmg(e) * (finDuel(e) ? 0.8 : 1), S = dmgFor('shooter');
       const hz = (x, y, r, w, o) => { const q = projectOpen(x, y, 20); state.hazards.push(Object.assign({ x: q.x, y: q.y, r, t: w, max: w, slow: false, rgb, bcol: col, col, dmg: D }, o || {})); };
       const shot = (a, v, o) => state.shots.push(Object.assign({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 3, dmg: S, c: col }, o || {}));
       const later = (t, f) => e.hq.push({ t, f }), aim = () => Math.atan2(p.y - e.y, p.x - e.x);
@@ -9062,43 +9074,15 @@
           z.done = true; z.life = 0.35;
           state.blasts.push({ x: z.x, y: z.y, radius: z.r, life: 0.35, c: z.rgb || (z.slow ? '103, 232, 249' : '251, 146, 60') });
           burst(z.x, z.y, 14, z.bcol || (z.slow ? '#a5f3fc' : '#fb923c'), 200); state.shake = Math.max(state.shake, 5);
-          if (Math.hypot(p.x - z.x, p.y - z.y) < z.r + p.radius * 0.6) { const h0 = p.hp; hurtPlayer(z.dmg); if (z.slow) p.slowT = 2.5; if (z.el && p.hp < h0) debuffPlayer(z.el, z.dmg); }
+          if (Math.hypot(p.x - z.x, p.y - z.y) < z.r + p.radius * 0.6) { hurtPlayer(z.dmg); if (z.slow) p.slowT = 2.5; }
         }
         if (z.done) z.life -= dt;
       });
       state.hazards = state.hazards.filter(z => !z.done || z.life > 0);
       if (p.slowT > 0) p.slowT -= dt;
-      updatePlayerDebuff(dt);
-    }
-    // v237: el ataque elemental de un jefe te deja el estado de ese elemento
-    const P_DEB = { fire: { n: 'Quemado', t: 3, dot: 0.12 }, poison: { n: 'Envenenado', t: 4, dot: 0.08 }, lightning: { n: 'Electrocutado', t: 2, dot: 0.12 }, nitro: { n: 'Nitro encima', t: 1.6, boom: 0.35 },
-      ice: { n: 'Congelado', t: 2.5, slow: 1 }, water: { n: 'Empapado', t: 3, slow: 1 }, earth: { n: 'Aturdido', t: 1.4, slow: 1 } };
-    function debuffPlayer(k, d) {
-      const p = state.player, D0 = P_DEB[k]; if (!p || !D0 || state.dev.godMode) return;
-      p.deb = { k, t: D0.t, max: D0.t, dps: D0.dot ? d * D0.dot : 0, acc: 0, tick: 0.5, boom: D0.boom ? d * D0.boom : 0 };
-      if (D0.slow) p.slowT = Math.max(p.slowT || 0, D0.t);
-      if (state.texts.length < 80) state.texts.push({ x: p.x, y: p.y - 46, dx: 0, v: D0.n, c: ELEMENTS[k] ? ELEMENTS[k].color : '#fff', life: 1.1 });
-    }
-    function updatePlayerDebuff(dt) {
-      const p = state.player, b = p && p.deb; if (!b) return;
-      b.t -= dt;
-      if (b.dps) { b.acc += b.dps * dt; b.tick -= dt; if (b.tick <= 0) { b.tick = 0.5; if (b.acc >= 1) { hurtPlayer(b.acc, true); b.acc = 0; } } }
-      if (b.t <= 0) {
-        if (b.boom) { state.blasts.push({ x: p.x, y: p.y, radius: 80, life: 0.3, c: '225, 29, 72' }); burst(p.x, p.y, 10, '#fb7185', 200); sfx(150, 0.15, 'sawtooth', 0.06); hurtPlayer(b.boom, true); }
-        p.deb = null;
-      }
-    }
-    function drawPlayerDebuff() {
-      const p = state.player, b = p && p.deb; if (!b || !ELEMENTS[b.k]) return;
-      const pos = worldToScreen(p.x, p.y), col = ELEMENTS[b.k].color, k = Math.max(0, b.t / b.max), pul = 0.5 + 0.5 * Math.sin(performance.now() / 120);
-      ctx.save(); ctx.globalAlpha = 0.35 + 0.25 * pul; ctx.strokeStyle = col; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(pos.x, pos.y + 2, 24, 24 * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke(); ctx.globalAlpha = 1;
-      ctx.drawImage(elemIconCanvas(b.k), pos.x - 10, pos.y - 78, 20, 20);
-      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(pos.x - 12, pos.y - 55, 24, 3); ctx.fillStyle = col; ctx.fillRect(pos.x - 12, pos.y - 55, 24 * k, 3);
-      ctx.restore();
     }
     function drawHazards() {
-      drawPlayerDebuff();
+
       state.hazards.forEach(z => {
         if (z.done) return;
         const pos = worldToScreen(z.x, z.y), k = Math.max(0, Math.min(1, 1 - z.t / z.max)), rgb = z.rgb || (z.slow ? '103, 232, 249' : '251, 146, 60');
@@ -9883,9 +9867,7 @@
         B(g2, 'Borrar muñecos', () => { enemyPool.forEachActive(e => { if (e.dummy) e.active = false; }); T('Muñecos borrados'); });
         B(g2, 'Reiniciar medidor', () => { dv.dm = null; T('Medidor en cero'); });
         B(g2, 'Medidor: ' + (dv.meterOff ? 'OCULTO' : 'VISIBLE'), () => { dv.meterOff = !dv.meterOff; }, { on: !dv.meterOff, re: true });
-        note('<b>Jefe de prueba</b> (pasivo y con vida infinita según los botones de arriba). Sus ataques de elemento (sin marcar = los suyos; no se ven en la barra):');
-        const g3 = grid(); if (!dv.bossEl) dv.bossEl = [];
-        Object.keys(ELEMENTS).forEach(k => B(g3, ELEMENTS[k].name, () => { const i = dv.bossEl.indexOf(k); if (i >= 0) dv.bossEl.splice(i, 1); else dv.bossEl.push(k); }, { on: dv.bossEl.includes(k), re: true }));
+        note('<b>Jefe de prueba</b> (pasivo y con vida infinita según los botones de arriba). ');
         note('Jefe:');
         const g4 = grid(); ['mage', 'troll', 'spider', 'bone'].forEach(k => B(g4, tc(bossNm(k)[0]), () => devDummyBoss('miniboss', k)));
         note('Gran Jefe:');
@@ -10577,8 +10559,8 @@
           e._ap = e.atk;
         }
         const isB = e.type === 'miniboss' || e.type === 'finalboss', bt = isB ? btOf(e) : null;
-        if (isB) { BK = bt.dmg; bossElemAttack(e, dt); }
-        const a0 = e.atk; let abil; BK = isB ? bt.dmg : 1; const vh0 = e.vorgath ? state.hazards.length : 0, vs0 = e.vorgath ? state.shots.length : 0; abil = enemyAbility(e, dt, dx, dy, dist); BK = 1;
+        const bm0 = isB && !e.vorgath ? bossMarks() : null; if (isB) { BK = bt.dmg; bossElemAttack(e, dt); }
+        const a0 = e.atk; let abil; BK = isB ? bt.dmg : 1; const vh0 = e.vorgath ? state.hazards.length : 0, vs0 = e.vorgath ? state.shots.length : 0; abil = enemyAbility(e, dt, dx, dy, dist); BK = 1; if (bm0) bossPaint(e, bm0);
         if (e.vorgath) { for (let i = vh0; i < state.hazards.length; i++) Object.assign(state.hazards[i], { rgb: '91, 33, 182', bcol: '#4c1d95', col: '#6d28d9', vg: 1 }); for (let i = vs0; i < state.shots.length; i++) Object.assign(state.shots[i], { c: '#5b21b6', vg: 1 }); }   // v308: todo lo de Vorgath en violeta oscuro
         if (isB && a0 <= 0.1 && e.atk > 0.5) e.gcd = bt.gap + (e.type === 'finalboss' ? 0.5 : 0);   // pausa mínima entre dos habilidades seguidas
         if (abil) return;
@@ -11026,7 +11008,7 @@
     }
     // v328: efectos propios de cada tipo de jefe (el mago tiene su círculo de runas): grietas al rojo, huesos que giran, cristales de hielo y telaraña
     function drawBossAura(e, w, h, front) {
-      const now = performance.now() / 1000, on = e.cast > 0 || e.wind > 0 || e.fSpin > 0 || e.fBeam > 0, k = on ? 1 : 0.5, rr = w * 0.56, col = BOSS_ARCH[e.arch].col;
+      const now = performance.now() / 1000, on = e.cast > 0 || e.wind > 0 || e.fSpin > 0 || e.fBeam > 0, k = on ? 1 : 0.5, rr = w * 0.56, col = bossCol(e);
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       if (!front) {
         ctx.scale(1, 0.38); ctx.strokeStyle = col; ctx.globalAlpha = 0.25 + 0.5 * k;
@@ -11038,7 +11020,7 @@
           ctx.fillStyle = 'rgba(186,230,253,.22)'; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 6.3); ctx.fill(); ctx.lineWidth = 4; ctx.stroke(); ctx.rotate(now * (on ? 1.6 : 0.35)); ctx.lineWidth = 3.5; ctx.beginPath();
           for (let i = 0; i < 6; i++) { const a = i * 1.0472, c = Math.cos(a), s = Math.sin(a); ctx.moveTo(0, 0); ctx.lineTo(c * rr, s * rr); [0.45, 0.72].forEach(q => [0.6, -0.6].forEach(o => { ctx.moveTo(c * rr * q, s * rr * q); ctx.lineTo(c * rr * q + Math.cos(a + o) * rr * 0.22, s * rr * q + Math.sin(a + o) * rr * 0.22); })); } ctx.stroke();
         } else if (e.arch === 'spider') {
-          ctx.strokeStyle = '#f5f5f4'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * 0.7854; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * rr * 1.15, Math.sin(a) * rr * 1.15); }
+          ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * 0.7854; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * rr * 1.15, Math.sin(a) * rr * 1.15); }
           [0.4, 0.7, 1].forEach(q => { for (let i = 0; i < 8; i++) { const a = i * 0.7854, b = a + 0.7854, m = a + 0.3927; ctx.moveTo(Math.cos(a) * rr * q, Math.sin(a) * rr * q); ctx.quadraticCurveTo(Math.cos(m) * rr * q * 0.8, Math.sin(m) * rr * q * 0.8, Math.cos(b) * rr * q, Math.sin(b) * rr * q); } }); ctx.stroke();
         } else { ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 6.3); ctx.stroke(); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, rr * 0.8, 0, 6.3); ctx.stroke(); }
         ctx.scale(1, 1 / 0.38);
@@ -11089,7 +11071,7 @@
       if (e.kneel > 0) { ctx.rotate(0.32 * e.kneel * e.facing); ctx.scale(1, 1 - 0.24 * e.kneel); }   // reverencia
 
       if ((e.type === 'miniboss' || e.type === 'finalboss') && e.cast > 0) {
-        const kk = 0.4 + 0.6 * Math.abs(Math.sin(performance.now() / 90)); ctx.fillStyle = (BOSS_ARCH[e.arch] || BOSS_ARCH.orc).col; ctx.globalAlpha = 0.85 * kk; ctx.beginPath(); ctx.arc(0, -spriteH - 10, 11 + 6 * kk, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
+        const kk = 0.4 + 0.6 * Math.abs(Math.sin(performance.now() / 90)); ctx.fillStyle = bossCol(e); ctx.globalAlpha = 0.85 * kk; ctx.beginPath(); ctx.arc(0, -spriteH - 10, 11 + 6 * kk, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
       }
       if (false && e.type === 'miniboss' && e.elems) {   // v316: ningún jefe muestra elementos (Yoel)   // v291: el Gran Jefe ya no muestra los elementos arriba
         const n = e.elems.length, now = performance.now();
@@ -11115,7 +11097,7 @@
         ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(0, -26, ar, 0, Math.PI * 2); ctx.fill();
       }
       if (e.type === 'miniboss') {   // v237: brillo propio del minijefe, del color de su tipo
-        const col = (BOSS_ARCH[e.arch] || BOSS_ARCH.orc).col, rgb = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)).join(','), ap = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * 3.2), ar = 78 + ap * 14;
+        const col = bossCol(e), rgb = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)).join(','), ap = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * 3.2), ar = 78 + ap * 14;
         const ag = ctx.createRadialGradient(0, -48, 10, 0, -48, ar);
         ag.addColorStop(0, `rgba(${rgb},${0.42 + 0.18 * ap})`); ag.addColorStop(0.55, `rgba(${rgb},${0.18 + 0.1 * ap})`); ag.addColorStop(1, `rgba(${rgb},0)`);
         ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(0, -48, ar, 0, Math.PI * 2); ctx.fill();
@@ -11989,7 +11971,7 @@
       enemyPool.forEachActive(e => {
         if (!(e.wind > 0)) return;
         const pos = worldToScreen(e.x, e.y);
-        ctx.fillStyle = ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+        ctx.fillStyle = ctx.strokeStyle = (e.type === 'miniboss' || e.type === 'finalboss') ? `rgba(${rgbOf(bossCol(e))}, 0.38)` : 'rgba(239, 68, 68, 0.35)';
         if (e.atkType === 'charge') {
           const end = worldToScreen(e.x + e.dirX * ((e.dashLen || 300) + e.radius), e.y + e.dirY * ((e.dashLen || 300) + e.radius));   // v328: la marca llega hasta donde termina el cuerpo
           ctx.lineWidth = e.radius * 2;
@@ -12176,7 +12158,7 @@
         const pos = worldToScreen(b.x, b.y), sp = Math.hypot(b.vx, b.vy) || 1;
         const sc = b.c || '#e879f9';
         if (b.ice) { const r = b.r || 9; ctx.save(); ctx.translate(pos.x, pos.y - 16); ctx.rotate(Math.atan2(b.vy * ISO_TILT_Y, b.vx)); ctx.fillStyle = '#7dd3fc'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r * 1.9, 0); ctx.lineTo(0, r * 0.7); ctx.lineTo(-r * 1.3, 0); ctx.lineTo(0, -r * 0.7); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(r * 1.5, 0); ctx.lineTo(0, -r * 0.45); ctx.lineTo(-r * 0.6, 0); ctx.closePath(); ctx.fill(); ctx.restore(); return; }   // v328: esquirla de hielo
-        if (b.web) { const r = b.r || 10; ctx.strokeStyle = '#fafaf9'; ctx.fillStyle = 'rgba(250,250,249,.35)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, r, 0, 6.3); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, r * 0.5, 0, 6.3); for (let i = 0; i < 3; i++) { const a = i * 1.0472 + b.life * 3, c = Math.cos(a) * r * 1.25, d = Math.sin(a) * r * 1.25; ctx.moveTo(pos.x - c, pos.y - 16 - d); ctx.lineTo(pos.x + c, pos.y - 16 + d); } ctx.stroke(); return; }   // v328: ovillo de telaraña
+        if (b.web) { const r = b.r || 10; ctx.strokeStyle = b.c || '#fafaf9'; ctx.fillStyle = 'rgba(250,250,249,.3)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, r, 0, 6.3); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, r * 0.5, 0, 6.3); for (let i = 0; i < 3; i++) { const a = i * 1.0472 + b.life * 3, c = Math.cos(a) * r * 1.25, d = Math.sin(a) * r * 1.25; ctx.moveTo(pos.x - c, pos.y - 16 - d); ctx.lineTo(pos.x + c, pos.y - 16 + d); } ctx.stroke(); return; }   // v328: ovillo de telaraña
         if (b.bone) { ctx.save(); ctx.translate(pos.x, pos.y - 16); ctx.rotate(performance.now() / 70); ctx.lineCap = 'round'; [['#44403c', 11, 7.5], ['#f5f5f4', 7, 5.5]].forEach(([c, w, r]) => { ctx.strokeStyle = ctx.fillStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.stroke(); [[-14, -5], [-14, 5], [14, -5], [14, 5]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); }); }); ctx.restore(); return; }   // v328: hueso que gira
         const br = b.r || 7; if (b.vg) { ctx.fillStyle = 'rgba(20, 6, 40, .55)'; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br + 7, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br + 2, 0, 6.3); ctx.stroke(); } ctx.globalAlpha = 0.28; ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x - b.vx / sp * 8, pos.y - 16 - b.vy / sp * 5, br + 1, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
         if (b.arc) { ctx.globalAlpha = 0.35; ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br * 1.9, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1; }
