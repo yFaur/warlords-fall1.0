@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v297</div>
+    <div id="titleVer">v298</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v297</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v298</div>
     </div>
   </div>
 
@@ -9184,7 +9184,7 @@
     function renderReward(items, win) {
       const box = document.getElementById('rewardBox'); box.innerHTML = '';
       if (!items.length) { box.innerHTML = '<div style="color:#94a3b8;font-size:13px;margin-bottom:8px">' + (win ? 'Te subiste al corcel sin llevarte el cofre del Gran Jefe: el equipo quedó en el campo.' : 'Sin cofre esta vez. Si perdés, hay que aguantar al menos 5:00 y tener suerte.') + '</div>'; return; }
-      box.innerHTML = `<div style="margin-bottom:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.1);color:#fde68a;font-weight:700">${items[0] && items[0].n > 1 ? '🎁 ¡Cofre doble guardado! Trae ' + items[0].n + ' piezas (Fortuna Dorada)' : 'Cofre guardado'}</div>`;
+      box.innerHTML = `<div style="margin-bottom:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.1);color:#fde68a;font-weight:700">${items[0] && items[0].n > 1 ? '¡Cofre doble guardado! Trae ' + items[0].n + ' piezas (Fortuna Dorada)' : 'Cofre guardado'}</div>`;
     }
     function openSavedChest(parent) {
       if (!save.chests.length) return;
