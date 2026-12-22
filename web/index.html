@@ -1040,7 +1040,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v339</div>
+    <div id="titleVer">v340</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1060,7 +1060,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v339</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v340</div>
     </div>
   </div>
 
@@ -2477,7 +2477,7 @@
         need: 'm3', winsNeed: 10, price: 4500, catapult: true, eliteTint: 'grayscale(.7) brightness(.85) contrast(1.35)',
         bossNames: { orc: ['ORCO ACORAZADO', 'SEÑOR DE LAS MURALLAS'], mage: ['CHAMÁN DE LA FORJA', 'GRAN CHAMÁN DE LA FORJA'], troll: ['ORCO DE ESCARCHA NEGRA', 'SEÑOR DE LA ESCARCHA NEGRA'], spider: ['ARAÑA DE HIERRO', 'REINA DE HIERRO'], bone: ['VERDUGO NO-MUERTO', 'GRAN VERDUGO'] } },
       // v301: mapa 5, el salón del trono de Vorgath el Inmortal (guardia real, rejillas de fuego y canales de lava)
-      m5: { id: 'm5', name: 'El Trono de Vorgath', icon: '👑', blurb: 'La guardia real, rejillas de fuego y el verdadero Warlord', W: 4600, H: 5400, regionCy: 3150,
+      m5: { id: 'm5', name: 'El Trono de Vorgath', icon: '👑', blurb: 'La guardia real, rejillas de fuego y el verdadero Warlord', W: 4600, H: 6100, regionCy: 3850,
         region: { a: 1430, b: 1430, sq: 1, k: [] }, road: false, sc: 'm5', obs: 70, rockP: 0.45, rimRock: 0.2, rim: { low: { kind: 'fence', v: 0 }, tall: 3, acc: 1, outer: 0, bSp: 120, accEvery: 3, outerStep: 240 }, terrain: { lava: 6, grates: 16 },
         bg: '#160f10', voidShade: 'rgba(10,4,6,0.68)', decoRock: '#3f3f46', decoBush: '#52525b', amb: 'ash', card: ['#2a1416', '#991b1b'],
         need: 'm4', winsNeed: 10, price: 6000, eliteTint: 'grayscale(.7) brightness(.85) contrast(1.35)', eliteK: 0.6,
@@ -3716,7 +3716,7 @@
       if (k === 'sweep') {   // medio círculo adelante y, enseguida, el de atrás: hay que cruzar al lado que ya pasó
         const a = aim(), r = 260, h = 1.35, n = R ? 3 : 2; for (let i = 0; i < n; i++) later(i * 0.62, () => { const b = a + i * Math.PI; hz({ a: b, h, r, t: 0.85, mute: 1, keep: 0.05 }); later(0.85, () => slash(b, h, r)); }); busy = 0.85 + (n - 1) * 0.62 + 0.25;
       } else if (k === 'lunge') {   // carril marcado y estocada que lo recorre entero
-        const n = R ? 3 : 1, w = 0.8; for (let i = 0; i < n; i++) later(i * 1.45, () => { const a = aim(), end = projectOpen(e.x + Math.cos(a) * Math.min(760, Math.hypot(p.x - e.x, p.y - e.y) + 190), e.y + Math.sin(a) * Math.min(760, Math.hypot(p.x - e.x, p.y - e.y) + 190), 70), L = Math.hypot(end.x - e.x, end.y - e.y), a2 = Math.atan2(end.y - e.y, end.x - e.x); e.facing = Math.cos(a2) >= 0 ? 1 : -1; hz({ a: a2, L: L + 40, w: 62, t: w, mute: 1, keep: 0.05 }); later(w, () => { e.dirX = Math.cos(a2); e.dirY = Math.sin(a2); e.dash = L / 700; e.dashLen = L; sfx(130, 0.35, 'sawtooth', 0.09); }); }); busy = n * 1.45 + 0.45;
+        const n = R ? 3 : 1, w = 0.8; for (let i = 0; i < n; i++) later(i * 1.45, () => { const a = aim(), end = projectOpen(e.x + Math.cos(a) * Math.min(760, Math.hypot(p.x - e.x, p.y - e.y) + 190), e.y + Math.sin(a) * Math.min(760, Math.hypot(p.x - e.x, p.y - e.y) + 190), 70), L = Math.hypot(end.x - e.x, end.y - e.y), a2 = Math.atan2(end.y - e.y, end.x - e.x); e.facing = Math.cos(a2) >= 0 ? 1 : -1; hz({ a: a2, L: L + 40, w: 62, t: w, mute: 1, keep: 0.05 }); later(w, () => { e.dirX = Math.cos(a2); e.dirY = Math.sin(a2); e.dash = L / 700; e.dashLen = L; sfx(130, 0.35, 'sawtooth', 0.09); const sx = e.x, sy = e.y; later(L / 700, () => breakFloor({ k: 'l', x: sx, y: sy, a: a2, L, w: 16 })); }); }); busy = n * 1.45 + 0.45;
       } else if (k === 'throw') {   // la alabarda gira, va y vuelve
         const n = R ? 3 : 1, a0 = aim(); for (let i = 0; i < n; i++) hz({ a: a0 + (i - (n - 1) / 2) * 0.5, L: 430, w: 26, t: 0.75, dmg: 0, mute: 1, keep: 0.05 });
         later(0.75, () => { for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.5; state.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 370, vy: Math.sin(a) * 370, life: 2.3, ret: 1.15, dmg: D * 0.7, c: col, r: 24, hal: 1 }); } sfx(300, 0.3, 'square', 0.06); }); busy = 2.1;
@@ -3987,11 +3987,13 @@
     function genThroneHall() {
       // v315: el Salón del Trono queda arriba del mapa, FUERA de la zona de pelea, detrás de una muralla con puertas que se abren al minuto 10
       const R = REGION, cx = R.cx, top = R.cy - regionLimit(0, -1);
-      const HW = 720, gy = R.sq ? top : top + 70, y0 = Math.max(150, gy - 1500);
+      const HW = 1080, gy = R.sq ? top : top + 70, y0 = Math.max(150, gy - 2200);   // v340: antes 720 y 1500 (Yoel: más lugar para pelear)
       const T = { x: cx, y: y0 + 340 };
       state.vThrone = T;
       const C = state.court = { cx, x0: cx - HW, x1: cx + HW, y0, y1: gy, gy, gw: 150, phase: 'idle', lock: false, doors: 0, hallOn: false, guards: [] };
-      for (let i = 0; i < 5; i++) { const y = T.y + 330 + i * (gy - 230 - T.y - 330) / 4; C.guards.push({ x: C.x0 + 120, y, f: 1, m: 0 }); C.guards.push({ x: C.x1 - 120, y, f: -1, m: 0 }); }
+      C.pillars = []; for (let y = y0 + 520; y < gy - 150; y += 330) [C.x0 + 205, C.x1 - 205].forEach(x => C.pillars.push({ x, y }));
+      C.pillars.forEach((q, i) => { const s = q.x < cx ? 1 : -1; [-165, 0].forEach(d => { if (q.y + d > T.y + 250) C.guards.push({ x: s > 0 ? C.x0 + 75 : C.x1 - 75, y: q.y + d, f: s, m: 0 }); }); });   // los monjes, contra la pared y detrás de los pilares
+      C.braz = [[C.x0 + 60, y0 + 125], [C.x1 - 60, y0 + 125], [C.x0 + 60, gy - 245], [C.x1 - 60, gy - 245], [T.x - 520, T.y + 40], [T.x + 520, T.y + 40]].map(q => ({ x: q[0], y: q[1] }));
       C.guards.push({ x: T.x - 330, y: T.y + 150, f: 1, m: 0 }); C.guards.push({ x: T.x + 330, y: T.y + 150, f: -1, kp: 1 });   // el de la derecha es el propio Custodio, que espera ahí
       for (let y = C.y0 - 100; y <= gy + 260; y += 130) for (let x = C.x0 - 200; x <= C.x1 + 200; x += 130) clearScenery(x, y, 125);
       state.forest = (state.forest || []).filter(f => !(f.x > C.x0 - 300 && f.x < C.x1 + 300 && f.y > C.y0 - 400 && f.y < gy + 220));   // el borde del mapa no tapa el salón ni la muralla
@@ -4002,6 +4004,74 @@
       path.forEach(q => clearScenery(q.x, q.y, 150));
       state.terrain = (state.terrain || []).filter(z => Math.abs(z.x - cx) > z.r + 200 || z.y > ey);
       state.grates = (state.grates || []).filter(g => Math.abs(g.x - cx) > 260);
+      hallSolids();
+    }
+    // v340: el piso queda roto por los golpes fuertes del jefe hasta el final de la partida
+    function paintBreak(g, b, y0) {   // g: mundo sin inclinar, origen en el centro del golpe. b.k: 'c' cráter (r) | 'l' grieta larga (a, L, w)
+      const R = mapRnd(b.sd), DK = 'rgba(6,5,8,.92)', LT = 'rgba(196,190,206,.34)', gl = b.c;
+      const crack = (x, y, a, L, w, d) => {   // grieta quebrada que se afina, con el borde de abajo iluminado
+        const P = [[x, y]], a0 = a; let l = 0, sg = 1; while (l < L) { const s = R(12, 34); sg = -sg; a = a0 + sg * R(.08, .62); x += Math.cos(a) * s; y += Math.sin(a) * s; l += s; P.push([x, y]); if (d && R() < .24) crack(x, y, a0 + sg * R(.55, 1), Math.min(105, (L - l) * .4) * R(.5, 1), w * .42, 0); }
+        const n = P.length, side = q => P.map((p, i) => { const e = P[Math.min(n - 1, i + 1)], f = P[Math.max(0, i - 1)], t = Math.atan2(e[1] - f[1], e[0] - f[0]) + 1.571, h = w * .5 * (1 - i / (n - 1)) * (i % 2 ? 1.15 : .75) * q; return [p[0] + Math.cos(t) * h, p[1] + Math.sin(t) * h]; });
+        const A = side(1), B = side(-1).reverse(), pth = (ox, oy) => { g.beginPath(); A.concat(B).forEach((p, i) => i ? g.lineTo(p[0] + ox, p[1] + oy) : g.moveTo(p[0] + ox, p[1] + oy)); g.closePath(); };
+        pth(1, 2.4); g.fillStyle = LT; g.fill(); pth(0, 0); g.fillStyle = DK; g.fill();
+        if (gl && w > 6) { g.strokeStyle = `rgba(${gl},.42)`; g.lineWidth = w * .13; g.beginPath(); P.slice(0, Math.ceil(n * .7)).forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
+      };
+      const chunk = (x, y, s) => {   // pedazo de losa levantado
+        const m = 5 + Math.floor(R(0, 3)), o = R(0, 6), pts = []; for (let i = 0; i < m; i++) { const a = o + i / m * 6.283, q = s * R(.65, 1.1); pts.push([x + Math.cos(a) * q, y + Math.sin(a) * q * .8]); }
+        const p = (dx, dy, f) => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0] + dx, q[1] + dy) : g.moveTo(q[0] + dx, q[1] + dy)); g.closePath(); g.fillStyle = f; g.fill(); };
+        p(s * .16, s * .36, 'rgba(0,0,0,.6)'); p(0, s * .14, '#17151a'); const v = R(.8, 1.25); p(0, -s * .1, `rgb(${70 * v | 0},${66 * v | 0},${74 * v | 0})`); g.strokeStyle = 'rgba(214,208,224,.28)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(pts[0][0], pts[0][1] - s * .1); pts.slice(1, 3).forEach(q => g.lineTo(q[0], q[1] - s * .1)); g.stroke();
+      };
+      if (b.k === 'l') {
+        const sg = 4 + Math.floor(b.L / 90); crack(0, 0, b.a, b.L, b.w || 16, 2);
+        for (let i = 0; i < sg * 2; i++) { const d = R(.05, .8) * b.L, o = (R() < .5 ? -1 : 1) * R(10, 26); chunk(Math.cos(b.a) * d - Math.sin(b.a) * o, Math.sin(b.a) * d + Math.cos(b.a) * o, R(3.5, 8)); }
+        return;
+      }
+      const r = b.r, sh = g.createRadialGradient(0, 0, r * .1, 0, 0, r * 1.15); sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(.6, 'rgba(0,0,0,.3)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.beginPath(); g.arc(0, 0, r * 1.15, 0, 6.3); g.fill();
+      const n = Math.round(6 + r / 16), a0 = R(0, 6); for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283 + R(-.2, .2); crack(Math.cos(a) * r * .22, Math.sin(a) * r * .22, a, r * R(.75, 1.25), Math.max(4, r * .1), 1); }
+      const hole = q => { g.beginPath(); for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283, d = r * q * (.75 + .35 * ((Math.sin(i * 12.9 + b.sd) * 43758.5) % 1 + 1) % 1 * .6 + .1); i ? g.lineTo(Math.cos(a) * d, Math.sin(a) * d) : g.moveTo(d, 0); } g.closePath(); };
+      g.save(); g.translate(0, 3); hole(.47); g.fillStyle = 'rgba(190,184,200,.3)'; g.fill(); g.restore(); hole(.44); g.fillStyle = '#0a080b'; g.fill();
+      if (gl) { const q = g.createRadialGradient(0, r * .06, 0, 0, r * .06, r * .42); q.addColorStop(0, `rgba(${gl},.5)`); q.addColorStop(1, `rgba(${gl},0)`); g.fillStyle = q; g.beginPath(); g.arc(0, 0, r * .42, 0, 6.3); g.fill(); }
+      const m = Math.round(8 + r / 9); for (let i = 0; i < m; i++) { const a = R(0, 6.283), d = r * R(.36, .85); chunk(Math.cos(a) * d, Math.sin(a) * d, r * R(.05, .13)); }
+    }
+    function stampBreak(g, b, C) {
+      const x = b.x - C.x0, y = (b.y - C.y0) * ISO_TILT_Y, W = C.x1 - C.x0, h = Math.round((C.gy - C.y0) * ISO_TILT_Y);
+      g.save(); g.beginPath(); g.rect(0, 16, W, h - 16); g.clip(); g.translate(x, y); g.scale(1, ISO_TILT_Y); g.lineCap = g.lineJoin = 'round'; paintBreak(g, b); g.restore();
+    }
+    const _brk = {};
+    function breakFloor(o) {   // o: {x, y, k:'c', r} o {x, y, k:'l', a, L, w}; c: color del resplandor ('r,g,b')
+      if (!isFinite(o.x) || !isFinite(o.y)) return; const C = state.court && state.court.hallOn ? state.court : null, T = state.vThrone;
+      if (o.k === 'l' && C) { const e = projectOpen(o.x + Math.cos(o.a) * o.L, o.y + Math.sin(o.a) * o.L, 10); o.L = Math.hypot(e.x - o.x, e.y - o.y); if (o.L < 50) return; }
+      const near = (x, y) => C && T && Math.abs(x - T.x) < 400 && y < T.y + 250; if (near(o.x, o.y) || (o.k === 'l' && near(o.x + Math.cos(o.a) * o.L, o.y + Math.sin(o.a) * o.L))) return;   // el trono y sus escalones no se rompen
+      const L = C ? (C.brk = C.brk || []) : (state.brk = state.brk || []), same = L.filter(q => q.k === o.k && (o.k === 'c' ? Math.hypot(q.x - o.x, q.y - o.y) < Math.max(q.r, o.r) * .7 : Math.hypot(q.x - o.x, q.y - o.y) < 60 && Math.abs(Math.sin((q.a - o.a) / 2)) < .12)); if (same.length) return;   // no se encima sobre lo ya roto
+      o.sd = 1 + Math.floor(Math.random() * 9999); L.push(o);
+      if (C) { if (L.length > 110) L.shift(); if (_hallBake && _hallBake.C === C) stampBreak(_hallBake.floor.getContext('2d'), o, C); }   // queda pintado en el piso: no cuesta nada por cuadro
+      else if (L.length > 26) L.shift();
+    }
+    function drawBreaks() {   // en los otros mapas: dibujos ya hechos, solo los que se ven
+      const L = state.brk; if (!L || !L.length) return;
+      L.forEach(b => { const q = worldToScreen(b.x, b.y), m = b.k === 'c' ? b.r * 1.5 : b.L + 30; if (q.x < -m || q.x > canvas.width + m || q.y < -m || q.y > canvas.height + m) return;
+        const v = b.sd % 3, ky = b.k + v, S = _brk[ky] || (_brk[ky] = (() => { const c = document.createElement('canvas'), l = b.k === 'l'; c.width = l ? 440 : 300; c.height = l ? 160 : 300; const g = c.getContext('2d'); g.lineCap = g.lineJoin = 'round'; g.translate(l ? 20 : 150, l ? 80 : 150); paintBreak(g, l ? { k: 'l', a: 0, L: 390, w: 18, sd: 31 + v * 7 } : { k: 'c', r: 100, sd: 11 + v * 7 }); return c; })());
+        ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); if (b.k === 'l') { ctx.rotate(b.a); const z = b.L / 390; ctx.drawImage(S, -20 * z, -80 * .8, 440 * z, 160 * .8); } else { ctx.rotate(b.sd % 6); const z = b.r / 100; ctx.drawImage(S, -150 * z, -150 * z, 300 * z, 300 * z); } ctx.restore(); });
+    }
+    // v340: pilares, monjes, braseros y trono ocupan lugar de verdad y tapan al que pasa por detrás
+    function hallSolids() {
+      const C = state.court, T = state.vThrone; if (!C || !T) return; const L = [], add = (h, x, y, r, o) => L.push(Object.assign({ x, y, r, s: 1, kind: 'hall', h }, o || {}));
+      C.pillars.forEach(q => add('pillar', q.x, q.y, 40)); C.guards.forEach(g => { if (!g.gone) add('monk', g.x, g.y, g.kp ? 38 : 27, { g }); });
+      C.braz.forEach((q, i) => add('brazier', q.x, q.y, 28, { i }));
+      [[-250, -40], [-95, -50], [95, -50], [250, -40], [-250, -190], [0, -190], [250, -190]].forEach(([x, y]) => add('', T.x + x, T.y + y, 115));
+      state.obstacles = (state.obstacles || []).filter(o => o.kind !== 'hall').concat(L);
+      const grid = new Map(); state.obstacles.forEach(o => { const k = Math.floor(o.x / 200) * 1000 + Math.floor(o.y / 200); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); }); state.obsGrid = grid;
+    }
+    function drawHallThing(o) {
+      const q = worldToScreen(o.x, o.y); if (!o.h || q.x < -120 || q.x > canvas.width + 120 || q.y < -60 || q.y > canvas.height + 240) return; const now = performance.now() / 1000, p = state.player;
+      if (o.h === 'pillar') {
+        ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(q.x + 6, q.y + 9, 50, 14, 0, 0, 6.3); ctx.fill();
+        const hid = p && Math.abs(p.x - o.x) < 58 && p.y < o.y && p.y > o.y - 270; if (hid) { ctx.save(); ctx.globalAlpha = .45; } ctx.drawImage(hallArt().pillar, q.x - 42, q.y - 194, 84, 206); if (hid) ctx.restore();   // si estás detrás se vuelve transparente
+      } else if (o.h === 'monk') {
+        const g = o.g; if (g.gone) return; const sw = 46 * (g.kp ? 3.7 : 2.6), img = enemyFrame(g.kp ? 'ryKeeper' : g.m ? 'monkB' : 'monkA', -1, true);
+        ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(q.x, q.y + 4, sw * 0.33, sw * 0.11, 0, 0, 6.3); ctx.fill();
+        ctx.save(); ctx.translate(q.x, q.y + Math.sin(now * 1.4 + g.y * 0.01) * 1.2); ctx.scale(g.f, 1); ctx.drawImage(img, -sw / 2, -sw + 8, sw, sw); ctx.restore();
+      } else { const f = 1 + Math.sin(now * 8 + o.i) * 0.1; ctx.drawImage(flameArt(state.vDark), q.x - 46, q.y - 44 - 78 * f, 92, 92 * f); ctx.drawImage(hallArt().brazier, q.x - 35, q.y - 56, 70, 62); }
     }
     const easeIO = u => { u = Math.max(0, Math.min(1, u)); return u * u * u * (u * (u * 6 - 15) + 10); };
     function drawCrown(x, y, k, glow) {   // la Corona de Hierro (x, y = apoyo; medio ancho 30·k)
@@ -4037,13 +4107,6 @@
     }
     function drawCourtEdges(C, now, candle) {   // v315: guardias, braseros, pilares y la muralla con las puertas
       const T = state.vThrone, W0 = canvas.width, H0 = canvas.height, vis = (x, y, m = 260) => { const q = worldToScreen(x, y); return q.x > -m && q.x < W0 + m && q.y > -m && q.y < H0 + m; };
-      C.guards.forEach(g => {   // v332: monjes de la Corona (antes eran guardias iguales al Custodio); el Custodio espera a la derecha del trono
-        if (g.gone || !vis(g.x, g.y)) return; const q = worldToScreen(g.x, g.y), sw = 46 * (g.kp ? 3.7 : 2.6), img = enemyFrame(g.kp ? 'ryKeeper' : g.m ? 'monkB' : 'monkA', -1, true);
-        ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(q.x, q.y + 4, sw * 0.33, sw * 0.11, 0, 0, 6.3); ctx.fill();
-        ctx.save(); ctx.translate(q.x, q.y + Math.sin(now * 1.4 + g.y * 0.01) * 1.2); ctx.scale(g.f, 1); ctx.drawImage(img, -sw / 2, -sw + 8, sw, sw); ctx.restore();
-      });
-      const brazier = (x, y, i) => { if (!vis(x, y)) return; const q = worldToScreen(x, y), f = 1 + Math.sin(now * 8 + i) * 0.1; ctx.drawImage(flameArt(state.vDark), q.x - 46, q.y - 44 - 78 * f, 92, 92 * f); ctx.drawImage(hallArt().brazier, q.x - 35, q.y - 56, 70, 62); };
-      [[C.x0 + 60, C.y0 + 120], [C.x1 - 60, C.y0 + 120], [C.x0 + 60, C.gy - 90], [C.x1 - 60, C.gy - 90], [T.x - 520, T.y + 40], [T.x + 520, T.y + 40]].forEach(([x, y], i) => brazier(x, y, i));
       // muralla con torres y puertas (se ve desde la zona de pelea)
       const a = worldToScreen(C.x0 - 260, C.gy), b = worldToScreen(C.x1 + 260, C.gy), gl = worldToScreen(C.cx - C.gw, C.gy), gr = worldToScreen(C.cx + C.gw, C.gy), WH = 150;
       if (b.x > -50 && a.x < W0 + 50 && a.y > -40 && a.y - WH < H0 + 40) {
@@ -4090,9 +4153,9 @@
       const mx = C.cx - C.x0; tile(HA.carpet, mx - 80, 200, 1, mx - 80, 200, 160, h - 200);
       tile(HA.back, -40, -262, 1, -40, -262, W + 80, 264); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 2, W, 14); g.fillStyle = '#a5752a'; g.fillRect(-40, -4, W + 80, 5); g.fillStyle = '#120f14'; g.fillRect(-40, -270, W + 80, 10);
       if (!_sigil) { const q = document.createElement('canvas'); q.width = q.height = 104; paintOrcSigil(q.getContext('2d'), 52, 52, 48); _sigil = q; }
-      [-560, -300, 300, 560].forEach(dx => { const x = mx + dx; g.drawImage(HA.banner, x - 44, -238, 88, 198); if (dark) mapGlow(g, x, -160, 46, '139,92,246', .7); g.drawImage(_sigil, x - 28, -188, 56, 56); });
-      for (let y = C.y0 + 420; y < C.gy - 120; y += 300) [C.x0 + 230, C.x1 - 230].forEach(x => { const q = at(x, y); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(q[0] + 6, q[1] + 3, 50, 14, 0, 0, 6.3); g.fill(); g.drawImage(HA.pillar, q[0] - 42, q[1] - 200, 84, 206); });
+      [-900, -600, -300, 300, 600, 900].forEach(dx => { const x = mx + dx; g.drawImage(HA.banner, x - 44, -238, 88, 198); if (dark) mapGlow(g, x, -160, 46, '139,92,246', .7); g.drawImage(_sigil, x - 28, -188, 56, 56); });
       const p = at(T.x, T.y); g.drawImage(throneGlow(dark), p[0] - 580, p[1] - 720, 1160, 1140); g.drawImage(HA.throne, p[0] - 400, p[1] - 666, 800, 820); g.drawImage(HA.altar, p[0] - 70, p[1] + 190 * ISO_TILT_Y - 46, 140, 52);
+      (C.brk || []).forEach(b => stampBreak(g, b, C));   // v340: lo roto sigue roto cuando el salón se oscurece
       let wall = old && old.wall;   // muralla y torres, con el hueco del portón
       if (!wall) { wall = document.createElement('canvas'); wall.width = W + 520; wall.height = 292; const k = wall.getContext('2d'), P = k.createPattern(HA.wall, 'repeat'), gl = C.cx - C.gw - C.x0 + 260, gr = gl + C.gw * 2; k.translate(0, 280);
         [[0, gl - 40], [gr + 40, W + 520]].forEach(([x0, x1]) => { k.save(); k.translate(x0, -150); k.fillStyle = P; k.fillRect(0, 0, x1 - x0, 150); for (let x = 0; x < x1 - x0 - 10; x += 44) { k.fillStyle = '#0a090b'; k.fillRect(x - 2, -24, 30, 24); k.fillStyle = P; k.fillRect(x, -22, 26, 22); k.fillStyle = 'rgba(255,250,240,.16)'; k.fillRect(x, -22, 26, 2.5); } k.fillStyle = '#0a090b'; k.fillRect(0, -2, x1 - x0, 3); k.fillStyle = 'rgba(0,0,0,.45)'; k.fillRect(0, 138, x1 - x0, 12); k.restore(); }); [gl - 40, gr + 40].forEach(x => k.drawImage(HA.tower, x - 54, -271, 108, 278)); }
@@ -4347,6 +4410,7 @@
 
     function drawScenery(t) {
       const pos = worldToScreen(t.x, t.y);
+      if (t.kind === 'hall') return drawHallThing(t);
       if (t.kind === 'corner') { ctx.drawImage(cornerSp(CUR_MAP.id), pos.x - 95, pos.y - 312, 190, 330); return; }
       const s = t.s || 1, mg = 30 + 58 * Math.max(1, s);
       if (pos.x < -mg || pos.x > canvas.width + mg) return;
@@ -4660,7 +4724,7 @@
       state.fan2 = null; state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.usedBossNames = []; state.nextBossName = null; state.pzone = state.apz = null; state.wolfF = false; state.wolfT = 0; state.wolfMax = 0; state.hungerT = 0; state.hungerOn = 0; state.hamT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
       state.bats = []; state.scythes = []; state.scyTimer = 0.6; state.yoyos = []; state.wu = {}; state.yoBoost = 0; state.batTimer = 0.5;
       state.pendingWeapon = 0; state.pendingWU = 0; state.weaponOffers = 0;
-      state.scars = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
+      state.scars = []; state.brk = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
       state.pact = null; state.swapFx = null; state.flag = null; state.bannerIn = false; state.almaW = null; state.noHealT = 0; state.alientoUsed = false; state.infRoll = 0; state.legNext = 0; state.swapTo = null;
       state.mission = null; state.missionIdx = 0; state.missionsDone = 0; state.mpre = null; shoutClear(); state.ann = new Set(); state.pickTot = 0;
       state.silence = false; state.realT = 0; state.ending = null; state.heroCrown = 0; state.duelCut = null; state.duelLim = false; state.redK = 0; state.endT = 0; state.endWhite = false; state.bossDefeated = false; state.bossPlan = shuffleArch(); state.finalArch = ['orc', 'bone', 'troll', 'mage'][Math.floor(Math.random() * 4)]; state.hazards = []; state.hatch = null; state.horse = null; state.bigOpened = false; state.hatchIn = 0; state.altar = null; state.altarCd = 0;
@@ -5420,7 +5484,7 @@
       } else if (V.kind === 'close') {
         C.doors = Math.max(0, 1 - t / 1.1); cam(C.cx, (T.y + C.gy) / 2 + 60, 2.2);
         if (hit(1.1)) { state.shake = Math.max(state.shake, 8); sfx(55, 0.7, 'square', 0.08); }
-        if (t >= 1.5) { V.kind = 'leap'; V.t = 0; V.sx = T.x + 330; V.sy = T.y + 150; V.lx = C.cx; V.ly = p.y - 330; const g = C.guards.find(g2 => Math.abs(g2.x - V.sx) < 5 && Math.abs(g2.y - V.sy) < 5); if (g) g.gone = true; sfx(180, 0.4, 'triangle', 0.06); }
+        if (t >= 1.5) { V.kind = 'leap'; V.t = 0; V.sx = T.x + 330; V.sy = T.y + 150; V.lx = C.cx; V.ly = p.y - 330; const g = C.guards.find(g2 => Math.abs(g2.x - V.sx) < 5 && Math.abs(g2.y - V.sy) < 5); if (g) { g.gone = true; hallSolids(); } sfx(180, 0.4, 'triangle', 0.06); }
       } else if (V.kind === 'leap') {   // el Custodio salta desde el lado del trono
         cam(C.cx, (V.ly + p.y) / 2 - 60, 2.5);
         if (hit(1.05)) {
@@ -5433,7 +5497,7 @@
         if (hit(0.3)) shout({ w: '¡Siente el verdadero poder de la Corona!', who: 'VORGATH', secs: 2.4 });
         if (t > 0.3 && t < 1.4 && Math.random() < dt * 30) { const a = Math.random() * 6.28, d = 220 + Math.random() * 160; if (state.parts.length < 170) state.parts.push({ k: 'spark', x: b.x + Math.cos(a) * d, y: b.y + Math.sin(a) * d * 0.6, z: 200, vx: -Math.cos(a) * d * 1.1, vy: -Math.sin(a) * d * 0.66, vz: 0, life: 0.85, max: 0.85, c: '#a78bfa', r: 3 }); }
         if (hit(1.5)) {
-          state.vDark = true; burst(b.x, b.y - 200, 60, '#7c3aed', 420); for (let i = 0; i < 3; i++) state.rings.push({ x: b.x, y: b.y, r0: 20 + i * 60, r1: 560 + i * 90, life: 0.9 + i * 0.25, max: 0.9 + i * 0.25, c: '109, 40, 217', w: 14 - i * 3 });
+          state.vDark = true; breakFloor({ k: 'c', x: b.x, y: b.y, r: 190, c: '124,58,237' }); burst(b.x, b.y - 200, 60, '#7c3aed', 420); for (let i = 0; i < 3; i++) state.rings.push({ x: b.x, y: b.y, r0: 20 + i * 60, r1: 560 + i * 90, life: 0.9 + i * 0.25, max: 0.9 + i * 0.25, c: '109, 40, 217', w: 14 - i * 3 });
           state.shake = Math.max(state.shake, 20); sfx(55, 1.4, 'sawtooth', 0.11); sfx(110, 0.9, 'square', 0.05);
           const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1; V.px = dx / d; V.py = dy / d; V.push = Math.max(0, 420 - d);
         }
@@ -5441,7 +5505,7 @@
         if (hit(1.8)) shout({ t: '¡LA CORONA REVELA SU VERDADERO PODER!', s: 'Vorgath ataca más seguido y suma dos poderes: el Anillo y el Eclipse', secs: 3.6 });
         if (t >= 3.6) { state.vCine = null; b.vGap = 1.6; vcArm(); }
       } else if (V.kind === 'crown') {
-        cam(T.x, (p.y + T.y) / 2 - 40, 1.8);
+        cam(T.x, Math.min(T.y + 420, (p.y + T.y) / 2 - 40), 1.8);
         if (hit(VC.merge1)) { burst(T.x, T.y + 130, 26, '#fbbf24', 200); state.rings.push({ x: T.x, y: T.y + 130, r0: 10, r1: 200, life: 0.8, max: 0.8, c: '251, 191, 36', w: 6 }); sfx(330, 0.6, 'triangle', 0.06); }
         if (hit(VC.crownOn)) { state.rings.push({ x: T.x, y: T.y - 220, r0: 10, r1: 240, life: 1, max: 1, c: '251, 191, 36', w: 6 }); sfx(110, 1.2, 'sine', 0.08); state.shake = Math.max(state.shake, 5); }
         if (hit(VC.talk)) shout({ w: 'Recorriste todo el reino para traerme lo que es mío... Gracias, tonto.', who: 'VORGATH', secs: 3.6 });
@@ -5476,8 +5540,8 @@
       const C = state.court; if (!C || C.phase === 'idle') return; const p = state.player;
       if (C.phase === 'vorgath' && state.bossDefeated) { C.phase = 'done'; C.lock = false; }
       if (C.lock && !state.vCine) {   // nadie sale del salón
-        p.x = Math.max(C.x0 + 26, Math.min(C.x1 - 26, p.x)); p.y = Math.max(C.y0 + 120, Math.min(C.gy - 26, p.y));
-        enemyPool.forEachActive(e => { if (e.type === 'finalboss' || e.type === 'miniboss') { e.x = Math.max(C.x0 + 30, Math.min(C.x1 - 30, e.x)); e.y = Math.max(C.y0 + 110, Math.min(C.gy - 30, e.y)); } });
+        p.x = Math.max(C.x0 + 26, Math.min(C.x1 - 26, p.x)); p.y = Math.max(C.y0 + 120, Math.min(C.gy - 225, p.y));   // v340: nadie camina por encima de la muralla
+        enemyPool.forEachActive(e => { if (e.type === 'finalboss' || e.type === 'miniboss') { e.x = Math.max(C.x0 + 30, Math.min(C.x1 - 30, e.x)); e.y = Math.max(C.y0 + 110, Math.min(C.gy - 225, e.y)); if (!(e.dash > 0) && !e.lp && !e.hop) { const rr = e.radius; e.radius = Math.min(rr, 52); resolveWorld(e); e.radius = rr; } } });   // v340: en la embestida pasa, para que la marca sea exacta
       }
     }
     function startArena(boss, mini, cx0, cy0, R0, existing) {
@@ -7377,7 +7441,7 @@
       const p = state.player;
       if (!state.arena && state.court && CUR_MAP.id === 'm5') {   // v315: en el salón no hay público: los guardias reales hacen de público (antes se congelaba)
         const C = state.court, A = state.arena = { cx: C.cx, cy: (C.y0 + C.gy) / 2, R: 9999, RF: 9999, phase: 'out', t: 0, out: 0, boss, crowd: [], mini: false, helpCd: 99, helped: 0 };
-        C.guards.forEach(g => { if (g.gone) return; g.gone = true; A.crowd.push({ x: g.x, y: g.y, tx: g.x, ty: g.y, a: 0, row: 0, type: 'grunt', walkPhase: 0, facing: g.f, hp: 1, maxHp: 1, flash: 0, radius: 17, delay: 0, k: 1, arrived: true, spec: true, sc: g.kp ? 1.5 : 2.3, tv: 0, monk: g.kp ? null : g.m ? 'monkB' : 'monkA' }); });
+        C.guards.forEach(g => { if (g.gone) return; g.gone = true; A.crowd.push({ x: g.x, y: g.y, tx: g.x, ty: g.y, a: 0, row: 0, type: 'grunt', walkPhase: 0, facing: g.f, hp: 1, maxHp: 1, flash: 0, radius: 17, delay: 0, k: 1, arrived: true, spec: true, sc: g.kp ? 1.5 : 2.3, tv: 0, monk: g.kp ? null : g.m ? 'monkB' : 'monkA' }); }); hallSolids();
       }
       resetJoystick(); p.isMoving = false;
       endClear(false);
@@ -8854,7 +8918,7 @@
       });
     }
     function clearScenery(x, y, r) {
-      state.obstacles = (state.obstacles || []).filter(o => Math.hypot(o.x - x, o.y - y) > r);
+      state.obstacles = (state.obstacles || []).filter(o => o.kind === 'hall' || Math.hypot(o.x - x, o.y - y) > r);
       state.decorations = (state.decorations || []).filter(d => Math.hypot(d.x - x, d.y - y) > r);
       const grid = new Map();
       state.obstacles.forEach(o => { const k = Math.floor(o.x / 200) * 1000 + Math.floor(o.y / 200); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); });
@@ -9744,12 +9808,14 @@
       else if (k === 'leap') {   // cae donde estabas y la onda sale hacia afuera
         const n = (fin ? 9 : 7) + (rage ? 3 : 0), R = fin ? 130 : 95; busy = 1.7;
         const q = hopTo(p.x, p.y, 1.1, fin ? 230 : 160, () => {
+          if (fin) breakFloor({ k: 'c', x: e.x, y: e.y, r: 120 });
           burst(e.x, e.y, 22, '#a8a29e', 260); state.shake = Math.max(state.shake, 10); sfx(60, 0.4, 'square', 0.09);
           for (let i = 0; i < n; i++) { const a = i * 6.2832 / n; hz(e.x + Math.cos(a) * R * 1.65, e.y + Math.sin(a) * R * 1.65, R * 0.4, 0.7, { dmg: D * 0.7 }); }
         });
         hz(q.x, q.y, R, 1.1);
       } else if (k === 'cracks') {   // líneas de grietas que avanzan desde sus pies
         const n = (fin ? 3 : 1) + (rage ? 2 : 0), a0 = aim(); e.cast = 0.9; busy = 1.6;
+        if (fin) { const ex = e.x, ey = e.y; later(1.5, () => { for (let i = 0; i < n; i++) breakFloor({ k: 'l', x: ex, y: ey, a: a0 + (i - (n - 1) / 2) * 0.5, L: 600, w: 18 }); }); }
         for (let i = 0; i < n; i++) for (let j = 1; j <= 6; j++) { const a = a0 + (i - (n - 1) / 2) * 0.5; hz(e.x + Math.cos(a) * j * 98, e.y + Math.sin(a) * j * 98, 46, 0.85 + j * 0.1, { dmg: D * 0.8 }); }
       } else if (k === 'spikes') {   // púas que salen por donde pisas: hay que seguir moviéndose
         const n = (fin ? 7 : 5) + (rage ? 3 : 0); e.cast = 0.6; busy = n * 0.3 + 0.7;
@@ -9882,7 +9948,7 @@
       const later = (t, f) => e.hq.push({ t, f }), aim = () => Math.atan2(p.y - e.y, p.x - e.x), open = (x, y, r = 20) => { const q = projectOpen(x, y, r); return Math.hypot(q.x - x, q.y - y) > 40 ? null : q; };
       const swing = (T, k = 1) => { e.sw = { t: 0, T, k }; };
       if (e.hq.length) for (let i = e.hq.length - 1; i >= 0; i--) { const q = e.hq[i]; if ((q.t -= dt) <= 0) { e.hq.splice(i, 1); q.f(); } }
-      if (e.lp) { e.lp.t -= dt; if (e.lp.t <= 0) { e.x = e.lp.x; e.y = e.lp.y; e.lp = null; burst(e.x, e.y, 22, '#a8a29e', 260); state.shake = Math.max(state.shake, 12); sfx(60, 0.5, 'square', 0.1); state.rings.push({ x: e.x, y: e.y, fx: 'quake', r0: 20, r1: 150, life: 1.1, max: 1.1, c: Vr, w: 8 }); } }
+      if (e.lp) { e.lp.t -= dt; if (e.lp.t <= 0) { e.x = e.lp.x; e.y = e.lp.y; e.lp = null; breakFloor({ k: 'c', x: e.x, y: e.y, r: 125, c: '124,58,237' }); burst(e.x, e.y, 22, '#a8a29e', 260); state.shake = Math.max(state.shake, 12); sfx(60, 0.5, 'square', 0.1); state.rings.push({ x: e.x, y: e.y, fx: 'quake', r0: 20, r1: 150, life: 1.1, max: 1.1, c: Vr, w: 8 }); } }
       if (e.dash > 0) { dashStep(e, dt); if ((e.sp_t = (e.sp_t || 0) - dt) <= 0) { e.sp_t = 0.05; burst(e.x, e.y, 3, '#4ade80', 140); } return true; }
       if (e.cast > 0) { e.cast -= dt; if (!e.lp) e.facing = dx >= 0 ? 1 : -1; return true; }
       if (e.vGap === undefined || !isFinite(e.vGap)) e.vGap = 1.8;
@@ -9890,7 +9956,7 @@
       // bolsa mezclada: usa todos los ataques antes de repetir; si el tajo no llega, elige el siguiente
       if (!e.vBag || !e.vBag.length) { const L = ['cleave', 'cleave', 'axes', 'leap', 'shadows', 'charge', 'rift', 'legion', 'throneaxe'].concat(R ? ['nova', 'eclipse'] : []); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } e.vBag = L; }
       let k; if (e.vNext && e.vNext.length) { k = e.vNext.shift(); const q = e.vBag.indexOf(k); if (q >= 0) e.vBag.splice(q, 1); }
-      else { let i = e.vBag.findIndex(q => q !== e.vLast && (q !== 'cleave' || dist < 330) && (q !== 'charge' || dist > 170)); if (i < 0) i = 0; k = e.vBag.splice(i, 1)[0]; if (k === 'cleave' && dist > 330) k = 'axes'; }
+      else { let i = e.vBag.findIndex(q => q !== e.vLast && (q !== 'cleave' || dist < 330) && (q !== 'charge' || dist > 170) && (dist < 540 || (q !== 'rift' && q !== 'throneaxe' && q !== 'axes'))); if (i < 0) i = 0; k = e.vBag.splice(i, 1)[0]; if (k === 'cleave' && dist > 330) k = dist > 540 ? 'leap' : 'axes'; }
       e.vLast = k; let busy = 1;
       if (state.texts.length < 70) state.texts.push({ x: e.x, y: e.y - 235, v: VORG_TXT[k], c: ['cleave', 'axes', 'charge', 'rift', 'throneaxe'].includes(k) ? '#86efac' : '#ddd6fe', life: 1.1 }); sfx(200, 0.3, 'sawtooth', 0.06);
       if (k === 'cleave') {   // tajos anchos que alternan de lado; furioso, remata con un golpe en redondo
@@ -9901,7 +9967,7 @@
         const n = R ? 5 : 3, a0 = aim(); for (let i = 0; i < n; i++) hz({ a: a0 + (i - (n - 1) / 2) * 0.42, L: 440, w: 24, t: 0.85, dmg: 0, mute: 1, keep: 0.05, poi: 1 });
         later(0.6, () => swing(0.5)); later(0.85, () => { e.axOut = 2.3; for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.42; state.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, life: 2.3, ret: 1.15, dmg: D * 0.6, c: G, r: 24, vax: 1, poi: 1, own: 1 }); } sfx(300, 0.3, 'square', 0.06); }); busy = R ? 2.2 : 2.5;
       } else if (k === 'leap') {   // cae donde estabas y el suelo se parte en rayos; furioso, salta dos veces
-        const one = () => { const w = 1.25, q = projectOpen(p.x, p.y, 60); e.lp = { x: q.x, y: q.y, t: w }; hz({ x: q.x, y: q.y, r: 130, t: w, dmg: D * 1.05 }); later(w + 0.05, () => { const o = Math.random() * 6.28; for (let i = 0; i < 6; i++) hz({ a: o + i * 1.0472, L: 330, w: 25, t: 0.75, dmg: D * 0.6, mute: 1, keep: 0.05 }); later(0.75, () => { state.rings.push({ x: e.x, y: e.y, fx: 'quake', r0: 20, r1: 320, life: 0.9, max: 0.9, c: Vr, w: 8 }); state.shake = Math.max(state.shake, 7); sfx(80, 0.3, 'square', 0.08); }); }); };
+        const one = () => { const w = 1.25, q = projectOpen(p.x, p.y, 60); e.lp = { x: q.x, y: q.y, t: w }; hz({ x: q.x, y: q.y, r: 130, t: w, dmg: D * 1.05 }); later(w + 0.05, () => { const o = Math.random() * 6.28; for (let i = 0; i < 6; i++) hz({ a: o + i * 1.0472, L: 330, w: 25, t: 0.75, dmg: D * 0.6, mute: 1, keep: 0.05 }); later(0.75, () => { for (let i = 0; i < 6; i++) breakFloor({ k: 'l', x: e.x + Math.cos(o + i * 1.0472) * 70, y: e.y + Math.sin(o + i * 1.0472) * 70, a: o + i * 1.0472, L: 250, w: 15, c: '124,58,237' }); state.rings.push({ x: e.x, y: e.y, fx: 'quake', r0: 20, r1: 320, life: 0.9, max: 0.9, c: Vr, w: 8 }); state.shake = Math.max(state.shake, 7); sfx(80, 0.3, 'square', 0.08); }); }); };
         one(); if (R) later(2.25, one); busy = R ? 4.4 : 2.2;
       } else if (k === 'shadows') {   // anillo de sombras a tu alrededor con una salida, y otra en el centro
         const n = 8, w = R ? 1.5 : 1.7, a0 = Math.random() * 6.28, gap = Math.floor(Math.random() * n);
@@ -9909,10 +9975,10 @@
         hz({ x: p.x, y: p.y, r: 90, t: w, dmg: D * 0.9 }); sfx(90, 0.5, 'sawtooth', 0.07); busy = w * 0.7;
       } else if (k === 'charge') {   // embestida por el carril; detrás queda veneno que brota
         const n = R ? 3 : 1, w = 0.85; for (let i = 0; i < n; i++) later(i * 1.6, () => { const a = aim(), far = Math.min(780, Math.hypot(p.x - e.x, p.y - e.y) + 190), end = projectOpen(e.x + Math.cos(a) * far, e.y + Math.sin(a) * far, 80), L = Math.hypot(end.x - e.x, end.y - e.y), a2 = Math.atan2(end.y - e.y, end.x - e.x), sx = e.x, sy = e.y; e.facing = Math.cos(a2) >= 0 ? 1 : -1;
-          hz({ a: a2, L: L + 40, w: 68, t: w, mute: 1, keep: 0.05, poi: 1, dmg: D * 0.85 }); later(w - 0.2, () => swing(0.5)); later(w, () => { e.dirX = Math.cos(a2); e.dirY = Math.sin(a2); e.dash = L / 700; e.dashLen = L; sfx(110, 0.4, 'sawtooth', 0.1); for (let d = 60; d < L - 60; d += 105) hz({ x: sx + Math.cos(a2) * d, y: sy + Math.sin(a2) * d, r: 50, t: 0.7 + d / 700, poi: 1, dmg: D * 0.45 }); }); }); busy = n * 1.6 + 0.4;
+          hz({ a: a2, L: L + 40, w: 68, t: w, mute: 1, keep: 0.05, poi: 1, dmg: D * 0.85 }); later(w - 0.2, () => swing(0.5)); later(w, () => { e.dirX = Math.cos(a2); e.dirY = Math.sin(a2); e.dash = L / 700; e.dashLen = L; sfx(110, 0.4, 'sawtooth', 0.1); later(L / 700, () => breakFloor({ k: 'l', x: sx, y: sy, a: a2, L, w: 20, c: '34,197,94' })); for (let d = 60; d < L - 60; d += 105) hz({ x: sx + Math.cos(a2) * d, y: sy + Math.sin(a2) * d, r: 50, t: 0.7 + d / 700, poi: 1, dmg: D * 0.45 }); }); }); busy = n * 1.6 + 0.4;
       } else if (k === 'rift') {   // clava el hacha y el veneno avanza por el suelo
         const n = R ? 5 : 3, a0 = aim(); later(0.35, () => swing(0.5)); later(0.55, () => { state.shake = Math.max(state.shake, 8); sfx(65, 0.4, 'square', 0.09); });
-        for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.52; for (let j = 0; j < 7; j++) { const q = open(e.x + Math.cos(a) * (120 + j * 98), e.y + Math.sin(a) * (120 + j * 98), 24); if (!q) break; later(0.45 + j * 0.13, () => hz({ x: q.x, y: q.y, r: 55, t: 0.75, poi: 1, dmg: D * 0.6 })); } } busy = 2.1;
+        for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.52; for (let j = 0; j < 7; j++) { const q = open(e.x + Math.cos(a) * (120 + j * 98), e.y + Math.sin(a) * (120 + j * 98), 24); if (!q) break; later(0.45 + j * 0.13, () => hz({ x: q.x, y: q.y, r: 55, t: 0.75, poi: 1, dmg: D * 0.6 })); } const ex = e.x, ey = e.y; later(1.6, () => breakFloor({ k: 'l', x: ex + Math.cos(a) * 90, y: ey + Math.sin(a) * 90, a, L: 640, w: 24, c: '34,197,94' })); } busy = 2.1;
       } else if (k === 'legion') {   // tres sombras suyas aparecen a tu alrededor y embisten de a una
         const n = R ? 4 : 3, o = Math.random() * 6.28; for (let i = 0; i < n; i++) later(i * 0.6, () => { let q = null; for (let t = 0; t < 8 && !q; t++) q = open(p.x + Math.cos(o + i * 2.2 + t * 0.7) * 330, p.y + Math.sin(o + i * 2.2 + t * 0.7) * 280, 30); if (!q) return; const a = Math.atan2(p.y - q.y, p.x - q.x), w = 1.05; hz({ x: q.x, y: q.y, a, L: 640, w: 46, t: w, mute: 1, keep: 0.05, dmg: D * 0.7 }); state.rings.push({ x: q.x, y: q.y, fx: 'vshade', a, L: 640, T: w, r0: 0, r1: 1, life: w + 0.35, max: w + 0.35, c: Vr, w: 5 }); burst(q.x, q.y, 14, '#8b5cf6', 170); later(w, () => { state.shake = Math.max(state.shake, 5); sfx(190, 0.25, 'sawtooth', 0.07); }); }); busy = n * 0.6 + 1.1;
       } else if (k === 'throneaxe') {   // gira con el hacha soltando gotas de veneno en espiral
@@ -12427,7 +12493,7 @@
       if (state.tower) { towerDeco(state.tower, false); drawTower25D(state.tower); towerDeco(state.tower, true); }
       drawAllies();
 
-      drawScars(); drawBanner();
+      drawBreaks(); drawScars(); drawBanner();
       drawNWGround();
       state.zones.forEach(drawZone);
       state.decals.forEach(d => { const q = worldToScreen(d.x, d.y); fxG(fxTex.scorch(), q.x, q.y, d.r * 1.1, d.x % 6, d.life / 1.2); });
@@ -13079,7 +13145,7 @@
     // v268: guardar la partida en curso. Se guarda sola cada 8 s y al pasar a segundo plano; al volver se ofrece "Continuar partida".
     // Se guarda lo del héroe y el progreso de la partida; los enemigos y efectos en pantalla no (vuelven a aparecer). Un jefe vivo reaparece.
     const RUN_KEY = 'horde-run';
-    const RUN_SKIP = new Set(['roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
+    const RUN_SKIP = new Set(['roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'brk', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
     const runRep = (k, v) => v instanceof Set ? { __set: [...v] } : (v instanceof Map || typeof v === 'function' || (v && typeof v === 'object' && v.active !== undefined && v.hp !== undefined)) ? undefined : v;
     const runRev = (k, v) => v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
     let runBad = new Set();
