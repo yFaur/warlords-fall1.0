@@ -1008,7 +1008,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v321</div>
+    <div id="titleVer">v322</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1028,7 +1028,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v321</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v322</div>
     </div>
   </div>
 
@@ -1558,12 +1558,308 @@
       }
       return c.toDataURL();
     }
+    // ===== v322: arte nuevo de los héroes. Vectorial, espacio de 128x128, pies en y=122, miran a la derecha. w: fase de caminata (null = quieto) =====
+    function artKit(g, w) {
+      const OUT = '#0b080d', mv = w == null ? 0 : 1, sn = mv ? Math.sin(w) : 0, cs = mv ? Math.cos(w) : 0, up = mv ? -Math.abs(cs) * 1.5 : 0;
+      g.save(); g.lineJoin = g.lineCap = 'round';
+      const lin = (x0, y0, x1, y1, ...c) => { const G = g.createLinearGradient(x0, y0, x1, y1); c.forEach((k, i) => G.addColorStop(i / (c.length - 1), k)); return G; };
+      const shp = (d, fill, lw = 1.8, inner) => { const P = new Path2D(d); g.fillStyle = fill; g.fill(P); if (inner) { g.save(); g.clip(P); inner(); g.restore(); } if (lw) { g.strokeStyle = OUT; g.lineWidth = lw; g.stroke(P); } };
+      const fil = (d, c) => { g.fillStyle = c; g.fill(new Path2D(d)); };
+      const lne = (d, c, lw) => { g.strokeStyle = c; g.lineWidth = lw; g.stroke(new Path2D(d)); };
+      const dot = (x, y, r, c, lw = 1) => { g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fillStyle = c; g.fill(); if (lw) { g.strokeStyle = OUT; g.lineWidth = lw; g.stroke(); } };
+      const steel = (x0, y0, x1, y1) => lin(x0, y0, x1, y1, '#eef3f6', '#a9b4be', '#626d7a', '#343a45'), brass = (x0, y0, x1, y1) => lin(x0, y0, x1, y1, '#d9b26a', '#94692c', '#42290f'), hide = (x0, y0, x1, y1) => lin(x0, y0, x1, y1, '#6b4a2e', '#3c2616', '#1c110a');
+      const nick = ds => ds.forEach(d => { lne(d, 'rgba(8,10,14,.75)', 1); g.save(); g.translate(.7, .7); lne(d, 'rgba(235,240,245,.35)', .6); g.restore(); });
+
+      const eye = (x, y, s, iris, brow) => {   // ojo hundido con el ceño fruncido (s: 1 = el de la izquierda, -1 = el de la derecha)
+        fil(`M${x - 5.5} ${y - 3} L${x + 5.5} ${y - 3} L${x + 4.6} ${y + 4} L${x - 4.6} ${y + 4} Z`, 'rgba(12,4,6,.5)');
+        fil(s > 0 ? `M${x - 4.4} ${y - 1.6} L${x + 4.4} ${y + 1.2} Q${x + 1} ${y + 3.4} ${x - 3.5} ${y + 1.8} Z` : `M${x + 4.4} ${y - 1.6} L${x - 4.1} ${y + 1.2} Q${x - 1} ${y + 3.4} ${x + 3.5} ${y + 1.8} Z`, '#e0dace');
+        dot(x + 1, y + 1, 1.7, iris, 0); dot(x + 1.2, y + 1, .9, '#050507', 0); dot(x + 1.8, y + .5, .45, '#ffffff', 0);
+        if (brow) lne(s > 0 ? `M${x - 5.4} ${y - 3.6} L${x + 5.2} ${y + .2}` : `M${x + 5.2} ${y - 3.6} L${x - 4.8} ${y + .2}`, brow, 2.6);
+      };
+      const glow = (x, y, r, c0, c1) => { const G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, c0); G.addColorStop(1, c1); g.fillStyle = G; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); };
+      const step = (x, s, back, f) => { g.save(); g.translate(x, 0); f(s * 7, mv ? -Math.max(0, back ? -cs : cs) * 6 : 0); g.restore(); };
+      const finish = () => { g.globalCompositeOperation = 'source-atop'; g.fillStyle = lin(98, 10, 34, 122, 'rgba(190,210,235,.1)', 'rgba(10,8,18,0)', 'rgba(6,4,12,.38)'); g.fillRect(-10, -10, 150, 150); g.restore(); };
+      return { OUT, mv, sn, cs, up, lin, shp, fil, lne, dot, steel, brass, hide, nick, eye, glow, step, finish };
+    }
+    // Guerrero oscuro (v2), espacio de 128x128 (pies en y=122, mira a la derecha). w: fase de caminata (null = quieto)
+    function paintWarrior(g, w) {
+      const { mv, sn, cs, up, lin, shp, fil, lne, dot, steel, brass, hide, nick, finish } = artKit(g, w);
+      // capa rota
+      const cw = sn * 4 - mv * 5;
+      g.save(); g.translate(0, up);
+      shp(`M44 44 C34 56 ${24 + cw * .5} 80 ${17 + cw} 113 L${23 + cw} 108 L${26 + cw} 118 L${31 + cw} 110 L${36 + cw * .8} 120 L${41 + cw * .6} 111 L${48 + cw * .4} 118 L${54 + cw * .3} 109 L70 114 L86 48 Z`, lin(26, 48, 66, 118, '#7c1a1c', '#4a0d13', '#1c0508'), 2, () => {
+        [[46, 50, 28, 116], [54, 56, 39, 118], [62, 60, 51, 116]].forEach(([a, b, c, d]) => { lne(`M${a} ${b} Q${(a + c) / 2 - 5} ${(b + d) / 2} ${c + cw * .7} ${d}`, 'rgba(8,0,3,.6)', 4); lne(`M${a - 3} ${b} Q${(a + c) / 2 - 9} ${(b + d) / 2} ${c - 4 + cw * .7} ${d}`, 'rgba(190,70,60,.3)', 1.3); });
+      });
+      g.restore();
+
+      // espada
+      g.save(); g.translate(26, 79 + up); g.rotate(-0.24 + sn * 0.07);
+      shp('M-4.5 -10 L-4 -56 L0 -68 L4 -56 L4.5 -10 Z', lin(-4.5, 0, 4.5, 0, '#6a737e', '#b9c1c9', '#dfe5ea', '#59626d'), 1.8, () => { fil('M0 -68 L5 -56 L5 -10 L.6 -10 Z', 'rgba(20,26,36,.5)'); lne('M0 -54 L0 -12', 'rgba(15,18,26,.75)', 1.3); nick(['M-4 -40 L-1.5 -38', 'M4 -29 L1.5 -27', 'M-4 -22 L-2 -23']); fil('M-5 -58 L-1 -50 L-3 -38 L-5 -36 Z', 'rgba(95,10,12,.55)'); });
+      shp('M-12 -11 L12 -11 L13 -6.5 L4 -6 L-4 -6 L-13 -6.5 Z', brass(-10, -12, 10, -4), 1.6);
+      shp('M-2.2 -6 L2.2 -6 L2.2 11 L-2.2 11 Z', '#2c1a0e', 1.4); dot(0, 13, 3.1, brass(-3, 10, 3, 16), 1.4);
+      g.restore();
+
+      // piernas
+      const leg = (x, s, back) => {
+        const fx = s * 7, fy = mv ? -Math.max(0, back ? -cs : cs) * 6 : 0;
+        g.save(); g.translate(x, 0);
+        shp(`M-8.5 ${80 + up} L8.5 ${80 + up} L${6.5 + fx} ${106 + fy} L${-6.5 + fx} ${106 + fy} Z`, lin(-8, 80, 8, 90, '#2c2a30', '#17151b'), 1.8);
+        g.translate(fx, fy);
+        shp('M-7 101 L7 101 L6 116 L-6 116 Z', steel(9, 98, -9, 118), 1.8, () => { lne('M1 101 L1 117', 'rgba(255,255,255,.35)', 1); if (back) fil('M-9 98 L9 98 L9 118 L-9 118 Z', 'rgba(5,6,10,.45)'); nick(['M-4 108 L-1 111', 'M3 112 L5 109']); });
+        shp('M-7 114 L6.5 114 L10 117 Q16 118.5 17 122.5 L-8 122.5 Z', hide(4, 112, 0, 124), 1.8); lne('M-6 120.3 L15 120.3', 'rgba(0,0,0,.6)', 1.2);
+        shp('M-7 97 L0 92 L7 97 L6 104 L0 107.5 L-6 104 Z', steel(7, 92, -6, 108), 1.6, () => { if (back) fil('M-9 90 L9 90 L9 110 L-9 110 Z', 'rgba(5,6,10,.4)'); }); lne('M0 94 L0 105', 'rgba(10,12,18,.6)', 1);
+        g.restore();
+      };
+      leg(55, -sn, true); leg(76, sn, false);
+
+      g.save(); g.translate(0, up);
+      // brazo de atrás
+      shp('M38 52 L48 58 L37 76 L27 70 Z', lin(30, 54, 44, 76, '#3a3f49', '#16181e'), 1.8);
+      shp('M34 62 L42 69 L32 82 L22 77 Z', steel(40, 62, 24, 82), 1.8, () => nick(['M31 70 L35 73'])); shp('M20 76 Q26 71 32 76 Q34 83 28 86 Q20 86 20 76 Z', hide(24, 72, 30, 88), 1.8); lne('M22 79.5 L31 80.5 M22 82.5 L30 83.5', 'rgba(0,0,0,.6)', 1);
+      // cota de malla y faldón
+      shp('M43 74 L89 74 L93 95 L86 92 L79 97 L66 94 L54 97 L47 92 L39 95 Z', lin(86, 74, 44, 98, '#7a8593', '#2b313b'), 1.8, () => { g.lineWidth = .8; for (let y = 76; y < 99; y += 3) for (let x = 38; x < 95; x += 3.6) { g.strokeStyle = 'rgba(5,6,10,.7)'; g.beginPath(); g.arc(x + (y % 2 ? 1.8 : 0), y, 1.8, 0, 3.14); g.stroke(); } });
+      shp('M59 80 L75 80 L78 103 L73 101 L70 109 L65 103 L61 107 L56 102 Z', lin(66, 80, 62, 110, '#7a1a1c', '#2a070b'), 1.8, () => { lne('M63 82 Q61 94 62 106', 'rgba(5,0,2,.6)', 2.4); lne('M71 82 Q73 92 72 102', 'rgba(5,0,2,.45)', 2); });
+      // peto
+      shp('M39 47 Q66 38 93 47 L91 66 Q88 77 86 79 Q66 85 46 79 Q41 66 39 47 Z', lin(88, 42, 46, 84, '#eaf0f4', '#a7b2bd', '#596472', '#2b303a'), 2, () => {
+        fil('M66 38 L34 44 L42 84 L66 84 Z', 'rgba(8,10,16,.24)'); lne('M66.5 42 L66.5 83', 'rgba(5,7,12,.8)', 1.6); lne('M68 44 L68 80', 'rgba(255,255,255,.45)', .9);
+        fil('M44 62 Q56 71 66 64 L66 69 Q54 75 44 67 Z', 'rgba(5,7,12,.4)'); fil('M67 64 Q78 71 90 61 L90 66 Q78 75 67 69 Z', 'rgba(5,7,12,.4)');
+        fil('M74 48 Q84 48 87 56 Q80 53 74 54 Z', 'rgba(255,255,255,.35)');
+        nick(['M73 57 L83 63', 'M50 54 L57 63', 'M54 53 L59 60', 'M76 73 L80 70', 'M48 71 L52 73']); lne('M42 74 Q66 81 90 74', 'rgba(5,7,12,.6)', 1.2);
+      });
+      shp('M44 76 Q66 83 88 76 L89 82 Q66 89 43 82 Z', hide(80, 76, 50, 88), 1.8); shp('M60.5 77.5 L73 77.5 L73 88 L60.5 88 Z', brass(72, 77, 61, 89), 1.6); fil('M64 81 L69.5 81 L69.5 85 L64 85 Z', '#150c06');
+      shp('M46 81 L54 83 L53 91 L46 90 Z', hide(52, 80, 46, 92), 1.5); lne('M46.5 84.5 L53.5 86', 'rgba(0,0,0,.6)', 1);   // bolsita
+      // correa del pecho
+      shp('M46 46 L52 44 L87 74 L83 78 Z', hide(70, 50, 62, 70), 1.4); dot(67, 61, 2, brass(65, 59, 69, 63), 1);
+
+      // penacho
+      const pw = -sn * 2 - mv * 3;
+      shp(`M68 8 C58 -1 42 1 ${33 + pw} 11 C${26 + pw} 19 ${25 + pw} 32 ${28 + pw} 45 L${31 + pw} 38 L${35 + pw} 43 L${36 + pw * .7} 35 L${41 + pw * .5} 38 C41 26 49 17 64 15 Z`, lin(40, 0, 36, 44, '#93211f', '#56101a', '#1f060a'), 1.8, () => {
+        lne(`M66 9 C52 4 40 10 ${32 + pw} 26`, 'rgba(225,110,90,.4)', 1.4); lne(`M62 13 C48 11 38 20 ${32 + pw} 38`, 'rgba(8,0,3,.6)', 1.8); lne(`M58 6 C46 6 36 14 ${29 + pw} 30`, 'rgba(8,0,3,.45)', 1.2);
+      });
+      // cara
+      shp('M50 28 L51 44 L60 54 L76 55 L86 45 L87 27 Z', lin(86, 30, 54, 54, '#c08a64', '#8a5638', '#3f2417'), 1.8);
+      fil('M50 27 L88 27 L88 35 Q70 33 52 38 Z', 'rgba(10,4,4,.62)');   // sombra del casco
+      fil('M79 40 L85 38 L83 45 L78 46 Z', 'rgba(230,170,130,.35)'); fil('M56 41 L68 42 L64 47 L57 47 Z', 'rgba(20,8,6,.35)');
+      // ojos hundidos, mirada furiosa
+      [[62, 37, 1], [80, 36.6, -1]].forEach(([x, y, s]) => {
+        fil(`M${x - 6} ${y - 3} L${x + 6} ${y - 3} L${x + 5} ${y + 4} L${x - 5} ${y + 4} Z`, 'rgba(12,4,4,.55)');
+        fil(s > 0 ? `M${x - 4.6} ${y - 1.6} L${x + 4.6} ${y + 1.2} Q${x + 1} ${y + 3.4} ${x - 3.6} ${y + 1.8} Z` : `M${x + 4.6} ${y - 1.6} L${x - 4.2} ${y + 1.2} Q${x - 1} ${y + 3.4} ${x + 3.6} ${y + 1.8} Z`, '#d9d3c6');
+        dot(x + 1, y + 1, 1.7, '#5f8fb0', 0); dot(x + 1.2, y + 1, .9, '#050507', 0); dot(x + 1.8, y + .5, .45, '#ffffff', 0);
+        lne(s > 0 ? `M${x - 5.6} ${y - 3.6} L${x + 5.6} ${y + .4}` : `M${x + 5.4} ${y - 3.6} L${x - 5} ${y + .4}`, '#2a120a', 3);
+        lne(`M${x - 3} ${y + 4.6} Q${x} ${y + 5.8} ${x + 3.4} ${y + 4.4}`, 'rgba(25,8,6,.6)', .9);
+      });
+      lne('M83 32 L85.5 45', 'rgba(70,15,12,.9)', 1.4); lne('M84 32 L86.3 44', 'rgba(230,160,140,.45)', .6);   // cicatriz
+      // barba y boca apretada
+      shp('M51 41 Q54 47 60 46.5 L68 47.5 Q72 45.5 77 47.5 L83 45.5 L87 40 Q89 52 83 59 L80 58 L77 66 L72 61 L67 67 L63 60 L58 61 L56 55 Q50 50 51 41 Z', lin(84, 42, 58, 66, '#74401f', '#43200f', '#1a0b06'), 1.8, () => {
+        ['M56 48 Q57 54 62 59', 'M61 49 Q63 56 66 63', 'M67 55 Q68 60 68 65', 'M73 55 Q74 60 73 63', 'M79 50 Q80 55 78 62', 'M84 47 Q84 53 81 57'].forEach(d => { lne(d, 'rgba(8,3,1,.65)', 1.2); });
+        ['M58 48 Q60 55 64 60', 'M76 55 Q77 60 76 64', 'M82 48 Q82 54 80 58'].forEach(d => lne(d, 'rgba(205,130,75,.45)', .8));
+      });
+      lne('M66 47 Q70 50 73 48 Q77 50 81.5 46.5', 'rgba(205,130,75,.55)', 1.2); lne('M73 48 L73 52', 'rgba(8,3,1,.7)', 1.2);   // bigote que tapa la boca (Yoel)
+      // casco abollado
+      shp('M47 40 C43 17 53 6 68 6 C83 6 92 16 90 33 L85.5 34.5 L83 31.5 L75.5 33.5 L75 43 L71.8 46.5 L69 43 L68 33.5 L58 32 L56.5 37 L58 50 L50.5 52 Q47 47 47 40 Z', lin(86, 6, 50, 48, '#f4f8fa', '#b3bec8', '#66717e', '#2c323c'), 2, () => {
+        fil('M44 6 L58 8 Q51 26 54 52 L44 52 Z', 'rgba(6,8,13,.3)'); fil('M75 10 Q85 14 86 24 Q80 17 73 15 Z', 'rgba(255,255,255,.45)');
+        lne('M46 27 Q68 20 92 27.5', '#1a120a', 5.4); lne('M46 27 Q68 20 92 27.5', '#8a6530', 3.8); lne('M46 26 Q68 19 92 26.5', 'rgba(235,200,130,.6)', .8);
+        lne('M68 6 L71.5 22', 'rgba(5,7,12,.7)', 1.4); lne('M72 34 L72 45', 'rgba(255,255,255,.35)', .9); nick(['M59 12 L65 19', 'M79 12 L76 19', 'M50 38 L54 43', 'M61 10 L64 14', 'M51 45 L53 46']);
+      });
+      [51, 60, 80, 88].forEach((x, i) => dot(x, [25.6, 23.9, 24, 25.8][i], 1.1, '#c9a566', .8));
+
+      // hombreras con púas
+      shp('M31 56 L28 36 L43 46 Z', steel(38, 38, 30, 48), 1.5); shp('M94 46 L105 34 L104 56 Z', steel(105, 36, 98, 48), 1.5);
+      shp('M31 62 C27 48 38 41 51 46 Q53 56 46 64 Q38 67 31 62 Z', steel(50, 42, 32, 66), 1.9, () => { lne('M31 57 Q41 61 50 52', 'rgba(5,7,12,.75)', 1.6); lne('M32 55.5 Q41 59 50 50', 'rgba(255,255,255,.3)', .8); nick(['M37 47 L43 52', 'M35 60 L38 58']); });
+      shp('M82 47 C92 40 106 46 104 62 Q96 68 87 64 Q81 56 82 47 Z', steel(102, 42, 84, 68), 1.9, () => { lne('M84 55 Q93 62 104 57', 'rgba(5,7,12,.75)', 1.6); lne('M84 53.5 Q93 60 104 55.5', 'rgba(255,255,255,.35)', .8); nick(['M90 48 L97 53', 'M98 60 L101 58']); });
+      // escudo golpeado
+      g.save(); g.translate(0, sn * 1.2);
+      shp('M80 65 Q97 59 114 65 Q117 91 97 109 Q77 91 80 65 Z', steel(114, 62, 82, 106), 2);
+      shp('M84 68.5 Q97 64 110 68.5 Q111.5 89 97 103 Q82.5 89 84 68.5 Z', lin(108, 66, 86, 102, '#2f4a78', '#1a2b4f', '#0a1226'), 1.4, () => {
+        fil('M97 60 L114 60 L114 106 L97 106 Z', 'rgba(160,190,230,.09)');
+        [74, 85].forEach(y => { fil(`M82 ${y + 9} L97 ${y - 3} L112 ${y + 9} L112 ${y + 15} L97 ${y + 3} L82 ${y + 15} Z`, '#94702f'); lne(`M83 ${y + 8.8} L97 ${y - 2.4} L111 ${y + 8.8}`, 'rgba(240,205,130,.5)', .8); });
+        nick(['M86 74 L96 84', 'M101 71 L108 79', 'M100 90 L105 83', 'M88 86 L92 91', 'M103 72 L107 76']); fil('M84 66 L90 66 L86 78 L83 78 Z', 'rgba(0,0,0,.35)');
+      });
+      [[83.5, 67.5], [110.5, 67.5], [97, 106], [81.5, 84], [112.5, 84]].forEach(([x, y]) => dot(x, y, 1.2, '#aeb6be', .8));
+      shp('M114 71 L109.5 73.5 L115 77 Z', '#0b080d', 0);   // muesca de un golpe
+      g.restore();
+      g.restore();
+
+      finish();
+    }
+    function paintMage(g, w) {   // Eldric: túnica gastada, sombrero torcido, bastón con cristal y fuego en la mano
+      const { mv, sn, cs, up, lin, shp, fil, lne, dot, steel, brass, hide, eye, glow, step, finish } = artKit(g, w), cw = sn * 3.5 - mv * 4;
+      g.translate(2.6, 5); g.scale(.96, .96);
+      const cloth = (x0, y0, x1, y1) => lin(x0, y0, x1, y1, '#3a5296', '#22336a', '#0f1736');
+      [[56, -sn, true], [76, sn, false]].forEach(([x, s, b]) => step(x, s, b, (fx, fy) => { g.translate(fx * .8, fy); shp('M-7 110 L7 110 L10 116 Q17 118 17 122.5 L-8 122.5 Z', hide(4, 110, 0, 124)); }));
+      g.save(); g.translate(0, up);
+      // capa de atrás
+      shp(`M42 48 C30 64 ${22 + cw} 88 ${17 + cw} 114 L${24 + cw} 109 L${28 + cw} 118 L${36 + cw * .7} 110 L54 114 L70 50 Z`, lin(24, 50, 60, 116, '#262a52', '#14162f', '#07070f'), 2, () => { lne(`M44 54 Q32 80 ${26 + cw} 116`, 'rgba(130,150,220,.25)', 1.4); lne(`M50 56 Q40 84 ${36 + cw * .7} 112`, 'rgba(0,0,0,.5)', 3); });
+      // túnica
+      shp(`M44 50 L90 50 L95 84 L${101 + cw * .4} 116 L${95 + cw * .4} 112 L${90 + cw * .4} 119 L${83 + cw * .4} 113 L${76 + cw * .5} 120 L${68 + cw * .5} 114 L${60 + cw * .6} 120 L${52 + cw * .6} 113 L${44 + cw * .7} 119 L${36 + cw * .7} 112 L43 84 Z`, cloth(92, 50, 46, 118), 2, () => {
+        [[52, 86, 45], [60, 84, 57], [80, 84, 84], [88, 86, 93]].forEach(([a, b, c]) => { lne(`M${a} ${b} L${c + cw * .5} 118`, 'rgba(3,5,18,.55)', 3); lne(`M${a + 2.5} ${b} L${c + 3 + cw * .5} 118`, 'rgba(140,165,240,.3)', 1); });
+        fil(`M64 50 L74 50 L77 84 L${80 + cw * .5} 122 L${60 + cw * .5} 122 L62 84 Z`, '#2a1f4a'); lne(`M63.5 50 L62 84 L${60 + cw * .5} 122`, '#a88a4c', 1.7); lne(`M74.5 50 L77 84 L${80 + cw * .5} 122`, '#a88a4c', 1.7);
+        [94, 103].forEach((y, i) => { const x = 69.5 + cw * .35; lne(i ? `M${x - 3} ${y - 3} L${x + 3} ${y + 3} M${x + 3} ${y - 3} L${x - 3} ${y + 3}` : `M${x} ${y - 4} L${x} ${y + 4} M${x} ${y - 1} L${x + 3} ${y - 4} M${x} ${y + 1} L${x - 3} ${y - 2}`, '#6fd9ee', 1.3); });
+      });
+      // cinturón, libro y frascos
+      shp('M44 80 Q69 87 94 80 L95 86 Q69 93 43 86 Z', hide(90, 78, 50, 92)); shp('M64 82 L75 82 L75 91 L64 91 Z', brass(75, 81, 64, 92), 1.5); fil('M67.5 85 L71.5 85 L71.5 88 L67.5 88 Z', '#150c06');
+      shp('M46 86 L58 88 L57 103 L45 101 Z', lin(58, 86, 46, 104, '#7a3328', '#30100e'), 1.7, () => { lne('M48.5 86 L47.5 102', '#a88a4c', 1.2); dot(53, 95, 2, '#a88a4c', .8); });
+      shp('M83 87 L87 87 L87 90 Q91 93 89 98 L82 98 Q80 93 83 90 Z', lin(90, 88, 81, 98, '#8fe8c0', '#1f7a5c', '#0c3a30'), 1.4); fil('M83 85.5 L87 85.5 L87 88 L83 88 Z', '#8a5a34');
+      // brazo de atrás con fuego en la mano
+      shp('M44 54 L52 64 L40 84 L20 90 L18 78 L32 70 Z', cloth(48, 56, 24, 90), 1.9, () => { lne('M44 62 L30 82', 'rgba(3,5,18,.5)', 2.5); lne('M21 79 L22 90', '#a88a4c', 2.2); });
+      shp('M13 79 Q19 77 21 82 Q21 88 15 88 L8 84 Z', lin(20, 78, 12, 88, '#b98360', '#5a3322'), 1.5);
+      glow(13, 68, 17, 'rgba(255,140,40,.6)', 'rgba(255,80,10,0)');
+      const fl = sn * 1.5; shp(`M13 80 C3 76 4 66 ${10 + fl} 60 Q9 66 13 67 Q${13 + fl} 57 ${17 + fl} 51 Q17 60 21 64 C25 71 21 79 13 80 Z`, lin(13, 52, 13, 80, '#d8370f', '#f98a1d', '#ffc94a'), 1.3); fil('M13 78 C8 75 9 70 13 68 Q14 71 17 70 C19 74 17 78 13 78 Z', '#fff0b0');
+      // cara
+      shp('M52 32 L53 48 L62 57 L78 57 L88 46 L88 30 Z', lin(88, 32, 56, 56, '#c49472', '#8a5c42', '#3d251a')); fil('M51 30 L89 30 L89 37.5 Q70 35 52 40 Z', 'rgba(8,4,12,.6)');
+      eye(64, 40, 1, '#4fd2ee'); eye(81, 39.6, -1, '#4fd2ee');
+      shp('M72 38 L76.5 46 L72.5 48.5 L69.5 46.5 Z', lin(78, 38, 69, 48, '#c99a78', '#75482f'), 1.1);
+      // barba larga
+      shp(`M53 42 Q55 49 62 48.5 Q68 51 72.5 49 Q77 51 82 48 Q88 46 88.5 40 Q93 56 86 66 L83 64 L${80 + cw * .3} 80 L76 74 L${71 + cw * .4} 90 L67 76 L${61 + cw * .3} 79 L60 66 L54 63 Q49 52 53 42 Z`, lin(88, 44, 58, 88, '#dfe1e2', '#9a9ca6', '#4a4a59'), 1.9, () => {
+        ['M58 52 Q60 62 63 72', 'M66 54 Q67 68 69 80', 'M73 53 Q74 68 72 82', 'M79 53 Q80 64 78 74', 'M85 50 Q86 58 83 63'].forEach(d => lne(d, 'rgba(25,24,40,.5)', 1.2)); ['M62 53 Q64 64 66 72', 'M76 54 Q77 64 76 72'].forEach(d => lne(d, 'rgba(255,255,255,.6)', 1));
+      });
+      lne('M63 49 Q69 52.5 72.5 49.5 Q77 52.5 84 48', 'rgba(255,255,255,.75)', 1.5);
+      shp('M56 35.5 L69 40 L69 43 L62 40.5 L54 39.5 Z', '#c9cbd0', 1); shp('M88.5 35 L76 40 L76 43 L83 40 L90 39 Z', '#d9dbdf', 1);   // cejas
+      // sombrero
+      const hw = -sn * 1.5 - mv * 2;
+      shp(`M48 31 C50 18 54 10 46 6 Q38 4 ${29 + hw} 14 Q${28 + hw} 5 40 1 Q58 -4 70 8 Q84 18 88 30 Z`, cloth(84, 2, 44, 32), 2, () => { lne('M52 28 Q60 14 52 5', 'rgba(3,5,18,.6)', 3); lne('M64 27 Q68 16 60 6', 'rgba(140,165,240,.3)', 1.4); fil('M74 12 L84 20 L80 24 L72 16 Z', 'rgba(170,190,255,.22)'); });
+      shp('M34 37 Q48 25 69 25 Q92 24 105 32 Q96 35 88 34.5 Q70 32 54 37.5 Q44 41 34 37 Z', cloth(104, 24, 40, 40), 2, () => lne('M37 37 Q50 28 70 27.5 Q92 27 103 32', 'rgba(150,172,240,.4)', 1.2));
+      shp('M49.5 27.5 Q68 19 87 25 L88 30 Q68 24.5 48.5 32 Z', hide(86, 20, 52, 32), 1.5); shp('M66 20.5 L74 20.5 L75 29 L66 29 Z', brass(75, 20, 66, 30), 1.3); dot(70.5, 24.8, 2, '#59dcf4', .9);
+      // esclavina con hombros de piel
+      shp('M40 52 Q46 46 55 50 L58 62 Q48 68 36 64 Z', lin(56, 46, 38, 66, '#5b5563', '#2d2935', '#121017'), 1.9, () => ['M42 54 L40 63', 'M46 51 L46 65', 'M51 51 L53 64'].forEach(d => lne(d, 'rgba(200,190,205,.35)', 1)));
+      shp('M85 49 Q95 46 101 54 L103 66 Q93 69 86 63 Z', lin(102, 46, 86, 68, '#77707f', '#3b3644', '#17141d'), 1.9, () => ['M90 50 L89 63', 'M94 50 L95 66', 'M98 52 L100 65'].forEach(d => lne(d, 'rgba(220,210,225,.4)', 1)));
+      // bastón
+      g.save(); g.translate(107, 78); g.rotate(.06 + sn * .05);
+      glow(0, -54, 22, 'rgba(90,225,255,.55)', 'rgba(40,140,255,0)');
+      shp('M-2.5 42 L-2 -36 L-8 -44 L-10 -56 L-6 -62 L-5.5 -53 L-2 -46 L2 -46 L5.5 -53 L6 -62 L10 -56 L8 -44 L2.5 -36 L2.5 42 Z', hide(6, -60, -6, 42), 1.8, () => { ['M-1 30 L0 8', 'M1 0 L-1 -22', 'M0 -26 L1 -36'].forEach(d => lne(d, 'rgba(220,170,110,.4)', 1)); });
+      shp('M0 -67 L5 -57 L0 -46 L-5 -57 Z', lin(4, -66, -4, -46, '#e8fdff', '#52d8f2', '#125f9c'), 1.5, () => fil('M0 -67 L0 -46 L-6 -57 Z', 'rgba(5,40,90,.35)')); lne('M1.5 -62 L3 -57', '#fff', 1);
+      g.restore();
+      // manga y mano de adelante
+      shp('M92 58 L101 64 L107 72 L108 85 L96 88 L88 74 Z', cloth(106, 58, 90, 88), 1.9, () => { lne('M95 66 L101 84', 'rgba(3,5,18,.5)', 2.5); lne('M96 86.5 L108 83.5', '#a88a4c', 2.4); });
+      shp('M102 74 Q108 71 111.5 75 Q113 81 108 83 L102 82 Z', lin(112, 72, 102, 84, '#c49472', '#5e3a28'), 1.5); lne('M104.5 77 L111 77 M104.5 80 L110.5 80', 'rgba(40,18,10,.7)', .9);
+      g.restore(); finish();
+    }
+    function paintArcher(g, w) {   // Lyra: capucha, cuero curtido, arco largo y carcaj
+      const { mv, sn, cs, up, lin, shp, fil, lne, dot, steel, brass, hide, nick, eye, step, finish } = artKit(g, w), cw = sn * 4 - mv * 5;
+      const cl = (x0, y0, x1, y1) => lin(x0, y0, x1, y1, '#4e7a4a', '#2c4d31', '#101f16');
+      g.save(); g.translate(0, up);
+      // carcaj
+      g.save(); g.translate(37, 58); g.rotate(-.42);
+      [[-5, -30], [0, -34], [5, -29]].forEach(([x, y], i) => { lne(`M${x} -10 L${x} ${y}`, '#8c6a44', 1.8); shp(`M${x} ${y - 7} L${x + 3} ${y - 3} L${x + 3} ${y + 5} L${x} ${y + 8} L${x - 3} ${y + 5} L${x - 3} ${y - 3} Z`, i === 1 ? '#a8353a' : '#c9c3b2', 1.2); });
+      shp('M-8 -14 L8 -14 L6 26 L-6 26 Z', hide(8, -14, -8, 24), 1.9, () => { lne('M-8 -8 L8 -8 M-7 16 L7 16', '#a88a4c', 1.8); lne('M3 -4 L2 14', 'rgba(230,180,120,.3)', 1.2); }); g.restore();
+      // capa
+      shp(`M44 46 C36 60 ${27 + cw * .6} 84 ${20 + cw} 108 L${27 + cw} 104 L${30 + cw} 114 L${37 + cw * .8} 105 L${44 + cw * .6} 113 L${51 + cw * .4} 104 L68 106 L82 48 Z`, lin(28, 50, 64, 112, '#345638', '#1b3022', '#080f0b'), 2, () => { lne(`M46 54 Q36 80 ${31 + cw} 112`, 'rgba(0,8,3,.55)', 3.5); lne(`M43 54 Q33 78 ${27 + cw} 104`, 'rgba(150,200,140,.25)', 1.3); lne(`M54 58 Q46 84 ${44 + cw * .6} 112`, 'rgba(0,8,3,.5)', 3); });
+      g.restore();
+      [[57, -sn, true], [75, sn, false]].forEach(([x, s, b]) => step(x, s, b, (fx, fy) => {
+        shp(`M-7 ${80 + up} L7.5 ${80 + up} L${5.5 + fx} ${104 + fy} L${-5.5 + fx} ${104 + fy} Z`, lin(8, 80, -8, 90, b ? '#3a332c' : '#5a4c3e', '#1d1712')); g.translate(fx, fy);
+        shp('M-6.5 96 L7 95 L6 114 L10 117 Q16 118.5 16.5 122.5 L-7 122.5 L-6 113 Z', hide(8, 94, -6, 122), 1.9, () => { if (b) fil('M-10 90 L20 90 L20 125 L-10 125 Z', 'rgba(0,0,0,.3)'); lne('M-6 103 L6.5 102 M-6 110 L6 109', '#8a6a3c', 1.6); lne('M3 97 L2.5 113', 'rgba(230,180,120,.35)', 1); }); lne('M-6 120.3 L15 120.3', 'rgba(0,0,0,.6)', 1.2);
+      }));
+      g.save(); g.translate(0, up);
+      // brazo de atrás con una flecha
+      shp('M45 52 L52 60 L42 76 L33 71 Z', cl(50, 52, 36, 76)); shp('M42 63 L46 69 L36 82 L29 77 Z', hide(46, 62, 30, 82), 1.8, () => lne('M39 67 L43 72 M35 72 L39 77', '#8a6a3c', 1.3));
+      g.save(); g.translate(29, 83); g.rotate(-.5 + sn * .1); lne('M0 -8 L0 25', '#0b080d', 3.6); lne('M0 -8 L0 25', '#8c6a44', 1.8); shp('M0 36 L4 25 L0 27 L-4 25 Z', steel(4, 24, -4, 36), 1.2); shp('M0 -14 L3 -10 L3 -3 L0 0 L-3 -3 L-3 -10 Z', '#a8353a', 1.2); g.restore();
+      shp('M25 79 Q30 76 35 80 Q36 86 31 88 Q24 87 25 79 Z', hide(35, 78, 25, 88), 1.6);
+      // faldón de cuero y coraza
+      shp('M47 76 L87 76 L92 95 L84 92 L82 98 L74 93 L69 100 L62 93 L55 98 L53 92 L44 95 Z', cl(88, 76, 48, 100), 1.9, () => ['M57 80 L54 96', 'M66 80 L66 98', 'M78 80 L80 96'].forEach(d => lne(d, 'rgba(0,8,3,.55)', 2)));
+      shp('M46 49 Q66 42 88 49 Q87 60 88.5 66 Q83 72 85 80 Q67 85 48 80 Q51 71 45.5 65 Q47 57 46 49 Z', hide(88, 46, 50, 82), 2, () => {
+        fil('M46 44 L58 46 L56 84 L44 84 Z', 'rgba(0,0,0,.28)'); lne('M47 66 Q57 73 67 66 Q77 73 88 65', 'rgba(0,0,0,.6)', 1.7); lne('M48 64 Q57 70.5 67 64 Q77 70.5 87 63', 'rgba(235,185,125,.35)', 1);
+        lne('M67 50 L67 82', 'rgba(0,0,0,.6)', 1.4); [70, 74, 78].forEach(y => lne(`M64 ${y} L70 ${y + 2.5} M70 ${y} L64 ${y + 2.5}`, '#a88a4c', .9)); fil('M76 50 Q85 51 86 58 Q80 55 76 56 Z', 'rgba(240,190,130,.3)'); nick(['M74 60 L80 57', 'M52 56 L57 60']);
+      });
+      shp('M47 77 Q67 83 86 77 L87 82.5 Q67 89 46 82.5 Z', hide(84, 76, 50, 90), 1.7); shp('M62 78.5 L72 78.5 L72 87.5 L62 87.5 Z', brass(72, 78, 62, 88), 1.4); fil('M65 81.5 L69 81.5 L69 85 L65 85 Z', '#150c06');
+      shp('M48 48 L54 46 L86 74 L82 78 Z', hide(74, 50, 62, 72), 1.3); dot(66, 60.5, 1.8, '#c9a566', .9);
+      g.save(); g.translate(82, 84); g.rotate(-.25); shp('M-2.5 0 L2.5 0 L2 17 L0 21 L-2 17 Z', hide(3, 0, -3, 20), 1.4); shp('M-4 -2 L4 -2 L4 1 L-4 1 Z', brass(4, -2, -4, 1), 1.1); shp('M-1.5 -9 L1.5 -9 L1.5 -2 L-1.5 -2 Z', '#2c1a0e', 1.1); g.restore();   // puñal
+      // capucha por detrás
+      shp('M43 50 C38 30 46 9 66 5 C82 6 93 20 92 38 L88 52 L70 58 Z', lin(88, 8, 46, 54, '#22382a', '#0c1710', '#050a07'));
+      // cara
+      shp('M57 24 L56 41 L63 51 L72 56 L80 51 L87 40 L86 24 Z', lin(88, 28, 58, 54, '#e0ab86', '#a96f50', '#4f2d20'), 1.7);
+      fil('M54 20 L90 20 L89 30 Q72 28 56 34 Z', 'rgba(10,8,6,.5)'); fil('M56 40 L62 43 L66 53 L58 48 Z', 'rgba(40,14,10,.35)');
+      eye(66, 36, 1, '#5ec46a', '#5a2412'); eye(81, 35.6, -1, '#5ec46a', '#5a2412'); lne('M61 34.8 L60 33.6 M86 34.2 L87.3 33', '#1a0a08', 1.3);
+      lne('M74.5 37 L76 43.5 L73.5 44.3', 'rgba(70,28,16,.75)', 1.1);
+      fil('M68.5 49 Q72 47.3 74 48.2 Q76 47.3 79 48.7 Q74 50.8 68.5 49 Z', '#8c3634'); lne('M68 49 Q74 48.5 79.5 48.7', '#35100f', .9);
+      fil('M61 41 L69 42.5 L69 44 L61 43 Z', 'rgba(150,30,28,.75)'); fil('M80 42 L86 40.5 L85.5 42.3 L80 43.7 Z', 'rgba(150,30,28,.75)');   // pintura de guerra
+      // pelo cobrizo
+      const hr = (d) => shp(d, lin(86, 18, 52, 80, '#c76a2e', '#7f3616', '#33120a'), 1.7);
+      hr('M57 25 Q64 15 76 17 Q71 21 69 27 Q63 27 60 36 L57 45 Q53 34 57 25 Z'); hr('M76 17 Q85 19 87.5 30 L87 38 Q83 27 74 23 Z');
+      hr(`M57 42 Q50 50 55 57 Q49 62 54 68 Q49 73 ${53 + cw * .2} 79 L${54 + cw * .3} 88 L${59 + cw * .2} 79 Q62 73 58 68 Q63 62 60 56 Q63 49 60 44 Z`); lne('M54 57 L60 56 M53.5 68 L58.5 67.5', 'rgba(30,8,4,.8)', 1.4); lne(`M52.5 78.5 L59 78.5`, '#a88a4c', 2);
+      // capucha
+      shp('M41 54 C35 30 44 6 64 1 Q72 0 78 5 Q92 14 94 34 L90 46 Q90 28 80 19 Q70 13 61 20 Q53 27 54 44 L58 56 Q50 61 41 54 Z', cl(92, 4, 46, 58), 2, () => { lne('M48 52 Q42 28 60 9', 'rgba(0,8,3,.55)', 3.5); lne('M52 14 Q62 4 74 6', 'rgba(170,215,155,.35)', 1.6); lne('M88 40 Q88 26 79 17 Q70 11 60 18 Q51 26 52 44', 'rgba(0,8,3,.5)', 1.5); });
+      shp('M42 48 Q50 57 62 55 Q74 60 90 47 L93 54 Q80 66 66 62 Q50 65 39 56 Z', cl(92, 46, 44, 66), 1.9, () => lne('M44 54 Q56 61 66 58 Q80 61 91 51', 'rgba(170,215,155,.3)', 1.2)); shp('M70 55 L76 59 L71 64 L65 60 Z', brass(76, 55, 66, 64), 1.3);
+      // hombrera
+      shp('M84 54 Q95 49 101 60 L98 70 Q90 71 85 66 Z', hide(102, 50, 86, 72), 1.9, () => { lne('M86 61 Q93 63 100 60 M87 66 Q93 68 98 66', 'rgba(235,185,125,.4)', 1); });
+      // arco
+      g.save(); g.translate(108, 73); g.rotate(.05 + sn * .04);
+      lne('M-9 -50 L-9 46', '#e6e2d6', 1);
+      const bow = 'M-9 -53 Q-5 -44 0 -36 Q8 -20 3 -7 L3 6 Q8 20 0 34 Q-5 42 -9 50'; lne(bow, '#0b080d', 7.2); lne(bow, '#4a2c18', 4.2); lne(bow, 'rgba(215,155,95,.55)', 1.3);
+      lne('M2.5 -7 L2.5 6', '#a88a4c', 5); [[1, -34, -.5], [1, 32, .5]].forEach(([x, y]) => dot(x, y, 2.1, '#a88a4c', 1)); g.restore();
+      // brazo de adelante
+      shp('M88 64 L98 65 L104 74 L99 82 L88 74 Z', cl(102, 64, 88, 80), 1.8); shp('M94 68 L105 69 L109 74 L104 81 L95 79 Z', hide(108, 66, 94, 82), 1.7, () => lne('M98 68.5 L98.5 80 M102 69 L102 81', '#8a6a3c', 1.3));
+      shp('M105 68 Q111 66 114 70 Q115 77 110 79 Q104 79 105 68 Z', hide(114, 66, 104, 80), 1.6); lne('M107 72 L113.5 72 M107 75.5 L113 75.5', 'rgba(0,0,0,.6)', .9);
+      g.restore(); finish();
+    }
+    function paintJester(g, w) {   // Pipo: bufón siniestro, pintura cuarteada y yoyó con púas
+      const { mv, sn, cs, up, lin, shp, fil, lne, dot, steel, brass, hide, eye, step, finish } = artKit(g, w), cw = sn * 3 - mv * 3;
+      g.translate(2.6, 5); g.scale(.96, .96);
+      const red = (a, b, c, d) => lin(a, b, c, d, '#b5303a', '#6d1420', '#25060c'), pur = (a, b, c, d) => lin(a, b, c, d, '#66458f', '#382258', '#130a22');
+      const bell = (x, y, r = 4) => { dot(x, y, r, brass(x + r, y - r, x - r, y + r), 1.4); lne(`M${x - r * .6} ${y + r * .3} L${x + r * .6} ${y + r * .3}`, '#1a0f06', 1); dot(x + r * .3, y - r * .4, r * .22, '#ffeeb8', 0); };
+      [[56, -sn, true], [75, sn, false]].forEach(([x, s, b]) => step(x, s, b, (fx, fy) => {
+        const c = b ? pur : red; shp(`M-9 ${78 + up} L9 ${78 + up} L${6 + fx} ${108 + fy} L${-6 + fx} ${108 + fy} Z`, c(9, 78, -9, 108), 1.9, () => { const o = b ? 'rgba(10,2,20,.5)' : 'rgba(20,2,8,.5)'; [84, 94, 104].forEach((y, i) => fil(`M${fx * i * .4} ${y - 5} L${4 + fx * i * .4} ${y} L${fx * i * .4} ${y + 5} L${-4 + fx * i * .4} ${y} Z`, o)); });
+        g.translate(fx, fy); shp('M-7 107 L7 107 L6 112 L-6 112 Z', brass(7, 106, -7, 112), 1.4);
+        shp('M-7 112 L6 112 Q13 116 18 115 Q23 113 21 108 Q27 113 23 119 Q19 123 11 122.5 L-8 122.5 Z', c(18, 110, -4, 124), 1.9); bell(21, 107, 2.8);
+      }));
+      g.save(); g.translate(0, up);
+      // brazo de atrás con naipes
+      shp('M42 54 L52 60 L42 76 L30 82 L25 74 L35 67 Z', red(50, 54, 28, 82), 1.9, () => lne('M42 62 L32 76', 'rgba(20,0,5,.5)', 2.5));
+      [[-.75, '#d8d2c4'], [-.35, '#e4dfd2'], [.05, '#efeadd']].forEach(([a, c], i) => { g.save(); g.translate(22, 80); g.rotate(a + sn * .06); shp('M-5.5 -24 L5.5 -24 L5.5 -7 L-5.5 -7 Z', c, 1.4); fil('M0 -20 L3 -15.5 L0 -11 L-3 -15.5 Z', i === 1 ? '#1a1420' : '#9c1f2a'); g.restore(); });
+      shp('M17 74 Q23 71 29 76 Q30 83 24 85 Q17 84 17 74 Z', lin(29, 74, 18, 85, '#d6d0c8', '#6e6672'), 1.6); lne('M19 78 L26 77 M19.5 81 L26 80.5', 'rgba(20,10,25,.6)', .9);
+      // traje mitad y mitad con rombos
+      shp('M44 50 L90 50 L88 72 L95 92 L87 89 L83 98 L76 90 L68 100 L60 90 L52 98 L49 89 L40 92 L47 72 Z', red(90, 50, 46, 98), 2, () => {
+        g.fillStyle = pur(70, 50, 44, 98); g.fillRect(30, 40, 37, 64);
+        [[56, 62, 0], [56, 78, 0], [78, 62, 1], [78, 78, 1]].forEach(([x, y, k]) => { fil(`M${x} ${y - 8} L${x + 6} ${y} L${x} ${y + 8} L${x - 6} ${y} Z`, k ? '#38224f' : '#7c1a26'); lne(`M${x} ${y - 8} L${x + 6} ${y} L${x} ${y + 8} L${x - 6} ${y} Z`, 'rgba(190,155,90,.6)', .9); });
+        lne('M67 48 L67 100', 'rgba(0,0,0,.65)', 1.8); fil('M42 48 L51 48 L52 100 L38 100 Z', 'rgba(0,0,0,.28)'); lne('M84 54 L83 72', 'rgba(255,180,170,.3)', 1.6);
+      });
+      [58, 66, 74].forEach(y => dot(67, y, 1.9, '#c9a566', .9));
+      shp('M46 76 Q67 82 89 76 L90 81.5 Q67 88 45 81.5 Z', hide(88, 75, 50, 88), 1.7); shp('M61 77.5 L73 77.5 L73 87.5 L61 87.5 Z', brass(73, 77, 61, 88), 1.4); fil('M65 81 L69 81 L69 84.5 L65 84.5 Z', '#120a10');
+      [[40, 93], [52, 99], [68, 101], [83, 99], [95, 93]].forEach(([x, y]) => bell(x + cw * .3, y, 2.5));
+      // gorguera rota
+      shp('M36 52 L43 45 L52 49 L62 46 L72 49 L82 45 L91 48 L99 52 L94 58 L88 56 L84 63 L77 57 L70 65 L63 58 L55 64 L50 57 L43 61 Z', lin(96, 46, 42, 64, '#ddd6c8', '#968f92', '#454050'), 1.9, () => ['M46 48 L50 57', 'M56 48 L56 62', 'M67 48 L69 63', 'M77 48 L78 57', 'M86 47 L87 57'].forEach(d => lne(d, 'rgba(20,12,30,.5)', 1.5)));
+      // cara pintada
+      shp('M50 26 L51 42 L60 53 L74 56 L85 48 L89 36 L87 24 Z', lin(88, 26, 54, 54, '#f0ece4', '#b9b3b4', '#5d5666'), 1.8);
+      fil('M49 22 L90 22 L88 30.5 Q70 28 51 34 Z', 'rgba(12,6,20,.45)'); fil('M51 38 L58 42 L63 54 L54 48 Z', 'rgba(20,12,34,.3)');
+      fil('M63 24 L68 35 L64 49 L59 35 Z', '#6d1420'); fil('M81 24 L86 34.5 L82.5 47 L77.5 34.5 Z', '#38224f');   // rombos sobre los ojos
+      eye(63, 36, 1, '#f0b429', '#120a10'); eye(81, 35.6, -1, '#f0b429', '#120a10');
+      dot(74.5, 42, 3.3, lin(77, 39, 72, 45, '#d8454d', '#5f0f18'), 1.3); dot(75.5, 40.8, .8, 'rgba(255,220,215,.8)', 0);
+      // mueca: dientes apretados
+      shp('M61 47.5 Q73 44.5 86 45 Q82 53.5 73 54 Q65 53.5 61 47.5 Z', '#14060a', 1.3); fil('M63.5 48 Q73 46 84 46.5 Q80 52 73 52.3 Q66.5 52 63.5 48 Z', '#d5c9a4'); lne('M64 49.8 Q74 50 83 48.5 M67 47 L67.5 51.5 M70.5 46.5 L70.7 52.3 M74 46.2 L74 52.5 M77.5 46.2 L77.2 52 M80.8 46.3 L80 50.5', '#14060a', .9); lne('M59 45.5 L61.5 47.8 M87.5 43 L85.5 45.2', '#8c1c26', 1.6);
+      lne('M56 29 L58 33 L55.5 36 M87 38 L85 41', 'rgba(40,25,50,.7)', .8);
+      // gorro de tres puntas
+      const hw = -sn * 2 - mv * 2;
+      shp(`M50 30 C46 16 38 12 ${29 + hw} 17 Q${20 + hw} 23 ${18 + hw} 38 Q${13 + hw} 22 ${22 + hw} 11 Q36 -1 54 8 L68 20 L64 28 Z`, pur(60, 4, 20, 38), 2, () => { lne(`M52 24 Q44 10 ${28 + hw} 13`, 'rgba(195,165,235,.35)', 1.5); lne(`M54 28 Q48 14 ${34 + hw} 14`, 'rgba(5,0,15,.55)', 2.5); });
+      shp(`M80 26 L74 12 Q88 0 ${104 + hw * .5} 8 Q${116 + hw * .5} 16 ${113 + hw * .5} 32 Q${107 + hw * .5} 19 ${98 + hw * .5} 18 Q92 19 89 30 Z`, red(108, 4, 80, 30), 2, () => { lne(`M80 14 Q92 4 ${106 + hw * .5} 13`, 'rgba(255,170,160,.4)', 1.5); lne(`M86 26 Q90 13 ${103 + hw * .5} 17`, 'rgba(20,0,5,.55)', 2.4); });
+      shp(`M53 27 Q54 10 ${62 + hw * .4} -2 Q${76 + hw * .2} 6 84 26 Z`, red(80, 0, 54, 28), 1.9, () => { fil('M50 -4 L64 -4 L67 30 L50 30 Z', 'rgba(60,35,95,.85)'); lne('M66 2 Q68 14 67.5 28', 'rgba(0,0,0,.6)', 1.5); });
+      shp('M48.5 29 Q69 19 89.5 26 L90 32 Q69 26 49 35.5 Z', brass(90, 20, 50, 36), 1.7, () => lne('M50 31 Q69 22 89 28', 'rgba(255,240,190,.5)', 1));
+      bell(18 + hw, 40); bell(113 + hw * .5, 34);
+      // mangas y yoyó
+      shp('M38 53 Q46 48 53 54 L52 65 Q43 68 37 62 Z', pur(54, 48, 38, 68), 1.9, () => lne('M42 53 L41 64 M47 52 L47 66', 'rgba(5,0,15,.5)', 1.8));
+      shp('M83 54 Q93 48 100 56 L101 67 Q92 70 84 64 Z', red(102, 48, 84, 70), 1.9, () => lne('M89 53 L89 66 M95 53 L96 67', 'rgba(20,0,5,.5)', 1.8));
+      shp('M90 65 L101 64 L108 74 L103 82 L92 75 Z', pur(106, 64, 92, 82), 1.9); shp('M101 70 L110 73 L106 83 L98 79 Z', lin(110, 70, 98, 82, '#ddd6c8', '#7a7480'), 1.5);
+      shp('M103 74 Q110 71 114 76 Q115 83 109 85 Q102 84 103 74 Z', lin(114, 72, 104, 85, '#e4ded4', '#7a7280'), 1.6); lne('M106 79 L113.5 78.5 M106.5 82 L112.5 82', 'rgba(20,10,25,.6)', .9);
+      const yy = 105 + sn * 4; lne(`M110 84 L110 ${yy - 8}`, '#e6e2d6', 1.2);
+      g.save(); g.translate(110, yy); for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * .7854 + (w || 0)); shp('M-2.6 -8 L0 -13 L2.6 -8 Z', '#aeb7c0', 1.2); g.restore(); } g.restore();
+      dot(110, yy, 9, red(117, yy - 8, 103, yy + 8), 1.9); dot(110, yy, 5, brass(114, yy - 5, 106, yy + 5), 1.3); dot(110, yy, 1.8, '#2a0a10', 0); lne(`M105 ${yy - 5.5} Q109 ${yy - 8} 113 ${yy - 6.5}`, 'rgba(255,190,180,.6)', 1.2);
+      g.restore(); finish();
+    }
+    const HERO_ART = { warrior: paintWarrior, mage: paintMage, archer: paintArcher, jester: paintJester };   // los que faltan siguen con makeSprite
+    function heroCanvas(id, n, w, game) {   // game: más claro y con un filo de luz, para que se distinga sobre el piso oscuro
+      const mk = () => { const c = document.createElement('canvas'); c.width = c.height = n; return c; }, a = mk(), g = a.getContext('2d'), k = n / 128; g.scale(k, k); HERO_ART[id](g, w);
+      const c = mk(), h = c.getContext('2d'); h.filter = game ? `brightness(1.35) saturate(1.15) drop-shadow(0 0 ${k * 1.1}px rgba(255,226,180,.95))` : `brightness(1.12) drop-shadow(0 0 ${k * 1.6}px rgba(255,196,130,.75))`;
+      h.drawImage(a, 0, 0); c.complete = true; c.naturalWidth = c.naturalHeight = n; return c;
+    }
+    const _heroFr = {};
+    function heroFrame(id, i) {   // cuadros de la partida (0 a 7: caminata, -1: quieto). Cada uno se dibuja una sola vez; null si el héroe todavía no tiene arte nuevo
+      if (!HERO_ART[id]) return null; const F = _heroFr[id] || (_heroFr[id] = {});
+      return F[i] || (F[i] = heroCanvas(id, 104, i < 0 ? null : i * Math.PI / 4, true));
+    }
     const SPRITE_SOURCES = {
       goblin: makeSprite2('goblin'), goblinBrute: makeSprite2('goblinBrute'), goblinArcher: makeSprite2('goblinArcher'), goblinShaman: makeSprite2('goblinShaman'),
       skeleton: makeSprite2('skeleton'), skeletonBrute: makeSprite2('skeletonBrute'), skeletonArcher: makeSprite2('skeletonArcher'), necro: makeSprite2('necro'), ghost: makeSprite2('ghost'),
-      orc: makeSprite('orc'), warrior: makeSprite('warrior'),
-      mage: makeSprite('mage'), archer: makeSprite('archer'),
-      jester: makeSprite('jester'), count: makeSprite('count'), reaper: makeSprite('reaper'), fabi: makeSprite('fabi'),
+      orc: makeSprite('orc'), warrior: heroCanvas('warrior', 512, null).toDataURL(),
+      mage: heroCanvas('mage', 512, null).toDataURL(), archer: heroCanvas('archer', 512, null).toDataURL(),
+      jester: heroCanvas('jester', 512, null).toDataURL(), count: makeSprite('count'), reaper: makeSprite('reaper'), fabi: makeSprite('fabi'),
       rogue: makeSprite('rogue'), wolf: makeSprite('wolf'), wolfH: makeSprite('wolfH'), necro: makeSprite('necro'), cleric: makeSprite('cleric'), paladin: makeSprite('paladin'), alchemist: makeSprite('alchemist')
     };
 
@@ -7514,7 +7810,7 @@
           }
         }
         ctx.translate(0, -bob); ctx.scale(a.face, 1);
-        const img = SPRITES[a.hero];
+        const img = heroFrame(a.hero, -1) || SPRITES[a.hero];
         if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -24, -46 + 6, 48, 48);
         ctx.restore();
         if (fight && a.w === 'sword') {
@@ -10358,7 +10654,7 @@
 
       const img = SPRITES[p.id === 'wolf' && !state.wolfF ? 'wolfH' : p.id];   // v259: el Lobo es humano hasta que se llena la luna
       if (img && img.complete && img.naturalWidth > 0) {
-        ctx.drawImage(img, -spriteW * 0.5, -spriteH + 6, spriteW, spriteH);
+        ctx.drawImage(heroFrame(p.id, p.mb > 0.25 ? ((Math.floor(p.walkPhase * 0.5 / (Math.PI / 4)) % 8) + 8) % 8 : -1) || img, -spriteW * 0.5, -spriteH + 6, spriteW, spriteH);
       } else {
         ctx.fillStyle = p.color;
         ctx.beginPath();
@@ -10500,7 +10796,7 @@
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 4, 20, 8, 0, 0, 6.3); ctx.fill();
       ctx.translate(0, -bob); ctx.scale(T.face * 1.4, 1.4);
       ctx.shadowColor = '#4ade80'; ctx.shadowBlur = 16 + pz * 8;
-      const img = SPRITES[T.hero]; if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -24, -40, 48, 48);
+      const img = heroFrame(T.hero, -1) || SPRITES[T.hero]; if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -24, -40, 48, 48);
       ctx.shadowBlur = 0;
       if (T.flash > 0) { ctx.globalAlpha = 0.4; ctx.fillStyle = '#fff'; ctx.fillRect(-14, -36, 28, 40); }
       ctx.restore();
@@ -10766,7 +11062,7 @@
       if (f < 0.55) { ctx.fillStyle = `rgba(17,24,39,${Math.min(0.45, (0.55 - f))})`; ctx.beginPath(); ctx.ellipse(0, -84, 30, 18, 0, 0, 6.3); ctx.fill(); }
       rub(Math.round((1 - f) * 9));
       // aliado prisionero
-      const img = SPRITES[T.hero];
+      const img = heroFrame(T.hero, -1) || SPRITES[T.hero];
       if (!T.freed && img && img.complete && img.naturalWidth > 0) { const ay = (topL + topR) / 2 - 8 + Math.sin(now * 3) * 1.5; ctx.drawImage(img, -22, ay - 44, 44, 44); }
       // fuego y humo
       if (f < 0.75) {
