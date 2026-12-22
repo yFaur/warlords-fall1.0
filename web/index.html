@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v296</div>
+    <div id="titleVer">v297</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v296</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v297</div>
     </div>
   </div>
 
@@ -9184,7 +9184,7 @@
     function renderReward(items, win) {
       const box = document.getElementById('rewardBox'); box.innerHTML = '';
       if (!items.length) { box.innerHTML = '<div style="color:#94a3b8;font-size:13px;margin-bottom:8px">' + (win ? 'Te subiste al corcel sin llevarte el cofre del Gran Jefe: el equipo quedó en el campo.' : 'Sin cofre esta vez. Si perdés, hay que aguantar al menos 5:00 y tener suerte.') + '</div>'; return; }
-      box.innerHTML = `<div style="margin-bottom:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.1);color:#fde68a;font-weight:700">Cofre guardado</div>`;
+      box.innerHTML = `<div style="margin-bottom:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.1);color:#fde68a;font-weight:700">${items[0] && items[0].n > 1 ? '🎁 ¡Cofre doble guardado! Trae ' + items[0].n + ' piezas (Fortuna Dorada)' : 'Cofre guardado'}</div>`;
     }
     function openSavedChest(parent) {
       if (!save.chests.length) return;
@@ -9192,7 +9192,7 @@
       if (c.exc && !items.some(i => i.r === 4)) { items.unshift(randExc()); }   // v259: cofre del día 7
       persist(); updEquipBadge();
       const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(5,3,10,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow-y:auto';
-      ov.innerHTML = '<div style="color:#fde047;font-weight:800;font-size:20px;margin-bottom:10px">' + (c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : '¡Equipo conseguido!') + '</div>';
+      ov.innerHTML = '<div style="color:#fde047;font-weight:800;font-size:20px;margin-bottom:10px">' + (c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : c.n > 1 ? '¡Cofre doble! 2 piezas' : '¡Equipo conseguido!') + '</div>';
       items.forEach((it, i) => {
         const row = document.createElement('div'); row.style.cssText = `display:flex;gap:10px;align-items:center;justify-content:center;margin:6px 0;padding:10px;width:min(340px,92%);border:2px solid ${RCOL[it.r]};border-radius:12px;background:#120d08;opacity:0;transform:scale(.8);transition:all .5s ${i * 0.35}s;box-shadow:${gearGlow(it.r)}`;
         if (it.r === 4) row.classList.add('gl4');
