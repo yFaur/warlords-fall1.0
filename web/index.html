@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v282</div>
+    <div id="titleVer">v283</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v282</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v283</div>
     </div>
   </div>
 
@@ -3721,6 +3721,7 @@
       const p = state.player, A = state.arena, cx = A ? A.cx : (p.x + b.x) / 2, cy = A ? A.cy : (p.y + b.y) / 2, sd = p.x <= b.x ? -1 : 1;
       const H = projectOpen(cx + sd * 150, cy, 30), B = projectOpen(cx - sd * 150, cy, 50);
       state.duelCut = { t: 0, b, h0: { x: p.x, y: p.y }, b0: { x: b.x, y: b.y }, h1: H, b1: B, sd, al: state.allies.map((a, i) => ({ a, x0: a.x, y0: a.y, x1: H.x + sd * (70 + 40 * (i >> 1)), y1: H.y + (i % 2 ? -50 : 50) })) };
+      (state.minions || []).forEach(m => burst(m.x, m.y, 6, '#4ade80', 120)); state.minions = [];   // v283: los esqueletos se deshacen en la escena (vuelven solos después)
       state.duelCut.w = p.weapons; p.weapons = []; b.dormant = true; resetJoystick(); p.isMoving = false;   // las armas dejan de disparar y el jefe se queda quieto; lo que ya estaba en el aire termina solo
       p.inv = Math.max(p.inv || 0, 1); sfx(110, 0.5, 'sawtooth', 0.06); state.shake = Math.max(state.shake || 0, 3);
     }
