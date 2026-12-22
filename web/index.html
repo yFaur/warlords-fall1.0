@@ -1010,7 +1010,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v329</div>
+    <div id="titleVer">v330</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1030,7 +1030,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v329</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v330</div>
     </div>
   </div>
 
@@ -2295,7 +2295,7 @@
     // region: zona jugable ovalada e irregular (radio = elipse * (1 + suma de ondas)). Sin region: rectángulo con camino (mapa 1).
     const MAPS = {
       m1: { id: 'm1', name: 'Camino del Bosque', traps: 0, icon: '🌲', blurb: 'Orcos en un bosque cerrado', W: 5600, H: 2800, region: null, road: true, sc: 'm1',
-        bg: '#16341b', card: ['#3a2a14', '#1c3a22'],
+        bg: '#0d1610', card: ['#3a2a14', '#1c3a22'],
         bossNames: { orc: ['ORCO BRUTO', 'GRAN SEÑOR ORCO'], mage: ['CHAMÁN ORCO', 'GRAN CHAMÁN ORCO'], troll: ['ORCO DE HIELO', 'GRAN ORCO DE HIELO'], spider: ['ARAÑA GIGANTE', 'REINA ARAÑA'], bone: ['ORCO NO-MUERTO', 'REY ORCO NO-MUERTO'] } },
       m2: { id: 'm2', name: 'Bosque de los Duendes', icon: '🍄', blurb: 'Duendes, hongos gigantes, barro y espinas', W: 6400, H: 3600,
         region: { a: 2500, b: 1470, k: [[2, 0.07, 0.6], [3, 0.06, 2.1], [5, 0.035, 4.0]] }, road: false, sc: 'm2', obs: 105, rockP: 0.38, rimRock: 0.22, rim: { low: { kind: 'rock', v: 2 }, tall: 2, acc: 1, outer: 2 }, terrain: { mud: 12, thorn: 8 },
@@ -3002,56 +3002,119 @@
     // =========================================================================
     // 2. TEXTURA PROCEDURAL DE PISO
     // =========================================================================
-    function createGroundPattern() {
-      const tile = document.createElement('canvas');
-      tile.width = 256;
-      tile.height = 256;
-      const tctx = tile.getContext('2d');
-
-      tctx.fillStyle = '#1b241d';
-      tctx.fillRect(0, 0, 256, 256);
-
-      const patches = [
-        { x: 40, y: 50, r: 46, c: 'rgba(42, 62, 45, 0.42)' },
-        { x: 180, y: 70, r: 54, c: 'rgba(33, 48, 37, 0.48)' },
-        { x: 110, y: 190, r: 60, c: 'rgba(52, 46, 36, 0.35)' },
-        { x: 220, y: 210, r: 38, c: 'rgba(44, 66, 46, 0.4)' },
-        { x: 25, y: 215, r: 34, c: 'rgba(30, 42, 34, 0.5)' }
-      ];
-      patches.forEach(p => {
-        tctx.fillStyle = p.c;
-        tctx.beginPath();
-        tctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        tctx.fill();
-      });
-
-      for (let i = 0; i < 65; i++) {
-        const px = (i * 73) % 256;
-        const py = (i * 137) % 256;
-        if (i % 3 === 0) {
-          tctx.fillStyle = 'rgba(130, 140, 145, 0.22)';
-          tctx.beginPath();
-          tctx.ellipse(px, py, 3.5, 2.2, 0.3, 0, Math.PI * 2);
-          tctx.fill();
-        } else {
-          tctx.strokeStyle = 'rgba(82, 121, 84, 0.28)';
-          tctx.lineWidth = 1.4;
-          tctx.beginPath();
-          tctx.moveTo(px, py);
-          tctx.lineTo(px + 2, py - 5);
-          tctx.stroke();
-        }
-      }
-
-      tctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
-      tctx.lineWidth = 1;
-      tctx.strokeRect(0.5, 0.5, 255, 255);
-      return tile;
+    // ===== v330: arte nuevo del mapa 1 (Camino del Bosque): oscuro y realista. Lienzos al doble de tamaño; la luz viene de arriba a la izquierda =====
+    function mapRnd(seed) { let s = seed | 0; return (a = 0, b = 1) => { s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return a + ((x ^ x >>> 14) >>> 0) / 4294967296 * (b - a); }; }
+    function mapSprite(w, h, fn) { const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'); g.scale(2, 2); g.lineJoin = g.lineCap = 'round'; fn(g); return c; }
+    const MAP_OUT = '#0a0d0a';
+    function mapShadow(g, x, y, rx, ry) { const G = g.createRadialGradient(0, 0, 0, 0, 0, 1); G.addColorStop(0, 'rgba(0,0,0,.6)'); G.addColorStop(.6, 'rgba(0,0,0,.35)'); G.addColorStop(1, 'rgba(0,0,0,0)'); g.save(); g.translate(x, y); g.scale(rx, ry); g.fillStyle = G; g.beginPath(); g.arc(0, 0, 1, 0, 6.3); g.fill(); g.restore(); }
+    function mapLin(g, x0, y0, x1, y1, ...c) { const G = g.createLinearGradient(x0, y0, x1, y1); c.forEach((k, i) => G.addColorStop(i / (c.length - 1), k)); return G; }
+    function mapPoly(g, p, fill, lw) { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = fill; g.fill(); if (lw) { g.strokeStyle = MAP_OUT; g.lineWidth = lw; g.stroke(); } }
+    function mapTrunk(g, R, x, y0, y1, w0, w1, col) {   // tronco con raíces, corteza y luz de costado
+      const c = col || ['#7a5c40', '#4a3524', '#1f160f'];
+      g.beginPath(); g.moveTo(x - w0, y0); g.quadraticCurveTo(x - w1 * 1.1, y0 - (y0 - y1) * .25, x - w1, y1); g.lineTo(x + w1, y1); g.quadraticCurveTo(x + w1 * 1.1, y0 - (y0 - y1) * .25, x + w0, y0);
+      g.quadraticCurveTo(x + w0 * .4, y0 - 3, x + w0 * .25, y0 + 2); g.quadraticCurveTo(x, y0 - 4, x - w0 * .3, y0 + 2.5); g.quadraticCurveTo(x - w0 * .5, y0 - 3, x - w0, y0); g.closePath();
+      g.fillStyle = mapLin(g, x - w1, 0, x + w1, 0, ...c); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.6; g.stroke();
+      g.save(); g.clip(); for (let i = 0; i < 16; i++) { const bx = x + R(-w1, w1), by = R(y1, y0 - 6), l = R(5, 14); g.strokeStyle = i % 3 ? 'rgba(10,6,4,.6)' : 'rgba(190,160,120,.25)'; g.lineWidth = R(.6, 1.3); g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + R(-1.5, 1.5), by + l / 2, bx + R(-1, 1), by + l); g.stroke(); } g.restore();
     }
-
-
+    function mapPine(g, R, wide, pal) {   // pino: ramas caídas en capas, de abajo hacia arriba
+      mapShadow(g, 57, 138, 40, 11); mapTrunk(g, R, 55, 140, 92, 10, 5);
+      const n = 9, top = 6, bot = 124;
+      for (let k = 0; k < n; k++) {
+        const u = 1 - k / (n - 1), y = top + (bot - top) * (.1 + .9 * u), hw = (wide ? 47 : 36) * (.12 + .88 * Math.pow(u, .85)) * R(.93, 1.05), hh = 27 * (.55 + .5 * u), p = [[55 + R(-1, 1), y - hh]], m = 11;
+        for (let i = 0; i <= m; i++) { const q = i / m * 2 - 1, d = (1 - Math.abs(q)) * 6; p.push([55 - q * hw + (i % 2 ? R(-2, 2) : 0), y + d - (i % 2 ? R(5, 8) * (.5 + .5 * u) : 0)]); }
+        mapPoly(g, p, mapLin(g, 55 - hw * .7, y - hh, 55 + hw * .7, y + 6, pal[0], pal[1], pal[2]), 1.5);
+        g.save(); g.clip();
+        for (let i = 0; i < 26; i++) { const q = R(-1, 1), t = R(.15, 1), x = 55 + q * hw * t, yy = y - hh + hh * t * 1.05, l = R(4, 8); g.strokeStyle = q < R(-.2, .4) ? pal[3] : 'rgba(4,14,8,.55)'; g.lineWidth = R(.7, 1.4); g.beginPath(); g.moveTo(x, yy); g.quadraticCurveTo(x + q * l * .5, yy + l * .3, x + q * l, yy + l * .8); g.stroke(); }
+        g.fillStyle = mapLin(g, 0, y - hh, 0, y - hh * .35, 'rgba(0,8,4,' + (k < n - 1 ? 0 : 0) + ')', 'rgba(0,8,4,0)'); g.fillRect(0, y - hh, 110, hh); g.restore();
+        if (k < n - 1) { g.save(); g.globalCompositeOperation = 'source-atop'; const G = g.createRadialGradient(55, y - hh * .72, 1, 55, y - hh * .72, hw * .8); G.addColorStop(0, 'rgba(0,10,5,.5)'); G.addColorStop(1, 'rgba(0,10,5,0)'); g.fillStyle = G; g.fillRect(0, y - hh * 1.5, 110, hh * 1.4); g.restore(); }
+      }
+    }
+    function mapLeafy(g, R, balls, pal, dens) {   // copa de hojas: masa oscura, hojas medias y hojas con luz arriba a la izquierda
+      g.fillStyle = MAP_OUT; balls.forEach(([x, y, r]) => { g.beginPath(); for (let i = 0; i <= 26; i++) { const a = i / 26 * 6.2832, q = r + (i % 2 ? 2.6 : .4); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); });
+      balls.forEach(([x, y, r]) => { const G = g.createRadialGradient(x - r * .4, y - r * .5, r * .1, x, y, r * 1.02); G.addColorStop(0, pal[1]); G.addColorStop(.65, pal[0]); G.addColorStop(1, pal[4]); g.fillStyle = G; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); });
+      balls.forEach(([x, y, r]) => { const n = Math.round(r * r * (dens || .16)); for (let i = 0; i < n; i++) { const a = R(0, 6.28), d = Math.sqrt(R()) * r, lx = x + Math.cos(a) * d, ly = y + Math.sin(a) * d, lit = (-(lx - x) * .6 - (ly - y)) / r + R(-.45, .45); g.fillStyle = lit > .62 ? pal[3] : lit > .15 ? pal[2] : lit > -.4 ? pal[1] : pal[4]; g.beginPath(); g.ellipse(lx, ly, R(1.6, 3), R(1, 1.7), R(0, 3.1), 0, 6.3); g.fill(); } });
+    }
+    function mapRock(g, R, p, top, moss) {   // roca facetada: cara de arriba con luz, frente en sombra, grietas y musgo
+      mapPoly(g, p, mapLin(g, 10, 8, 66, 54, '#8b8f8a', '#575c59', '#262a29'), 1.8);
+      g.save(); g.clip(); mapPoly(g, top, mapLin(g, 14, 8, 60, 34, '#b4b8b0', '#7c817c')); 
+      for (let i = 0; i < 70; i++) { g.fillStyle = i % 2 ? 'rgba(20,24,22,.25)' : 'rgba(225,230,220,.14)'; g.beginPath(); g.arc(R(6, 74), R(6, 54), R(.5, 1.6), 0, 6.3); g.fill(); }
+      g.strokeStyle = 'rgba(8,10,10,.7)'; g.lineWidth = 1; for (let i = 0; i < 4; i++) { let x = R(16, 62), y = R(20, 34); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) g.lineTo(x += R(-5, 5), y += R(3, 7)); g.stroke(); }
+      if (moss) for (let i = 0; i < 90; i++) { const q = R(), x = moss[0] + (q - .5) * moss[2] * 2, y = moss[1] + R(-1, 1) * moss[3] * (1 - Math.abs(q - .5)); g.fillStyle = ['#3d5a2a', '#55743a', '#2c4420', '#6f8c4a'][i % 4]; g.beginPath(); g.arc(x, y, R(1, 2.6), 0, 6.3); g.fill(); }
+      g.restore();
+    }
+    function mapGrass(g, R, x0, x1, y, h, n, pal) { for (let i = 0; i < n; i++) { const x = R(x0, x1), l = R(h * .5, h), s = R(-4, 4); g.strokeStyle = pal[i % pal.length]; g.lineWidth = R(.8, 1.7); g.beginPath(); g.moveTo(x, y + R(-1, 1.5)); g.quadraticCurveTo(x + s * .2, y - l * .6, x + s, y - l); g.stroke(); } }
+    const MAP_GR = ['#2f4a24', '#46652f', '#5f7f3c', '#1f3419'];
+    function makeSceneryM1() {
+      const T = (seed, f) => mapSprite(110, 150, g => f(g, mapRnd(seed))), K = (seed, f) => mapSprite(80, 60, g => f(g, mapRnd(seed)));
+      const P1 = ['#3f6b46', '#1f4630', '#0c2219', 'rgba(128,170,112,.55)'], P2 = ['#4a6a3c', '#28482a', '#101f14', 'rgba(150,175,105,.5)'];
+      const tree = [
+        T(11, (g, R) => { mapPine(g, R, 0, P1); mapGrass(g, R, 36, 74, 141, 8, 16, MAP_GR); }),
+        T(23, (g, R) => { mapPine(g, R, 1, P2); mapGrass(g, R, 34, 76, 141, 8, 16, MAP_GR); }),
+        T(37, (g, R) => {   // roble
+          mapShadow(g, 57, 138, 42, 11); mapTrunk(g, R, 55, 140, 74, 14, 7);
+          g.strokeStyle = MAP_OUT; [[52, 92, 34, 70, 7], [58, 90, 78, 68, 7]].forEach(([a, b, c, d, w]) => { g.strokeStyle = MAP_OUT; g.lineWidth = w; g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2, d + 14, c, d); g.stroke(); g.strokeStyle = '#4a3524'; g.lineWidth = w - 3; g.stroke(); });
+          mapLeafy(g, R, [[28, 66, 21], [83, 64, 21], [55, 72, 22], [38, 42, 23], [73, 40, 23], [55, 26, 21], [56, 50, 24]], ['#234021', '#345a2b', '#4d7a38', '#83a656', '#0f2212']); mapGrass(g, R, 34, 78, 142, 8, 18, MAP_GR);
+        }),
+        T(53, (g, R) => {   // árbol muerto
+          mapShadow(g, 57, 138, 36, 10); const C = ['#8c7f72', '#51473d', '#221c17'];
+          const br = (x, y, a, l, w) => { if (w < 1) return; const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l, mx = (x + x2) / 2 + R(-4, 4), my = (y + y2) / 2 + R(-3, 3); g.strokeStyle = MAP_OUT; g.lineWidth = w + 2.4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(mx, my, x2, y2); g.stroke(); g.strokeStyle = mapLin(g, x - w, y, x + w + 1, y, C[0], C[1]); g.lineWidth = w; g.stroke(); const n = w > 3 ? 3 : 2; for (let i = 0; i < n; i++) br(x2, y2, a + (i - (n - 1) / 2) * R(.55, .85) + R(-.15, .15), l * R(.6, .8), w * .58); };
+          br(54, 84, -2.3, 24, 7); br(56, 84, -.85, 24, 7); br(55, 80, -1.55, 26, 8); mapTrunk(g, R, 55, 140, 76, 14, 7, C);
+          g.fillStyle = '#0a0706'; g.beginPath(); g.ellipse(56, 104, 3.6, 6, .1, 0, 6.3); g.fill(); mapGrass(g, R, 36, 76, 142, 8, 14, MAP_GR);
+        }),
+        T(71, (g, R) => {   // árbol de otoño
+          mapShadow(g, 57, 138, 38, 10); mapTrunk(g, R, 55, 140, 70, 11, 5.5, ['#b5aca0', '#756b61', '#2f2924']);
+          mapLeafy(g, R, [[33, 62, 19], [77, 62, 19], [55, 66, 20], [42, 40, 20], [69, 40, 20], [55, 24, 17]], ['#5a3414', '#7d4a1a', '#a8691f', '#d39a3e', '#2c190b']);
+          for (let i = 0; i < 22; i++) { g.fillStyle = ['#a8691f', '#7d4a1a', '#c98a35'][i % 3]; g.beginPath(); g.ellipse(55 + R(-36, 36), 139 + R(-5, 6), 2, 1.1, R(0, 3), 0, 6.3); g.fill(); }
+        })
+      ];
+      const rock = [
+        K(5, (g, R) => { mapShadow(g, 42, 51, 37, 9); mapRock(g, R, [[7, 50], [9, 32], [19, 17], [36, 8], [55, 12], [70, 27], [74, 44], [70, 52], [38, 55]], [[9, 32], [19, 17], [36, 8], [55, 12], [70, 27], [50, 31], [30, 28]], [34, 14, 26, 8]); mapGrass(g, R, 6, 74, 54, 7, 20, MAP_GR); }),
+        K(17, (g, R) => { mapShadow(g, 42, 51, 37, 9); mapRock(g, R, [[34, 52], [30, 30], [40, 12], [54, 5], [66, 16], [74, 40], [72, 53]], [[30, 30], [40, 12], [54, 5], [66, 16], [56, 26], [44, 30]], 0); mapRock(g, R, [[5, 51], [7, 38], [18, 27], [34, 29], [43, 42], [42, 54], [20, 56]], [[7, 38], [18, 27], [34, 29], [36, 38], [20, 41]], [22, 30, 16, 5]); mapGrass(g, R, 4, 76, 55, 7, 18, MAP_GR); }),
+        K(29, (g, R) => {   // tocón con un hacha orca clavada
+          mapShadow(g, 40, 51, 34, 9); mapTrunk(g, R, 38, 52, 28, 25, 18); g.beginPath(); g.ellipse(38, 28, 18, 7, 0, 0, 6.3); g.fillStyle = mapLin(g, 20, 22, 56, 34, '#c39a68', '#7d5a36'); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.6; g.stroke();
+          g.strokeStyle = 'rgba(60,36,18,.7)'; g.lineWidth = .9; [13, 9, 5].forEach(r => { g.beginPath(); g.ellipse(38, 28, r, r * .38, 0, 0, 6.3); g.stroke(); });
+          g.strokeStyle = MAP_OUT; g.lineWidth = 5; g.beginPath(); g.moveTo(44, 26); g.lineTo(66, 5); g.stroke(); g.strokeStyle = '#6e4c2e'; g.lineWidth = 2.8; g.stroke();
+          mapPoly(g, [[37, 29], [33, 17], [42, 10], [48, 16], [50, 24], [46, 28]], mapLin(g, 34, 12, 50, 28, '#dfe5e8', '#808b95', '#3c434c'), 1.5); mapGrass(g, R, 10, 68, 54, 8, 20, MAP_GR);
+        }),
+        K(43, (g, R) => {   // tronco caído con hongos
+          mapShadow(g, 40, 50, 38, 9); g.save(); g.translate(40, 38); g.rotate(-.1); g.beginPath(); g.moveTo(-32, -11); g.lineTo(28, -11); g.quadraticCurveTo(36, 0, 28, 12); g.lineTo(-32, 12); g.closePath(); g.fillStyle = mapLin(g, 0, -11, 0, 12, '#80624a', '#4b3625', '#1b130c'); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.8; g.stroke();
+          g.save(); g.clip(); for (let i = 0; i < 26; i++) { const x = R(-30, 26), y = R(-9, 11); g.strokeStyle = i % 3 ? 'rgba(8,5,3,.6)' : 'rgba(200,170,130,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + R(5, 12), y + R(-1, 1)); g.stroke(); } for (let i = 0; i < 80; i++) { g.fillStyle = ['#3d5a2a', '#55743a', '#6f8c4a'][i % 3]; g.beginPath(); g.arc(R(-22, 22), -10 + R(0, 1) * R(0, 8), R(1, 2.4), 0, 6.3); g.fill(); } g.restore();
+          g.beginPath(); g.ellipse(-31, .5, 6, 11.5, 0, 0, 6.3); g.fillStyle = '#b28a5c'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = MAP_OUT; g.stroke(); g.strokeStyle = 'rgba(60,36,18,.7)'; g.lineWidth = .9; g.beginPath(); g.ellipse(-31, .5, 3.6, 7, 0, 0, 6.3); g.ellipse(-31, .5, 1.6, 3, 0, 0, 6.3); g.stroke(); g.restore();
+          [[52, 25, 5], [60, 28, 4], [45, 27, 3.4]].forEach(([x, y, r]) => { g.fillStyle = '#d9cbb0'; g.fillRect(x - 1.2, y, 2.4, r * 1.3); g.beginPath(); g.ellipse(x, y, r, r * .75, 0, Math.PI, 0); g.closePath(); g.fillStyle = '#8f3f24'; g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.2; g.stroke(); }); mapGrass(g, R, 6, 74, 53, 8, 20, MAP_GR);
+        })
+      ];
+      const D = (seed, f) => mapSprite(48, 40, g => f(g, mapRnd(seed)));
+      const deco = { rock: D(3, (g, R) => { mapShadow(g, 25, 33, 19, 6); g.save(); g.scale(.55, .55); g.translate(5, 8); mapRock(g, R, [[7, 50], [12, 28], [30, 14], [54, 18], [70, 36], [70, 52], [38, 55]], [[12, 28], [30, 14], [54, 18], [60, 30], [34, 32]], [34, 18, 20, 6]); g.restore(); mapGrass(g, R, 6, 42, 37, 6, 12, MAP_GR); }),
+        bush: D(9, (g, R) => { mapShadow(g, 25, 34, 21, 6); mapLeafy(g, R, [[14, 27, 9], [34, 27, 9], [24, 21, 12]], ['#1f3a1e', '#31552a', '#4a7436', '#7d9f52', '#0e2011'], .3); for (let i = 0; i < 5; i++) { g.fillStyle = '#9b2c2c'; g.beginPath(); g.arc(R(12, 36), R(15, 30), 1.4, 0, 6.3); g.fill(); } }),
+        pillar: D(15, (g, R) => { mapShadow(g, 24, 35, 17, 5); for (let i = 0; i < 11; i++) { const a = -2.9 + i * .265, l = R(15, 21); for (let k = 0; k < 8; k++) { const t = k / 8, x = 24 + Math.cos(a) * l * t, y = 34 + Math.sin(a) * l * t * 1.25 + t * t * 9, w = 4.5 * (1 - t); g.strokeStyle = i % 2 ? '#3f6130' : '#587c3c'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x - w * .6, y + 1.5); g.lineTo(x, y); g.lineTo(x + w * .6, y + 1.5); g.stroke(); } } }) };
+      return { tree, rock, deco };
+    }
+    function makeGroundM1() {   // piso del bosque: tierra oscura, pasto en matas, hojas, raíces y piedritas (se repite sin que se note el borde)
+      const S = 768, t = document.createElement('canvas'); t.width = t.height = S; const g = t.getContext('2d'), R = mapRnd(77); g.lineCap = 'round';
+      const wrap = (x, y, r, f) => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { const X = x + ox, Y = y + oy; if (X + r < 0 || X - r > S || Y + r < 0 || Y - r > S) continue; f(X, Y); } };
+      g.fillStyle = '#1c2419'; g.fillRect(0, 0, S, S);
+      const pal = ['44,60,32', '18,24,16', '62,50,34', '36,54,30', '14,20,14', '74,62,42'];
+      for (let i = 0; i < 60; i++) { const x = R(0, S), y = R(0, S), r = R(50, 150), c = pal[i % 6], a = i % 6 === 5 ? .22 : .42; wrap(x, y, r, (X, Y) => { const G = g.createRadialGradient(X, Y, 0, X, Y, r); G.addColorStop(0, `rgba(${c},${a})`); G.addColorStop(1, `rgba(${c},0)`); g.fillStyle = G; g.fillRect(X - r, Y - r, r * 2, r * 2); }); }
+      for (let i = 0; i < 2600; i++) { const x = R(0, S), y = R(0, S), c = i % 2 ? 'rgba(8,12,8,.30)' : 'rgba(150,150,110,.09)', r = R(.6, 1.8); wrap(x, y, 3, (X, Y) => { g.fillStyle = c; g.fillRect(X, Y, r, r); }); }
+      const blade = ['rgba(58,82,40,.75)', 'rgba(84,110,54,.6)', 'rgba(34,54,28,.85)', 'rgba(104,122,62,.42)'];
+      for (let m = 0; m < 125; m++) { const cx = R(0, S), cy = R(0, S), rr = R(16, 46), n = Math.round(rr * .85); for (let i = 0; i < n; i++) { const a = R(0, 6.28), d = Math.sqrt(R()) * rr, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .8, l = R(5, 11), s = R(-3.5, 3.5), c = blade[Math.floor(R(0, 4))], w = R(1, 1.9); wrap(x, y, 14, (X, Y) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + s * .2, Y - l * .6, X + s, Y - l); g.stroke(); }); } }
+      for (let i = 0; i < 210; i++) { const x = R(0, S), y = R(0, S), a = R(0, 3.1), r = R(2.2, 4), c = ['rgba(122,84,40,.55)', 'rgba(92,60,30,.6)', 'rgba(140,108,52,.4)', 'rgba(70,46,26,.65)'][i % 4]; wrap(x, y, 6, (X, Y) => { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(X + 1, Y + 1.2, r, r * .5, a, 0, 6.3); g.fill(); g.fillStyle = c; g.beginPath(); g.ellipse(X, Y, r, r * .5, a, 0, 6.3); g.fill(); }); }
+      for (let i = 0; i < 70; i++) { const x = R(0, S), y = R(0, S), r = R(2, 5.5), v = Math.round(R(78, 116)); wrap(x, y, 9, (X, Y) => { g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(X + 1.2, Y + 1.8, r, r * .68, 0, 0, 6.3); g.fill(); g.fillStyle = `rgb(${v},${v + 3},${v - 4})`; g.beginPath(); g.ellipse(X, Y, r, r * .68, .3, 0, 6.3); g.fill(); g.fillStyle = 'rgba(230,232,220,.25)'; g.beginPath(); g.ellipse(X - r * .3, Y - r * .28, r * .45, r * .22, 0, 0, 6.3); g.fill(); }); }
+      for (let i = 0; i < 16; i++) { const x = R(0, S), y = R(0, S), pts = []; let a = R(0, 6.28), px = 0, py = 0; for (let k = 0; k < 5; k++) { a += R(-.6, .6); px += Math.cos(a) * 9; py += Math.sin(a) * 9; pts.push([px, py]); } wrap(x, y, 55, (X, Y) => { [['rgba(0,0,0,.45)', 3.4, 1.4], ['rgba(88,66,44,.8)', 2.2, 0]].forEach(([c, w, o]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(X, Y + o); pts.forEach(p => g.lineTo(X + p[0], Y + p[1] + o)); g.stroke(); }); }); }
+      return t;
+    }
+    function makeRoadTile() {   // tierra pisada del camino
+      const S = 512, t = document.createElement('canvas'); t.width = t.height = S; const g = t.getContext('2d'), R = mapRnd(31);
+      const wrap = (x, y, r, f) => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { const X = x + ox, Y = y + oy; if (X + r < 0 || X - r > S || Y + r < 0 || Y - r > S) continue; f(X, Y); } };
+      g.fillStyle = '#5b4630'; g.fillRect(0, 0, S, S);
+      const pal = ['110,86,58', '62,46,30', '92,72,48', '48,36,24'];
+      for (let i = 0; i < 46; i++) { const x = R(0, S), y = R(0, S), r = R(30, 100), c = pal[i % 4]; wrap(x, y, r, (X, Y) => { const G = g.createRadialGradient(X, Y, 0, X, Y, r); G.addColorStop(0, `rgba(${c},.45)`); G.addColorStop(1, `rgba(${c},0)`); g.fillStyle = G; g.fillRect(X - r, Y - r, r * 2, r * 2); }); }
+      for (let i = 0; i < 2200; i++) { const x = R(0, S), y = R(0, S), r = R(.7, 2); wrap(x, y, 3, (X, Y) => { g.fillStyle = i % 2 ? 'rgba(20,12,6,.3)' : 'rgba(200,170,125,.16)'; g.fillRect(X, Y, r, r); }); }
+      for (let i = 0; i < 90; i++) { const x = R(0, S), y = R(0, S), r = R(2.5, 8), v = Math.round(R(92, 132)); wrap(x, y, 12, (X, Y) => { g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.ellipse(X + 1.2, Y + 2, r, r * .7, 0, 0, 6.3); g.fill(); g.fillStyle = `rgb(${v},${v - 5},${v - 16})`; g.beginPath(); g.ellipse(X, Y, r, r * .7, .2, 0, 6.3); g.fill(); g.fillStyle = 'rgba(240,230,205,.22)'; g.beginPath(); g.ellipse(X - r * .3, Y - r * .3, r * .5, r * .25, 0, 0, 6.3); g.fill(); }); }
+      return t;
+    }
     function makeGround(id) {
-      if (id === 'm1') return createGroundPattern();
+      if (id === 'm1') return makeGroundM1();
       const S = 512, t = document.createElement('canvas'); t.width = t.height = S; const g = t.getContext('2d');
       let sd = id === 'm2' ? 7 : 19;
       const rnd = () => { sd |= 0; sd = sd + 0x6D2B79F5 | 0; let x = Math.imul(sd ^ sd >>> 15, 1 | sd); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
@@ -3118,7 +3181,7 @@
     // =========================================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
-    let groundTile = createGroundPattern();
+    let groundTile = makeGroundM1();
     const GROUNDS = { m1: groundTile };
     let groundPattern = null;
 
@@ -3140,33 +3203,6 @@
       y: WORLD_HEIGHT / 2
     };
 
-    function makeScenerySprite(kind, v) {
-      const c = document.createElement('canvas');
-      const g = c.getContext('2d');
-      g.lineJoin = 'round';
-      if (kind === 'rock') {
-        c.width = 80; c.height = 60;
-        g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.ellipse(40, 50, 34, 8, 0, 0, 6.3); g.fill();
-        g.fillStyle = v ? '#a8a29e' : '#9ca3af'; g.strokeStyle = '#374151'; g.lineWidth = 3;
-        g.beginPath(); g.moveTo(8, 48); g.lineTo(14, 24); g.lineTo(32, 10); g.lineTo(56, 14); g.lineTo(72, 32); g.lineTo(70, 48); g.closePath(); g.fill(); g.stroke();
-        g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.moveTo(18, 26); g.lineTo(32, 14); g.lineTo(50, 17); g.lineTo(34, 30); g.closePath(); g.fill();
-      } else {
-        c.width = 110; c.height = 150;
-        g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.ellipse(55, 138, 34, 10, 0, 0, 6.3); g.fill();
-        g.fillStyle = '#5b3a1e'; g.fillRect(48, 100, 14, 38);
-        g.strokeStyle = '#0b2e17'; g.lineWidth = 3;
-        const col = ['#166534', '#14532d', '#22863a'][v];
-        g.fillStyle = col;
-        if (v < 2) {
-          [[66, 112, 44], [40, 86, 36], [10, 60, 28]].forEach(([apex, base, hw]) => {
-            g.beginPath(); g.moveTo(55, apex); g.lineTo(55 + hw, base); g.lineTo(55 - hw, base); g.closePath(); g.fill(); g.stroke();
-          });
-        } else {
-          [[55, 40, 30], [36, 62, 26], [76, 62, 26]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y + 14, r, 0, 6.3); g.fill(); g.stroke(); });
-        }
-      }
-      return c;
-    }
     // ---- Escenografía de los mapas 2 (bosque de duendes) y 3 (cementerio) ----
     function makeScenery2(kind, v) {
       const c = document.createElement('canvas'), g = c.getContext('2d');
@@ -3272,7 +3308,7 @@
       }
       return c;
     }
-    const SCENERY = { tree: [0, 1, 2].map(v => makeScenerySprite('tree', v)), rock: [0, 1].map(v => makeScenerySprite('rock', v)) };
+    const SCENERY = makeSceneryM1();
     const SCN = { m1: SCENERY, m2: { tree: [0, 1, 2, 3].map(v => makeScenery2('tree', v)), rock: [0, 1, 2].map(v => makeScenery2('rock', v)) }, m3: { tree: [0, 1, 2, 3].map(v => makeScenery3('tree', v)), rock: [0, 1, 2].map(v => makeScenery3('rock', v)) } };
 
     function makeFence3() {
@@ -3827,7 +3863,7 @@
       for (let tries = 0; tries < 1200 && obs.length < 110; tries++) {
         const x = 200 + Math.random() * (WORLD_WIDTH - 400), y = 200 + Math.random() * (WORLD_HEIGHT - 400);
         if (Math.hypot(x - sx, y - sy) < 300 || obs.some(o => Math.hypot(o.x - x, o.y - y) < 210)) continue;
-        const rock = Math.random() < 0.4, v = Math.floor(Math.random() * (rock ? 2 : 3));
+        const rock = Math.random() < 0.4, v = Math.floor(Math.random() * (rock ? 4 : 5));
         obs.push({ x, y, r: rock ? 34 : 26, kind: rock ? 'rock' : 'tree', v, s: 1 });
         if (Math.random() < 0.35) {
           const a = Math.random() * 6.28, x2 = x + Math.cos(a) * 62, y2 = y + Math.sin(a) * 62;
@@ -3835,7 +3871,7 @@
         }
       }
       const W = WORLD_WIDTH, H = WORLD_HEIGHT, M = 1100, step = 84;
-      const tree = (x, y, s) => forest.push({ x, y, kind: 'tree', v: Math.floor(Math.random() * 3), s });
+      const tree = (x, y, s) => { const q = Math.random(); forest.push({ x, y, kind: 'tree', v: q < 0.36 ? 0 : q < 0.68 ? 1 : q < 0.86 ? 2 : q < 0.93 ? 3 : 4, s }); };   // v330: sobre todo pinos
       // las dos salidas del camino quedan cerradas con rocas grandes
       const gate = (x, y) => (x < 0 && x > -450 && Math.abs(y - corrCenter(0)) < 300) || (x > W && x < W + 450 && Math.abs(y - corrCenter(W)) < 300);
       for (let gx = -M; gx < W + M; gx += step) {
@@ -3921,22 +3957,19 @@
       (state.obstacles || []).forEach(o => { if (o.x > L && o.x < R && o.y > topY && o.y < botY) list.push({ y: o.y, kind: 'scenery', obj: o }); });
     }
 
+    let roadPattern = null;
     function drawRoad() {
       const x0 = Math.max(0, camera.x - canvas.width / 2 - 80), x1 = Math.min(WORLD_WIDTH, camera.x + canvas.width / 2 + 80);
       if (x1 <= x0) return;
-      const half = 105;
-      ctx.beginPath();
-      for (let x = x0, first = true; x <= x1 + 40; x += 40, first = false) {
-        const xx = Math.min(x, x1), p = worldToScreen(xx, corrCenter(xx) - half);
-        if (first) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-      }
-      for (let x = x1; x >= x0 - 40; x -= 40) {
-        const xx = Math.max(x, x0), p = worldToScreen(xx, corrCenter(xx) + half);
-        ctx.lineTo(p.x, p.y);
-      }
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(138, 106, 67, 0.92)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(70, 48, 22, 0.6)'; ctx.lineWidth = 4; ctx.stroke();
+      const half = 105, line = (off, wob) => { for (let x = x0, first = true; x <= x1 + 40; x += 40, first = false) { const xx = Math.min(x, x1), p = worldToScreen(xx, corrCenter(xx) + off + (wob ? Math.sin(xx * 0.021 + off) * wob + Math.sin(xx * 0.057 + off * 2) * wob * 0.6 : 0)); if (first) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); } };
+      const band = (h, wob) => { ctx.beginPath(); line(-h, wob); for (let x = x1; x >= x0 - 40; x -= 40) { const xx = Math.max(x, x0), p = worldToScreen(xx, corrCenter(xx) + h + Math.sin(xx * 0.021 + h) * wob + Math.sin(xx * 0.057 + h * 2) * wob * 0.6); ctx.lineTo(p.x, p.y); } ctx.closePath(); };
+      if (!roadPattern) roadPattern = ctx.createPattern(makeRoadTile(), 'repeat');
+      ctx.save(); ctx.lineJoin = 'round';   // v330: tierra pisada con borde irregular, bordes que se funden con el pasto y huellas de carreta
+      band(half + 16, 9); ctx.fillStyle = 'rgba(46, 36, 24, 0.45)'; ctx.fill();
+      band(half + 5, 8); ctx.fillStyle = 'rgba(58, 44, 29, 0.6)'; ctx.fill();
+      band(half - 7, 7); const o = worldToScreen(0, 0); ctx.save(); ctx.clip(); ctx.translate(o.x, o.y); ctx.scale(1, ISO_TILT_Y); ctx.fillStyle = roadPattern; ctx.fillRect(x0 - 40, -50, x1 - x0 + 80, WORLD_HEIGHT + 100); ctx.restore();
+      [-44, 40].forEach(k => { ctx.beginPath(); line(k, 3); ctx.strokeStyle = 'rgba(28, 19, 11, 0.42)'; ctx.lineWidth = 13; ctx.stroke(); ctx.beginPath(); line(k + 8, 3); ctx.strokeStyle = 'rgba(190, 158, 112, 0.16)'; ctx.lineWidth = 3; ctx.stroke(); });
+      ctx.restore();
     }
 
     // Línea de visión: un obstáculo en el medio bloquea disparos y puntería
@@ -10933,7 +10966,7 @@
     // =========================================================================
     // Calcomanías del piso: se dibujan una vez por mapa y se reparten por el mundo al empezar la partida
     const DECAL_PAL = {
-      m1: { patch: ['32,58,30', '60,88,44', '70,58,38'], tuft: ['#3f7a35', '#5c9a42', '#2d5f2a'], stone: ['#7a8577', '#5d665b'], leaf: ['#8a6a2e', '#a3762f', '#6b8f3a'], stain: '40,30,18' },
+      m1: { patch: ['28,44,26', '58,76,40', '70,56,36'], tuft: ['#33522a', '#567638', '#26401f'], stone: ['#6f756c', '#50564f'], leaf: ['#7a5426', '#96682c', '#5a3c1e'], stain: '40,30,18' },
       m2: { patch: ['30,80,48', '92,150,80', '70,50,100'], tuft: ['#4aa35a', '#7cc96b', '#2f7a46'], stone: ['#6b7a6a', '#56645a'], leaf: ['#f9a8d4', '#fde047', '#a5f3fc'], stain: '30,40,20' },
       m3: { patch: ['20,16,28', '60,54,72', '50,44,34'], tuft: ['#4b4a3a', '#5d5b48', '#3a3a30'], stone: ['#8b8aa0', '#6b6a80'], leaf: ['#9ca3af', '#d6d3c4', '#78716c'], stain: '12,8,16' },
       m4: { patch: ['30,24,20', '58,48,40', '70,30,20'], tuft: ['#44403c', '#57534e', '#3a2f28'], stone: ['#78716c', '#57534e'], leaf: ['#7f1d1d', '#a8a29e', '#f97316'], stain: '20,10,6' },
@@ -11824,7 +11857,9 @@
         if (pos.x < -60 || pos.x > canvas.width + 60 || pos.y < -60 || pos.y > canvas.height + 60) return;
         ctx.save();
         ctx.translate(pos.x, pos.y);
-        if (d.kind === 'rock') {
+        const DC = SC_CUR && SC_CUR.deco;   // v330: arbustos, piedras y helechos dibujados
+        if (DC) { const im = DC[d.kind], w = 48 * d.scale, h = 40 * d.scale; ctx.drawImage(im, -w / 2, 5 - h, w, h); }
+        else if (d.kind === 'rock') {
           ctx.fillStyle = 'rgba(0,0,0,0.3)';
           ctx.beginPath(); ctx.ellipse(0, 3, 14 * d.scale, 7 * d.scale, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = CUR_MAP.decoRock || '#475569';
