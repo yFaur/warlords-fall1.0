@@ -341,6 +341,7 @@
     #skills button .bi { display: grid; place-items: center; width: 100%; height: 100%; }
     #skills button:disabled .bi { opacity: .3; }
     #skills button .bi svg { width: 66%; height: 66%; overflow: visible; }
+    #skills button .bi img { width: 100%; height: 100%; border-radius: 50%; display: block; pointer-events: none; }
     #skills button .bi svg .f { fill: #e5e7eb; stroke: #0b0b10; stroke-width: 2; stroke-linejoin: round; }
     #skills button .bi svg .l { stroke: #0b0b10; stroke-width: 2.5; fill: none; stroke-linecap: round; }
     #skills button .bi svg .l.big { stroke: #e5e7eb; stroke-width: 5; }
@@ -853,6 +854,7 @@
     .hd-imgw .hod-coins{position:absolute;right:-14px;bottom:-4px;width:34px;height:32px;z-index:2;filter:drop-shadow(0 0 5px rgba(253,224,71,.85)) drop-shadow(0 2px 2px rgba(0,0,0,.7));pointer-events:none}
     .hd-imgw.chest-hero .hd-img{box-shadow:0 0 8px 1px rgba(253,224,71,.5)!important}
     .hd-imgw.chest-hero::before{content:'';position:absolute;left:0;top:0;width:100%;aspect-ratio:1;border-radius:50%;pointer-events:none;box-shadow:0 0 18px 5px rgba(253,224,71,.85);animation:glowOp 2.2s ease-in-out infinite}
+    .hd-imgw:not(.chest-hero)::before{content:'';position:absolute;left:0;top:0;width:100%;aspect-ratio:1;border-radius:50%;pointer-events:none;box-shadow:0 0 22px 6px var(--hc,#fde68a);opacity:.6}   /* v324: luz del color del héroe */
     .hd-imgw.chest-hero.done::before{display:none}
     @keyframes chHero{0%,100%{box-shadow:0 0 8px 1px rgba(253,224,71,.5)}50%{box-shadow:0 0 18px 5px rgba(253,224,71,.85)}}
     #heroDetail .hd-gold{color:#fde047;font-weight:800;font-size:.9em;text-shadow:0 0 6px rgba(253,224,71,.6)}
@@ -1008,7 +1010,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v323</div>
+    <div id="titleVer">v324</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1028,7 +1030,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v323</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v324</div>
     </div>
   </div>
 
@@ -1837,10 +1839,8 @@
       shp('M38 53 Q46 48 53 54 L52 65 Q43 68 37 62 Z', pur(54, 48, 38, 68), 1.9, () => lne('M42 53 L41 64 M47 52 L47 66', 'rgba(5,0,15,.5)', 1.8));
       shp('M83 54 Q93 48 100 56 L101 67 Q92 70 84 64 Z', red(102, 48, 84, 70), 1.9, () => lne('M89 53 L89 66 M95 53 L96 67', 'rgba(20,0,5,.5)', 1.8));
       shp('M90 65 L101 64 L108 74 L103 82 L92 75 Z', pur(106, 64, 92, 82), 1.9); shp('M101 70 L110 73 L106 83 L98 79 Z', lin(110, 70, 98, 82, '#ddd6c8', '#7a7480'), 1.5);
+      const aro = 'M106.5 86 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0'; lne(aro, '#0b080d', 5.2); lne(aro, '#e0b04a', 2.9); lne('M108 82.5 a6.5 6.5 0 0 1 5 -3', '#fff0b8', 1.3);   // v324: aro del que salen los hilos de los yoyós
       shp('M103 74 Q110 71 114 76 Q115 83 109 85 Q102 84 103 74 Z', lin(114, 72, 104, 85, '#e4ded4', '#7a7280'), 1.6); lne('M106 79 L113.5 78.5 M106.5 82 L112.5 82', 'rgba(20,10,25,.6)', .9);
-      const yy = 105 + sn * 4; lne(`M110 84 L110 ${yy - 8}`, '#e6e2d6', 1.2);
-      g.save(); g.translate(110, yy); for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * .7854 + (w || 0)); shp('M-2.6 -8 L0 -13 L2.6 -8 Z', '#aeb7c0', 1.2); g.restore(); } g.restore();
-      dot(110, yy, 9, red(117, yy - 8, 103, yy + 8), 1.9); dot(110, yy, 5, brass(114, yy - 5, 106, yy + 5), 1.3); dot(110, yy, 1.8, '#2a0a10', 0); lne(`M105 ${yy - 5.5} Q109 ${yy - 8} 113 ${yy - 6.5}`, 'rgba(255,190,180,.6)', 1.2);
       g.restore(); finish();
     }
     function paintCleric(g, w) {   // Aldren: sacerdote guerrero, cofia de malla, estola dorada, báculo del sol y luz en la mano
@@ -6119,7 +6119,78 @@
     const SKILL_ICON = {"banner": "<line class=\"l big\" x1=\"18\" y1=\"6\" x2=\"18\" y2=\"60\"/><path class=\"f\" d=\"M20 9 Q36 5 50 12 L42 24 L50 36 Q36 30 20 34 Z\"/>", "dash": "<line class=\"l big\" x1=\"0\" y1=\"5\" x2=\"46\" y2=\"5\"/><polygon class=\"f\" points=\"63,5 46,0 46,10\"/><line class=\"l big\" x1=\"6\" y1=\"16\" x2=\"46\" y2=\"16\"/><polygon class=\"f\" points=\"63,16 46,11 46,21\"/><g transform=\"translate(3,11) scale(.78)\"><path class=\"f\" d=\"M21.4 19.3 H40.7 V40.4 C40.7 45.7 49.5 45.7 53.9 52.7 C56.6 57.1 53.9 62.4 49.5 62.4 H19.6 C17.8 62.4 17.8 61.5 17.8 59.8 Z\"/><line class=\"l\" x1=\"21.4\" y1=\"54.5\" x2=\"51.3\" y2=\"54.5\"/></g>", "warrior": "<polygon class=\"f\" points=\"2,40 26,40 33,48 25,54 31,63 2,63\"/><polygon class=\"f\" points=\"62,40 38,40 45,48 37,54 43,63 62,63\"/><polygon class=\"f\" points=\"10,22 20,14 26,24 18,30\"/><polygon class=\"f\" points=\"26,8 36,4 40,16 30,20\"/><polygon class=\"f\" points=\"44,20 54,14 58,26 48,30\"/><line class=\"l big\" x1=\"32\" y1=\"26\" x2=\"32\" y2=\"36\"/>", "mage": "<g transform=\"translate(-6 -4) scale(1.0)\"><path class=\"f\" d=\"M6 8 L46 26 L26 46 Z\"/><circle class=\"f\" cx=\"42\" cy=\"42\" r=\"15\"/><circle class=\"h\" cx=\"37\" cy=\"38\" r=\"3.5\"/><circle class=\"h\" cx=\"47\" cy=\"47\" r=\"2.5\"/><line class=\"l\" x1=\"14\" y1=\"14\" x2=\"34\" y2=\"28\"/></g><g transform=\"translate(34 -2) scale(0.55)\"><path class=\"f\" d=\"M6 8 L46 26 L26 46 Z\"/><circle class=\"f\" cx=\"42\" cy=\"42\" r=\"15\"/><circle class=\"h\" cx=\"37\" cy=\"38\" r=\"3.5\"/><circle class=\"h\" cx=\"47\" cy=\"47\" r=\"2.5\"/><line class=\"l\" x1=\"14\" y1=\"14\" x2=\"34\" y2=\"28\"/></g><g transform=\"translate(24 32) scale(0.5)\"><path class=\"f\" d=\"M6 8 L46 26 L26 46 Z\"/><circle class=\"f\" cx=\"42\" cy=\"42\" r=\"15\"/><circle class=\"h\" cx=\"37\" cy=\"38\" r=\"3.5\"/><circle class=\"h\" cx=\"47\" cy=\"47\" r=\"2.5\"/><line class=\"l\" x1=\"14\" y1=\"14\" x2=\"34\" y2=\"28\"/></g>", "archer": "<circle class=\"f\" cx=\"50\" cy=\"32\" r=\"13\"/><circle class=\"h\" cx=\"50\" cy=\"32\" r=\"8\"/><circle class=\"f\" cx=\"50\" cy=\"32\" r=\"3\"/><line class=\"l big\" x1=\"2\" y1=\"10\" x2=\"30\" y2=\"23\"/><polygon class=\"f\" points=\"40,28 28,20 25,28\"/><line class=\"l big\" x1=\"2\" y1=\"54\" x2=\"30\" y2=\"41\"/><polygon class=\"f\" points=\"40,36 28,44 25,36\"/>", "jester": "<path class=\"f\" d=\"M6 46 C6 28 10 14 4 8 C16 10 24 18 28 26 C28 16 28 8 32 2 C36 8 36 16 36 26 C40 18 48 10 60 8 C54 14 58 28 58 46 Z\"/><rect class=\"f\" x=\"6\" y=\"46\" width=\"52\" height=\"10\" rx=\"3\"/><circle class=\"f\" cx=\"4\" cy=\"8\" r=\"5\"/><circle class=\"f\" cx=\"32\" cy=\"2\" r=\"5\"/><circle class=\"f\" cx=\"60\" cy=\"8\" r=\"5\"/><polygon class=\"h\" points=\"14,50 22,50 18,54\"/><polygon class=\"h\" points=\"28,50 36,50 32,54\"/><polygon class=\"h\" points=\"42,50 50,50 46,54\"/>", "count": "<g transform=\"translate(-4 6) scale(0.9)\"><path class=\"f\" d=\"M32 22 L38 14 L42 22 L60 12 C58 32 50 42 40 44 L32 58 L24 44 C14 42 6 32 4 12 L22 22 L26 14 Z\"/><circle class=\"h\" cx=\"27\" cy=\"28\" r=\"2.6\"/><circle class=\"h\" cx=\"37\" cy=\"28\" r=\"2.6\"/></g><g transform=\"translate(34 -6) scale(0.48)\"><path class=\"f\" d=\"M32 22 L38 14 L42 22 L60 12 C58 32 50 42 40 44 L32 58 L24 44 C14 42 6 32 4 12 L22 22 L26 14 Z\"/><circle class=\"h\" cx=\"27\" cy=\"28\" r=\"2.6\"/><circle class=\"h\" cx=\"37\" cy=\"28\" r=\"2.6\"/></g><g transform=\"translate(36 38) scale(0.5)\"><path class=\"f\" d=\"M32 22 L38 14 L42 22 L60 12 C58 32 50 42 40 44 L32 58 L24 44 C14 42 6 32 4 12 L22 22 L26 14 Z\"/><circle class=\"h\" cx=\"27\" cy=\"28\" r=\"2.6\"/><circle class=\"h\" cx=\"37\" cy=\"28\" r=\"2.6\"/></g><g transform=\"translate(-4 -6) scale(0.4)\"><path class=\"f\" d=\"M32 22 L38 14 L42 22 L60 12 C58 32 50 42 40 44 L32 58 L24 44 C14 42 6 32 4 12 L22 22 L26 14 Z\"/><circle class=\"h\" cx=\"27\" cy=\"28\" r=\"2.6\"/><circle class=\"h\" cx=\"37\" cy=\"28\" r=\"2.6\"/></g>", "reaper": "<path class=\"l big\" d=\"M8 62 L40 6\" style=\"fill:none\"/><path class=\"f\" d=\"M38 6 C54 2 66 14 64 34 C56 22 46 20 34 22 Z\"/><path class=\"l big\" d=\"M6 36 A28 28 0 0 0 28 60\" style=\"fill:none;opacity:.9\"/>", "rogue": "<g style=\"opacity:.55\"><path d=\"M2 58 L6 30 C6 20 12 14 18 14 C24 14 30 20 30 30 L34 58 Z\" style=\"fill:none;stroke:#e5e7eb;stroke-width:2.5;stroke-dasharray:4 3\"/></g><path class=\"f\" d=\"M30 60 L34 30 C34 18 40 12 46 12 C52 12 58 18 58 30 L62 60 Z\"/><ellipse class=\"h\" cx=\"46\" cy=\"28\" rx=\"7\" ry=\"9\"/><circle cx=\"43\" cy=\"28\" r=\"1.6\" fill=\"#e5e7eb\"/><circle cx=\"49\" cy=\"28\" r=\"1.6\" fill=\"#e5e7eb\"/><line class=\"l big\" x1=\"0\" y1=\"44\" x2=\"12\" y2=\"44\"/>", "wolf": "<polygon class=\"f\" points=\"6,6 24,16 22,30 8,26\"/><polygon class=\"f\" points=\"58,6 40,16 42,30 56,26\"/><path class=\"f\" d=\"M12 22 C12 18 22 14 32 14 C42 14 52 18 52 22 C54 36 46 48 40 52 L36 62 H28 L24 52 C18 48 10 36 12 22 Z\"/><polygon class=\"h\" points=\"18,28 28,32 24,36\"/><polygon class=\"h\" points=\"46,28 36,32 40,36\"/><polygon class=\"h\" points=\"28,50 36,50 32,58\"/>", "necro": "<path class=\"f\" d=\"M14 62 C16 52 20 50 24 48 L22 26 C22 22 28 22 28 26 L28 14 C28 10 34 10 34 14 L34 12 C34 8 40 8 40 12 V26 L44 20 C46 16 52 18 50 22 L46 40 C50 44 52 54 50 62 Z\"/><line class=\"l\" x1=\"28\" y1=\"26\" x2=\"28\" y2=\"38\"/><line class=\"l\" x1=\"34\" y1=\"16\" x2=\"34\" y2=\"36\"/><line class=\"l\" x1=\"40\" y1=\"14\" x2=\"40\" y2=\"36\"/><path class=\"l big\" d=\"M2 62 H62\" style=\"fill:none\"/>", "cleric": "<ellipse class=\"f\" cx=\"32\" cy=\"48\" rx=\"28\" ry=\"11\"/><ellipse class=\"h\" cx=\"32\" cy=\"48\" rx=\"20\" ry=\"7\"/><path class=\"f\" d=\"M28 8 H36 V22 H46 V30 H36 V44 H28 V30 H18 V22 H28 Z\"/><line class=\"l big\" x1=\"8\" y1=\"10\" x2=\"14\" y2=\"16\"/><line class=\"l big\" x1=\"56\" y1=\"10\" x2=\"50\" y2=\"16\"/><line class=\"l big\" x1=\"4\" y1=\"28\" x2=\"12\" y2=\"28\"/><line class=\"l big\" x1=\"60\" y1=\"28\" x2=\"52\" y2=\"28\"/>", "paladin": "<path class=\"l big\" d=\"M8 32 A24 24 0 0 1 56 32\" style=\"fill:none\"/><path class=\"f\" d=\"M32 10 L52 17 L52 34 C52 45 44 54 32 58 C20 54 12 45 12 34 L12 17 Z\"/><path class=\"h\" d=\"M28 22 H36 V30 H44 V36 H36 V48 H28 V36 H20 V30 H28 Z\"/><circle class=\"f\" cx=\"32\" cy=\"5\" r=\"4\"/>", "alchemist": "<g transform=\"translate(-4 2) scale(0.9)\"><path class=\"f\" d=\"M24 4 H40 V9 H37 V24 L54 52 C57 58 54 60 49 60 H15 C10 60 7 58 10 52 L27 24 V9 H24Z\"/><path class=\"h\" d=\"M16 44 H48 L52 52 H12 Z\"/><circle class=\"h\" cx=\"26\" cy=\"36\" r=\"3\"/><circle class=\"h\" cx=\"36\" cy=\"32\" r=\"2\"/></g><g transform=\"translate(36 -4) scale(0.5)\"><path class=\"f\" d=\"M24 4 H40 V9 H37 V24 L54 52 C57 58 54 60 49 60 H15 C10 60 7 58 10 52 L27 24 V9 H24Z\"/><path class=\"h\" d=\"M16 44 H48 L52 52 H12 Z\"/><circle class=\"h\" cx=\"26\" cy=\"36\" r=\"3\"/><circle class=\"h\" cx=\"36\" cy=\"32\" r=\"2\"/></g><g transform=\"translate(38 34) scale(0.5)\"><path class=\"f\" d=\"M24 4 H40 V9 H37 V24 L54 52 C57 58 54 60 49 60 H15 C10 60 7 58 10 52 L27 24 V9 H24Z\"/><path class=\"h\" d=\"M16 44 H48 L52 52 H12 Z\"/><circle class=\"h\" cx=\"26\" cy=\"36\" r=\"3\"/><circle class=\"h\" cx=\"36\" cy=\"32\" r=\"2\"/></g><circle class=\"f\" cx=\"10\" cy=\"4\" r=\"2.5\"/><circle class=\"f\" cx=\"56\" cy=\"26\" r=\"2.5\"/>", "fabi": "<rect class=\"f\" x=\"8\" y=\"22\" width=\"48\" height=\"36\" rx=\"4\"/><rect class=\"h\" x=\"8\" y=\"34\" width=\"48\" height=\"6\"/><path class=\"f\" d=\"M8 22 L16 8 H48 L56 22 Z\"/><rect class=\"f\" x=\"26\" y=\"34\" width=\"12\" height=\"10\" rx=\"2\"/>"};
     SKILL_ICON.archerG = '<line class="l big" x1="4" y1="60" x2="44" y2="20"/><polygon class="f" points="62,2 52,30 34,12"/><polygon class="f" points="4,46 12,50 18,60 8,62 2,56"/><polygon class="f" points="18,64 14,54 24,50 26,60"/><line class="l big" x1="40" y1="4" x2="58" y2="10" style="opacity:.6"/><line class="l big" x1="54" y1="24" x2="60" y2="42" style="opacity:.6"/>';
     const BANNER_NAME = 'Estandarte';
-    const skIc = k => `<svg viewBox="0 0 64 64">${SKILL_ICON[k] || SKILL_ICON.fabi}</svg>`;
+    // ===== v324: íconos de esquive y habilidades, con el mismo trazo que los héroes (128x128, a todo el botón) =====
+    const ICON_COL = { dash: '#7dd3fc', banner: '#f2b632', warrior: '#fb923c', mage: '#ff7a2a', archer: '#4ade80', archerG: '#4ade80', jester: '#d58cf5', count: '#ef4444', reaper: '#a78bfa', rogue: '#8fa6c8', wolf: '#c9d3e6', necro: '#4ade80', cleric: '#fde047', paladin: '#7db8ff', alchemist: '#5cf08a' };
+    function paintSkill(g, k) {
+      const { lin, shp, fil, lne, dot, steel, brass, hide, glow } = artKit(g, null), col = ICON_COL[k] || '#94a3b8', bone = (a, b, c, d) => lin(a, b, c, d, '#f0e8d5', '#b0a48d', '#51483b');
+      const rot = (x, y, r, s, f) => { g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s); f(); g.restore(); };
+      // fondo: oscuro con el color de la habilidad en el centro
+      g.fillStyle = '#0b0a10'; g.fillRect(0, 0, 128, 128); g.globalAlpha = .62; glow(64, 62, 76, col, 'rgba(0,0,0,0)'); g.globalAlpha = 1; glow(64, 118, 70, 'rgba(0,0,0,.55)', 'rgba(0,0,0,0)');
+      const rays = (n, r0, r1, c) => { for (let i = 0; i < n; i++) rot(64, 64, i * 6.283 / n + .2, 1, () => fil(`M-3 ${-r0} L0 ${-r1} L3 ${-r0} Z`, c)); };
+      const arrow = (x, y, r, s, tip) => rot(x, y, r, s, () => { lne('M0 34 L0 -20', '#0b080d', 7.5); lne('M0 34 L0 -20', '#8c6a44', 4); shp('M0 -40 L9 -18 L0 -23 L-9 -18 Z', tip || steel(8, -38, -8, -18), 2.4); [[-1], [1]].forEach(([q]) => shp(`M0 20 L${q * 9} 27 L${q * 9} 40 L0 33 Z`, q > 0 ? '#c23b3f' : '#8a2329', 2)); });
+      const bat = (x, y, s, r) => rot(x, y, r || 0, s, () => { shp('M0 -7 L4 -15 L7 -7 Q18 -20 36 -14 Q29 -4 30 7 Q22 1 17 10 Q11 6 6 16 L1 21 L-4 16 Q-9 6 -15 10 Q-20 1 -28 7 Q-27 -4 -34 -14 Q-16 -20 -5 -7 L-2 -15 Z', lin(20, -18, -16, 18, '#5b4a70', '#2a2038', '#0f0a17'), 2.4, () => { lne('M9 -5 L30 -11 M10 -2 L25 3 M-7 -5 L-28 -11 M-8 -2 L-23 3', 'rgba(190,170,225,.45)', 1.5); }); fil('M-3 -1 L.5 1 L-1 3 Z M5 -1 L1.5 1 L3 3 Z', '#ff4a3d'); });
+      const skull = (x, y, s, r, e) => rot(x, y, r || 0, s, () => { shp('M-15 -2 Q-15 -19 0 -19 Q15 -19 15 -2 Q15 5 10.5 7 L10 16 L-10 16 L-10.5 7 Q-15 5 -15 -2 Z', bone(13, -18, -12, 16), 2.4); fil('M-11.5 -4 L-2 -.5 L-3 5 L-9 5.5 Z M11.5 -4 L2 -.5 L3 5 L9 5.5 Z', '#0d0a10'); dot(-6, 2.2, 2.1, e, 0); dot(6, 2.2, 2.1, e, 0); fil('M0 6 L2.2 10 L-2.2 10 Z', '#0d0a10'); lne('M-5 12 L-5 16 M0 12 L0 16 M5 12 L5 16', '#0d0a10', 1.7); });
+      if (k === 'dash') {   // bota de acero con ala y estelas
+        [[14, 36, 58, 5], [6, 54, 46, 6], [16, 74, 44, 5], [8, 92, 40, 5]].forEach(([a, y, b, w]) => { lne(`M${a} ${y} L${b} ${y}`, 'rgba(125,211,252,.35)', w + 5); lne(`M${a + 6} ${y} L${b} ${y}`, '#dff5ff', w * .6); });
+        shp('M52 50 Q30 44 22 24 Q38 32 48 31 Q36 24 34 10 Q48 24 62 30 L70 48 Z', lin(66, 14, 28, 50, '#ffffff', '#b9d3e6', '#5b7690'), 2.6, () => lne('M62 44 Q44 38 32 27 M64 38 Q50 32 42 20', 'rgba(40,70,100,.6)', 1.8));
+        shp('M54 20 L86 16 L88 56 Q98 70 112 76 Q120 82 118 96 L116 102 L50 102 L50 88 Q56 64 54 20 Z', steel(112, 20, 48, 100), 3, () => { fil('M48 14 L62 16 Q66 60 58 104 L46 104 Z', 'rgba(6,8,14,.35)'); lne('M56 52 L88 48 M56 66 Q74 68 92 62 M66 100 Q70 82 98 72 M84 100 Q88 86 108 80', 'rgba(6,8,14,.65)', 2.4); lne('M76 22 L78 46', 'rgba(255,255,255,.75)', 2.6); });
+        shp('M51 17 L88 13 L89 25 L52 29 Z', brass(88, 13, 52, 29), 2.4); shp('M48 100 L118 100 L117 110 L48 110 Z', hide(110, 98, 50, 112), 2.4); dot(58, 74, 3, '#d9b26a', 1.4); dot(94, 78, 2.5, '#d9b26a', 1.4);
+      } else if (k === 'warrior') {   // espada clavada que parte el suelo
+        glow(64, 92, 46, 'rgba(255,190,80,.95)', 'rgba(255,110,20,0)');
+        ['M64 92 L42 84 L30 90 L10 82', 'M64 92 L88 82 L98 89 L120 80', 'M64 92 L52 106 L38 108 L28 122', 'M64 92 L76 107 L92 108 L100 122'].forEach(d => { lne(d, '#0b080d', 9); lne(d, '#ff8a2a', 5); lne(d, '#fff0b0', 2); });
+        [[20, 62, 9, .3], [34, 44, 6, 1], [106, 58, 10, .7], [94, 40, 6, .2], [14, 42, 4, .5], [116, 36, 4, 0]].forEach(([x, y, r, a]) => rot(x, y, a, r / 10, () => shp('M-9 -5 L2 -10 L10 -2 L7 8 L-5 9 Z', lin(8, -8, -8, 9, '#a4917c', '#5b4c3f', '#241c17'), 3)));
+        shp('M55 92 L54 38 L74 38 L73 92 L64 98 Z', lin(54, 0, 74, 0, '#7b8794', '#dfe6ec', '#ffffff', '#66727f'), 2.8, () => { fil('M64 36 L76 36 L76 100 L64 100 Z', 'rgba(20,26,40,.32)'); lne('M64 44 L64 88', 'rgba(15,18,28,.7)', 2.4); fil('M50 78 L78 74 L78 100 L50 100 Z', 'rgba(255,130,30,.55)'); });
+        shp('M38 30 L90 30 L94 38 L90 42 L38 42 L34 38 Z', brass(92, 28, 36, 44), 2.6); shp('M59 12 L69 12 L69 30 L59 30 Z', hide(69, 12, 59, 30), 2.2, () => lne('M58 17 L70 20 M58 23 L70 26', 'rgba(0,0,0,.6)', 1.6)); dot(64, 9, 6.5, brass(69, 4, 59, 14), 2.2); dot(64, 36, 4, '#ff6b4a', 1.5);
+      } else if (k === 'mage') {   // tres meteoros
+        [[88, 34, .62], [36, 92, .56], [76, 84, 1.15]].forEach(([x, y, s]) => rot(x, y, 0, s, () => { glow(0, 0, 40, 'rgba(255,170,50,.8)', 'rgba(255,90,10,0)');
+          shp('M20 -13 Q6 -34 -28 -56 Q-22 -42 -30 -40 Q-44 -46 -58 -46 Q-44 -36 -44 -28 Q-56 -30 -62 -26 Q-36 -10 -14 19 Z', lin(8, 4, -54, -50, '#ffd257', '#fb7a1c', '#b3240c'), 2.6, () => fil('M14 -8 Q0 -26 -34 -40 Q-24 -28 -30 -24 Q-22 -4 -8 12 Z', '#fff0b0'));
+          shp('M-6 -18 L10 -20 L22 -8 L22 9 L10 21 L-8 20 L-19 8 L-18 -9 Z', lin(18, -14, -14, 18, '#8a6552', '#4d3229', '#1b100d'), 2.8, () => { lne('M-14 -6 L-2 0 L4 -14 M-2 0 L2 14 M2 6 L18 2', '#ff9a2e', 2.8); lne('M-14 -6 L-2 0 L4 -14 M-2 0 L2 14 M2 6 L18 2', '#fff0b0', 1); }); }));
+      } else if (k === 'archer') {   // flechas buscadoras con estela
+        [['M14 118 Q6 60 40 44', 40, 44, .95], ['M56 122 Q50 80 68 44', 68, 40, .25], ['M112 118 Q124 74 98 46', 98, 46, -.62]].forEach(([d, x, y, r]) => { lne(d, 'rgba(74,222,128,.3)', 13); lne(d, 'rgba(190,255,210,.8)', 3.5); arrow(x, y, r, .98, lin(8, -38, -8, -18, '#eafff0', '#4ade80', '#14693a')); });
+        g.beginPath(); g.arc(68, 15, 0, 0, 6.3); lne('M104 14 L118 14 M111 7 L111 21', '#d9ffe4', 2.6); lne('M12 22 L22 22 M17 17 L17 27', '#d9ffe4', 2.4);
+      } else if (k === 'archerG') {
+        lne('M10 118 L74 54', 'rgba(74,222,128,.35)', 26); arrow(58, 70, .785, 1.7, lin(8, -38, -8, -18, '#eafff0', '#4ade80', '#14693a')); lne('M14 74 L34 54 M54 114 L74 94', '#d9ffe4', 3.5);
+      } else if (k === 'jester') {   // frenesí: yoyó con púas girando
+        [0, 2.094, 4.189].forEach((a, i) => rot(64, 64, a, 1, () => { lne('M0 -50 A50 50 0 0 1 48 -14', ['#e35b66', '#b06be0', '#f2b632'][i], 11); lne('M0 -50 A50 50 0 0 1 48 -14', 'rgba(255,255,255,.55)', 3); shp('M54 -2 L38 -16 L56 -24 Z', ['#e35b66', '#b06be0', '#f2b632'][i], 2); }));
+        for (let i = 0; i < 10; i++) rot(64, 64, i * .6283, 1, () => shp('M-6 -26 L0 -40 L6 -26 Z', steel(5, -38, -5, -26), 2.2)); dot(64, 64, 29, lin(84, 44, 44, 86, '#e2545c', '#8c1c28', '#33070d'), 3); dot(64, 64, 19, brass(78, 50, 50, 78), 2.2); dot(64, 64, 14, lin(74, 54, 54, 76, '#8357b5', '#45286b', '#190b2a'), 2);
+        fil('M56 57 L63 61 L56 64 Z M72 57 L65 61 L72 64 Z', '#ffd84a'); lne('M56 69 Q64 76 72 69', '#ffd84a', 2.6); lne('M44 50 Q52 38 66 38', 'rgba(255,200,195,.7)', 3);
+      } else if (k === 'count') {   // luna roja y murciélagos
+        dot(68, 56, 40, lin(96, 26, 44, 92, '#ff7a63', '#b5202a', '#4a0a12'), 3); fil('M54 34 Q62 30 66 38 Q60 46 52 42 Z M84 66 Q92 64 92 72 Q86 78 80 74 Z M58 76 Q64 74 66 80 Q62 84 56 82 Z', 'rgba(60,5,12,.4)'); glow(68, 56, 60, 'rgba(255,80,60,.25)', 'rgba(255,40,30,0)'); bat(60, 66, 1.45, -.06); bat(98, 30, .62, .25); bat(26, 28, .55, -.3); bat(102, 104, .6, .1); bat(24, 106, .48, -.15);
+      } else if (k === 'reaper') {   // guadaña gigante
+        lne('M16 104 A58 58 0 0 0 116 88', 'rgba(167,139,250,.35)', 18); lne('M20 106 A58 58 0 0 0 114 92', '#e3d6ff', 3.5); rot(58, 66, .62, 1, () => { shp('M-4 60 L-3.5 -44 L4 -44 L4 60 Z', hide(5, -40, -5, 58), 2.6); [8, 34].forEach(y => shp(`M-5.5 ${y} L5.5 ${y} L5.5 ${y + 7} L-5.5 ${y + 7} Z`, '#2c1a0e', 1.8)); });
+        shp('M92 28 C66 -2 26 6 8 46 C26 28 50 30 74 50 Z', lin(60, 4, 40, 44, '#ffffff', '#a9b4c2', '#4a5361'), 3, () => { lne('M84 26 C62 6 34 12 18 34', 'rgba(8,10,18,.6)', 3); lne('M70 44 C50 28 30 28 14 40', 'rgba(255,255,255,.95)', 2.2); fil('M4 50 C16 26 28 20 40 20 L36 28 C24 30 16 36 8 48 Z', 'rgba(150,20,28,.65)'); }); rot(84, 38, .62, 1, () => { shp('M-10 -13 L9 -13 L9 13 L-10 13 Z', brass(9, -12, -9, 12), 2.4); dot(0, 0, 5, '#b57bff', 1.8); });
+      } else if (k === 'rogue') {   // paso sombra: silueta que queda atrás
+        g.globalAlpha = .4; rot(40, 66, 0, .94, () => shp('M-30 58 C-32 20 -22 -8 -18 -22 C-10 -46 14 -50 24 -24 C30 -4 36 20 34 58 Z', '#7f98c4', 2)); g.globalAlpha = 1; [[8, 40], [2, 62], [6, 86], [2, 106]].forEach(([x, y]) => lne(`M${x} ${y} L${x + 24} ${y}`, 'rgba(190,210,245,.7)', 4));
+        shp('M44 122 C44 92 50 82 56 72 C44 40 62 10 86 10 C106 10 118 36 108 70 C116 82 122 96 122 122 Z', lin(114, 14, 50, 118, '#5d6c86', '#2a3447', '#0c1019'), 3, () => { lne('M62 70 C54 40 70 18 88 16', 'rgba(185,205,240,.5)', 3); lne('M64 84 L58 122 M104 84 L110 122', 'rgba(0,2,10,.6)', 4); }); shp('M64 66 C58 42 70 28 86 28 C102 28 108 44 102 66 Q84 78 64 66 Z', '#06070c', 2); shp('M62 60 Q84 72 104 58 L100 76 Q84 86 66 76 Z', lin(102, 58, 66, 80, '#a02c37', '#5a121d', '#23060b'), 2);
+        glow(76, 48, 12, 'rgba(255,215,60,.6)', 'rgba(255,180,0,0)'); glow(96, 47, 12, 'rgba(255,215,60,.6)', 'rgba(255,180,0,0)'); fil('M68 44 L83 50 L80 54 L70 51 Z M103 42 L89 49 L92 53 L102 50 Z', '#ffe35a');
+      } else if (k === 'wolf') {   // aullido a la luna
+        dot(74, 52, 42, lin(104, 20, 50, 92, '#ffffff', '#c6cfe0', '#6e7b94'), 3); fil('M86 26 Q96 24 98 34 Q92 40 84 36 Z M96 60 Q104 58 104 68 Q98 74 92 68 Z', 'rgba(70,85,115,.35)');
+        shp('M10 126 L14 98 L6 92 L18 84 L14 72 L28 70 L28 52 L40 58 Q48 40 62 30 L72 12 L78 28 L82 40 L72 50 L70 62 L78 74 L76 92 L88 102 L82 108 L92 126 Z', lin(78, 20, 20, 120, '#6c6069', '#352d36', '#100c12'), 3, () => { lne('M34 66 L26 92 M44 60 L38 96 M54 58 L52 100 M62 76 L66 108 M30 100 L28 120', 'rgba(210,200,220,.35)', 2.6); }); shp('M66 34 L72 12 L79 27 L83 39 L75 45 L70 40 Z', lin(80, 14, 66, 44, '#7a6d76', '#3b323b', '#171118'), 2.2); fil('M58 43 L66 40 L62 47 Z', '#ffb02e'); shp('M34 58 L22 44 L42 48 Z', '#2b242c', 2.2); fil('M70 40 L73 31 L75 41 Z', '#fff');
+        ['M92 18 Q102 26 100 38', 'M102 8 Q118 22 114 44'].forEach(d => { lne(d, '#0b080d', 8); lne(d, '#f4f8ff', 4); });
+      } else if (k === 'necro') {   // mano de hueso que sale de la tierra
+        glow(64, 98, 56, 'rgba(90,250,140,.75)', 'rgba(30,200,90,0)'); lne('M64 122 L64 84', '#0b080d', 21); lne('M59 122 L59 84 M69 122 L69 84', '#0b080d', 11); lne('M58.5 122 L58.5 84', '#a5987f', 6); lne('M69.5 122 L69.5 84', '#ded4bd', 6);
+        [['M50 76 L30 66 L20 50', 0], ['M54 66 L44 40 L40 18', 0], ['M63 63 L62 34 L64 10', 1], ['M72 64 L80 38 L88 18', 1], ['M79 72 L96 54 L110 46', 1]].forEach(([d, l]) => { lne(d, '#0b080d', 13); lne(d, l ? '#e6dcc6' : '#b9ad95', 7.5); const q = d.match(/L(\d+) (\d+) L/); dot(+q[1], +q[2], 5.5, bone(+q[1] + 5, +q[2] - 5, +q[1] - 5, +q[2] + 5), 1.8); const e = d.match(/L(\d+) (\d+)$/); dot(+e[1], +e[2], 4, '#f3ecda', 1.8); });
+        shp('M46 78 Q48 62 64 61 Q80 62 82 76 Q80 90 66 91 Q50 90 46 78 Z', bone(80, 62, 48, 90), 2.6, () => lne('M56 66 L58 86 M65 64 L65 88 M74 66 L72 86', 'rgba(30,22,16,.55)', 2)); shp('M2 128 L10 106 L24 112 L36 102 L50 112 L64 106 L78 113 L92 102 L106 112 L118 105 L126 128 Z', lin(100, 100, 40, 128, '#5a4a3b', '#2c221a', '#0f0b08'), 2.8, () => lne('M10 112 L24 117 L36 108 L50 117 L64 111 L78 118 L92 108 L106 117', 'rgba(110,250,150,.45)', 2));
+      } else if (k === 'cleric') {   // zona sagrada: sol sobre un círculo de luz
+        fil('M40 0 L88 0 L108 100 L20 100 Z', 'rgba(255,240,170,.28)'); [[52, 17, 6], [36, 11, 3.5]].forEach(([rx, ry, w]) => { g.beginPath(); g.ellipse(64, 100, rx, ry, 0, 0, 6.3); g.strokeStyle = '#0b080d'; g.lineWidth = w + 4; g.stroke(); g.strokeStyle = '#ffd95e'; g.lineWidth = w; g.stroke(); }); glow(64, 100, 34, 'rgba(255,250,210,.8)', 'rgba(255,220,100,0)');
+        glow(64, 50, 48, 'rgba(255,240,170,.8)', 'rgba(255,200,60,0)'); for (let i = 0; i < 12; i++) rot(64, 50, i * .5236, 1, () => shp(i % 2 ? 'M-4.5 -21 L0 -33 L4.5 -21 Z' : 'M-6 -21 L0 -43 L6 -21 Z', brass(6, -40, -6, -20), 2.2)); dot(64, 50, 22, brass(80, 34, 48, 66), 2.8); dot(64, 50, 14.5, lin(74, 40, 54, 62, '#ffffff', '#ffe98a', '#e0a32a'), 2); lne('M55 46 Q58 40 65 40', '#fff', 3);
+      } else if (k === 'paladin') {   // bastión: escudo entre pilares de luz
+        [[16, 1], [112, 1]].forEach(([x]) => { glow(x, 62, 40, 'rgba(150,205,255,.6)', 'rgba(80,150,255,0)'); shp(`M${x - 8} 12 L${x + 8} 12 L${x + 8} 112 L${x - 8} 112 Z`, lin(x + 8, 0, x - 8, 0, '#a9d6ff', '#ffffff', '#5d9ce6'), 2.4); shp(`M${x - 11} 106 L${x + 11} 106 L${x + 11} 118 L${x - 11} 118 Z M${x - 11} 8 L${x + 11} 8 L${x + 11} 17 L${x - 11} 17 Z`, brass(x + 11, 8, x - 11, 118), 2.2); }); lne('M24 60 Q64 34 104 60', 'rgba(190,225,255,.8)', 3);
+        shp('M32 26 Q64 12 96 26 L95 72 Q90 98 64 114 Q38 98 33 72 Z', brass(96, 20, 32, 110), 3); shp('M40 32 Q64 21 88 32 L87 71 Q83 91 64 104 Q45 91 41 71 Z', lin(88, 24, 42, 100, '#5b8be0', '#264a96', '#0c1a3c'), 2.2, () => fil('M64 18 L92 18 L92 108 L64 108 Z', 'rgba(180,210,255,.15)')); for (let i = 0; i < 8; i++) rot(64, 62, i * .7854, 1, () => shp('M-5 -14 L0 -26 L5 -14 Z', brass(5, -26, -5, -14), 1.8)); dot(64, 62, 13, brass(74, 52, 54, 72), 2.2); dot(64, 62, 6.5, '#fff3c4', 1.5);
+      } else if (k === 'alchemist') {   // lluvia de frascos
+        [[92, 34, .62, .5, '#ff8a4a', '#7a2208'], [28, 38, .56, -.45, '#5cc0ff', '#0e3f73'], [62, 78, 1.3, -.18, '#4ff07f', '#0b5a2c']].forEach(([x, y, s, r, c, d]) => rot(x, y, r, s, () => { glow(0, 8, 42, c, 'rgba(0,0,0,0)'); shp('M-7 -34 L7 -34 L7 -14 Q27 -4 24 15 Q20 30 0 30 Q-20 30 -24 15 Q-27 -4 -7 -14 Z', 'rgba(205,235,230,.4)', 3, () => { g.save(); g.rotate(-r); fil('M-34 4 Q-16 -3 0 4 Q16 11 34 3 L34 40 L-34 40 Z', c); fil('M-34 18 L34 18 L34 44 L-34 44 Z', d + 'aa'); g.restore(); [[-8, 14, 3.5], [6, 9, 2.5], [9, 20, 3], [-3, 23, 2]].forEach(([a, b, q]) => dot(a, b, q, 'rgba(255,255,255,.75)', 0)); }); lne('M-15 -2 Q-20 6 -16 16', 'rgba(255,255,255,.85)', 3); shp('M-9 -41 L9 -41 L9 -32 L-9 -32 Z', '#8a6440', 2.4); }));
+        [[24, 84, 4], [108, 82, 5], [100, 106, 3], [16, 104, 3]].forEach(([x, y, r]) => dot(x, y, r, '#a8ffc0', 1.6));
+      } else if (k === 'banner') {
+        lne('M34 122 L34 10', '#0b080d', 11); lne('M34 122 L34 10', '#8c6a44', 6); dot(34, 9, 6, brass(39, 4, 29, 14), 2.2); shp('M38 20 L112 26 L98 48 L112 74 L38 80 Z', lin(108, 20, 42, 80, '#c93a3c', '#84161f', '#33070d'), 3, () => lne('M56 20 Q52 50 58 80 M80 22 Q76 50 82 78', 'rgba(20,0,4,.45)', 4)); skull(68, 50, 1.15, 0, '#ffd84a');
+      }
+      g.globalCompositeOperation = 'source-over'; const v = g.createRadialGradient(64, 64, 46, 64, 64, 90); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = v; g.fillRect(0, 0, 128, 128); g.restore();
+    }
+    const SK_IMG = {};
+    const skIc = k => {   // se pinta una sola vez por habilidad, al usarse
+      if (!ICON_COL[k]) return `<svg viewBox="0 0 64 64">${SKILL_ICON[k] || SKILL_ICON.fabi}</svg>`;
+      if (!SK_IMG[k]) { const c = document.createElement('canvas'); c.width = c.height = 224; const g = c.getContext('2d'); g.scale(1.75, 1.75); paintSkill(g, k); SK_IMG[k] = c.toDataURL(); }
+      return `<img src="${SK_IMG[k]}" alt="" draggable="false">`;
+    };
     const skName = k => k === 'dash' ? 'Esquive' : k === 'archerG' ? 'Flecha colosal' : SKILLS[k].name;
     function meteorTargets(x, y, n) {   // los n enemigos más cercanos (hasta 650), sin repetir; si faltan, se repiten en orden
       const L = []; enemyPool.forEachActive(e => { if (e.dormant || (e.type === 'hunter' && !e.weak) || e.charmT > 0) return; const d = Math.hypot(e.x - x, e.y - y); if (d < 650) L.push([d, e]); });
@@ -7500,7 +7571,7 @@
           ctx.fillStyle = '#0c4a6e'; ctx.beginPath(); ctx.arc(q.x - 3, q.y - 24, 1.6, 0, 6.3); ctx.arc(q.x + 3, q.y - 24, 1.6, 0, 6.3); ctx.fill();
           return;
         }
-        ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(hp.x, hp.y - 24); ctx.lineTo(q.x, q.y - 16); ctx.stroke();   // cuerda desde la mano del héroe
+        ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1.5; { const pl = state.player, h = yoyoHand(pl.id, hp, pl.facing, pl.bobY); ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(q.x, q.y - 16); ctx.stroke(); }   // cuerda desde la mano del héroe
         ctx.save(); ctx.translate(q.x, q.y - 16);
         ctx.strokeStyle = 'rgba(239,68,68,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 9, a, a + 4.5); ctx.stroke();
         ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 6, 0, 6.3); ctx.fill(); ctx.stroke();
@@ -8139,7 +8210,7 @@
         }
         if (fight && a.w === 'yoyo' && a.yo && a.yo.x !== undefined) {
           const y = a.yo, yp = worldToScreen(y.x, y.y), r = 14 + (y.stack || 0) * 1.5, spin = performance.now() / 60;
-          ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pos.x, pos.y - 24); ctx.lineTo(yp.x, yp.y - 16); ctx.stroke();
+          ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2; { const h = yoyoHand(a.hero, pos, a.face, bob - 5); ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(yp.x, yp.y - 16); ctx.stroke(); }
           ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(yp.x, yp.y - 16, r, 0, 6.3); ctx.fill(); ctx.stroke();
           ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(yp.x - Math.cos(spin) * r * 0.8, yp.y - 16 - Math.sin(spin) * r * 0.8); ctx.lineTo(yp.x + Math.cos(spin) * r * 0.8, yp.y - 16 + Math.sin(spin) * r * 0.8); ctx.stroke();
           ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(yp.x, yp.y - 16, r * 0.3, 0, 6.3); ctx.fill();
@@ -9556,12 +9627,13 @@
         B(g, 'Orbe XP global', () => { collectAllXp(); T('Orbe de XP activado'); });
         B(g, '+1 Nivel', () => { levelUpOnce(); checkPendingCardDrafts(); });
         B(g, '+5 Niveles', () => { for (let i = 0; i < 5; i++) levelUpOnce(); checkPendingCardDrafts(); });
-        B(g, '+500 monedas', () => { save.coins = (save.coins || 0) + 500; persist(); T('Monedas: ' + save.coins); });
+        B(g, '+500 monedas', () => { save.coins = (save.coins || 0) + 500; persist(); updMenuCoins(); T('Listo: ahora tienes ' + save.coins + ' monedas'); });
         B(g, 'Soltar poción', () => { if (state.pots.length >= 5) dropFarthest(state.pots); state.pots.push({ x: p.x + 80, y: p.y, t: 0 }); T('Poción a tu lado'); });
         B(g, 'Invulnerable 10 s', () => { p.inv = 10; T('Invulnerable 10 s'); });
         B(g, 'Skill y dash listos', () => { p.skillCd = 0; p.dashCd = 0; T('Cooldowns reiniciados'); });
       } else if (key === '0.heroe') {
         const g = grid();
+        B(g, 'Desbloquear todos los personajes', () => { save.unlocked = save.unlocked || {}; HEROES.forEach(h => { save.unlocked[h.id] = 1; }); persist(); renderHeroSel(); T('Personajes desbloqueados'); }, { full: true });
         Object.values(HERO_DEFS).filter(hd => hd.id !== 'fabi').forEach(hd => B(g, (HERO_NM[hd.id] ? HERO_NM[hd.id][0] + ' (' + hd.name + ')' : hd.name) + (hd.devOnly ? ' (solo DEV)' : SOON.has(hd.id) ? ' (próximamente)' : ''), () => { recordRun('quit'); closeDev(); startGame(hd.id); T('Nueva partida como ' + hd.name); }, { full: true }));
       } else if (key === '4.mapa') {
         const g = grid();
@@ -10928,6 +11000,16 @@
       if (t < 0.5) { drawCrown(ep.x, ey + 20 * (1 - t / 0.5), 0.55, t / 0.5); return; }
       const u = easeIO(Math.min(1, (t - 0.5) / 1.2)); drawCrown(ep.x + (hp.x - ep.x) * u, ey + (hy - ey) * u - Math.sin(u * 3.14) * 70, 0.55, 0.9);
     }
+    function yoyoHand(id, pos, facing, bob) {   // v324: de dónde sale el hilo: el aro en la mano del Bufón; con otros héroes, el centro del cuerpo
+      return id === 'jester' ? { x: pos.x + 19.5 * (facing < 0 ? -1 : 1), y: pos.y - 11 - (bob || 0) } : { x: pos.x, y: pos.y - 24 };
+    }
+    function drawHeroLight(p) {   // v324: luz suave alrededor del héroe, con su color (ya trasladado a sus pies)
+      const col = (HERO_DEFS[p.id] && HERO_DEFS[p.id].color) || '#fde68a', q = 0.5 + 0.5 * Math.sin(performance.now() / 650), a0 = ctx.globalAlpha;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a0 * (0.46 + 0.06 * q); ctx.drawImage(glowSpr('#ffe2b0'), -88, -50, 176, 108);
+      ctx.globalAlpha = a0 * (0.72 + 0.1 * q); ctx.drawImage(glowSpr(col), -46, -70, 92, 96);
+      ctx.restore();
+    }
     function drawHero25D(p) {
       const pos = worldToScreen(p.x, p.y);
       if (p === state.player) drawRedVow(p, pos);
@@ -10944,6 +11026,8 @@
       ctx.translate(pos.x, pos.y);
       if (p.inv > 0) ctx.globalAlpha = 0.45 + 0.4 * Math.abs(Math.sin(performance.now() / 70));
 
+      if (p === state.player && !state.dying && !(state.betrayFall > 0)) drawHeroLight(p);
+      p.bobY = bob;
       if (state.dev.godMode) {
         ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
         ctx.lineWidth = 2.5;
@@ -11751,7 +11835,7 @@
           }
           ctx.restore();
           ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(hp.x, hp.y - 24); ctx.lineTo(pos.x, pos.y - 16); ctx.stroke();
+          { const h = yoyoHand(p.id, hp, p.facing, p.bobY); ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(pos.x, pos.y - 16); ctx.stroke(); }
           const sawM = hasU('yoyo', 'saw'), r = (14 * wsize('yoyo') + (y.stack || 0) * 1.5) * (sawM ? 1.2 : 1), spin = performance.now() / 60;
           if (sawM) {
             ctx.save(); ctx.translate(pos.x, pos.y - 16); ctx.rotate(spin * 0.35 * y.dir);
