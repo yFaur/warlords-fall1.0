@@ -1043,7 +1043,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v345</div>
+    <div id="titleVer">v346</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1063,7 +1063,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v345</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v346</div>
     </div>
   </div>
 
@@ -3148,18 +3148,18 @@
     // ---- Combos secretos: dos piezas (mod 'm:' o elemento 'e:') que juntas hacen algo nuevo ----
     const COMBOS = [
       { id: 'metralla', name: 'Metralla', a: 'm:explode', b: 'm:split', desc: 'Los fragmentos se duplican (6) y explotan al impactar.', hint: 'Lo que estalla... ¿y si además se rompiera en pedazos?' },
-      { id: 'coloso', name: 'Coloso ardiente', a: 'm:big', b: 'e:fire', desc: 'Tus golpes dejan llamas en el piso.', hint: 'Algo enorme y algo que arde dejan huella.' },
-      { id: 'rompehielos', name: 'Rompehielos', a: 'm:fast', b: 'e:ice', desc: '+50% de daño contra enemigos ralentizados o congelados.', hint: 'La prisa y el frío rompen cosas.' },
-      { id: 'ecoardiente', name: 'Eco ardiente', a: 'm:echo', b: 'e:fire', desc: 'Cada eco deja llamas en el piso.', hint: 'Lo que se repite, a veces quema.' },
+      { id: 'coloso', name: 'Coloso desbocado', a: 'm:big', b: 't:tusk', desc: 'La estampida es mucho más ancha y pega 50% más.', hint: 'Algo enorme que además embiste.' },
+      { id: 'rompehielos', name: 'Rompehielos', a: 'm:fast', b: 't:frost', desc: '+50% de daño contra enemigos ralentizados o congelados.', hint: 'La prisa y el frío rompen cosas.' },
+      { id: 'ecoardiente', name: 'Eco arcano', a: 'm:echo', b: 't:orb', desc: 'Cada eco dispara además un orbe del hechicero.', hint: 'Un hechizo que se repite solo.' },
       { id: 'detonacion', name: 'Doble detonación', a: 'm:echo', b: 'm:explode', desc: 'El eco también explota, con todo el daño.', hint: 'Que lo que explota, explote dos veces.' },
       { id: 'frenesi', name: 'Frenesí asesino', a: 'm:exec', b: 'm:fast', desc: 'Cada baja con tu arma da +10% vel. de ataque (hasta 5 veces, 4 s).', hint: 'Rematar con prisa se contagia.' },
-      { id: 'esquirlas', name: 'Esquirlas heladas', a: 'm:split', b: 'e:ice', desc: 'Los fragmentos congelan.', hint: 'Pedazos de algo muy frío.' },
-      { id: 'trueno', name: 'Trueno brutal', a: 'm:brutal', b: 'e:lightning', desc: 'El golpe brutal lanza una cadena de 4 rayos con daño completo.', hint: 'El golpe más fuerte llama a la tormenta.' },
-      { id: 'ecotoxico', name: 'Eco tóxico', a: 'm:echo', b: 'e:poison', desc: 'Cada eco suma 2 cargas de veneno.', hint: 'Un eco que lleva algo en la sangre.' },
-      { id: 'telurico', name: 'Impacto telúrico', a: 'm:brutal', b: 'e:earth', desc: 'El golpe brutal siempre aturde.', hint: 'El golpe más pesado sacude el suelo.' },
-      { id: 'mareal', name: 'Explosión mareal', a: 'm:explode', b: 'e:water', desc: 'Las explosiones mojan y empujan a todos los que alcanzan.', hint: 'Una explosión que arrastra con la corriente.' },
-      { id: 'remate', name: 'Remate explosivo', a: 'm:exec', b: 'e:nitro', desc: 'Remate mortal actúa desde el 35% de vida (y no el 20%) a los comunes con nitro acumulado.', hint: 'Rematar al que está a punto de estallar.' },
-      { id: 'ecoglacial', name: 'Eco glacial', a: 'm:echo', b: 'e:ice', desc: 'Cada eco congela al enemigo.', hint: 'Un eco helado.' },
+      { id: 'esquirlas', name: 'Esquirlas heladas', a: 'm:split', b: 't:frost', desc: 'Los fragmentos congelan.', hint: 'Pedazos de algo muy frío.' },
+      { id: 'trueno', name: 'Trueno brutal', a: 'm:brutal', b: 't:gale', desc: 'El golpe brutal lanza una cadena de 4 rayos con daño completo.', hint: 'El golpe más fuerte llama a la tormenta.' },
+      { id: 'ecotoxico', name: 'Eco tóxico', a: 'm:echo', b: 't:web', desc: 'Cada eco suma 2 cargas de veneno.', hint: 'Un eco que lleva algo en la sangre.' },
+      { id: 'telurico', name: 'Impacto telúrico', a: 'm:brutal', b: 't:quake', desc: 'El golpe brutal siempre aturde.', hint: 'El golpe más pesado sacude el suelo.' },
+      { id: 'mareal', name: 'Explosión huracanada', a: 'm:explode', b: 't:gale', desc: 'Las explosiones empujan y frenan a todos los que alcanzan.', hint: 'Una explosión que se lleva el viento.' },
+      { id: 'remate', name: 'Remate de verdugo', a: 'm:exec', b: 't:hook', desc: 'Remate mortal actúa desde el 35% de vida (y no el 20%).', hint: 'Dos verdugos trabajan más rápido que uno.' },
+      { id: 'ecoglacial', name: 'Eco glacial', a: 'm:echo', b: 't:frost', desc: 'Cada eco congela al enemigo.', hint: 'Un eco helado.' },
       { id: 'ciclon', name: 'Ciclón de acero', a: 'm:whirl', b: 'm:throw', desc: 'Durante el torbellino lanzas espadas 3 veces más seguido.', hint: 'Girar y lanzar: una tormenta de filos.' },
       { id: 'apocalipsis', name: 'Apocalipsis', a: 'm:comet', b: 'm:nova', desc: 'Cada cometa gigante dispara además una nova arcana.', hint: 'Cuando cae una estrella enorme, el aire también estalla.' },
       { id: 'perforante', name: 'Lluvia perforante', a: 'm:volley', b: 'm:pierce', desc: 'Las flechas laterales pegan con el 100% del daño.', hint: 'Más flechas que atraviesan, todas de verdad.' },
@@ -3167,8 +3167,8 @@
       { id: 'danza', name: 'Danza macabra', a: 'm:twin', b: 'm:tether', desc: 'Las guadañas giradoras cortan el doble de seguido.', hint: 'Dos hoces bailando pegadas a ti.' }
     ];
     const anyMod = u => !!(state.player && state.player.weapons.some(w => hasU(w, u)));
-    const keyHas = k => k[0] === 'm' ? anyMod(k.slice(2)) : (state.elements[k.slice(2)] || 0) > 0;
-    const keyName = k => k[0] === 'm' ? UPS[k.slice(2)][0] : ELEMENTS[k.slice(2)].name;
+    const keyHas = k => k[0] === 'm' ? anyMod(k.slice(2)) : troLv(k.slice(2)) > 0;
+    const keyName = k => k[0] === 'm' ? UPS[k.slice(2)][0] : TROPHY[k.slice(2)].name;
     const modList = () => (state.player ? state.player.weapons.flatMap(w => state.wu[w] || []).map(u => UPS[u][0]).join(', ') : '') || 'Ninguno';
     const comboList = () => COMBOS.filter(c => state.combos.has(c.id)).map(c => c.name).join(', ') || 'Ninguno';
     function discoverCombo(c) {
@@ -4732,7 +4732,7 @@
       reaper: { txt: 'Derrotar 25 jefes en total, o 5 Grandes Jefes', prog: P => [Math.min(100, Math.round(Math.max(P.bossTotal / 25, P.wins / 5) * 100)), 100, null, `${Math.min(P.bossTotal, 25)} / 25 jefes · ${Math.min(P.wins, 5)} / 5 Grandes Jefes`] },
       wolf: { txt: 'Vuelve 7 noches para que salga la luna llena (entrar al juego 7 días distintos)', prog: P => [Math.min(7, (save.daily && save.daily.days) || 0), 7] },
       necro: { txt: 'Derrotar 20.000 enemigos en total', prog: P => [Math.min(P.kills, 20000), 20000, n => n.toLocaleString('es-AR')] },
-      alchemist: { txt: 'Ganar 3 partidas con 4 elementos distintos', prog: P => [Math.min(3, P.win4n || 0), 3] },
+      alchemist: { txt: 'Ganar 3 partidas con 4 trofeos distintos', prog: P => [Math.min(3, P.win4n || 0), 3] },
       cleric: { txt: 'Ganar una partida con el Guerrero, el Mago y la Arquera', prog: P => [['warrior', 'mage', 'archer'].filter(h => P.winHeroes[h]).length, 3] },
       paladin: { txt: 'Conseguir 20 de suerte en una partida', prog: P => [Math.min(20, P.maxLuck || 0), 20] }
     };
@@ -4851,7 +4851,7 @@
       state.evolved = false; state.waveTimer = 0;
       state.zaps = [];
       state.magLast = undefined; state.magnets = []; state.pots = [];  state.endless = null; state.endSavedW = null; state.storyDone = false; state.storyWin = null; state.newThrone = false; state.healFx = []; state.stats = { dmg: {}, kills: {}, hurt: 0, pots: 0, miss: [] }; state.recorded = false; state.allies = [];
-      state.chests = []; state.tower = null; state.bossDraftQ = []; state.draftEl = null; state.draftTr = null; state.trophies = {}; state.tfx = null; state.mbo = []; state.pull = null; state.cardHold = null;
+      state.chests = []; state.tower = null; state.bossDraftQ = []; state.draftTr = null; state.trophies = {}; state.tfx = null; state.mbo = []; state.pull = null; state.cardHold = null;
       state.elements = ALL_ELS();
       state.spawnedBossMinutes.clear();
       state.finalBossSpawned = false;
@@ -5158,7 +5158,7 @@
       if (enemy.curseT > 0) amount *= 1.25;
       if (enemy.acidT > 0) amount *= 1.25;
       if (enemy.holyT > 0) amount *= 1.25;
-      { const PK = state.player && state.player.key; if (PK && PK.elemUp && ((SRC && /^(el:|rx:)/.test(SRC)) || show === 'burn' || show === 'poison')) amount *= 1.15; }   // v287: Sello Elemental
+      { const PK = state.player && state.player.key; if (PK && PK.elemUp && ((SRC && /^(el:|rx:|tr:)/.test(SRC)) || show === 'burn' || show === 'poison')) amount *= 1.15; }   // v287: Sello Elemental
       // Jefes: tope de daño por segundo (un % de su vida), así una build muy fuerte no los derrite en segundos
       if ((enemy.type === 'finalboss' || enemy.type === 'miniboss') && !enemy.dummy) {
 
@@ -5224,7 +5224,7 @@
           if (enemy.type === 'finalboss') recordThrone(enemy);
           if (enemy.type === 'finalboss') { addScar(enemy); if (state.bossFight && !state.bossFight.dmg) state.noHitFinal = 1; if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null; state.bossDefeated = true; if (HORSE_ON && !isBetray()) state.hatchIn = 5; startEnding(enemy); return; }
           if (enemy.custodio) state.custodio = 'done';   // v308: cayó el Custodio: después de las cartas aparece Vorgath
-          if (!enemy.summoned && !enemy.custodio) (state.bossDraftQ = state.bossDraftQ || []).push({ el: enemy.elems || [], tr: TRO_BY[enemy.arch] });   // v319: el Custodio no da carta ni elemento (Yoel)   // v296: el minijefe que invoca Zorath no da carta
+          if (!enemy.summoned && !enemy.custodio) (state.bossDraftQ = state.bossDraftQ || []).push({ tr: TRO_BY[enemy.arch] });   // v319: el Custodio no da carta ni elemento (Yoel)   // v296: el minijefe que invoca Zorath no da carta
           addScar(enemy); if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null;
           showToast(`¡${enemy.bossLabel} derrotado!`);
           holdCards(enemy.custodio ? [{ t: '¡EL CUSTODIO DEL TRONO DERROTADO!', secs: 3 }, { w: 'Mi señor... no lo despiertes...', who: 'EL CUSTODIO DEL TRONO', secs: 3 }] : [{ t: '¡' + (enemy.pname || bossNm(enemy.arch)[0]).toUpperCase() + ' DERROTADO!', secs: 3 }, { w: pickOf(wlL('down')), secs: 3 }]);
@@ -6433,11 +6433,11 @@
       fortuna: { name: 'Fortuna Dorada', suf: 'Dorado', col: '#fde047', sec: ['luck', 1], key: 'doubleChest', keyName: 'Cofre doble', keyTxt: 'el cofre de recompensa final da 2 piezas de equipo', bon: [[3, [['luck', 3]]], [4, [['crit', 4]]], [5, [['luck', 4], ['dmg', 7], ['hp', 7]]]], slots: [0, 1, 2, 3, 4], max: 5 },
       // v287: combos de joyas (2 anillos + pendiente) y de espalda (capa + alas)
       cazador: { name: 'Ojo del Cazador', suf: 'Certero', col: '#fb923c', sec: ['crit', 2], key: 'critBleed', keyName: 'Crítico sangrante', keyTxt: 'tus críticos hacen sangrar', bon: [[2, [['cdmg', 20]]], [3, [['crit', 3]]]], slots: [5, 6], max: 3 },
-      elemental: { name: 'Sello Elemental', suf: 'Elemental', col: '#c084fc', sec: ['dmg', 2], key: 'statusLong', keyName: 'Estados duraderos', keyTxt: 'quemaduras, venenos, ralentizados y congelamientos duran 50% más', bon: [[2, [['key', 'elemUp']]], [3, [['dmg', 5]]]], slots: [5, 6], max: 3 },
+      elemental: { name: 'Sello de Conquista', suf: 'Conquistador', col: '#c084fc', sec: ['dmg', 2], key: 'statusLong', keyName: 'Trofeos duraderos', keyTxt: 'la escarcha, las telarañas, los tornados y los aturdimientos de tus trofeos duran 50% más', bon: [[2, [['key', 'elemUp']]], [3, [['dmg', 5]]]], slots: [5, 6], max: 3 },
       fenix: { name: 'Alas del Fénix', suf: 'Ígneo', col: '#f97316', sec: ['atk', 2], key: 'fireTrail', keyName: 'Estela de fuego', keyTxt: 'al esquivar dejas una estela de fuego que quema a los enemigos', bon: [[2, [['atk', 5]]]], slots: [7, 8], max: 2 },
       sombra: { name: 'Manto de Sombra', suf: 'Sombrío', col: '#94a3b8', sec: ['dodge', 2], key: 'shadow', keyName: 'Paso sombrío', keyTxt: 'después de esquivar, durante 1 s no te pueden pegar y tu próximo golpe pega el doble', bon: [[2, [['dodge', 4]]]], slots: [7, 8], max: 2 }
     };
-    const KEY_TXT = { elemUp: 'tus elementos pegan 15% más' };
+    const KEY_TXT = { elemUp: 'tus trofeos pegan 15% más' };
     function randExc() {   // v287: pieza Excelente de cualquier parte (armadura, joyas o espalda) y de un set que vaya en esa parte
       const slot = Math.floor(Math.random() * 9), ks = Object.keys(EXC_SETS).filter(k => EXC_SETS[k].slots.includes(slot));
       return makeExc(ks[Math.floor(Math.random() * ks.length)], slot);
@@ -6565,7 +6565,7 @@
       if (!rows.length && !T.keys.length) html += '<div style="color:#8c7a52;font-size:12.5px;text-align:left">Sin piezas puestas. Equipa algo y aquí verás lo que te da.</div>';
       else html += '<div class="eq-stats">' + rows.map(([k, ic, nm, u]) => `<div><span>${ic} ${nm}</span><b>+${fmt(T[k])}${u}</b></div>`).join('') + '</div>';
       if (T.keys.length) html += T.keys.map(k => { const S = Object.values(EXC_SETS).find(x => x.key === k);   // v288: efectos especiales del equipo
-        const nm = S ? S.keyName : k === 'elemUp' ? 'Elementos +15% daño' : k, tx = S ? S.keyTxt : '';
+        const nm = S ? S.keyName : k === 'elemUp' ? 'Trofeos +15% daño' : k, tx = S ? S.keyTxt : '';
         return `<div style="margin-top:6px;padding:6px 8px;text-align:left;font-size:12px;border-radius:6px;border:1px solid ${S ? S.col : '#c084fc'}66;background:#120d08;color:${S ? S.col : '#c084fc'}"><b>★ ${nm}</b>${tx ? `<div style="color:#b9a77a;font-size:11px;line-height:1.3">${tx}</div>` : ''}</div>`; }).join('');
       const sets = Object.keys(cnt).filter(k => cnt[k] >= EXC_SETS[k].bon[0][0]);
       if (sets.length) html += `<div style="margin-top:6px;color:#a08c5e;font-size:11px;text-align:left">Incluye bonus de set: ${sets.map(k => `<span style="color:${EXC_SETS[k].col}">${EXC_SETS[k].name} (${cnt[k]}/${EXC_SETS[k].max})</span>`).join(', ')}</div>`;
@@ -7237,7 +7237,7 @@
       state.blasts.push({ x: e.x, y: e.y, radius: 60, life: 0.25 });
       state.shake = Math.max(state.shake, 3);
       let n = 0;
-      enemyPool.forEachActive(o => { const d = Math.hypot(o.x - e.x, o.y - e.y); if (o !== e && n < 4 && d < 60 + o.radius) { damageEnemy(o, amount * 0.3); NO_NITRO = true; applyStatus(o, amount); NO_NITRO = false; n++; if (state.combos.has('mareal')) { o.wetT = 3; if (d > 1 && !['miniboss', 'finalboss', 'champion', 'hunter', 'nest'].includes(o.type)) { o.x += (o.x - e.x) / d * 45; o.y += (o.y - e.y) / d * 45; } } } });
+      enemyPool.forEachActive(o => { const d = Math.hypot(o.x - e.x, o.y - e.y); if (o !== e && n < 4 && d < 60 + o.radius) { damageEnemy(o, amount * 0.3); NO_NITRO = true; applyStatus(o, amount); NO_NITRO = false; n++; if (state.combos.has('mareal')) { o.chillTimer = Math.max(o.chillTimer || 0, 2); o.chillSlow = Math.max(o.chillSlow || 0, 0.3); if (d > 1 && !['miniboss', 'finalboss', 'champion', 'hunter', 'nest'].includes(o.type)) { o.x += (o.x - e.x) / d * 45; o.y += (o.y - e.y) / d * 45; } } } });
       if (heal && n) healPlayer(Math.min(6, n * 2), e.x, e.y);
     }
     function boltChain(from, dmg, jumps, range) {
@@ -7260,7 +7260,7 @@
       nwMods(w, u, e, amount);
       let killed = !e.active;
       if (killed && w === 'scythe' && u.includes('souls')) spawnSouls(e);
-      if (!killed && u.includes('exec') && !e.dummy && !yoFixed(e) && e.hp <= e.maxHp * (C.has('remate') && e.nitroN > 0 ? 0.35 : 0.2)) {   // v337: remata a los comunes
+      if (!killed && u.includes('exec') && !e.dummy && !yoFixed(e) && e.hp <= e.maxHp * (C.has('remate') ? 0.35 : 0.2)) {   // v337: remata a los comunes
         SRC = w; damageEnemy(e, e.hp * 2 + 1, false); killed = !e.active;
         if (killed) { burst(e.x, e.y - 14, 5, '#ef4444', 190); if (Math.random() < 0.5) say(e, '¡Verdugo!', '#fca5a5'); }
       }
@@ -7280,7 +7280,6 @@
           if (C.has('telurico') && e.active) tryStun(e, amount, true);
         }
       }
-      if (C.has('coloso') && state.cdFlame <= 0) { fireZone(e.x, e.y, 55, 2.5, Math.max(10, amount * 0.2)); state.cdFlame = 0.35; }
       if (u.includes('explode')) doExplode(e, amount, C.has('sangre'));
       if (u.includes('split')) {
         const n = C.has('metralla') ? 6 : 3;
@@ -7318,13 +7317,13 @@
       { id: 'avaricia', t: 'Avaricia', d: 'Doble de monedas y de experiencia. Los enemigos tienen +40% de vida.', f: p => { p.coinMult = (p.coinMult || 1) * 2; p.xpMult = (p.xpMult || 0) + 100; } },
       { id: 'aliento', t: 'Último aliento', d: 'La primera vez que ibas a morir quedas con 1 de vida y 3 s de invulnerabilidad. No te curas con nada durante 60 s.', f: p => { state.noHealT = 60; } },
       { id: 'marca', t: 'Marca del Warlord', d: 'Una carta más para elegir en cada subida de nivel. Los jefes tienen +50% de vida y de daño.', f: p => { } },
-      { id: 'elemental', t: 'Pacto elemental', d: 'Tus elementos suben un nivel (hasta IV). Recibes +30% de daño.', f: p => { Object.keys(state.elements).forEach(k => { if (state.elements[k]) state.elements[k] = Math.min(4, state.elements[k] + 1); }); refreshCombos(); } },
+      { id: 'elemental', t: 'Pacto de los trofeos', d: 'Tus trofeos suben un nivel (hasta IV). Recibes +30% de daño.', f: p => { Object.keys(state.trophies || {}).forEach(k => { if (troLv(k)) state.trophies[k] = Math.min(4, troLv(k) + 1); }); refreshCombos(); } },
       { id: 'horda', t: 'Horda', d: 'Doble de experiencia y +30% de daño. Aparecen el doble de enemigos.', f: p => { p.xpMult = (p.xpMult || 0) + 100; p.damage *= 1.3; } },
       { id: 'alma', t: 'Arma prestada', d: 'Tu arma pasa a ser la de otro héroe al azar y eliges de nuevo la misma cantidad de mods. Tu habilidad pasa a ser Estandarte: mientras estés en su zona pegas más fuerte y más rápido. −20% de vida máxima.', f: p => { swapWeapon(); hpCut(p, 0.2); } },
       { id: 'sinretorno', t: 'Sin retorno', d: '+40% de daño, velocidad de ataque y tamaño. No te curas nunca más con nada.', f: p => { p.damage *= 1.4; p.attackSpeed *= 1.4; p.area *= 1.4; } }
     ];
     // v337: Furia ciega no castiga a las armas que no apuntan; Pacto del vacío no le suma nada al aura; Pacto elemental sin elementos solo castiga
-    const pactFits = id => { const w = state.player.weapons[0]; return id === 'furia' ? !['sword', 'yoyo', 'aura', 'bat'].includes(w) : id === 'vacio' ? w !== 'aura' : id === 'elemental' ? Object.values(state.elements).some(v => v > 0) : true; };
+    const pactFits = id => { const w = state.player.weapons[0]; return id === 'furia' ? !['sword', 'yoyo', 'aura', 'bat'].includes(w) : id === 'vacio' ? w !== 'aura' : id === 'elemental' ? Object.values(state.trophies || {}).some(v => v > 0 && v < 4) : true; };
     const pact = id => state.pact === id;
     const noHealNow = () => pact('sinretorno') || (state.noHealT || 0) > 0;
     // Alma prestada: cambia el arma principal por la de otro héroe al azar (desbloqueado); el héroe y sus estadísticas quedan igual
@@ -7742,7 +7741,7 @@
         state.blasts.push({ x: e.x, y: e.y, radius: 26, life: 0.15, c: '226, 232, 240' });
         damageEnemy(e, ec.amount);
         if (C.has('ecotoxico') && e.active) { const cap = (e.type === 'miniboss' || e.type === 'finalboss') ? 5 : 8; e.poisonStk = Math.min(cap, (e.poisonStk || 0) + 2); e.poisonT = 4; e.poisonDps = Math.max(e.poisonDps || 0, ec.amount * 0.07); }
-        if (C.has('ecoardiente')) fireZone(e.x, e.y, 50, 2.2, Math.max(10, ec.amount * 0.3));
+        if (C.has('ecoardiente') && troLv('orb') && TX().bolts.length < 14) TX().bolts.push({ x: state.player.x, y: state.player.y - 30, e, life: 1.4, j: 0, hit: [] });
         if (C.has('ecoglacial') && e.active && e.freezeCd <= 0 && e.type !== 'frost') { const bs = e.type === 'miniboss' || e.type === 'finalboss'; e.freezeTimer = bs ? 0.5 : 1.1; e.freezeCd = bs ? 6 : 3; burst(e.x, e.y, 6, '#bae6fd', 110); }
         if (C.has('detonacion')) doExplode(e, ec.amount * 2, C.has('sangre'));
       }
@@ -7887,7 +7886,7 @@
       if (state.claws.length > 8) state.claws.shift();
       sfx(260, 0.08, 'sawtooth', 0.04);
     }
-    const hasStatus = e => e.poisonStk > 0 || e.chillTimer > 0 || e.freezeTimer > 0 || e.wetT > 0 || e.smokeT > 0 || e.stunT > 0 || e.bleedT > 0 || e.nitroN > 0 || e.burnTimer > 0 || e.fogT > 0 || e.tangleT > 0;
+    const hasStatus = e => e.poisonStk > 0 || e.chillTimer > 0 || e.freezeTimer > 0 || e.wetT > 0 || e.smokeT > 0 || e.stunT > 0 || e.bleedT > 0 || e.nitroN > 0 || e.burnTimer > 0 || e.fogT > 0 || e.tangleT > 0 || e.webT > 0;
     function rogueDash(p) {
       if (hasU('dagger', 'shade')) { state.shadeT = 3; if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 36, v: '¡Sombra!', c: '#94a3b8', life: 0.7 }); }
       if (hasU('dagger', 'smoke') && state.smokes.length < 6) { state.smokes.push({ x: p.x, y: p.y, r: 115, life: 2, max: 2, tk: 0 }); burst(p.x, p.y, 10, '#94a3b8', 120); }
@@ -9484,7 +9483,7 @@
       // pactos
       'p:fortuna': K => { K.coin(0, 6, 28, () => K.at(0, 6, .5, 0, () => cdArt['s:luck'](K))); K.drop(-24, -16, 7, '200,24,30'); K.drop(20, -24, 5, '200,24,30'); }, 'p:poder': K => { K.burst('239,68,68', 14, 46); K.sword(0, -4, .82, -1.5708); K.drop(-22, 14, 7, '200,24,30'); K.drop(22, 14, 7, '200,24,30'); K.drop(0, 36, 5, '200,24,30'); }, 'p:veloz': K => { cdArt['s:attackSpeed'](K); K.drop(-20, 30, 5, '200,24,30'); K.drop(-32, 20, 4, '200,24,30'); }, 'p:hierro': K => { K.plate(['#8d959c', '#4d545b', '#14161a'], 1.2); K.chain(-40, 10, .15, 11); }, 'p:vacio': K => { K.glow('139,92,246', 46, .6); K.g.fillStyle = '#040208'; K.g.beginPath(); K.g.arc(0, 0, 21, 0, 6.3); K.g.fill(); K.arc(21, 0, 6.3, '#c084fc', 3); K.arrow(-24, 0, .6, 3.14); K.arrow(24, 0, .6, 0); }, 'p:ofrenda': K => { K.at(0, -8, .85, 0, () => K.heart(0, 0, 1)); K.S('M-34 12 Q0 22 34 12 Q30 34 10 36 L14 43 H-14 L-10 36 Q-30 34 -34 12 Z', K.L(-30, 12, 28, 40, ...GOLD), 2.200); K.drop(0, 26, 3.500, '200,24,30'); },
       'p:cristal': K => { K.glow('125,211,252', 46, .5); [[0, 0, 1.250, 0], [-20, 14, .75, -.35], [20, 12, .8, .35]].forEach(([x, y, s, r]) => K.at(x, y, s, r, () => { K.S('M0 -32 L12 -14 L9 24 L-9 24 L-12 -14 Z', K.L(-10, -26, 10, 22, '#f0f9ff', '#7dd3fc', '#1e4a6b'), 1.8, () => { K.line('rgba(255,255,255,.8)', 1.400, [0, -32], [-2, 24]); K.line('rgba(12,50,80,.6)', 1.200, [-12, -14], [12, -14]); }); })); mapCrack(K.g, K.R, 4, -20, 6, 5); }, 'p:furia': K => { K.flame(0, -8, 2); K.skull(0, 8, 19); K.S('M-19 3 L19 1 L19 9 L-19 11 Z', K.L(0, 1, 0, 10, '#b91c1c', '#4a060d'), 1.500); K.S('M17 3 L32 -5 L28 6 L34 14 L18 9 Z', '#8f1518', 1.400); }, 'p:avaricia': K => { [[-20, 26], [0, 28], [20, 26], [-11, 15], [10, 15], [0, 3]].forEach(([x, y]) => K.coin(x, y, 12)); K.at(0, -18, .8, 0, () => { K.S('M-26 14 L-30 -14 L-13 0 L0 -20 L13 0 L30 -14 L26 14 Z', K.L(-26, -18, 24, 14, ...GOLD), 2.200); K.star(0, 4, 8, '#fecaca'); }); }, 'p:aliento': K => { K.glow('186,230,253', 46, .4); K.S('M-22 -40 H22 V-33 H-22 Z M-22 33 H22 V40 H-22 Z', K.L(-22, 0, 22, 0, ...GOLD), 1.900); K.S('M-17 -33 H17 Q17 -10 4 0 Q17 10 17 33 H-17 Q-17 10 -4 0 Q-17 -10 -17 -33 Z', 'rgba(200,225,235,.32)', 2, () => { K.g.fillStyle = '#b91c1c'; K.g.beginPath(); K.g.moveTo(-18, 34); K.g.quadraticCurveTo(0, 12, 18, 34); K.g.fill(); K.g.fillRect(-1, -4, 2, 34); K.g.beginPath(); K.g.moveTo(-10, -14); K.g.lineTo(10, -14); K.g.lineTo(0, 0); K.g.fill(); }); },
-      'p:marca': K => { K.target('239,68,68'); K.at(0, 2, .62, 0, () => cdArt['u:giant.o'](K)); }, 'p:elemental': K => { K.orb('239,68,68', 0, -23, .72); K.orb('56,189,248', 21, 10, .72); K.orb('163,230,53', -21, 10, .72); K.star(0, 0, 14); }, 'p:horda': K => { [[-24, -10, .44], [24, -10, .44], [-15, 16, .6], [15, 16, .6], [0, -4, .74]].forEach(([x, y, s]) => K.at(x, y, s, 0, () => cdArt['u:giant.o'](K))); }, 'p:alma': K => { K.glow('103,232,249', 46, .5); K.at(0, 0, .74, 0, () => cdArt['u:souls'](K)); K.sword(0, 8, .7, -.9); }, 'p:sinretorno': K => { K.at(0, 0, 1.050, 0, () => cdArt['s:maxHp'](K)); K.S('M-34 -34 L-28 -39 L39 30 L33 36 Z', K.L(-30, -36, 36, 34, ...STEEL), 2); K.burst('239,68,68', 0, 0); },
+      'p:marca': K => { K.target('239,68,68'); K.at(0, 2, .62, 0, () => cdArt['u:giant.o'](K)); }, 'p:elemental': K => { K.glow('239,68,68', 46, .45); [['orb', 0, -22], ['bones', 22, 14], ['hook', -22, 14]].forEach(([k, x, y]) => K.at(x, y, .5, 0, () => cdArt['tr:' + k](K))); }, 'p:horda': K => { [[-24, -10, .44], [24, -10, .44], [-15, 16, .6], [15, 16, .6], [0, -4, .74]].forEach(([x, y, s]) => K.at(x, y, s, 0, () => cdArt['u:giant.o'](K))); }, 'p:alma': K => { K.glow('103,232,249', 46, .5); K.at(0, 0, .74, 0, () => cdArt['u:souls'](K)); K.sword(0, 8, .7, -.9); }, 'p:sinretorno': K => { K.at(0, 0, 1.050, 0, () => cdArt['s:maxHp'](K)); K.S('M-34 -34 L-28 -39 L39 30 L33 36 Z', K.L(-30, -36, 36, 34, ...STEEL), 2); K.burst('239,68,68', 0, 0); },
       't:Omitir': K => { K.at(4, 0, .95, 0, () => cdArt['s:moveSpeed'](K)); }, 't:Sacrificio': K => { K.dagger(0, -6, 1.600, 1.5708); K.drop(0, 32, 6, '200,24,30'); },
       // elementos
       'e:fire': K => { K.glow('249,115,22', 48, .6); K.flame(-20, 12, 1); K.flame(20, 12, 1); K.flame(0, 0, 2); }, 'e:ice': K => { K.glow('125,211,252', 48, .5); for (let i = 0; i < 6; i++) K.at(0, 0, 1, i * 1.0472, () => { K.S('M-3 -6 L-2.500 -40 L0 -45 L2.500 -40 L3 -6 Z', K.L(-3, -44, 3, -6, '#fff', '#8fdcf5', '#2f7fa8'), 1.500); [-1, 1].forEach(s => { K.S(`M${s} -23 L${s * 13} -35 L${s * 12} -30 L${s} -17 Z`, '#c5effc', 1.200); }); }); K.S('M0 -12 L10.400 -6 V6 L0 12 L-10.400 6 V-6 Z', K.L(-8, -10, 8, 10, '#fff', '#67c9ec', '#1d5f85'), 1.700); },
@@ -9581,15 +9580,11 @@
       const p = state.player, D = HERO_DEFS[p.id] || {}, cap = state.modCap || MOD_CAP;
       const mods = p.weapons.flatMap(w => (state.wu[w] || []).map(u => `<div class="bpR"><b>${UPS[u][0]}</b><span>${UPS[u][1]}</span></div>`)).join('') || '<div class="bpR"><span>Sin mods todavía</span></div>';
       const used = Math.max(0, ...p.weapons.map(w => (state.wu[w] || []).length));
-      const els = Object.keys(ELEMENTS).filter(k => state.elements[k]).map(k => `<span class="bpE" style="border-color:${ELEMENTS[k].color};color:${ELEMENTS[k].color}"><img src="${elemIconUrl(k)}" alt="">${ELEMENTS[k].name} ${ROM[state.elements[k]]}</span>`).join('') || '<span style="color:#94a3b8">Ninguno</span>';
-      const picks = Object.values(state.elements).reduce((a, v) => a + (v || 0), 0) + troSum();
-      const syn = Object.keys(REACTION).filter(q => q.split('+').every(x => state.elements[x])).map(q => REACTION[q]);
       const cmb = COMBOS.filter(c => state.combos.has(c.id)).map(c => `<div class="bpR"><b>${c.name}</b><span>${c.desc}</span></div>`).join('');
       return `<div class="bpH" style="color:${D.color || '#fde047'}">${heroFull(p.id)} · Nv. ${state.level}</div>`
         + `<div class="bpS">Arma: ${p.weapons.map(w => WEAPONS[w][0]).join(', ')} · Habilidad: ${state.pact === 'alma' ? 'Estandarte' : p.id === 'archer' && hasU('arrow', 'bigshot') ? 'Flecha colosal' : SKILLS[p.id] ? SKILLS[p.id].name : '—'}${state.evolved ? ' · Evolucionada' : ''}</div>`
         + `<div class="bpT">Mods (${used}/${cap})</div>${mods}`
-        + (troSum() ? `<div class="bpT">Trofeos</div>${Object.keys(TROPHY).filter(troLv).map(k => `<div class="bpR"><b style="color:${TROPHY[k].color}"><img src="${troUrl(k)}" alt="" style="width:22px;height:22px;vertical-align:-6px"> ${TROPHY[k].name} ${ROM[troLv(k)]}</b><span>${TROPHY[k].d.slice(0, troLv(k)).join(' ')}</span></div>`).join('')}` : '')
-        + `<div class="bpT">Elementos (${picks}/${EL_PICKS})</div><div>${els}</div>${syn.length ? `<div class="bpS" style="margin-top:4px">Sinergias: ${syn.join(', ')}</div>` : ''}`
+        + (`<div class="bpT">Trofeos</div>${!troSum() ? '<div class="bpR"><span>Vence a un minijefe para ganar uno</span></div>' : ''}${Object.keys(TROPHY).filter(troLv).map(k => `<div class="bpR"><b style="color:${TROPHY[k].color}"><img src="${troUrl(k)}" alt="" style="width:22px;height:22px;vertical-align:-6px"> ${TROPHY[k].name} ${ROM[troLv(k)]}</b><span>${TROPHY[k].d.slice(0, troLv(k)).join(' ')}</span></div>`).join('')}`)
         + (cmb ? `<div class="bpT">Combos activos</div>${cmb}` : '')
         + `<div class="bpS" style="margin-top:6px">Daño ${Math.round(p.damage)} · Crít ${Math.round(p.critChance * 100)}% · Armadura ${Math.round(p.armour)} · Regeneración ${Math.min(p.regen, CAP.regen).toFixed(1)}/s · Esquiva ${p.dodge}% · Suerte ${p.luck}</div>`;
     }
@@ -9633,7 +9628,7 @@
       all.sort((a, b) => b.k - a.k);
       const used = Math.max(0, ...p.weapons.map(w => (state.wu[w] || []).length)), cap = state.modCap || MOD_CAP;
       showCards(lvl ? `¡Nivel ${state.level}! Elige un mod para tu arma` : '¡Misión cumplida! Mejora tu arma',
-        `Ranura de mod ${used + 1} de ${cap} · una vez llenas no puedes cambiarlas. Algunos mods, juntos o con elementos, hacen cosas que nadie te cuenta`,
+        `Ranura de mod ${used + 1} de ${cap} · una vez llenas no puedes cambiarlas. Algunos mods, juntos o con trofeos, hacen cosas que nadie te cuenta`,
         all.slice(0, 3).map(({ w, u }) => ({ r: lvl ? 'epic' : 'legendary', tag: 'Mod de arma', t: UPS[u][0], d: UPS[u][1], w, u })),
         o => { (state.wu[o.w] = state.wu[o.w] || []).push(o.u); if (o.u === 'guard') p.armour += 15; if (o.u === 'ward') p.armour += 20; if (lvl) state.pendingMod -= 1; else state.pendingWU -= 1; if (state.infRoll > 0) state.infRoll -= 1; refreshCombos(); afterCards(); },
         state.infRoll > 0 ? -2 : lvl ? 0 : rerollCostNow());
@@ -10665,7 +10660,7 @@
       else if (state.pendingLevelUps > 0) openLevelUpCards(false);
     }
 
-    const EL_PICKS = 4, ROM = ['', 'I', 'II', 'III', 'IV'];
+    const ROM = ['', 'I', 'II', 'III', 'IV'];
     const elK = k => 1 + 0.3 * Math.max(0, (state.elements[k] || 0) - 2);   // nivel III y IV: lo mismo que el II, más fuerte
     const EL_HI = {
       ice: [['Escarcha', 'Congela durante más tiempo.'], ['Esquirlas', 'Los que mueren congelados explotan en esquirlas que congelan a los de alrededor.']],
@@ -10677,25 +10672,6 @@
       nitro: [['Nitro volátil', 'Las explosiones pegan más fuerte.'], ['Nitro puro', 'Las explosiones pegan muchísimo más fuerte.']]
     };
     Object.keys(ELEMENTS).forEach(k => { const L = ELEMENTS[k].levels; if (L.length === 2) { if (EL_HI[k]) L.push(...EL_HI[k]); else { L.push(['Nivel III', 'Lo mismo que el nivel II, más fuerte.']); L.push(['Nivel IV', 'Lo mismo que el nivel II, al máximo.']); } } });
-    function availableElements() {
-      const el = state.elements;
-      const picks = Object.values(el).reduce((a, v) => a + (v || 0), 0) + troSum();   // 4 elecciones en total, cualquier combinación (hasta nivel II cada uno)
-      if (picks >= EL_PICKS) return [];
-      return Object.keys(ELEMENTS).filter(k => (el[k] || 0) < 4);
-    }
-
-    function addElement(k) {
-      if (!availableElements().includes(k)) { showToast('No se puede sumar ese elemento'); return; }
-      if (!Object.values(state.elements).some(v => v > 0) && !state.devTouched) { save.lastEl1 = k; persist(); }   // el primer elemento de esta partida: la próxima no lo repite
-      state.elements[k] += 1;
-      refreshCombos();
-      showToast(`${ELEMENTS[k].name}: ${ELEMENTS[k].levels[state.elements[k] - 1][0]}`);
-      if (state.elements[k] === 1) {
-        const o = Object.keys(ELEMENTS).find(x => x !== k && state.elements[x] > 0);
-        if (o) { const nm = REACTION[[k, o].sort().join('+')]; if (nm) showToast(`¡Sinergia ${nm}: ${REACTION_DESC[nm]}!`); }
-      }
-    }
-
     // ===== v343: trofeos de los minijefes. Cada uno da un poder para toda la partida (niveles I a IV) =====
     const TROPHY = {
       orb: { arch: 'mage', name: 'Orbe del hechicero', color: '#a78bfa', d: ['Un orbe te sigue y dispara solo al enemigo más cercano.', 'Dispara más seguido y cada disparo estalla.', 'Ahora te siguen dos orbes.', 'Los disparos saltan a otros 2 enemigos.'] },
@@ -10712,7 +10688,7 @@
     const TRO_M = [0, 1.9, 2.5, 3.1, 3.8];   // fuerza por nivel
     // cuánto daño por segundo hace el arma de cada héroe por punto de daño: así un trofeo rinde parecido con todos
     const TRO_K = { archer: .18, wolf: .12, rogue: .29, count: .36, necro: .5, cleric: 1.25, jester: 1.1, alchemist: 1.15 };
-    function addTrophy(k) { if (!TROPHY[k] || troLv(k) >= 4) return; state.trophies = state.trophies || {}; state.trophies[k] = troLv(k) + 1; showToast(`${TROPHY[k].name} ${ROM[troLv(k)]}`); }
+    function addTrophy(k) { if (!TROPHY[k] || troLv(k) >= 4) return; state.trophies = state.trophies || {}; state.trophies[k] = troLv(k) + 1; refreshCombos(); showToast(`${TROPHY[k].name} ${ROM[troLv(k)]}`); }
     const troList = () => Object.keys(TROPHY).filter(troLv).map(k => `${TROPHY[k].name} ${ROM[troLv(k)]}`).join(', ') || 'Ninguno';
     const TX = () => state.tfx || (state.tfx = { orbT: 0.5, bolts: [], trail: [], trT: 0, tkT: 0, webT: 1.5, webs: [], bA: 0, tusk: [], qT: 0, qq: [], cr: [], hkT: 1.5, hooks: [], gT: 2, torn: [], dash: 0 });
     const troBase = p => p.damage * (TRO_K[p.id] || 1) * Math.sqrt(Math.max(0.3, p.attackSpeed / (HERO_DEFS[p.id].attackSpeed || 1))) * (1 + 0.1 * (p.extraProjectiles || 0));
@@ -10728,7 +10704,7 @@
     function troDash(p) { if (!troLv('tusk')) return; const T = TX(), lv = troLv('tusk'), a = Math.atan2(p.lastAimY || 0, p.lastAimX === undefined ? p.facing : p.lastAimX || (p.lastAimY ? 0 : p.facing)); T.dash++; const n = lv >= 3 ? 3 : 1; for (let i = 0; i < n; i++) T.tusk.push({ x: p.x, y: p.y, a: a + (i - (n - 1) / 2) * 0.42, d: 0, L: 760, id: ++T.dash }); sfx(110, 0.3, 'sawtooth', 0.06); }
     function troOnHit(e) { const T = state.tfx; if (!troLv('quake') || !T || T.qT > 0 || !e) return; const lv = troLv('quake'), p = state.player; T.qT = lv >= 4 ? 1.7 : 2.4; T.qq.push({ x: e.x, y: e.y, a: Math.atan2(e.y - p.y, e.x - p.x) }); }
     function updateTrophies(dt) {
-      if (!state.trophies || !troSum()) return; const p = state.player, T = TX(), ar = Math.sqrt(p.area || 1), F = f => enemyPool.forEachActive(e => { if (troFree(e)) f(e); });
+      if (!state.trophies || !troSum()) return; const p = state.player, T = TX(), ar = Math.sqrt(p.area || 1), F = f => enemyPool.forEachActive(e => { if (troFree(e)) f(e); }), dur = p.key && p.key.statusLong ? 1.5 : 1;
       let lv = troLv('orb');
       if (lv) {
         T.orbA = (T.orbA || 0) + dt * 1.6; T.orbT -= dt; const n = lv >= 3 ? 2 : 1;
@@ -10746,13 +10722,13 @@
       }
       lv = troLv('frost');
       if (lv) {
-        const last = T.trail[T.trail.length - 1], r = (lv >= 2 ? 78 : 60) * ar, life = lv >= 3 ? 5 : 3.6; T.trT -= dt;
+        const last = T.trail[T.trail.length - 1], r = (lv >= 2 ? 78 : 60) * ar, life = (lv >= 3 ? 5 : 3.6) * dur; T.trT -= dt;
         if (!last || Math.hypot(p.x - last.x, p.y - last.y) > r * 0.62 || T.trT <= 0) { T.trT = 1.2; T.trail.push({ x: p.x, y: p.y, r, t: life, T: life, ro: Math.random() * 6.28 }); if (T.trail.length > 34) T.trail.shift(); }
         T.trail.forEach(z => z.t -= dt); while (T.trail.length && T.trail[0].t <= 0) T.trail.shift();
         if ((T.tkT -= dt) <= 0) { T.tkT = 0.4; F(e => { for (let i = T.trail.length - 1; i >= 0; i--) { const z = T.trail[i], q = z.r + e.radius * 0.6; if (Math.abs(e.x - z.x) < q && Math.hypot(e.x - z.x, e.y - z.y) < q) { troHit(e, 'frost', 1); if (e.type !== 'frost') { e.chillTimer = Math.max(e.chillTimer || 0, 0.7); e.chillSlow = Math.max(e.chillSlow || 0, troBig(e) ? 0.15 : lv >= 3 ? 0.6 : 0.4); if (lv >= 4 && !troBig(e) && state.time - (e.troFz || -9) > 3) { e.troFz = state.time; e.freezeTimer = Math.max(e.freezeTimer || 0, 0.9); } } return; } } }); }
       }
       lv = troLv('web');
-      if (lv && (T.webT -= dt) <= 0) { const R = (lv >= 2 ? 150 : 120) * ar, c = troCrowd(R, 520); if (c) { T.webT = 5; const add = q => T.webs.push({ x0: p.x, y0: p.y, x: q.x, y: q.y, R, t: -0.4, T: lv >= 4 ? 3.6 : 2.6, k: 0, ro: Math.random() * 6.28 }); add(c); if (lv >= 3) { const c2 = troCrowd(R, 560, c); if (c2) add(c2); } sfx(520, 0.12, 'triangle', 0.04); } else T.webT = 0.4; }
+      if (lv && (T.webT -= dt) <= 0) { const R = (lv >= 2 ? 150 : 120) * ar, c = troCrowd(R, 520); if (c) { T.webT = 5; const add = q => T.webs.push({ x0: p.x, y0: p.y, x: q.x, y: q.y, R, t: -0.4, T: (lv >= 4 ? 3.6 : 2.6) * dur, k: 0, ro: Math.random() * 6.28 }); add(c); if (lv >= 3) { const c2 = troCrowd(R, 560, c); if (c2) add(c2); } sfx(520, 0.12, 'triangle', 0.04); } else T.webT = 0.4; }
       for (let i = T.webs.length - 1; i >= 0; i--) { const w = T.webs[i]; w.t += dt; if (w.t < 0) continue; if (w.t >= w.T) { T.webs.splice(i, 1); continue; } const tick = (w.k -= dt) <= 0; if (tick) w.k = 0.4; F(e => { if (Math.hypot(e.x - w.x, e.y - w.y) > w.R + e.radius * 0.5) return; if (!troBig(e)) e.webT = 0.12; if (tick) troHit(e, 'web', lv >= 4 ? 1.15 : 1); }); }
       lv = troLv('bones');
       if (lv) {
@@ -10760,13 +10736,13 @@
         F(e => { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d > R + e.radius + 26 || d < R - e.radius - 34 || state.time - (e.troB === undefined ? -9 : e.troB) < 0.3) return; for (const q of B) if (Math.hypot(e.x - q[0], e.y - q[1]) < e.radius + 26) { e.troB = state.time; troHit(e, 'bones', 1); return; } });
         state.shots.forEach(b => { if (b.refl || b.life <= 0) return; for (const q of B) if (Math.abs(b.x - q[0]) < 24 && Math.abs(b.y - q[1]) < 24) { b.life = 0; burst(b.x, b.y, 5, '#e7e5e4', 130); return; } });
       }
-      lv = troLv('tusk');
+      lv = troLv('tusk'); const cb = state.combos.has('coloso');
       if (lv && p.dashT > 0) F(e => { if (e.troD === T.dash || Math.hypot(e.x - p.x, e.y - p.y) > 74 * ar + e.radius) return; e.troD = T.dash; troTrample(e, lv, 1); });
-      for (let i = T.tusk.length - 1; i >= 0; i--) { const b = T.tusk[i], s = 820 * dt; b.d += s; b.x += Math.cos(b.a) * s; b.y += Math.sin(b.a) * s; b.S = b.S || new Set(); if (b.d >= b.L) { if (lv >= 4 && !b.bk) { b.bk = 1; b.d = 0; b.a += 3.1416; b.S.clear(); } else { T.tusk.splice(i, 1); continue; } } F(e => { if (b.S.has(e) || Math.hypot(e.x - b.x, e.y - b.y) > 78 * ar + e.radius) return; b.S.add(e); troTrample(e, lv, 0.8, b.a); }); if (Math.random() < 0.5) burst(b.x, b.y, 2, '#d6b48a', 120); }
+      for (let i = T.tusk.length - 1; i >= 0; i--) { const b = T.tusk[i], s = 820 * dt; b.d += s; b.x += Math.cos(b.a) * s; b.y += Math.sin(b.a) * s; b.S = b.S || new Set(); if (b.d >= b.L) { if (lv >= 4 && !b.bk) { b.bk = 1; b.d = 0; b.a += 3.1416; b.S.clear(); } else { T.tusk.splice(i, 1); continue; } } F(e => { if (b.S.has(e) || Math.hypot(e.x - b.x, e.y - b.y) > 78 * ar * (cb ? 1.5 : 1) + e.radius) return; b.S.add(e); troTrample(e, lv, cb ? 1.2 : 0.8, b.a); }); if (Math.random() < 0.5) burst(b.x, b.y, 2, '#d6b48a', 120); }
       if (troLv('quake')) {
         T.qT -= dt; lv = troLv('quake'); const L = (lv >= 2 ? 400 : 300) * ar;
         while (T.qq.length) { const q = T.qq.shift(), as = lv >= 3 ? [q.a, q.a + 0.7, q.a - 0.7] : [q.a], S = new Set(); as.forEach(a => T.cr.push({ x: q.x, y: q.y, a, L, t: 0, T: 1.1, c: '#fbbf24', sd: Math.random() * 1e4 })); state.shake = Math.max(state.shake, 4); sfx(72, 0.22, 'square', 0.06);
-          F(e => { for (const a of as) { const dx = e.x - q.x, dy = e.y - q.y, u = dx * Math.cos(a) + dy * Math.sin(a), v = -dx * Math.sin(a) + dy * Math.cos(a); if (u > -30 && u < L + e.radius && Math.abs(v) < 60 + e.radius * 0.6) { troHit(e, 'quake', 1); if (!troBig(e)) e.stunT = Math.max(e.stunT || 0, 1); return; } } }); }
+          F(e => { for (const a of as) { const dx = e.x - q.x, dy = e.y - q.y, u = dx * Math.cos(a) + dy * Math.sin(a), v = -dx * Math.sin(a) + dy * Math.cos(a); if (u > -30 && u < L + e.radius && Math.abs(v) < 60 + e.radius * 0.6) { troHit(e, 'quake', 1); if (!troBig(e)) e.stunT = Math.max(e.stunT || 0, dur); return; } } }); }
         for (let i = T.cr.length - 1; i >= 0; i--) if ((T.cr[i].t += dt) >= T.cr[i].T) T.cr.splice(i, 1);
       }
       lv = troLv('hook');
@@ -10781,7 +10757,7 @@
         if (h.t > 0.75) T.hooks.splice(i, 1);
       }
       lv = troLv('gale');
-      if (lv && (T.gT -= dt) <= 0) { const c = troCrowd(170, 520); if (c) { T.gT = lv >= 3 ? 5.5 : 7; const add = q => T.torn.push({ x: q.x, y: q.y, t: 0, T: lv >= 3 ? 4.2 : 3.2, k: 0, w: Math.random() * 6 }); add(c); if (lv >= 4) add(troCrowd(170, 560, c) || { x: c.x + 60, y: c.y }); sfx(230, 0.6, 'sawtooth', 0.035); } else T.gT = 0.4; }
+      if (lv && (T.gT -= dt) <= 0) { const c = troCrowd(170, 520); if (c) { T.gT = lv >= 3 ? 5.5 : 7; const add = q => T.torn.push({ x: q.x, y: q.y, t: 0, T: (lv >= 3 ? 4.2 : 3.2) * dur, k: 0, w: Math.random() * 6 }); add(c); if (lv >= 4) add(troCrowd(170, 560, c) || { x: c.x + 60, y: c.y }); sfx(230, 0.6, 'sawtooth', 0.035); } else T.gT = 0.4; }
       for (let i = T.torn.length - 1; i >= 0; i--) {
         const g = T.torn[i], R = (lv >= 2 ? 215 : 175) * ar, H = (lv >= 2 ? 100 : 80) * ar; g.t += dt; if (g.t >= g.T) { T.torn.splice(i, 1); continue; } const tick = (g.k -= dt) <= 0; if (tick) g.k = 0.3; let sx = 0, sy = 0, n = 0;
         F(e => { const dx = g.x - e.x, dy = g.y - e.y, d = Math.hypot(dx, dy) || 1; if (d < 380) { sx += e.x; sy += e.y; n++; } if (d > R + e.radius) return; if (!troBig(e) && e.type !== 'champion' && d > 24) { const v = Math.min(d, 190 * dt); e.x += dx / d * v - dy / d * 70 * dt; e.y += dy / d * v + dx / d * 70 * dt; } if (tick && d < H + e.radius) troHit(e, 'gale', 1); });
@@ -10834,30 +10810,15 @@
 
       const pickedIds = new Set();
       const options = [];
-      let fbUp = false;
       if (forceLegendary) {
-        let list = availableElements(); const want = state.draftEl, wt = state.draftTr; state.draftEl = null; state.draftTr = null;
-        const troC = []; if (list.length || state.dev.open) { if (wt && troLv(wt) < 4) troC.push(wt); if (want || wt) { const o = Object.keys(TROPHY).filter(k => k !== wt && troLv(k) > 0 && troLv(k) < 4).sort(() => Math.random() - 0.5)[0]; if (o) troC.push(o); } }   // v343: el trofeo del minijefe y mejorar uno que ya tienes
+        const wt = state.draftTr; state.draftTr = null;   // v346: su trofeo + subir de nivel los que ya tienes (sin elementos)
+        const mix = L => L.sort(() => Math.random() - 0.5), up = Object.keys(TROPHY).filter(k => troLv(k) < 4), troC = wt ? (troLv(wt) < 4 ? [wt] : []) : mix(up.slice()).slice(0, 3);
+        if (wt) troC.push(...mix(up.filter(k => k !== wt && troLv(k) > 0)).slice(0, 2));
         troC.forEach(k => { const lv = troLv(k); options.push({ rarity: 'legendary', value: 1, fromBoss: true, template: { type: 'trophy', trophy: k, desc: TROPHY[k].d[lv], fmt: () => `${TROPHY[k].name} ${ROM[lv + 1]}` } }); });
-        if (want && want.length) {
-          // 3 cartas: el elemento del jefe + 2 al azar de los demás (el primero de la partida nunca repite el de la partida anterior)
-          const mine = list.filter(k => want.includes(k)), first = !Object.values(state.elements).some(v => v > 0);
-          let rest = list.filter(k => !want.includes(k) && !(first && save.lastEl1 === k));
-          if (!rest.length) rest = list.filter(k => !want.includes(k));
-          rest.sort(() => Math.random() - 0.5);
-          const f = mine.concat(rest.slice(0, Math.max(0, 3 - mine.length))).slice(0, 3 - troC.length);
-          if (f.length) list = f; else fbUp = list.length > 0;
-        }
-        list.forEach(k => {
-          const lv = state.elements[k], info = ELEMENTS[k].levels[lv || 0];
-          options.push({ rarity: 'legendary', value: 1, fromBoss: true, icon: elemIconUrl(k), template: {
-            type: 'element', element: k, desc: info[1],
-            fmt: () => `${ELEMENTS[k].name} ${ROM[(lv || 0) + 1]}` } });
-        });
       }
       const isElementChest = options.length > 0;
       const nOpt = state.pact === 'marca' && !forceLegendary ? 4 : 3, legNow = !forceLegendary && state.legNext > 0; if (legNow) state.legNext = 0;
-      while (!isElementChest && options.length < nOpt) {
+      while (options.length < nOpt) {
         const template = player.id === 'warrior' && Math.random() < 0.1
           ? CARD_POOL.find(c => c.id === 'area')
           : CARD_POOL[Math.floor(Math.random() * CARD_POOL.length)];
@@ -10874,10 +10835,10 @@
       }
 
       document.getElementById('levelUpTitle').textContent = forceLegendary
-        ? (isElementChest ? (options.some(o => o.template.type === 'trophy') ? '¡Minijefe derrotado! Elige tu trofeo' : fbUp ? '¡Minijefe derrotado! Mejora un elemento' : '¡Minijefe derrotado! Elige un elemento') : '¡Minijefe derrotado! Carta legendaria')
+        ? (isElementChest ? '¡Minijefe derrotado! Elige tu trofeo' : '¡Minijefe derrotado! Carta legendaria')
         : `¡Nivel ${state.level}! Elige una carta`;
       document.getElementById('levelUpSub').textContent = forceLegendary
-        ? `Elección ${Math.min(EL_PICKS, Object.values(state.elements).reduce((a, v) => a + (v || 0), 0) + troSum() + 1)} de ${EL_PICKS} · un trofeo o un elemento, nuevo o de más nivel (hasta IV)`
+        ? 'Un trofeo nuevo, uno que ya tienes de más nivel (hasta IV) o una carta legendaria'
         : `Elige 1 de las ${options.length} cartas (la Suerte mejora la rareza)`;
 
       const labelMap = {
@@ -10934,8 +10895,6 @@
       const p = state.player;
       if (opt.template.type === 'stat') {
         applyStat(p, opt);
-      } else if (opt.template.type === 'element') {
-        addElement(opt.template.element);
       } else if (opt.template.type === 'trophy') {
         addTrophy(opt.template.trophy);
       }
@@ -10969,7 +10928,7 @@
     const DEV_MIS = new Proxy({}, { get: (o, k) => (m5Mis() && M5_MIS[k]) ? M5_MIS[k][0] : CUR_MAP.id === 'm4' && k === 'gold' ? 'Recaudador orco' : CUR_MAP.id === 'm4' && k === 'hunter' ? 'Orco berserker' : DEV_MIS0[k] });   // v317: nombres de misiones según el mapa
     const DEV_MENU = [
       ['Jugador', [['estado', 'Estado'], ['stats', 'Estadísticas'], ['heroe', 'Héroe']]],
-      ['Armas', [['elem', 'Elementos y trofeos'], ['mods', 'Mods'], ['combos', 'Combos']]],
+      ['Armas', [['elem', 'Trofeos'], ['mods', 'Mods'], ['combos', 'Combos']]],
       ['Enemigos', [['muneco', 'Muñecos'], ['jefes', 'Jefes'], ['ctrl', 'Control']]],
       ['Misiones', [['mis', 'Misiones'], ['altar', 'Altar'], ['ev', 'Eventos']]],
       ['Partida', [['tiempo', 'Tiempo'], ['mapa', 'Mapa'], ['prog', 'Progreso'], ['cof', 'Cofres'], ['sis', 'Sistema']]]
@@ -11073,11 +11032,9 @@
         STAT(g, 'Cooldowns', () => p.cdMult, d => { p.cdMult = Math.max(0.2, p.cdMult - 0.1 * d); }, v => v.toFixed(2) + 'x');
       } else if (key === '1.elem') {
         const g = grid();
-        B(g, '+Fuego', () => addElement('fire')); B(g, '+Hielo', () => addElement('ice')); B(g, '+Rayo', () => addElement('lightning')); B(g, '+Veneno', () => addElement('poison')); B(g, '+Nitro', () => addElement('nitro')); B(g, '+Agua', () => addElement('water')); B(g, '+Tierra', () => addElement('earth'));
-        B(g, 'Quitar elementos', () => { state.elements = ALL_ELS(); refreshCombos(); T('Elementos quitados'); });
         Object.keys(TROPHY).forEach(k => B(g, '+' + TROPHY[k].name, () => addTrophy(k)));
-        B(g, 'Quitar trofeos', () => { state.trophies = {}; state.tfx = null; T('Trofeos quitados'); });
-        B(g, 'Cofre de jefe (elemento)', () => { state.pendingLegendaryDrafts += 1; checkPendingCardDrafts(); }, { full: true });
+        B(g, 'Quitar trofeos', () => { state.trophies = {}; state.tfx = null; refreshCombos(); T('Trofeos quitados'); });
+        B(g, 'Cartas de minijefe (3 trofeos al azar)', () => { state.pendingLegendaryDrafts += 1; checkPendingCardDrafts(); }, { full: true });
       } else if (key === '1.mods') {
         const g = grid();
         B(g, 'Mod de nivel', () => { state.pendingMod += 1; checkPendingCardDrafts(); });
@@ -11127,7 +11084,7 @@
           note('Guardianes del trono (minijefes):');
           const g1 = grid(); MB_ARCH.forEach((k, i) => { const l = BOSS_PNAMES.m5[i] || tc(bossNm(k)[0]); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); state.nextBossName = l; spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
         } else {
-          note('Jefe de este mapa (con un nombre propio al azar):');
+          note('Minijefe de este mapa (con un nombre propio al azar):');
           const g1 = grid(); MB_ARCH.forEach(k => { const l = tc(bossNm(k)[0]); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
           note('Gran Jefe (el general de este mapa):');
           const g2 = grid(); ['orc', 'mage', 'troll', 'bone'].forEach(k => { const l = tc(bossNm(k)[1]); B(g2, l, () => { state.finalArch = k; state.corrupt = null; spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }); });
@@ -11135,7 +11092,7 @@
           const gC = grid(); ['warrior', 'mage', 'archer', 'jester', 'cleric', 'count', 'wolf', 'paladin', 'reaper', 'necro', 'alchemist', 'rogue'].forEach(k => B(gC, HERO_NM[k][0], () => { state.corrupt = k; spawnBoss('finalboss', 'dev'); T('Nuevo general: ' + heroFull(k)); }));
         }
         note('Otros:');
-        const g3 = grid(); B(g3, 'Elegir elemento de jefe', () => { state.pendingLegendaryDrafts += 1; checkPendingCardDrafts(); }); B(g3, 'Tutorial en la próxima partida', () => { save.tutForce = 1; persist(); T('El tutorial sale en la próxima partida'); });
+        const g3 = grid(); B(g3, 'Elegir trofeo', () => { state.pendingLegendaryDrafts += 1; checkPendingCardDrafts(); }); B(g3, 'Tutorial en la próxima partida', () => { save.tutForce = 1; persist(); T('El tutorial sale en la próxima partida'); });
       } else if (key === '2.ctrl') {
         const g = grid();
         B(g, 'Spawn: ' + (state.dev.noSpawn ? 'PAUSADO' : 'ACTIVO'), () => { state.dev.noSpawn = !state.dev.noSpawn; }, { on: state.dev.noSpawn, re: true, full: true });
@@ -11277,7 +11234,7 @@
           <div class="dev-grid">
             <button class="dev-btn" id="devSpawnMini">Invocar Jefe</button>
             <button class="dev-btn" id="devSpawnFinal">Invocar Gran Jefe</button>
-            <button class="dev-btn" id="devLegCard">Elegir elemento de jefe</button>
+            <button class="dev-btn" id="devLegCard">Elegir trofeo</button>
             <button class="dev-btn" id="devPlus1m">+1 Minuto</button>
             <button class="dev-btn full" id="devJump950">Ir a 09:50 (Previo Gran Jefe)</button>
           </div>
@@ -11303,9 +11260,6 @@
       } else if (tab === 'skills') {
         devBody.innerHTML = `
           <div class="dev-grid">
-            <button class="dev-btn" id="devFire">+Fuego</button>
-            <button class="dev-btn" id="devIce">+Hielo</button>
-            <button class="dev-btn" id="devBolt">+Rayo</button>
             <button class="dev-btn" id="devProj">+1 Proyectil</button>
             <button class="dev-btn" id="devDmg">+50 Daño</button>
             <button class="dev-btn" id="devAspd">+10% Vel. Atq</button>
@@ -11317,9 +11271,6 @@
             <button class="dev-btn full" id="devMisPick">Próxima misión: ${state.missionIdx >= 4 ? '(no quedan)' : DEV_MIS[(state.mcd ? state.mcd.type : state.missionOrder[state.missionIdx])]} — toca para cambiar</button>
           </div>
         `;
-        ['devFire', 'devIce', 'devBolt'].forEach((id, i) => {
-          document.getElementById(id).onclick = () => { addElement(['fire', 'ice', 'lightning'][i]); syncHud(); };
-        });
         document.getElementById('devLuck').onclick = () => { p.luck = Math.min(20, p.luck + 2); syncHud(); showToast(`Suerte: ${p.luck}`); };
         document.getElementById('devWeapon').onclick = () => { state.pendingMod += 1; checkPendingCardDrafts(); };
         document.getElementById('devWUp').onclick = () => { state.pendingWU += 1; checkPendingCardDrafts(); };
@@ -11341,7 +11292,7 @@
         devBody.innerHTML = `
           <div style="font-size:11px;color:#94a3b8;margin-bottom:6px">Mods: <b>${mods}</b><br>Activar da las piezas necesarias. Mientras uses esto no se guardan descubrimientos en la pantalla Combos.</div>
           <div class="dev-grid">
-            <button class="dev-btn" id="devClrMods">Quitar mods y elementos</button>
+            <button class="dev-btn" id="devClrMods">Quitar mods y trofeos</button>
             <button class="dev-btn" id="devClrDisc">Borrar descubiertos</button>
             <button class="dev-btn full" id="devAllMods">Dar todos los mods</button>
           </div>
@@ -11352,14 +11303,14 @@
             <button class="dev-btn" data-cb="${c.id}" style="margin-top:4px">Activar</button></div>`).join('')}`;
         const grant = k => {
           if (k[0] === 'm') { const w = p.weapons[0], u = k.slice(2); state.wu[w] = state.wu[w] || []; if (!state.wu[w].includes(u)) state.wu[w].push(u); }
-          else if (!state.elements[k.slice(2)]) addElement(k.slice(2));
+          else if (!troLv(k.slice(2))) addTrophy(k.slice(2));
         };
         devBody.querySelectorAll('[data-cb]').forEach(btn => btn.onclick = () => {
           const c = COMBOS.find(x => x.id === btn.dataset.cb);
           state.devTouched = true; grant(c.a); grant(c.b); refreshCombos(); renderDevPanel();
-          if (!state.combos.has(c.id)) showToast('Faltó una pieza: ya tienes 2 elementos. Usa "Quitar mods y elementos"');
+          if (!state.combos.has(c.id)) showToast('Faltó una pieza. Usa "Quitar mods y trofeos" y prueba de nuevo');
         });
-        document.getElementById('devClrMods').onclick = () => { state.wu = {}; state.elements = ALL_ELS(); state.echoes = []; refreshCombos(); renderDevPanel(); syncHud(); };
+        document.getElementById('devClrMods').onclick = () => { state.wu = {}; state.trophies = {}; state.tfx = null; state.echoes = []; refreshCombos(); renderDevPanel(); syncHud(); };
         document.getElementById('devClrDisc').onclick = () => { save.combos = {}; persist(); renderDevPanel(); showToast('Descubrimientos borrados'); };
         document.getElementById('devAllMods').onclick = () => { state.devTouched = true; state.wu[p.weapons[0]] = Object.keys(UPS); refreshCombos(); renderDevPanel(); };
       }
@@ -11587,7 +11538,7 @@
       }
 
       tickCardHold(dt);
-      if (state.bossDraftQ && state.bossDraftQ.length && state.mode === 'playing' && !state.cardHold) { { const q = state.bossDraftQ.shift(); state.draftEl = q.el; state.draftTr = q.tr || null; } state.pendingLegendaryDrafts += 1; checkPendingCardDrafts(); }
+      if (state.bossDraftQ && state.bossDraftQ.length && state.mode === 'playing' && !state.cardHold) { { const q = state.bossDraftQ.shift(); state.draftTr = q.tr || null; } state.pendingLegendaryDrafts += 1; checkPendingCardDrafts(); }
 
       // Spawn continuo de orcos comunes fuera de pantalla
       state.spawnTimer -= dt;
@@ -11989,8 +11940,8 @@
       syncHud();
     }
 
-    const SRC_NAMES = { dagger: 'Dagas', knife: 'Cuchillos', claw: 'Zarpazos', minion: 'Esqueletos', orb: 'Cruz sagrada', aura: 'Aura de luz', flask: 'Frascos', junk: 'Cosas tiradas', sword: 'Espadas', meteor: 'Meteoros', arrow: 'Flechas', yoyo: 'Yoyó', bat: 'Murciélagos', scythe: 'Guadañas', skill: 'Habilidad / esquive', 'el:nitro': 'Nitro', bone: 'Huesos', nitro: 'Nitro', tower: 'Torre', burn: 'Quemadura', poison: 'Veneno', bleed: 'Hemorragia', ally: 'Aliado', otros: 'Otros (mods, elementos)' };
-    const KILL_NAMES = { grunt: 'Comunes', runner: 'Corredores', brute: 'Brutos', shooter: 'Tiradores', splitter: 'Splitters', shaman: 'Chamanes', ember: 'Brasas', frost: 'Gélidos', bomber: 'Bombarderos', champion: 'Campeones', miniboss: 'Jefes', finalboss: 'Gran Jefe', gold: 'Dorado', nest: 'Guaridas', normal: 'Comunes', mini: 'Pequeños' };
+    const SRC_NAMES = { dagger: 'Dagas', knife: 'Cuchillos', claw: 'Zarpazos', minion: 'Esqueletos', orb: 'Cruz sagrada', aura: 'Aura de luz', flask: 'Frascos', junk: 'Cosas tiradas', sword: 'Espadas', meteor: 'Meteoros', arrow: 'Flechas', yoyo: 'Yoyó', bat: 'Murciélagos', scythe: 'Guadañas', skill: 'Habilidad / esquive', 'el:nitro': 'Nitro', bone: 'Huesos', nitro: 'Nitro', tower: 'Torre', burn: 'Quemadura', poison: 'Veneno', bleed: 'Hemorragia', ally: 'Aliado', otros: 'Otros (mods)' };
+    const KILL_NAMES = { grunt: 'Comunes', runner: 'Corredores', brute: 'Brutos', shooter: 'Tiradores', splitter: 'Splitters', shaman: 'Chamanes', ember: 'Brasas', frost: 'Gélidos', bomber: 'Bombarderos', champion: 'Campeones', miniboss: 'Minijefes', finalboss: 'Gran Jefe', gold: 'Dorado', nest: 'Guaridas', normal: 'Comunes', mini: 'Pequeños' };
     const MIS_SHORT = { armor: 'Recolección', gold: 'Dorado', get hunter() { return { m1: 'Berserker', m2: 'Duende cazador', m3: 'Espectro' }[lootTheme()]; }, get zone() { return lootTheme() === 'm3' ? 'Cripta' : 'Torre'; }, escort: 'Escolta', nests: 'Guaridas', shrink: 'Niebla maldita' };
     function srcLabel(k) {   // nombre de la fuente de daño, con el ícono del elemento (o de los dos, si es una fusión)
       const im = e => ELEMENTS[e] ? `<img src="${elemIconUrl(e)}" alt="" style="width:16px;height:16px;vertical-align:-3px;margin-right:2px">` : '';
@@ -12015,12 +11966,11 @@
     }
     function runDetail(coins) {
       const p = state.player;
-      const els = Object.keys(ELEMENTS).filter(k => state.elements[k]).map(k => `${ELEMENTS[k].name} ${ROM[state.elements[k]]}`).join(', ') || 'Ninguno';
       const ws = p.weapons.map(w => WEAPONS[w][0] + ((state.wu[w] || []).length ? ` (${state.wu[w].map(u => UPS[u][0]).join(', ')})` : '')).join('; ');
       const rows = [['Vida máx.', 'maxHp'], ['Daño', 'damage'], ['Vel. ataque', 'attackSpeed'], ['Vel. movimiento', 'moveSpeed'], ['Tamaño', 'area'], ['Rango', 'range'], ['Proyectiles', 'extraProjectiles'],
         ['Crítico', 'critChance'], ['Daño crítico', 'critDamage'], ['Armadura', 'armour'], ['Regeneración', 'regen'], ['Suerte', 'luck'], ['Esquiva', 'dodge']]
         .map(([n, k]) => `${n}: <b>${statText(k, p)}</b>`).join(' · ');
-      return `<b>Personaje</b><br>${rows}<br><br><b>Armas</b><br>${ws}<br><b>Trofeos</b>: ${troList()}<br><b>Elementos</b>: ${els}<br><b>Combos</b>: ${comboList()}` + (coins !== undefined ? `<br><b>Monedas ganadas</b>: ${coins}` : '');
+      return `<b>Personaje</b><br>${rows}<br><br><b>Armas</b><br>${ws}<br><b>Trofeos</b>: ${troList()}<br><b>Combos</b>: ${comboList()}` + (coins !== undefined ? `<br><b>Monedas ganadas</b>: ${coins}` : '');
     }
     function recordRun(result, coins) {
       if (!state.stats || state.recorded || !state.player) return;
@@ -12030,7 +11980,7 @@
       save.history.unshift({ ts: Date.now(), hero: state.player.id, name: state.player.name, res: result, map: state.mapId, time: Math.round(state.time), lvl: state.level, kills: state.kills, boss: state.bossKills, diff: state.diff | 0, mis: state.missionsDone, det: runDetail(coins), st: JSON.parse(JSON.stringify(state.stats)) });
       if (save.history.length > 40) save.history.length = 40;
       state.newUnlocks = [];
-      if (result !== 'quit' && !devRun()) { addProg({ hero: state.player.id, res: result, time: Math.round(state.time), kills: state.kills, boss: state.bossKills, diff: state.diff, heal: Math.round(state.healRun || 0), nohit: state.noHitBoss ? 1 : 0, nohitF: state.noHitFinal ? 1 : 0, mis: state.stats ? state.stats.miss.filter(m => m.ok).length : 0, els: Object.values(state.elements || {}).filter(v => v > 0).length, luck: state.player.luck || 0 }); state.newUnlocks = checkUnlocks(); dailyAfterRun(); }
+      if (result !== 'quit' && !devRun()) { addProg({ hero: state.player.id, res: result, time: Math.round(state.time), kills: state.kills, boss: state.bossKills, diff: state.diff, heal: Math.round(state.healRun || 0), nohit: state.noHitBoss ? 1 : 0, nohitF: state.noHitFinal ? 1 : 0, mis: state.stats ? state.stats.miss.filter(m => m.ok).length : 0, els: Object.values(state.trophies || {}).filter(v => v > 0).length, luck: state.player.luck || 0 }); state.newUnlocks = checkUnlocks(); dailyAfterRun(); }
       persist();
       if (state.dailyMsg) { const m = state.dailyMsg; state.dailyMsg = null; setTimeout(() => showToast(m), 1200); updDaily(); }
     }
@@ -12181,13 +12131,9 @@
       drawHpStyle(p);
       document.getElementById('xpFill').style.width = `${Math.min(100, (state.xp / state.xpToNext) * 100)}%`;
 
-      { const he = document.getElementById('hudElements'), hk = Object.keys(ELEMENTS).filter(k => state.elements[k]).map(k => k + state.elements[k]).join(',') + '|' + Object.keys(TROPHY).filter(troLv).map(k => k + troLv(k)).join(',');
-        if (he.dataset.k !== hk) { he.dataset.k = hk; he.innerHTML = Object.keys(ELEMENTS).filter(k => state.elements[k])
-          .map(k => `<span class="elI" title="${ELEMENTS[k].name}" style="border-color:${ELEMENTS[k].color};color:${ELEMENTS[k].color}"><img src="${elemIconUrl(k)}" alt="">${ROM[state.elements[k]]}</span>`).join('') + Object.keys(TROPHY).filter(troLv).map(k => `<span class="elI" title="${TROPHY[k].name}" style="border-color:${TROPHY[k].color};color:${TROPHY[k].color}"><img src="${troUrl(k)}" alt="">${ROM[troLv(k)]}</span>`).join(''); } }
+      { const he = document.getElementById('hudElements'), hk = Object.keys(TROPHY).filter(troLv).map(k => k + troLv(k)).join(',');
+        if (he.dataset.k !== hk) { he.dataset.k = hk; he.innerHTML = Object.keys(TROPHY).filter(troLv).map(k => `<span class="elI" title="${TROPHY[k].name}" style="border-color:${TROPHY[k].color};color:${TROPHY[k].color}"><img src="${troUrl(k)}" alt="">${ROM[troLv(k)]}</span>`).join(''); } }
 
-      const activeEls = Object.entries(state.elements)
-        .filter(([, v]) => v > 0)
-        .map(([k, v]) => ELEMENTS[k].name + (v === 2 ? ' II' : ' I'));
 
       document.getElementById('hudStats').innerHTML = `
         <span class="tag">Armadura: ${Math.round(Math.min(p.armour, CAP.armour))}</span>
@@ -12196,7 +12142,7 @@
         <span class="tag">Esquiva: ${p.dodge}%</span>
         <span class="tag">Daño: ${Math.round(p.damage)}</span>
         <span class="tag">Crít: ${Math.round(p.critChance * 100)}% / +${Math.round(critDmgOf(p) * 100)}%</span>
-        ${activeEls.length ? `<span class="tag">Elementos: ${activeEls.join(', ')}</span>` : `<span class="tag">Sin elemento</span>`}
+        <span class="tag">Trofeos: ${troList()}</span>
       `;
     }
 
@@ -13501,14 +13447,13 @@
     $('statsBtn').onclick = () => {
       const p = state.player, d = HERO_DEFS[p.id];
       const pct = v => Math.round(v * 100) + '%';
-      const els = Object.keys(ELEMENTS).filter(k => state.elements[k]).map(k => `${ELEMENTS[k].name} ${ROM[state.elements[k]]}`);
-      const syn = (() => { const el = state.elements, r = []; Object.keys(REACTION).forEach(q => { if (q.split('+').every(x => el[x])) r.push(REACTION[q]); }); if (p.weapons.length > 1) r.push('Combo de armas'); if (p.dodge > 0) r.push('Contragolpe'); return r.join(', ') || 'Ninguna'; })();
+      const syn = (() => { const r = []; if (p.weapons.length > 1) r.push('Combo de armas'); if (p.dodge > 0) r.push('Contragolpe'); return r.join(', '); })();
       // v271: estadísticas en fichas con ícono (más fáciles de leer de un vistazo)
       const T = [['❤', 'Vida', `${Math.ceil(p.hp)}/${p.maxHp}`], ['⚔', 'Daño', Math.round(p.damage)], ['⚡', 'Vel. ataque', pct(p.attackSpeed / d.attackSpeed)], ['👟', 'Movimiento', pct(p.moveSpeed / d.moveSpeed)],
         ['⭕', 'Tamaño', pct(p.area)], ['🎯', 'Rango', pct(p.range || 1)], ['➶', 'Proyectiles', 1 + p.extraProjectiles], ['✦', 'Crítico', pct(p.critChance)],
         ['💥', 'Daño crítico', '+' + pct(critDmgOf(p))], ['🛡', 'Armadura', Math.round(Math.min(p.armour, CAP.armour)) + '/' + CAP.armour], ['✚', 'Regeneración', Math.min(p.regen, CAP.regen).toFixed(1) + '/s'],
         ['🍀', 'Suerte', p.luck + '/20'], ['💨', 'Esquiva', p.dodge + '%'], ['🧲', 'Recolección', Math.round(p.pickupRadius)]];
-      const L = [['Arma', WEAPONS[p.weapons[0]][0] + (state.evolved ? ' (evolucionada)' : ' · evoluciona en nivel 10')], ['Trofeos', troList()], ['Elementos', els.join(', ') || 'Ninguno'], ['Mods', modList()], ['Sinergias', syn], ['Combos', comboList()]];
+      const L = [['Arma', WEAPONS[p.weapons[0]][0] + (state.evolved ? ' (evolucionada)' : ' · evoluciona en nivel 10')], ['Trofeos', troList()], ['Mods', modList()], ...(syn ? [['Extra', syn]] : []), ['Combos', comboList()]];
       openPause(`${heroFull(p.id)} · Nivel ${state.level}`,
         '<div class="st-grid">' + T.map(([ic, k, v]) => `<div class="st-tile"><span class="st-ic">${ic}</span><span class="st-k">${k}</span><b>${v}</b></div>`).join('') + '</div>'
         + '<div class="st-list">' + L.map(([k, v]) => `<div><span>${k}</span> ${v}</div>`).join('') + '</div>'
@@ -13637,6 +13582,7 @@
       for (const k in R.st) { if (RUN_SKIP.has(k)) continue; const v = R.st[k], cur = state[k];
         if (cur instanceof Set) { cur.clear(); (v instanceof Set ? v : []).forEach(x => cur.add(x)); } else state[k] = v; }
       const P = state.player; for (const k in R.pl) P[k] = R.pl[k];
+      { let n = Object.values(state.elements || {}).reduce((a, v) => a + (v || 0), 0); state.elements = ALL_ELS(); state.trophies = state.trophies || {}; const L = Object.keys(TROPHY).filter(k => !troLv(k)).sort(() => Math.random() - 0.5); for (; n > 0 && L.length; n--) state.trophies[L.pop()] = 1; refreshCombos(); }   // v346: elementos de una partida vieja pasan a trofeos
       P.inv = Math.max(P.inv || 0, 2); P.hurtT = 0; P.dashT = 0;
       for (const w in state.wu) {   // v337: mods que ya no existen: pasan al que los reemplaza o te devuelven la elección
         const L = []; (state.wu[w] || []).forEach(u => { const k = { mirror: 'aegis', hunger: 'bloodmoon', toxic: 'acid' }[u] || u; if (UPS[k] && !L.includes(k)) L.push(k); else state.pendingMod = (state.pendingMod || 0) + 1; }); state.wu[w] = L;
@@ -13929,7 +13875,7 @@
     $('treeBtn').onclick = () => { renderTree(); $('treeScreen').classList.remove('hidden'); };
     function renderCombos() {
       const n = COMBOS.filter(c => save.combos[c.id]).length;
-      $('comboCount').textContent = `Descubiertos: ${n} / ${COMBOS.length} · Prueba mezclar mods y elementos en tus partidas`;
+      $('comboCount').textContent = `Descubiertos: ${n} / ${COMBOS.length} · Prueba mezclar mods y trofeos en tus partidas`;
       $('comboList').innerHTML = COMBOS.map(c => save.combos[c.id]
         ? `<div style="margin:8px 0;padding:8px 10px;border:1px solid #fbbf24;border-radius:10px"><b style="color:#fde047">${c.name}</b><br><small style="color:#fde68a">${keyName(c.a)} + ${keyName(c.b)}</small><br><span style="font-size:13px">${c.desc}</span></div>`
         : `<div style="margin:8px 0;padding:8px 10px;border:1px dashed #475569;border-radius:10px;opacity:.85"><b>???</b><br><span style="font-size:13px;color:#94a3b8;font-style:italic">${c.hint}</span></div>`).join('');
