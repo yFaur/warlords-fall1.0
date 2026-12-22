@@ -1006,7 +1006,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v307</div>
+    <div id="titleVer">v308</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1026,7 +1026,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v307</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v308</div>
     </div>
   </div>
 
@@ -1612,12 +1612,12 @@
     const btOf = e => Object.assign({}, BT_BASE, BTUNE[e && e.bi] || {});
     let BK = 1;
     function dmgFor(kind) { return DMG[kind] * (1 + state.time / DMG_GROWTH) * D().dmg * BK * (kind === 'boss' && state.pact === 'marca' ? 1.5 : 1); }
-    const bossDmg = e => dmgFor('boss') * (e && e.type === 'finalboss' ? (state.wlDmg || 1) : 1);   // v304: el castigo por misiones falladas sube también los ataques especiales
+    const bossDmg = e => dmgFor('boss') * (e && e.type === 'finalboss' ? (state.wlDmg || 1) : 1) * (e && e.vorgath ? 1.25 : 1);   // v308: Vorgath pega 25% más   // v304: el castigo por misiones falladas sube también los ataques especiales
     const wlN = () => (CUR_MAP.id === 'm5' || state.corrupt) ? 'Warlord' : 'general';   // v304: en los mapas 1 a 4 el jefe final es un general
     const finDuel = e => e.type === 'finalboss' && state.duel;   // el Gran Jefe del duelo pega menos y más espaciado
     function enemyDamage(e) {
       const t = e.type;
-      if (t === 'miniboss' || t === 'finalboss') { const b = btOf(e); return dmgFor('boss') * b.dmg * b.cdmg * (t === 'finalboss' ? (state.wlDmg || 1) : 1); }
+      if (t === 'miniboss' || t === 'finalboss') { const b = btOf(e); return dmgFor('boss') * b.dmg * b.cdmg * (t === 'finalboss' ? (state.wlDmg || 1) : 1) * (e.vorgath ? 1.25 : 1); }
       if (t === 'champion') return dmgFor('champion');
       if (t === 'shooter') return dmgFor('shooter');
       if (t === 'mini') return dmgFor('mini');
@@ -3379,7 +3379,7 @@
       setMap(devMapPick || (save.mapOwned && save.mapOwned[save.mapSel] ? save.mapSel : 'm1')); devMapPick = null;
       state.mode = 'playing';
       state.tut = (save.tutForce || (!save.tut && !(save.history && save.history.length))) ? { i: 0 } : null; save.tutForce = 0;   // v279: tutorial corto en la primera partida
-      state.devUsed = false; state.vWake = null; state.vBroken = false; state.corrupt = (save.lastWin && HERO_DEFS[save.lastWin] && CUR_MAP.id !== 'm5') ? save.lastWin : null; state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
+      state.devUsed = false; state.vWake = null; state.vBroken = false; state.custodio = null; state.custT = 0; state.corrupt = (save.lastWin && HERO_DEFS[save.lastWin] && CUR_MAP.id !== 'm5') ? save.lastWin : null; state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
       state.time = 0; state.rcd = {};
       state.kills = 0;
       state.level = 1;
@@ -3777,10 +3777,11 @@
           state.bossKills += 1;
           if (enemy.type === 'finalboss') recordThrone(enemy);
           if (enemy.type === 'finalboss') { addScar(enemy); if (state.bossFight && !state.bossFight.dmg) state.noHitFinal = 1; if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null; state.bossDefeated = true; if (HORSE_ON && !isBetray()) state.hatchIn = 5; startEnding(enemy); return; }
+          if (enemy.custodio) state.custodio = 'done';   // v308: cayó el Custodio: después de las cartas aparece Vorgath
           if (!enemy.summoned) (state.bossDraftQ = state.bossDraftQ || []).push(enemy.elems || []);   // v296: el minijefe que invoca Zorath no da carta
           addScar(enemy); if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null;
           showToast(`¡${enemy.bossLabel} derrotado!`);
-          holdCards([{ t: '¡' + (enemy.pname || bossNm(enemy.arch)[0]).toUpperCase() + ' DERROTADO!', secs: 3 }, { w: pickOf(WL_BOSSDOWN), secs: 3 }]);
+          holdCards(enemy.custodio ? [{ t: '¡EL CUSTODIO DEL TRONO DERROTADO!', secs: 3 }, { w: 'Mi señor... no lo despiertes...', who: 'EL CUSTODIO DEL TRONO', secs: 3 }] : [{ t: '¡' + (enemy.pname || bossNm(enemy.arch)[0]).toUpperCase() + ' DERROTADO!', secs: 3 }, { w: pickOf(WL_BOSSDOWN), secs: 3 }]);
 
           for (let i = 0; i < 8; i++) {
             const ang = (Math.PI * 2 / 8) * i;
@@ -3903,7 +3904,7 @@
       const b = enemyPool.acquire();
       b.x = pos.x;
       b.y = pos.y;
-      b.corrupt = null; b.awake = 1; b.rage = 0; b.summoned = 0; b.mixK = ''; b.elite = 0; b.vorgath = 0; b.descend = 0; b.seat = 0; b.lp = null; b.hq = []; b.hcCd = 0; b.sum30 = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
+      b.corrupt = null; b.custodio = 0; b.awake = 1; b.rage = 0; b.shT = 9; b.summoned = 0; b.mixK = ''; b.elite = 0; b.vorgath = 0; b.descend = 0; b.seat = 0; b.lp = null; b.hq = []; b.hcCd = 0; b.sum30 = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
 
       const scaleByTime = 1 + state.time / 90;
       if (!state.bossPlan || !state.bossPlan.length) state.bossPlan = shuffleArch();
@@ -3913,7 +3914,7 @@
       b.cast = 0; b.cycle2 = 0;
       if (kind === 'finalboss') {
         b.pname = takeBossName(); b.bossLabel = `GRAN JEFE · ${b.pname}${labelOverride ? ' (DEV)' : ''}`;
-        if (CUR_MAP.id === 'm5' && !state.corrupt) { b.pname = 'Vorgath el Inmortal'; b.bossLabel = `WARLORD · ${b.pname}${labelOverride ? ' (DEV)' : ''}`; b.vorgath = 1; b.th = null; b.seat = 0; b.descend = 0; b.vAt = 3; b.vCyc = 0; b.lpT = 7; b.lp = null; b.awake = 1; b.rage = 0; b.axT = 4; }
+        if (CUR_MAP.id === 'm5' && !state.corrupt) { b.pname = 'Vorgath el Inmortal'; b.bossLabel = `WARLORD · ${b.pname}${labelOverride ? ' (DEV)' : ''}`; b.vorgath = 1; b.elems = []; b.th = null; b.seat = 0; b.descend = 0; b.vAt = 3; b.vCyc = 0; b.lpT = 7; b.lp = null; b.awake = 1; b.rage = 0; b.axT = 4; }
         if (state.corrupt) { b.corrupt = state.corrupt; b.pname = heroFull(state.corrupt); b.bossLabel = `WARLORD · ${b.pname}${labelOverride ? ' (DEV)' : ''}`; b.hcCd = 3; }
         b.speedMult = A.spd + 0.04;
         b.radius = b.vorgath ? 112 : 88;
@@ -3927,7 +3928,7 @@
         b.maxHp = Math.round(2400 * scaleByTime * A.hp * D().hp);
       }
 
-      b.elems = (labelOverride && state.dev.bossEl && state.dev.bossEl.length) ? state.dev.bossEl.slice() : pickBossElems(kind, b.arch); b.elCd = undefined; b.elIdx = 0;
+      b.elems = (labelOverride && state.dev.bossEl && state.dev.bossEl.length) ? state.dev.bossEl.slice() : pickBossElems(kind, b.arch); if (b.vorgath) b.elems = [];   // v308: Vorgath no usa elementos (todo violeta) b.elCd = undefined; b.elIdx = 0;
       if (state.pact === 'marca') b.maxHp = Math.round(b.maxHp * 1.5);
       b.hp = b.maxHp;
       b.atk = 3; b.wind = 0; b.dash = 0; b.atkType = ''; b.fuse = 0; b.flash = 0; b.yoCd = 0;
@@ -3950,7 +3951,7 @@
         if (!labelOverride) {   // llega el Warlord: habla él y después se ve cómo llega
           shoutClear(); const W = state.wlInfo || warlordMult();
           setTimeout(() => {
-            if (b.vorgath && state.vThrone) { if (state.pendArena) shout({ w: W.f ? 'Tus fracasos alimentaron a mi señor. Ve al trono... si te atreves.' : 'Mi señor duerme. Ve al trono... si te atreves.', who: 'EL CUSTODIO DEL TRONO', secs: 3.5 }); } else
+            if (b.vorgath && state.vThrone) { } else
             shout({ w: W.f ? '¡Tus fracasos alimentan mi poder! Te llegó la hora.' : W.o >= 4 ? 'Arruinaste todos mis planes… ¡pero no vas a pasar de mí!' : '¡Basta de juegos! Ahora peleo yo.', secs: 3.5 });
             if (W.f) shout({ t: 'EL ' + wlN().toUpperCase() + ' LLEGA MÁS FUERTE', s: `Fallaste ${W.f} ${W.f === 1 ? 'misión' : 'misiones'}: +${W.f * 15}% de vida y +${W.f * 8}% de daño`, secs: 4 });
           }, 4200);
@@ -3959,13 +3960,13 @@
           const T = state.vThrone; b.x = T.x; b.y = T.y; b.th = { x: T.x, y: T.y }; b.seat = 1; b.dormant = true; b.facing = 1; b.awake = 0;
           enemyPool.forEachActive(o => { if (o !== b && !['nest', 'gold', 'hunter'].includes(o.type) && !o.tw) { burst(o.x, o.y, 4, '#e2e8f0', 110); o.active = false; } });
           state.shots = []; state.hazards = []; state.pendArena = { boss: b, mini: false, fin: true, cx: T.x, cy: T.y, R: ARENA_R };
-          setTimeout(() => { if (state.pendArena && state.pendArena.boss === b) shout({ t: 'VORGATH DUERME', s: 'Lleva los 4 fragmentos de la corona a su trono', secs: 4.5 }); }, labelOverride ? 200 : 8200);
+          setTimeout(() => { if (state.pendArena && state.pendArena.boss === b) shout({ t: 'VORGATH DUERME', s: 'Lleva los 4 fragmentos de la corona a su trono', secs: 4.5 }); }, labelOverride ? 200 : 1500);
         } else finalArena(b);
       }
       if (kind === 'finalboss' && b.corrupt) { const nm = heroFull(b.corrupt); setTimeout(() => shout({ t: nm.toUpperCase(), s: `La sed de poder corrompió el cuerpo y el alma de ${nm}. Ahora ${heroEl(b.corrupt)} es el Warlord.`, secs: 5.5 }), labelOverride ? 300 : 1200); }
       // minijefe: aparece en el mapa, sin arena (solo el Gran Jefe tiene arena)
       if (!labelOverride) state.bossFight = { hits: 0 };
-      if (kind === 'miniboss' && !labelOverride) shout({ t: '¡APARECIÓ ' + b.pname.toUpperCase() + '!', secs: 4 });
+      if (kind === 'miniboss' && !labelOverride && state.custodio !== 'on') shout({ t: '¡APARECIÓ ' + b.pname.toUpperCase() + '!', secs: 4 });
       showToast(`¡Apareció ${b.bossLabel}!${state.pendArena && state.pendArena.boss === b ? ' · Sigue la flecha' : ''}`);   // v262: sin nombres de elementos (la barra muestra los íconos)
       return b;
     }
@@ -4099,6 +4100,17 @@
       ctx.fillStyle = '#fecaca'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       let left = txt.length; lines.forEach((l, i) => { const part = l.slice(0, Math.max(0, left)); left -= l.length + 1; ctx.fillText(part, bx + 14, by + 10 + i * 28); });
       ctx.restore();
+    }
+    // v308: el Custodio del Trono habla durante todo el mapa 5 y pelea antes de que despiertes a Vorgath
+    function spawnCustodio() {
+      state.custodio = 'on'; state.custT = 2.5; state.bossPlan = state.bossPlan || []; state.bossPlan.unshift('orc');
+      state.nextBossName = 'El Custodio del Trono';
+      const c = spawnBoss('miniboss', null, true); if (!c) return;
+      c.custodio = 1; c.elite = 1; c.radius = 58; c.speedMult *= 0.95; c.maxHp = c.hp = Math.round(c.maxHp * 2.6); c.bossLabel = 'EL CUSTODIO DEL TRONO'; c.pname = 'El Custodio del Trono';
+      const p = state.player, q = projectOpen(p.x, p.y - 260, 80); c.x = q.x; c.y = q.y; c.dormant = false;
+      shoutClear(); shout({ w: 'Nadie llega al trono de mi señor. ¡Nadie!', who: 'EL CUSTODIO DEL TRONO', secs: 3.2 }); shout({ t: '¡EL CUSTODIO DEL TRONO!', s: 'Derrótalo para llegar hasta Vorgath', secs: 3.5 });
+      enemyPool.forEachActive(o => { if (o !== c && !['nest', 'gold', 'hunter'].includes(o.type) && !o.tw) { burst(o.x, o.y, 4, '#e2e8f0', 110); o.active = false; } });
+      state.shots = []; state.hazards = []; startArena(c, true, (p.x + c.x) / 2, (p.y + c.y) / 2);
     }
     function startArena(boss, mini, cx0, cy0, R0, existing) {
       const AR = mini ? ARENA_R_MINI : ARENA_R, RR = R0 || AR;
@@ -7937,8 +7949,10 @@
         if (z.done) return;
         const pos = worldToScreen(z.x, z.y), k = Math.max(0, Math.min(1, 1 - z.t / z.max)), rgb = z.rgb || (z.slow ? '103, 232, 249' : '251, 146, 60');
         ctx.fillStyle = `rgba(${rgb}, ${0.1 + 0.28 * k})`; ctx.strokeStyle = `rgba(${rgb}, 0.95)`; ctx.lineWidth = 3;
+        if (z.vg) { ctx.fillStyle = `rgba(30, 10, 60, ${0.25 + 0.35 * k})`; ctx.beginPath(); ctx.ellipse(pos.x, pos.y, z.r * 1.12, z.r * 1.12 * ISO_TILT_Y, 0, 0, 6.3); ctx.fill(); ctx.fillStyle = `rgba(${rgb}, ${0.15 + 0.3 * k})`; ctx.shadowColor = '#7c3aed'; ctx.shadowBlur = 14; }   // v308: brillo oscuro
         ctx.beginPath(); ctx.ellipse(pos.x, pos.y, z.r, z.r * ISO_TILT_Y, 0, 0, 6.3); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(pos.x, pos.y, z.r * k, z.r * k * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke();
+        if (z.vg) ctx.shadowBlur = 0;
       });
     }
     // v277: la habilidad de cada héroe, versión del Warlord corrompido: apunta al jugador, más lenta y con aviso
@@ -7997,11 +8011,17 @@
       }
       if (e.lp) { e.lp.t -= dt; if (e.lp.t <= 0) { e.x = e.lp.x; e.y = e.lp.y; e.lp = null; burst(e.x, e.y, 30, '#a8a29e', 300); state.shake = Math.max(state.shake, 14); sfx(60, 0.5, 'square', 0.1); } return true; }
       if (state.duelCut || e.dash > 0 || e.wind > 0) return false;
-      if ((e.lpT -= dt) <= 0) { e.lpT = e.rage ? 5 : 7; const q = projectOpen(p.x, p.y, 60); e.lp = { x: q.x, y: q.y, t: 1.3 }; state.hazards.push({ x: q.x, y: q.y, r: 150, t: 1.3, max: 1.3, col: '#fff', dmg: bossDmg(e) * 1.2, rgb: '249, 115, 22', bcol: '#f97316' }); return true; }
+      if ((e.lpT -= dt) <= 0) { e.lpT = e.rage ? 4.5 : 6; const q = projectOpen(p.x, p.y, 60); e.lp = { x: q.x, y: q.y, t: 1.3 }; state.hazards.push({ x: q.x, y: q.y, r: 150, t: 1.3, max: 1.3, col: '#fff', dmg: bossDmg(e) * 1.2, rgb: '249, 115, 22', bcol: '#f97316' }); return true; }
       if ((e.axT -= dt) <= 0) {   // lluvia de hachas
-        e.axT = e.rage ? 4.5 : 6; const base = Math.atan2(p.y - e.y, p.x - e.x);
+        e.axT = e.rage ? 3.5 : 4.5; const base = Math.atan2(p.y - e.y, p.x - e.x);
         for (let i = -2; i <= 2; i++) { const a = base + i * 0.2; state.shots.push({ x: e.x, y: e.y - 70, vx: Math.cos(a) * 330, vy: Math.sin(a) * 330, life: 3, dmg: bossDmg(e) * 0.55, c: '#a8a29e', r: 15 }); }
         sfx(300, 0.15, 'sawtooth', 0.06);
+      }
+      if ((e.shT -= dt) <= 0) {   // v308: sombras: un círculo de zonas oscuras alrededor del héroe
+        e.shT = e.rage ? 7 : 9; const n = e.rage ? 8 : 6, a0 = Math.random() * 6.28;
+        for (let i = 0; i < n; i++) { const a = a0 + i * 6.2832 / n, q = projectOpen(p.x + Math.cos(a) * 150, p.y + Math.sin(a) * 110, 20); state.hazards.push({ x: q.x, y: q.y, r: 85, t: 1.3, max: 1.3, col: '#fff', dmg: bossDmg(e) * 0.8 }); }
+        state.hazards.push({ x: p.x, y: p.y, r: 95, t: 1.9, max: 1.9, col: '#fff', dmg: bossDmg(e) * 0.9 });
+        sfx(90, 0.5, 'sawtooth', 0.07);
       }
       return false;
     }
@@ -9018,8 +9038,8 @@
 
       // Al minuto 10 (600s) sale el Gran Boss
       if (state.time >= MATCH_DURATION_SEC && !state.finalBossSpawned && !state.dev.noSpawn) {
-        state.finalBossSpawned = true;
-        spawnBoss('finalboss', null);
+        if (CUR_MAP.id === 'm5' && !state.corrupt && state.vThrone && !state.custodio) spawnCustodio();   // v308: antes de Vorgath, el Custodio del Trono
+        else if (!state.custodio || (state.custodio === 'done' && !state.arena && !state.cardHold && !state.duel && state.mode === 'playing' && (state.custT -= dt) <= 0)) { state.finalBossSpawned = true; spawnBoss('finalboss', null); }
       }
 
       updateArena(dt);
@@ -9365,7 +9385,8 @@
         }
         const isB = e.type === 'miniboss' || e.type === 'finalboss', bt = isB ? btOf(e) : null;
         if (isB) { BK = bt.dmg; bossElemAttack(e, dt); }
-        const a0 = e.atk; let abil; BK = isB ? bt.dmg : 1; abil = enemyAbility(e, dt, dx, dy, dist); BK = 1;
+        const a0 = e.atk; let abil; BK = isB ? bt.dmg : 1; const vh0 = e.vorgath ? state.hazards.length : 0, vs0 = e.vorgath ? state.shots.length : 0; abil = enemyAbility(e, dt, dx, dy, dist); BK = 1;
+        if (e.vorgath) { for (let i = vh0; i < state.hazards.length; i++) Object.assign(state.hazards[i], { rgb: '91, 33, 182', bcol: '#4c1d95', col: '#6d28d9', vg: 1 }); for (let i = vs0; i < state.shots.length; i++) Object.assign(state.shots[i], { c: '#5b21b6', vg: 1 }); }   // v308: todo lo de Vorgath en violeta oscuro
         if (isB && a0 <= 0.1 && e.atk > 0.5) e.gcd = bt.gap + (e.type === 'finalboss' ? 0.5 : 0);   // pausa mínima entre dos habilidades seguidas
         if (abil) return;
         const earlyK = (e.type === 'miniboss' || e.type === 'finalboss' || state.time >= 240) ? 1 : EASE.spd + (1 - EASE.spd) * state.time / 240; // rampa suave: más lentos al inicio, normales tras el 2° jefe
@@ -9653,7 +9674,7 @@
     const WL_BOSS = [n => `¡Ve, ${n}! Tráeme su cabeza.`, n => `${n}, encárgate de esta molestia.`, n => `¡Ve, ${n}! Que no quede nada.`, n => `A ver cuánto aguantas contra ${n}.`];
     function warlordAnnounce(e) {
       shoutClear();
-      if (e.k === 'final') { shout({ w: CUR_MAP.id === 'm5' && !state.corrupt ? 'Se acabó. Es hora de que conozcas a mi señor.' : 'Se terminó. Me toca hacer el trabajo sucio.', secs: 4 }); return; }
+      if (e.k === 'final') { shout({ w: CUR_MAP.id === 'm5' && !state.corrupt ? 'Se acabó. Ahora te las ves conmigo.' : 'Se terminó. Me toca hacer el trabajo sucio.', secs: 4 }); return; }
       if (e.k.startsWith('mis')) { if (WL_SAY[e.ty]) shout({ w: WL_SAY[e.ty], secs: 4 }); return; }
       const arch = state.bossPlan && state.bossPlan[0], nm = arch && BOSS_ARCH[arch] ? nextBossName() : 'mi guerrero';   // v262: el Warlord lo nombra por su nombre
       shout({ w: pickOf(WL_BOSS)(nm), secs: 4 });
@@ -9826,7 +9847,7 @@
       else if (e.type === 'splitter') scale = 1.25;
       else if (e.type === 'runner') scale = 0.85;
       else if (e.type === 'brute') scale = 1.35;
-      else if (e.type === 'miniboss') scale = 2.45;   // v237: minijefes más grandes
+      else if (e.type === 'miniboss') scale = e.custodio ? 3.7 : 2.45;   // v237: minijefes más grandes
       else if (e.type === 'finalboss') scale = 5.5;
       else if (e.type === 'champion') scale = 1.9;
       else if (e.type === 'hunter') scale = 1.2;
@@ -10922,7 +10943,7 @@
       state.shots.forEach(b => {
         const pos = worldToScreen(b.x, b.y), sp = Math.hypot(b.vx, b.vy) || 1;
         const sc = b.c || '#e879f9';
-        const br = b.r || 7; ctx.globalAlpha = 0.28; ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x - b.vx / sp * 8, pos.y - 16 - b.vy / sp * 5, br + 1, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+        const br = b.r || 7; if (b.vg) { ctx.fillStyle = 'rgba(20, 6, 40, .55)'; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br + 7, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br + 2, 0, 6.3); ctx.stroke(); } ctx.globalAlpha = 0.28; ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x - b.vx / sp * 8, pos.y - 16 - b.vy / sp * 5, br + 1, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
         ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fdf4ff'; ctx.beginPath(); ctx.arc(pos.x - 1.5, pos.y - 17.5, 2.5, 0, Math.PI * 2); ctx.fill();
       });
