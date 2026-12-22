@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v283</div>
+    <div id="titleVer">v284</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v283</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v284</div>
     </div>
   </div>
 
@@ -4624,7 +4624,7 @@
     }
     function updEquipBadge() { const b = document.getElementById('equipBadge'); if (!b) return; const n = save.chests.length; b.textContent = n; b.style.display = n ? '' : 'none'; }
     function rollItems(win, n) {
-      const w = win ? [38, 36, 20, 6] : [66, 24, 9, 1], out = [];
+      const w = win ? [65, 20, 10, 5] : [66, 24, 9, 1]   /* v284: victoria 65/20/10/5 (Yoel; antes 38/36/20/6) */, out = [];
       for (let i = 0; i < n; i++) {
         let x = Math.random() * 100, r = 0; while (r < 3 && x >= w[r]) { x -= w[r]; r++; }
         out.push(makeItem(Math.floor(Math.random() * 9), r));
