@@ -1010,7 +1010,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v326</div>
+    <div id="titleVer">v327</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1030,7 +1030,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v326</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v327</div>
     </div>
   </div>
 
@@ -4176,7 +4176,7 @@
       setMap(devMapPick || (save.mapOwned && save.mapOwned[save.mapSel] ? save.mapSel : 'm1')); devMapPick = null;
       state.mode = 'playing';
       state.tut = (save.tutForce || (!save.tut && !(save.history && save.history.length))) ? { i: 0 } : null; save.tutForce = 0;   // v279: tutorial corto en la primera partida
-      warmEnemies(); state.devUsed = false; state.vWake = null; state.vCine = null; state.vBroken = false; state.vDark = false; state.custodio = null; state.custT = 0; state.corrupt = (save.lastWin && HERO_DEFS[save.lastWin] && CUR_MAP.id !== 'm5') ? save.lastWin : null; state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
+      warmEnemies(); state.devUsed = false; state.vWake = null; state.vCine = null; state.vBroken = false; state.vDark = false; state.custodio = null; state.custT = 0; state.corrupt = (save.mapWins[CUR_MAP.id] > 0 && save.lastWin && HERO_DEFS[save.lastWin] && CUR_MAP.id !== 'm5') ? save.lastWin : null;   /* v327: la primera vez en cada mapa siempre sale su propio jefe */ state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
       state.time = 0; state.rcd = {};
       state.kills = 0;
       state.level = 1;
