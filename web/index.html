@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v298</div>
+    <div id="titleVer">v299</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v298</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v299</div>
     </div>
   </div>
 
@@ -5129,9 +5129,9 @@
     }
     // v294: historia "La caída del Warlord": cartel al entrar por primera vez a cada mapa y al ganarlo por primera vez
     const STORY = {
-      m1: { in: ['LA CAÍDA DEL WARLORD', 'La avanzada del Warlord saquea las aldeas del bosque. Alguien tiene que frenarlos.'], win: 'Los orcos que sobrevivieron huyen hacia el Bosque de los Duendes...' },
-      m2: { in: ['EL BOSQUE DE LOS DUENDES', 'Los orcos esclavizaron a los duendes. Pelean por miedo, y su rey obedece al Warlord.'], win: 'Los duendes liberados hablan de un cementerio donde los orcos no mueren...' },
-      m3: { in: ['EL CEMENTERIO MALDITO', 'Los chamanes orcos levantan a sus guerreros caídos. Acá, ningún orco descansa.'], win: 'Los huesos señalan el camino a la Fortaleza de Hierro, el hogar del Warlord. (Próximamente)' }
+      m1: { in: ['LA CAÍDA DEL WARLORD', 'La avanzada del Warlord saquea las aldeas del bosque. Dicen que su jefe lleva un trozo de la Corona de Hierro.'], win: 'Del cuerpo del Gran Jefe cae un fragmento de hierro negro... No era el Warlord: era uno de sus generales. Los orcos que sobrevivieron huyen hacia el Bosque de los Duendes.' },
+      m2: { in: ['EL BOSQUE DE LOS DUENDES', 'Los orcos esclavizaron a los duendes. Pelean por miedo, y su rey obedece al Warlord.'], win: 'Otro fragmento de la Corona de Hierro. Los duendes liberados hablan de un cementerio donde los orcos no mueren...' },
+      m3: { in: ['EL CEMENTERIO MALDITO', 'Los chamanes orcos levantan a sus guerreros caídos. Acá, ningún orco descansa.'], win: 'El tercer fragmento. La corona puede volver a estar entera... y Vorgath el Inmortal, el verdadero Warlord, te espera en la Fortaleza de Hierro. (Próximamente)' }
     };
     function storyIntro() {
       const m = CUR_MAP.id, S = STORY[m]; save.story = save.story || {};
