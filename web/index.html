@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v305</div>
+    <div id="titleVer">v306</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v305</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v306</div>
     </div>
   </div>
 
@@ -2750,13 +2750,15 @@
     };
     function genTerrain() {
       const M = CUR_MAP, R = REGION, T = M.terrain, list = [];
-      state.terrain = list; state.graves = []; state.graveT = 28; state.terrSeen = {}; state.grates = []; state.btraps = [];
+      state.terrain = list; state.graves = []; state.graveT = 28; state.terrSeen = {}; state.grates = []; state.btraps = []; state.vThrone = null; state.vPath = null;
       if (!T || !R) return;
+      if (M.id === 'm5') genThroneHall();
+      const offPath = (x, y, r) => !state.vThrone || (Math.hypot(x - state.vThrone.x, state.vThrone.y - y) > r + ARENA_R + 120 && state.vPath.every(q => Math.hypot(q.x - x, q.y - y) > r + 140));
       const kinds = []; ['lava', 'poison', 'thorn', 'mud'].forEach(k => { for (let i = 0; i < (T[k] || 0); i++) kinds.push(k); });
       for (const kind of kinds) {
         for (let tries = 0; tries < 300; tries++) {
           const r = 120 + Math.random() * 90, x = R.cx + (Math.random() * 2 - 1) * R.a, y = R.cy + (Math.random() * 2 - 1) * R.b;
-          if (!inOpen(x, y, r + 80) || Math.hypot(x - R.cx, y - R.cy) < r + 350 || list.some(z => Math.hypot(z.x - x, z.y - y) < z.r + r + 60)) continue;
+          if (!inOpen(x, y, r + 80) || Math.hypot(x - R.cx, y - R.cy) < r + 350 || !offPath(x, y, r) || list.some(z => Math.hypot(z.x - x, z.y - y) < z.r + r + 60)) continue;
           const z = { kind, x, y, r, j: [], hl: [], sp: [], bub: [] };
           for (let i = 0; i < 16; i++) z.j.push(0.86 + Math.random() * 0.26);
           for (let i = 0; i < 4; i++) z.hl.push([(Math.random() - 0.5) * r * 1.0, (Math.random() - 0.5) * r * 0.9, r * (0.12 + Math.random() * 0.14)]);
@@ -2768,7 +2770,7 @@
       for (let i = 0; i < (T.grates || 0); i++) {   // v301: rejillas de fuego (El Trono de Vorgath)
         for (let tries = 0; tries < 300; tries++) {
           const x = R.cx + (Math.random() * 2 - 1) * R.a, y = R.cy + (Math.random() * 2 - 1) * R.b;
-          if (!inOpen(x, y, 120) || Math.hypot(x - R.cx, y - R.cy) < 380 || (state.grates || []).some(g => Math.hypot(g.x - x, g.y - y) < 420) || list.some(z => Math.hypot(z.x - x, z.y - y) < z.r + 90)) continue;
+          if (!inOpen(x, y, 120) || Math.hypot(x - R.cx, y - R.cy) < 380 || !offPath(x, y, 60) || (state.grates || []).some(g => Math.hypot(g.x - x, g.y - y) < 420) || list.some(z => Math.hypot(z.x - x, z.y - y) < z.r + 90)) continue;
           (state.grates = state.grates || []).push({ x, y, r: 58, ph: Math.random() * 7 }); break;
         }
       }
@@ -2778,6 +2780,81 @@
           if (!inOpen(x, y, 160) || Math.hypot(x - R.cx, y - R.cy) < 500 || state.graves.some(g => Math.hypot(g.x - x, g.y - y) < 520)) continue;
           state.graves.push({ x, y, pend: 0, glow: 0, v: Math.floor(Math.random() * 2) }); break;
         }
+      }
+    }
+    // v306: El Trono de Vorgath. Un camino de lajas con velas lleva desde el inicio hasta un trono gigante con calaveras.
+    // Vorgath espera sentado toda la partida; al minuto 10 la ronda se arma alrededor del trono y empieza la pelea.
+    function genThroneHall() {
+      const R = REGION, sx = WORLD_WIDTH / 2, sy = corrCenter(WORLD_WIDTH / 2);
+      const T = projectOpen(R.cx, R.cy - R.b * 0.72, ARENA_R + 160); state.vThrone = { x: T.x, y: T.y };
+      const ex = sx, ey = sy - 160, cx2 = (sx + T.x) / 2 + 160, cy2 = (sy + T.y) / 2, end = { x: T.x, y: T.y + 230 };
+      const L = Math.hypot(end.x - ex, end.y - ey), n = Math.max(6, Math.round(L / 62)), path = [];
+      for (let i = 0; i <= n; i++) {
+        const u = i / n, x = (1 - u) * (1 - u) * ex + 2 * u * (1 - u) * cx2 + u * u * end.x, y = (1 - u) * (1 - u) * ey + 2 * u * (1 - u) * cy2 + u * u * end.y;
+        const u2 = Math.min(1, u + 0.02), x2 = (1 - u2) * (1 - u2) * ex + 2 * u2 * (1 - u2) * cx2 + u2 * u2 * end.x, y2 = (1 - u2) * (1 - u2) * ey + 2 * u2 * (1 - u2) * cy2 + u2 * u2 * end.y;
+        path.push({ x, y, a: Math.atan2(y2 - y, x2 - x), c: ['#3f3a36', '#47413c', '#38332f', '#4a4440'][Math.floor(Math.random() * 4)], w: 0.9 + Math.random() * 0.2, cr: Math.random(), cd: i % 3 === 1, ph: Math.random() * 6 });
+      }
+      state.vPath = path;
+      path.forEach(q => clearScenery(q.x, q.y, 150)); clearScenery(T.x, T.y, ARENA_R + 60);
+    }
+    function drawThroneHall() {
+      const T = state.vThrone; if (!T || !state.vPath) return;
+      const now = performance.now() / 1000, W0 = canvas.width, H0 = canvas.height;
+      ctx.save(); ctx.lineJoin = 'round';
+      state.vPath.forEach(q => {   // lajas
+        const s = worldToScreen(q.x, q.y); if (s.x < -120 || s.x > W0 + 120 || s.y < -80 || s.y > H0 + 80) return;
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(q.a + Math.PI / 2); ctx.scale(q.w, 1);
+        ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-74, -26, 148, 60);
+        ctx.fillStyle = q.c; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(-70, -28, 68, 54); ctx.rect(2, -28, 68, 54); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(127,29,29,.55)'; ctx.fillRect(-26, -28, 52, 54);   // alfombra roja gastada
+        if (q.cr > 0.6) { ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-60, -20); ctx.lineTo(-40, -5); ctx.lineTo(-48, 15); ctx.stroke(); }
+        ctx.restore();
+      });
+      const candle = (x, y, ph, k) => {   // vela con llama que tiembla
+        k = k || 1; ctx.fillStyle = '#e7e5e4'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.rect(x - 4 * k, y - 22 * k, 8 * k, 22 * k); ctx.fill(); ctx.stroke();
+        const f = 1 + Math.sin(now * 9 + ph) * 0.15 + Math.sin(now * 23 + ph * 2) * 0.08;
+        ctx.fillStyle = 'rgba(251,191,36,.18)'; ctx.beginPath(); ctx.arc(x, y - 28 * k, 16 * k * f, 0, 6.3); ctx.fill();
+        ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.ellipse(x, y - 28 * k, 4 * k, 8 * k * f, 0, 0, 6.3); ctx.fill();
+        ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.ellipse(x, y - 27 * k, 1.8 * k, 4 * k * f, 0, 0, 6.3); ctx.fill();
+      };
+      const skull = (x, y, k) => { ctx.fillStyle = '#e7e5e4'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 11 * k, 10 * k, 0, 0, 6.3); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(x - 4 * k, y, 2.8 * k, 0, 6.3); ctx.arc(x + 4 * k, y, 2.8 * k, 0, 6.3); ctx.fill(); ctx.fillRect(x - 3 * k, y + 6 * k, 6 * k, 3 * k); };
+      state.vPath.forEach(q => {   // velas y calaveras a los costados del camino
+        if (!q.cd) return; const s = worldToScreen(q.x, q.y); if (s.x < -200 || s.x > W0 + 200 || s.y < -120 || s.y > H0 + 80) return;
+        const nx = -Math.sin(q.a) * 105, ny = Math.cos(q.a) * 105;
+        skull(s.x + nx * 1.12, s.y + ny * 1.12 + 6, 0.8); skull(s.x - nx * 1.12, s.y - ny * 1.12 + 6, 0.8);
+        candle(s.x + nx, s.y + ny, q.ph); candle(s.x - nx, s.y - ny, q.ph + 2);
+      });
+      const p = worldToScreen(T.x, T.y);
+      if (p.x > -500 && p.x < W0 + 500 && p.y > -720 && p.y < H0 + 360) {
+        const gl = 0.5 + Math.sin(now * 1.3) * 0.12, g = ctx.createRadialGradient(p.x, p.y - 160, 20, p.x, p.y - 160, 520);   // brillo tenue
+        g.addColorStop(0, `rgba(220,38,38,${0.32 * gl})`); g.addColorStop(0.5, `rgba(251,146,60,${0.12 * gl})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(p.x - 540, p.y - 700, 1080, 1100);
+        ctx.save(); ctx.translate(p.x, p.y - 6); ctx.scale(2, 2); ctx.strokeStyle = '#120a06'; ctx.lineWidth = 3;
+        ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(0, 30, 175, 52, 0, 0, 6.3); ctx.fill();
+        ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.rect(-150, 34, 300, 26); ctx.fill(); ctx.stroke();   // escalones
+        ctx.fillStyle = '#292524'; ctx.beginPath(); ctx.rect(-125, 8, 250, 30); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.moveTo(-42, 60); ctx.lineTo(42, 60); ctx.lineTo(36, 8); ctx.lineTo(-36, 8); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#3f3f46'; ctx.beginPath(); ctx.moveTo(-88, 10); ctx.lineTo(-100, -250); ctx.lineTo(-62, -215); ctx.lineTo(-40, -300); ctx.lineTo(0, -245); ctx.lineTo(40, -300); ctx.lineTo(62, -215); ctx.lineTo(100, -250); ctx.lineTo(88, 10); ctx.closePath(); ctx.fill(); ctx.stroke();   // respaldo con picos
+        ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.rect(-54, -205, 108, 175); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#18181b'; [[-112, -78], [92, -78]].forEach(([x, y]) => { ctx.beginPath(); ctx.rect(x, y, 20, 86); ctx.fill(); ctx.stroke(); });   // apoyabrazos
+        [[-102, -86], [102, -86], [-40, -300], [0, -250], [40, -300], [-100, -254], [100, -254]].forEach(([x, y], i) => skull(x, y, i < 2 ? 1.3 : 0.9));   // calaveras
+        [[-130, 4], [-112, -6], [-142, -6], [130, 4], [112, -6], [142, -6]].forEach(([x, y], i) => skull(x, y + 26, 0.75));   // montoncitos al pie
+        ctx.restore();
+        [[-300, 70, 1.2], [-250, 40, 0.9], [-330, 20, 1], [300, 70, 1.2], [250, 40, 0.9], [330, 20, 1], [-190, 110, 0.8], [190, 110, 0.8]].forEach(([x, y, k], i) => candle(p.x + x, p.y + y, i * 1.7, k * 1.4));
+        let live = false; enemyPool.forEachActive(e => { if (e.vorgath) live = true; });
+        if (!live && !state.bossDefeated) {   // Vorgath espera sentado
+          const img = SPRITES[enemySpriteKey({ type: 'finalboss' })] || SPRITES.orc, sw = 46 * 5.5;
+          if (img && img.complete && img.naturalWidth > 0) {
+            ctx.save(); ctx.translate(p.x, p.y - 30 + Math.sin(now * 1.6) * 2); ctx.drawImage(tintedSprite(img, VORG_TINT), -sw / 2, -sw + 6, sw, sw);
+            const cw2 = sw * 0.2, cy2 = -sw * 0.76; ctx.fillStyle = '#52525b'; ctx.strokeStyle = '#120a06'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-cw2, cy2); ctx.lineTo(-cw2, cy2 - cw2 * 0.5); ctx.lineTo(-cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(0, cy2 - cw2 * 0.7); ctx.lineTo(cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(cw2, cy2 - cw2 * 0.5); ctx.lineTo(cw2, cy2); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+      ctx.restore();
+      if (state.pendArena && state.pendArena.fin && CUR_MAP.id === 'm5' && state.mode === 'playing') {   // flecha hacia el trono
+        const pl = worldToScreen(state.player.x, state.player.y), a = Math.atan2(p.y - pl.y, p.x - pl.x), d = Math.hypot(p.x - pl.x, p.y - pl.y);
+        if (d > 260) { ctx.save(); ctx.translate(pl.x + Math.cos(a) * 90, pl.y - 30 + Math.sin(a) * 90); ctx.rotate(a); ctx.globalAlpha = 0.75 + Math.sin(now * 6) * 0.25; ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(-12, -16); ctx.lineTo(-4, 0); ctx.lineTo(-12, 16); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
       }
     }
     // v301: cepos del Camino del Bosque: los orcos los dejan entre los árboles. Te atrapan 1 s y lastiman; también a los enemigos
@@ -3859,7 +3936,12 @@
             if (W.f) shout({ t: 'EL ' + wlN().toUpperCase() + ' LLEGA MÁS FUERTE', s: `Fallaste ${W.f} ${W.f === 1 ? 'misión' : 'misiones'}: +${W.f * 15}% de vida y +${W.f * 8}% de daño`, secs: 4 });
           }, 4200);
         }
-        finalArena(b);
+        if (b.vorgath && state.vThrone) {   // v306: va al trono y la ronda se arma cuando llegas
+          const T = state.vThrone; b.x = T.x; b.y = T.y; b.th = { x: T.x, y: T.y }; b.seat = 1; b.dormant = true; b.facing = 1;
+          enemyPool.forEachActive(o => { if (o !== b && !['nest', 'gold', 'hunter'].includes(o.type) && !o.tw) { burst(o.x, o.y, 4, '#e2e8f0', 110); o.active = false; } });
+          state.shots = []; state.hazards = []; state.pendArena = { boss: b, mini: false, fin: true, cx: T.x, cy: T.y, R: ARENA_R };
+          setTimeout(() => { if (state.pendArena && state.pendArena.boss === b) shout({ t: 'EL TRONO TE ESPERA', s: 'Sigue el camino de velas hasta Vorgath', secs: 4 }); }, labelOverride ? 200 : 8200);
+        } else finalArena(b);
       }
       if (kind === 'finalboss' && b.corrupt) { const nm = heroFull(b.corrupt); setTimeout(() => shout({ t: nm.toUpperCase(), s: `La sed de poder corrompió el cuerpo y el alma de ${nm}. Ahora ${heroEl(b.corrupt)} es el Warlord.`, secs: 5.5 }), labelOverride ? 300 : 1200); }
       // minijefe: aparece en el mapa, sin arena (solo el Gran Jefe tiene arena)
@@ -10461,7 +10543,7 @@
       ctx.save();
       const sh = save.set.shake ? (hurt ? 14 : state.shake) : 0;
       if (sh > 0.5) ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
-      drawGround25D(); if (CUR_MAP.road) drawRoad(); drawTerrain(); drawTraps(); drawVorgathThrone();
+      drawGround25D(); if (CUR_MAP.road) drawRoad(); drawTerrain(); drawTraps(); if (state.vThrone) drawThroneHall(); else drawVorgathThrone();
 
       state.decorations.forEach(d => {
         const pos = worldToScreen(d.x, d.y);
