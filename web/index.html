@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v289</div>
+    <div id="titleVer">v290</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v289</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v290</div>
     </div>
   </div>
 
@@ -3131,7 +3131,7 @@
       state.blasts = []; state.shots = []; state.texts = [];
       state.evolved = false; state.waveTimer = 0;
       state.zaps = [];
-      state.magLast = undefined; state.magnets = []; state.pots = []; state.props = []; state.loot = []; state.propCd = 6; state.bonusCoins = 0; state.endless = null; state.endSavedW = null; state.healFx = []; state.stats = { dmg: {}, kills: {}, hurt: 0, pots: 0, miss: [] }; state.recorded = false; state.allies = [];
+      state.magLast = undefined; state.magnets = []; state.pots = [];  state.endless = null; state.endSavedW = null; state.healFx = []; state.stats = { dmg: {}, kills: {}, hurt: 0, pots: 0, miss: [] }; state.recorded = false; state.allies = [];
       state.chests = []; state.tower = null; state.bossDraftQ = []; state.draftEl = null; state.cardHold = null;
       state.elements = ALL_ELS();
       state.spawnedBossMinutes.clear();
@@ -4536,7 +4536,7 @@
 
     function bankCoins(win = false) {
       const pl = state.player || {}, mult = (pl.coinMult || 1) * D().coin * (pl.id && pl.id === goldHeroOfDay() ? 1.1 : 1);   // v264: héroe del día +10% de oro
-      const coins = Math.floor((Math.floor(state.kills / 60) + (state.bonusCoins || 0) + (state.endless ? Math.floor((state.time - state.endless.t0) / 60) * 8 : 0) + state.bossKills * 5 + state.missionsDone * (5 + (pl.missionCoin || 0)) + (win ? 25 : 0)) * mult);
+      const coins = Math.floor((Math.floor(state.kills / 60) + (state.endless ? Math.floor((state.time - state.endless.t0) / 60) * 8 : 0) + state.bossKills * 5 + state.missionsDone * (5 + (pl.missionCoin || 0)) + (win ? 25 : 0)) * mult);
       save.coins += coins;
       persist();
       return coins;
@@ -5455,71 +5455,6 @@
       const mb = E.wave % 2 === 0;
       shout({ t: 'OLEADA ' + E.wave, s: mb ? '¡Llega un minijefe!' : 'Los enemigos se hacen más fuertes', secs: 2.6 });
       if (mb) { const b = spawnBoss('miniboss', 'summon', true); if (b) { const p = state.player, a = Math.random() * 6.28; const q = projectOpen(p.x + Math.cos(a) * 520, p.y + Math.sin(a) * 520, 60); b.x = q.x; b.y = q.y; b.dormant = false; } }
-    }
-    // ===== v289: objetos para romper (barriles, hongos, urnas) =====
-    const PROP_DROP = [['food', 35], ['gold', 33], ['mag', 16], ['bomb', 16]];
-    const LOOT_IC = { food: '🍗', gold: '🪙', mag: '🧲', bomb: '💣' };
-    function updateProps(dt) {
-      const p = state.player, P = state.props, L = state.loot;
-      if (!state.duel && !state.arena && !state.ending && (state.propCd -= dt) <= 0) {
-        state.propCd = 9 + Math.random() * 6;
-        if (P.length < 5) { const a = Math.random() * 6.28, d = 520 + Math.random() * 420, q = projectOpen(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 30); if (inOpen(q.x, q.y, 20)) P.push({ x: q.x, y: q.y, hp: 1, t: 0 }); }
-      }
-      for (let i = P.length - 1; i >= 0; i--) {
-        const o = P[i]; o.t += dt; let hit = Math.hypot(p.x - o.x, p.y - o.y) < p.radius + 26;
-        if (!hit) arrowPool.forEachActive(a => { if (!hit && Math.abs(a.x - o.x) < 26 && Math.abs(a.y - o.y) < 30) hit = true; });
-        if (!hit && o.t > 90 && Math.hypot(p.x - o.x, p.y - o.y) > 1400) { P.splice(i, 1); continue; }
-        if (hit) {
-          P.splice(i, 1); burst(o.x, o.y - 14, 12, CUR_MAP.id === 'm3' ? '#9ca3af' : CUR_MAP.id === 'm2' ? '#f472b6' : '#a16207', 170); sfx(150, 0.12, 'square', 0.05);
-          let r = Math.random() * 100, k = 'food'; for (const [kk, w] of PROP_DROP) { if ((r -= w) < 0) { k = kk; break; } }
-          L.push({ x: o.x + (Math.random() - 0.5) * 50, y: o.y + 34, k, t: 0 });
-        }
-      }
-      for (let i = L.length - 1; i >= 0; i--) {
-        const it = L[i]; it.t += dt;
-        if (it.t > 40) { L.splice(i, 1); continue; }
-        if (it.t < 0.3 || Math.hypot(p.x - it.x, p.y - it.y) > p.radius + 24) continue;
-        L.splice(i, 1);
-        if (it.k === 'food') { const h = Math.min(Math.round(p.maxHp * 0.2), p.maxHp - p.hp); p.hp += h; state.texts.push({ x: p.x, y: p.y - 30, v: '+' + h, c: '#4ade80', life: 1.1 }); state.healFx.push({ t: 0 }); healSfx(); syncHud(); }
-        else if (it.k === 'gold') { const g = 2 + Math.floor(Math.random() * 3); state.bonusCoins += g; state.texts.push({ x: p.x, y: p.y - 30, v: '+' + g + ' 🪙', c: '#fde047', life: 1.1 }); sfx(980, 0.08, 'triangle', 0.06); }
-        else if (it.k === 'mag') { collectAllXp(); showToast('¡Imán! Atrayendo toda la XP'); }
-        else if (it.k === 'bomb') {
-          const R = 700, dmg = Math.max(p.damage * 10, hpBase(state.time) * 2);
-          enemyPool.forEachActive(e => { if (e.dummy || e.dormant || e.charmT > 0) return; if (Math.hypot(e.x - p.x, e.y - p.y) < R) damageEnemy(e, (e.type === 'miniboss' || e.type === 'finalboss') ? dmg * 0.3 : dmg); });
-          state.rings.push({ x: p.x, y: p.y, r0: 20, r1: R, life: 0.6, max: 0.6, c: '251, 191, 36', w: 14 }); state.flash = 0.5; state.shake = Math.max(state.shake, 14); sfx(70, 0.5, 'sawtooth', 0.1);
-        }
-      }
-    }
-    function drawProps() {
-      const t = performance.now() / 1000, m = CUR_MAP.id;
-      (state.props || []).forEach(o => {
-        const pos = worldToScreen(o.x, o.y); if (pos.x < -40 || pos.x > canvas.width + 40 || pos.y < -60 || pos.y > canvas.height + 40) return;
-        ctx.save(); ctx.translate(pos.x, pos.y); ctx.scale(1.5, 1.5); ctx.lineWidth = 2.2; ctx.strokeStyle = '#140d06';
-        ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(0, 3, 17, 7, 0, 0, 6.3); ctx.fill();
-        if (m === 'm2') {   // hongo
-          ctx.fillStyle = '#f5e6c8'; ctx.beginPath(); ctx.rect(-6, -18, 12, 20); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#db2777'; ctx.beginPath(); ctx.ellipse(0, -20, 19, 12, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fff'; [[-8, -24], [4, -27], [9, -21]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 6.3); ctx.fill(); });
-        } else if (m === 'm3') {   // urna
-          ctx.fillStyle = '#6b7280'; ctx.beginPath(); ctx.moveTo(-8, 2); ctx.quadraticCurveTo(-17, -14, -8, -26); ctx.lineTo(8, -26); ctx.quadraticCurveTo(17, -14, 8, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#4b5563'; ctx.fillRect(-9, -31, 18, 6); ctx.strokeRect(-9, -31, 18, 6);
-          ctx.strokeStyle = 'rgba(167,139,250,.6)'; ctx.beginPath(); ctx.moveTo(-7, -12); ctx.lineTo(7, -12); ctx.stroke();
-        } else {   // barril
-          ctx.fillStyle = '#8b5a2b'; ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(-16, -14, -12, -28); ctx.lineTo(12, -28); ctx.quadraticCurveTo(16, -14, 12, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = '#3f2a14'; ctx.lineWidth = 3; [-6, -22].forEach(y => { ctx.beginPath(); ctx.moveTo(-14, y); ctx.lineTo(14, y); ctx.stroke(); });
-          ctx.fillStyle = '#a0703c'; ctx.strokeStyle = '#140d06'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -28, 12, 4, 0, 0, 6.3); ctx.fill(); ctx.stroke();
-        }
-        ctx.restore();
-      });
-      if ((state.loot || []).length) { ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; }
-      (state.loot || []).forEach(it => {
-        const pos = worldToScreen(it.x, it.y); if (pos.x < -30 || pos.x > canvas.width + 30 || pos.y < -40 || pos.y > canvas.height + 30) return;
-        const bob = Math.sin(t * 4 + it.x) * 3, blink = it.t > 34 && Math.floor(it.t * 6) % 2;
-        if (blink) return;
-        ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(pos.x, pos.y + 3, 13, 5, 0, 0, 6.3); ctx.fill();
-        const gl = ctx.createRadialGradient(pos.x, pos.y - 16 + bob, 2, pos.x, pos.y - 16 + bob, 26); gl.addColorStop(0, 'rgba(253,224,71,.45)'); gl.addColorStop(1, 'rgba(253,224,71,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16 + bob, 26, 0, 6.3); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.fillText(LOOT_IC[it.k], pos.x, pos.y - 16 + bob);
-      });
     }
     // ===== v289: bestiario =====
     const BEST_N = {
@@ -8621,7 +8556,7 @@
       if (false) { state.hatch = state.hatchPos; state.hatchAge = 0; state.flash = 0.5; showToast('¡Se abrió un portal! Entrá para volver a casa'); sfx(420, 0.5, 'sine', 0.1); sfx(840, 0.4, 'triangle', 0.07); }
       if (state.hatch) state.hatchAge = (state.hatchAge || 0) + dt;
       if (state.hatch && Math.hypot(state.hatch.x - p.x, state.hatch.y - p.y) < 58) { finishMatch(true); return; }
-      updateEndless(dt); updateProps(dt);
+      updateEndless(dt);
       updateAltar(dt);
       updateHazards(dt);
       updateAllies(dt);
@@ -10232,7 +10167,6 @@
         ctx.restore();
       });
 
-      drawProps();
       state.magnets.forEach(drawMagnet25D);
       (state.pots || []).forEach(pt => {
         const pos = worldToScreen(pt.x, pt.y);
