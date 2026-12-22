@@ -1006,7 +1006,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v309</div>
+    <div id="titleVer">v310</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1026,7 +1026,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v309</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v310</div>
     </div>
   </div>
 
@@ -1706,6 +1706,7 @@
     const HERO_NM = { warrior: ['Brann', 'el Guerrero'], mage: ['Eldric', 'el Mago'], archer: ['Lyra', 'la Arquera'], jester: ['Pipo', 'el Bufón'], cleric: ['Aldren', 'el Clérigo'], count: ['Vladis', 'el Conde'], wolf: ['Fenrik', 'el Lobo'], paladin: ['Cedric', 'el Paladín'], reaper: ['Mortan', 'el Segador'], necro: ['Zorath', 'el Nigromante'], alchemist: ['Quillon', 'el Alquimista'], rogue: ['Vex', 'el Pícaro'] };
     const heroFull = id => HERO_NM[id] ? HERO_NM[id].join(' ') : ((HERO_DEFS[id] || {}).name || id);
     const heroEl = id => HERO_NM[id] && HERO_NM[id][1].startsWith('la ') ? 'ella' : 'él';
+    const VORG_TINT2 = 'grayscale(1) brightness(.55) sepia(.6) hue-rotate(220deg) saturate(3.2) contrast(1.3)';   // v310: con el verdadero poder de la corona
     const VORG_TINT = 'grayscale(1) brightness(.62) sepia(.55) hue-rotate(-28deg) saturate(3) contrast(1.25)';   // v301: Vorgath, hierro oscuro y rojo
     const CORR_TINT = 'sepia(0.7) hue-rotate(48deg) saturate(2.4) brightness(0.8)';
     const isBetray = () => !!(state.corrupt && state.player && state.player.id === state.corrupt);
@@ -8077,7 +8078,7 @@
       if (!e.rage && e.hp <= e.maxHp * 0.5 && !state.duelCut) {
         e.rage = 1; e.speedMult *= 1.2; e.lpT = Math.min(e.lpT, 3); state.vDark = true;   // v309: la Corona despierta (el trono queda entero)
         burst(e.x, e.y - 200, 50, '#7c3aed', 360); for (let i = 0; i < 3; i++) state.rings.push({ x: e.x, y: e.y, r0: 20 + i * 60, r1: 520 + i * 80, life: 0.9 + i * 0.25, max: 0.9 + i * 0.25, c: '109, 40, 217', w: 12 - i * 3 }); state.shake = Math.max(state.shake, 18); sfx(55, 1.1, 'sawtooth', 0.1);
-        shout({ t: '¡LA CORONA DESPIERTA!', s: 'Vorgath desata el poder de la Corona de Hierro', secs: 3.2 });
+        shout({ t: '¡LA CORONA REVELA SU VERDADERO PODER!', s: 'Vorgath se envuelve en sombras violetas', secs: 3.4 });
         const C = state.court;
         if (C) { const gs = C.guards.filter(g => !g.gone).sort((a2, b3) => Math.hypot(a2.x - p.x, a2.y - p.y) - Math.hypot(b3.x - p.x, b3.y - p.y)).slice(0, 2);
           gs.forEach(g => { g.gone = true; const q = { x: Math.max(C.x0 + 60, Math.min(C.x1 - 60, g.x)), y: Math.max(C.y0 + 140, Math.min(C.y1 - 60, g.y)) }; const gg = spawnEnemy(q); if (gg) { gg.x = q.x; gg.y = q.y; gg.type = 'brute'; gg.elite = 1; gg.mixK = ''; gg.cg = 1; gg.radius = 30; gg.speedMult = 0.9; gg.maxHp = Math.round(hpBase(state.time) * 6); gg.hp = gg.maxHp; burst(q.x, q.y, 16, '#a8a29e', 200); } }); }
@@ -9925,6 +9926,7 @@
       else if (e.type === 'finalboss') scale = 5.5;
       else if (e.type === 'champion') scale = 1.9;
       else if (e.type === 'hunter') scale = 1.2;
+      if (e.cg) scale = 2.5;   // v310: los guardias reales que bajan a pelear mantienen su tamaño
       if (e.spec && e.sc) scale *= e.sc;   // público de la arena: tamaños distintos
 
       const spriteW = 46 * scale;
@@ -9981,12 +9983,13 @@
       ctx.scale(e.facing * esqX * (e.type === 'gold' ? 1.38 : 1), esqY * (e.type === 'gold' ? 1.06 : 1));   // el monstruo dorado es más gordito
 
       const HT = e.type === 'hunter' ? HUNTER_TH[lootTheme()] : null, skey = HT ? HT.sprite : (e.type === 'finalboss' && e.corrupt) ? e.corrupt : enemySpriteKey(e), img = SPRITES[skey] || SPRITES.orc, isB = e.type === 'miniboss' || e.type === 'finalboss';
-      const tint = (e.type === 'finalboss' && e.corrupt) ? CORR_TINT : e.vorgath ? VORG_TINT : HT ? HT.filter : e.type === 'gold' ? 'sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.25)' : (e.elite || (CUR_MAP.eliteTint && (e.type === 'champion' || e.type === 'brute') && !e.mixK)) && CUR_MAP.eliteTint ? CUR_MAP.eliteTint : isB && e.arch && ((CUR_MAP.bossFilter && CUR_MAP.bossFilter[e.arch] !== undefined) ? CUR_MAP.bossFilter[e.arch] : BOSS_ARCH[e.arch].filter);
+      const tint = e.cg ? 'grayscale(1) brightness(.62) sepia(.4) hue-rotate(-30deg) saturate(2.2) contrast(1.3)' : (e.type === 'finalboss' && e.corrupt) ? CORR_TINT : e.vorgath ? (e.rage ? VORG_TINT2 : VORG_TINT) : HT ? HT.filter : e.type === 'gold' ? 'sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.25)' : (e.elite || (CUR_MAP.eliteTint && (e.type === 'champion' || e.type === 'brute') && !e.mixK)) && CUR_MAP.eliteTint ? CUR_MAP.eliteTint : isB && e.arch && ((CUR_MAP.bossFilter && CUR_MAP.bossFilter[e.arch] !== undefined) ? CUR_MAP.bossFilter[e.arch] : BOSS_ARCH[e.arch].filter);
       if (skey === 'ghost') { ctx.globalAlpha = 0.8; ctx.translate(0, -7 - Math.sin(performance.now() / 280 + e.x * 0.01) * 4); }
       const dimg = ((e.spec || TINT_TYPES.includes(e.type)) && e.tv > 0 && !tint && img && img.complete && img.naturalWidth > 0) ? tintedSprite(img, CROWD_TINTS[e.tv]) : img;   // público: colores distintos (precalculados)
       if (img && img.complete && img.naturalWidth > 0) {
+        if (e.vorgath && e.rage) { const pu = 0.5 + Math.sin(performance.now() / 220) * 0.2; ctx.fillStyle = `rgba(46,16,101,${pu * 0.55})`; ctx.beginPath(); ctx.ellipse(0, -spriteH * 0.42, spriteW * 0.62, spriteH * 0.58, 0, 0, 6.3); ctx.fill(); ctx.strokeStyle = `rgba(167,139,250,${pu})`; ctx.lineWidth = 3; ctx.stroke(); }   // v310: aura de sombra violeta
         ctx.drawImage(tint ? tintedSprite(img, tint) : dimg, -spriteW * 0.5, -spriteH + 6 * scale, spriteW, spriteH);   // v243: teñido precalculado
-        if (e.vorgath) { const cw2 = spriteW * 0.2, cy2 = -spriteH * 0.76; ctx.fillStyle = '#52525b'; ctx.strokeStyle = '#120a06'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-cw2, cy2); ctx.lineTo(-cw2, cy2 - cw2 * 0.5); ctx.lineTo(-cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(0, cy2 - cw2 * 0.75); ctx.lineTo(cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(cw2, cy2 - cw2 * 0.5); ctx.lineTo(cw2, cy2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, cy2 - cw2 * 0.2, cw2 * 0.12, 0, 6.3); ctx.fill(); }   // v301: la Corona de Hierro
+        if (e.vorgath) { const cw2 = spriteW * 0.2, cy2 = -spriteH * 0.76; if (e.rage) { const pu = 0.55 + Math.sin(performance.now() / 160) * 0.25; ctx.fillStyle = `rgba(139,92,246,${pu * 0.45})`; ctx.beginPath(); ctx.arc(0, cy2 - cw2 * 0.3, cw2 * 2.2, 0, 6.3); ctx.fill(); ctx.fillStyle = '#ddd6fe'; [[-spriteW * 0.07, -spriteH * 0.6], [spriteW * 0.07, -spriteH * 0.6]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, spriteW * 0.018, 0, 6.3); ctx.fill(); }); } ctx.fillStyle = e.rage ? '#6d28d9' : '#52525b'; ctx.strokeStyle = '#120a06'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-cw2, cy2); ctx.lineTo(-cw2, cy2 - cw2 * 0.5); ctx.lineTo(-cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(0, cy2 - cw2 * 0.75); ctx.lineTo(cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(cw2, cy2 - cw2 * 0.5); ctx.lineTo(cw2, cy2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, cy2 - cw2 * 0.2, cw2 * 0.12, 0, 6.3); ctx.fill(); }   // v301: la Corona de Hierro
       } else {
         ctx.fillStyle = '#65a30d';
         ctx.beginPath();
