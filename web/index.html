@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v291</div>
+    <div id="titleVer">v292</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v291</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v292</div>
     </div>
   </div>
 
@@ -7691,11 +7691,11 @@
         return false;
       }
       if (e.type === 'finalboss' && e.corrupt && !e.dormant) {   // v277: Warlord corrompido: desde la escena del 80%, cada 9 s usa la habilidad del héroe (siempre avisada)
-        if (e.corrupt === 'necro' && !e.sum30 && state.duelLim && !state.duelCut && e.hp <= e.maxHp * 0.3) {   // v286: Zorath, al 30%, levanta a un minijefe
+        if (e.corrupt === 'necro' && !e.sum30 && !state.duelCut && e.hp <= e.maxHp * 0.3) {   // v286: Zorath, al 30%, levanta a un minijefe
           e.sum30 = 1; const q = projectOpen(e.x + (state.player.x > e.x ? 160 : -160), e.y + 40, 60);
           state.rings.push({ x: q.x, y: q.y, r0: 20, r1: 120, life: 1.1, max: 1.1, c: '74, 222, 128', w: 7 }); burst(q.x, q.y, 24, '#4ade80', 220);
           if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - 160, v: '¡LEVÁNTATE, GUARDIÁN!', c: '#86efac', life: 2 });
-          sfx(90, 0.6, 'sawtooth', 0.08);
+          sfx(90, 0.6, 'sawtooth', 0.08); shout({ t: '¡' + heroFull('necro').split(' ')[0].toUpperCase() + ' LEVANTA A UN GUARDIÁN!', s: 'Un minijefe se une a la pelea', secs: 3 });   // v292: cartel (Yoel)
           e.hq.push({ t: 1.1, f: () => { const mb = spawnBoss('miniboss', 'summon', true); if (!mb) return; mb.x = q.x; mb.y = q.y; mb.bossLabel = mb.pname; mb.dormant = false; burst(q.x, q.y, 30, '#22c55e', 260); state.shake = Math.max(state.shake, 10); } });
         }
         if (e.hq && e.hq.length) for (let i = e.hq.length - 1; i >= 0; i--) { const q = e.hq[i]; if ((q.t -= dt) <= 0) { e.hq.splice(i, 1); try { q.f(); } catch (er) { } } }
