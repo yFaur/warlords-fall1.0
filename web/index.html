@@ -1008,7 +1008,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v318</div>
+    <div id="titleVer">v319</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1028,7 +1028,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v318</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v319</div>
     </div>
   </div>
 
@@ -3861,7 +3861,7 @@
         if (state.elements.nitro && enemy._nd > 0) { enemy.nitroN = enemy._nd; enemy._nd = 0; nitroBoom(enemy, true); }   // el nitro explota siempre al morir
         if (enemy.type === 'splitter') state.splits.push({ x: enemy.x, y: enemy.y });
         {
-          const pc = finFight() ? 0 : enemy.type === 'miniboss' ? 1 : enemy.type === 'champion' ? 0.3 : enemy.type === 'brute' ? 0.03 : (enemy.type === 'gold' || enemy.type === 'hunter' || enemy.type === 'finalboss') ? 0 : 0.012;
+          const pc = (finFight() || enemy.custodio) ? 0 : enemy.type === 'miniboss' ? 1 : enemy.type === 'champion' ? 0.3 : enemy.type === 'brute' ? 0.03 : (enemy.type === 'gold' || enemy.type === 'hunter' || enemy.type === 'finalboss') ? 0 : 0.012;
           const near2 = L => L.filter(q => Math.hypot(q.x - state.player.x, q.y - state.player.y) < 750).length >= 2;
           if (state.pots && !near2(state.pots) && Math.random() < (enemy.type === 'miniboss' ? pc : pc * 0.6)) { if (state.pots.length >= 5) dropFarthest(state.pots); state.pots.push({ x: enemy.x + (enemy.type === 'miniboss' ? 50 : 0), y: enemy.y, t: 0 }); }   // máx. 5 en el mapa: si cae otra, se borra la más lejana
         }
@@ -3871,12 +3871,12 @@
           if (enemy.type === 'finalboss') recordThrone(enemy);
           if (enemy.type === 'finalboss') { addScar(enemy); if (state.bossFight && !state.bossFight.dmg) state.noHitFinal = 1; if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null; state.bossDefeated = true; if (HORSE_ON && !isBetray()) state.hatchIn = 5; startEnding(enemy); return; }
           if (enemy.custodio) state.custodio = 'done';   // v308: cayó el Custodio: después de las cartas aparece Vorgath
-          if (!enemy.summoned) (state.bossDraftQ = state.bossDraftQ || []).push(enemy.elems || []);   // v296: el minijefe que invoca Zorath no da carta
+          if (!enemy.summoned && !enemy.custodio) (state.bossDraftQ = state.bossDraftQ || []).push(enemy.elems || []);   // v319: el Custodio no da carta ni elemento (Yoel)   // v296: el minijefe que invoca Zorath no da carta
           addScar(enemy); if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null;
           showToast(`¡${enemy.bossLabel} derrotado!`);
           holdCards(enemy.custodio ? [{ t: '¡EL CUSTODIO DEL TRONO DERROTADO!', secs: 3 }, { w: 'Mi señor... no lo despiertes...', who: 'EL CUSTODIO DEL TRONO', secs: 3 }] : [{ t: '¡' + (enemy.pname || bossNm(enemy.arch)[0]).toUpperCase() + ' DERROTADO!', secs: 3 }, { w: pickOf(wlL('down')), secs: 3 }]);
 
-          for (let i = 0; i < 8; i++) {
+          for (let i = 0; i < (enemy.custodio ? 0 : 8); i++) {   // v319: el Custodio no deja experiencia
             const ang = (Math.PI * 2 / 8) * i;
             const orb = xpPool.acquire(); orb.big = false; orb.radius = 6;
             orb.x = enemy.x + Math.cos(ang) * 26;
