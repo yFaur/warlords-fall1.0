@@ -1040,7 +1040,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v337</div>
+    <div id="titleVer">v338</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1060,7 +1060,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v337</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v338</div>
     </div>
   </div>
 
@@ -2270,6 +2270,7 @@
     function warmEnemies() {   // al empezar, prepara de a uno los cuadros de los enemigos del mapa, para que no se trabe cuando aparecen
       const sk = skinOf(CUR_MAP.id); warmQ = [];
       ['def', 'runner', 'brute', 'shooter', 'shaman', 'splitter', 'mini', 'bomber', 'ember', 'frost'].forEach(t => { if (sk[t]) for (let i = 0; i < 8; i++) warmQ.push([sk[t], i]); });
+      if (state.player && state.player.id === 'necro') for (let i = 0; i < 8; i++) warmQ.unshift(['skeleton', i]);
     }
     const warmTick = () => { if (warmQ.length && ++warmN % 3 === 0) { const [k, i] = warmQ.shift(); enemyFrame(k, i, false); } };
     const SPRITE_SOURCES = {
@@ -3573,7 +3574,7 @@
         if (!r.fx) return; const q = worldToScreen(r.x, r.y), u = 1 - r.life / r.max;
         if (r.fx === 'quake') { const h = u < 0.12 ? u / 0.12 : u > 0.6 ? Math.max(0, 1 - (u - 0.6) / 0.35) : 1; if (h > 0.03) for (let i = 0; i < 16; i++) { const a = i * 0.3927 + (i % 3) * 0.1, d = r.r1 * (i % 2 ? 0.86 : 0.55), s = (0.7 + (i * 7 % 5) * 0.12) * (i % 2 ? 1 : 0.75), H = 56 * s * h, x = q.x + Math.cos(a) * d, y = q.y + Math.sin(a) * d * ISO_TILT_Y, im = fxRock(); ctx.drawImage(im, 0, 0, im.width, im.height * h, x - 18 * s, y - H, 36 * s, H); } }
         else if (r.id === 'cleric') { const al = Math.min(1, (1 - u) * 1.8) * Math.min(1, u * 8), im = fxS('beam', 100, 200, g => { g.fillStyle = mapLin(g, 0, 0, 100, 0, 'rgba(253,224,71,0)', 'rgba(254,240,170,.45)', 'rgba(255,255,245,.85)', 'rgba(254,240,170,.45)', 'rgba(253,224,71,0)'); g.fillRect(0, 0, 100, 200); }); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = al * 0.5; const w = 120 * (1 - u * 0.5); ctx.drawImage(im, q.x - w / 2, -20, w, q.y + 30); ctx.restore(); }
-        else if (r.id === 'wolf') { const p = state.player, h = worldToScreen(p.x, p.y), al = Math.min(1, (1 - u) * 2) * Math.min(1, u * 6); fxA(fxMoon(), h.x, h.y - 96 - u * 10, 84, 84, 0, al); }
+        else if (r.id === 'wolf') { const p = r.who || state.player, h = worldToScreen(p.x, p.y), al = Math.min(1, (1 - u) * 2) * Math.min(1, u * 6); fxA(fxMoon(), h.x, h.y - 96 - u * 10, 84, 84, 0, al); }
         else if (r.id === 'necro') { const k = Math.min(1, u * 4) * Math.min(1, (1 - u) * 3); for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.3, d = r.r1 * (i % 2 ? 0.82 : 0.5), H = 48 * k, im = fxHand(); if (H > 2) ctx.drawImage(im, 0, 0, im.width, im.height * k, q.x + Math.cos(a) * d - 15, q.y + Math.sin(a) * d * ISO_TILT_Y - H + 3, 30, H); } }
         else if (r.id === 'rogue') { const im = fxTex.smoke('38,34,52'); for (let i = 0; i < 8; i++) { const a = i * 0.785 + u, d = 20 + u * 60; fxA(im, q.x + Math.cos(a) * d, q.y - 14 - u * 26 + Math.sin(a) * d * 0.6, 70 + u * 46, 70 + u * 46, a, (1 - u) * 0.95); } }
         else if (r.id === 'alchemist' || r.id === 'count') { const im = fxTex.smoke(r.id === 'count' ? '96,20,60' : '40,160,110'); for (let i = 0; i < 9; i++) { const a = i * 0.698 + u * 2.4, d = r.r1 * (0.3 + 0.6 * u); fxA(im, q.x + Math.cos(a) * d, q.y - 8 + Math.sin(a) * d * ISO_TILT_Y - u * 20, 74, 74, a, (1 - u) * 0.75); } }
@@ -4556,7 +4557,7 @@
       state.swordAngle = 0;
       state.zones = []; state.champCd = 0;
       state.mcd = null; state.duel = false; state.arena = null; state.pendArena = null; state.mbCount = 0; document.getElementById('missionCountdown').style.display = 'none';
-      state.fan2 = null; state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.usedBossNames = []; state.nextBossName = null; state.pzone = null; state.wolfF = false; state.wolfT = 0; state.wolfMax = 0; state.hungerT = 0; state.hungerOn = 0; state.hamT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
+      state.fan2 = null; state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.usedBossNames = []; state.nextBossName = null; state.pzone = state.apz = null; state.wolfF = false; state.wolfT = 0; state.wolfMax = 0; state.hungerT = 0; state.hungerOn = 0; state.hamT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
       state.bats = []; state.scythes = []; state.scyTimer = 0.6; state.yoyos = []; state.wu = {}; state.yoBoost = 0; state.batTimer = 0.5;
       state.pendingWeapon = 0; state.pendingWU = 0; state.weaponOffers = 0;
       state.scars = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
@@ -7530,6 +7531,17 @@
       if (state.minions.length > 24) { const i = state.minions.findIndex(m => m.tmp); state.minions.splice(i >= 0 ? i : 0, 1); }
       burst(p.x + Math.cos(a) * 40, p.y + Math.sin(a) * 30, 8, '#4ade80', 130);
     }
+    const inScene = () => !!(state.duelCut || state.vCine || state.vWake || state.ending || state.betrayal || state.dying || state.mode !== 'playing');
+    function minionTarget(m, o, cur) {   // el más cercano al esqueleto; prefiere a los que no tiene otro esqueleto y no cambia por poca diferencia
+      let best = null, bs = 1e9;
+      enemyPool.forEachActive(e => {
+        if (e.charmT > 0 || e.dormant || (e.type === 'hunter' && !e.weak) || Math.hypot(e.x - o.x, e.y - o.y) > 450) return;
+        let sc = Math.hypot(e.x - m.x, e.y - m.y) - e.radius + Math.hypot(e.x - o.x, e.y - o.y) * 0.35; if (e === cur) sc -= 70;
+        if (MAIN_TARGET.includes(e.type)) sc -= 160; else for (let i = 0; i < state.minions.length; i++) if (state.minions[i] !== m && state.minions[i].tgt === e) sc += 25;
+        if (sc < bs && hasLOS(o.x, o.y, e.x, e.y)) { bs = sc; best = e; }
+      });
+      return best;
+    }
     function throwFlask(p, to, T, mult, count, sameEl) {   // count: es un lanzamiento normal (cuenta para la poción elemental); sameEl: copia el elemento del frasco gemelo
       const f = { x0: p.x, y0: p.y, x1: to.x, y1: to.y, t: 0, T: T || 0.5, col: 4, m: mult || 1 };   // común: vidrio gris, sin elemento
       state.flasks.push(f);
@@ -7556,7 +7568,7 @@
       enemyPool.forEachActive(e => { if (Math.hypot(e.x - f.x1, e.y - f.y1) <= R + e.radius) nwHit('flask', e, 1.3 * f.m); });
       if (f.el && ELEMENTS[f.el]) flaskElement(f, R * 1.15);
       if (hasU('flask', 'chain') && !f.heal) {
-        const z = state.puddles.find(q => q.col !== 3 && q.life > 0 && Math.hypot(q.x - f.x1, q.y - f.y1) < q.r + R * 0.6);   // cualquier charco reacciona
+        const z = state.puddles.find(q => q.col !== 3 && !q.ally && q.life > 0 && Math.hypot(q.x - f.x1, q.y - f.y1) < q.r + R * 0.6);   // cualquier charco reacciona
         if (z) {
           z.life = 0; z.noBoom = true; const mx = (z.x + f.x1) / 2, my = (z.y + f.y1) / 2, RR = R * 1.4;
           areaHit(mx, my, RR, p.damage * 2.2, 'flask');
@@ -7570,6 +7582,7 @@
       if (state.puddles.length > 14) state.puddles.shift();
       sfx(200, 0.15, 'triangle', 0.05);
     }
+    const pzAt = (x, y, pad = 0) => { for (const Z of [state.pzone, state.apz]) if (Z && Math.hypot(x - Z.x, y - Z.y) < Z.R + pad) return Z; return null; };
     const auraR = p => 105 * Math.sqrt(p.area) * (hasU('aura', 'radiant') ? 1.4 : 1);
     function doClaw(p, R, ang, km = 1) {
       const rm = 1 + 0.05 * (state.rage || 0), sv = hasU('claw', 'savage') ? 1.3 : 1;
@@ -7710,22 +7723,34 @@
       for (let i = state.minions.length - 1; i >= 0; i--) {
         const m = state.minions[i]; if (!m) continue;
         if ((m.life -= dt) <= 0) { burst(m.x, m.y, 6, '#4ade80', 120); state.minions.splice(i, 1); continue; }
-        m.cd -= dt; m.wp += dt * 9; m.rt -= dt;
+        m.cd -= dt; m.rt -= dt; if (m.hitT > 0) m.hitT -= dt;
         let t = m.tgt;
         if (m.own && !state.allies.includes(m.own)) { burst(m.x, m.y, 6, '#4ade80', 120); state.minions.splice(i, 1); continue; }   // el esqueleto del aliado se va con él
         const o = m.own || p;
-        if (!t || !t.active || m.rt <= 0) { t = findClosestEnemy(o.x, o.y, 450); m.tgt = t; m.rt = 0.4 + Math.random() * 0.2; }
-        const hang = m.ph + state.time * 0.9, tx = t ? t.x : o.x + Math.cos(hang) * 75, ty = t ? t.y : o.y + Math.sin(hang) * 55;
-        const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy);
-        if (Math.hypot(m.x - o.x, m.y - o.y) > 900) { m.x = o.x; m.y = o.y; }
-        if (d > 4) { const s = Math.min(270 * dt, d); m.x += dx / d * s; m.y += dy / d * s; m.face = dx >= 0 ? 1 : -1; }
+        // v338: se queda con su presa (antes todos cambiaban a la vez al más cercano al héroe), frena de a poco y no se enciman
+        if (t && (!t.active || t.charmT > 0 || Math.hypot(t.x - o.x, t.y - o.y) > 520)) t = m.tgt = null;
+        if (m.rt <= 0) { m.rt = 0.5 + Math.random() * 0.3; t = m.tgt = minionTarget(m, o, t); }
+        else if (!t && m.rt > 0.15) m.rt = 0.15;
+        const hang = m.ph + state.time * 0.9; let tx = o.x + Math.cos(hang) * 75, ty = o.y + Math.sin(hang) * 55, d = 1e9;
+        if (t) {   // se para al lado del enemigo, del lado por el que llegó
+          const ex = m.x - t.x, ey = m.y - t.y; d = Math.hypot(ex, ey); const k = (t.radius + 8) / (d || 1); tx = t.x + (d ? ex * k : 8); ty = t.y + (d ? ey * k : 0);
+        }
+        if (Math.hypot(m.x - o.x, m.y - o.y) > 900) { m.x = o.x; m.y = o.y; m.vx = m.vy = 0; }
+        {
+          const dx = tx - m.x, dy = ty - m.y, gd = Math.hypot(dx, dy) || 1, top = t ? 310 : Math.max(270, p.moveSpeed * WORLD_SPEED_PX * 1.25), sp = Math.min(top, gd * 11);
+          let wx = dx / gd * sp, wy = dy / gd * sp;
+          for (let j = 0; j < state.minions.length; j++) { const q = state.minions[j]; if (q === m || !q) continue; const sx = m.x - q.x, sy = m.y - q.y, sd = Math.hypot(sx, sy); if (sd < 30) { const f = (30 - sd) * 5 / (sd || 1); wx += (sd ? sx : Math.cos(m.ph)) * f; wy += (sd ? sy : Math.sin(m.ph)) * f; } }
+          const k = 1 - Math.exp(-dt * 14); m.vx = (m.vx || 0) + (wx - (m.vx || 0)) * k; m.vy = (m.vy || 0) + (wy - (m.vy || 0)) * k;
+          m.x += m.vx * dt; m.y += m.vy * dt; const v = Math.hypot(m.vx, m.vy); m.mv = v > (m.mv ? 14 : 32); if (m.mv) m.wp += v * dt * 0.075;
+          const fx = t ? t.x - m.x : m.vx; if (Math.abs(fx) > (t ? 7 : 25)) m.face = fx > 0 ? 1 : -1;
+        }
         { const q = projectOpen(m.x, m.y, 20); m.x = q.x; m.y = q.y; }
         m.bcd = (m.bcd || 0) - dt;
         if (t && !m.own && hasU('minion', 'bone') && m.bcd <= 0 && d < 300) {   // v279: también tira huesos de cerca (antes casi nunca tiraba)
           m.bcd = 0.9; const an = Math.atan2(t.y - m.y, t.x - m.x), a = arrowPool.acquire();
           Object.assign(a, { w: 'bone', x: m.x, y: m.y, vx: Math.cos(an) * 520, vy: Math.sin(an) * 520, radius: 6, damage: p.damage * 0.6, pierceLeft: 1, life: 0.7, homing: false, shard: false, bounces: 0, target: null }); a.hitIds.clear();
         }
-        if (t && m.cd <= 0 && d < t.radius + 22) { if (m.own) { SRC = 'ally'; damageEnemy(t, Math.max(60, p.damage) * 0.8); SRC = null; } else nwHit('minion', t, 0.8); m.cd = m.own ? 0.45 : Math.max(0.15, 0.45 / Math.max(0.5, p.attackSpeed / ((HERO_DEFS.necro && HERO_DEFS.necro.attackSpeed) || 1) * wfast('minion'))); }   // v279: la velocidad de ataque ahora acelera los golpes de los esqueletos
+        if (t && t.active && m.cd <= 0 && d < t.radius + 34) { m.hitT = 0.16; if (m.own) { SRC = 'ally'; damageEnemy(t, Math.max(60, p.damage) * 0.8); SRC = null; } else nwHit('minion', t, 0.8); m.cd = m.own ? 0.45 : Math.max(0.15, 0.45 / Math.max(0.5, p.attackSpeed / ((HERO_DEFS.necro && HERO_DEFS.necro.attackSpeed) || 1) * wfast('minion'))); }   // v279: la velocidad de ataque ahora acelera los golpes de los esqueletos
       }
       // ---- Clérigo: orbes ----
       if (hasW('orb')) {   // cruz boomerang: va, vuelve, y deja luz sagrada por donde pasa
@@ -7830,11 +7855,11 @@
         if (z.col === 3) { if (Math.hypot(p.x - z.x, p.y - z.y) < z.r + p.radius && p.hp < p.maxHp) { const hv = Math.min(p.maxHp - p.hp, p.maxHp * 0.015, healBudget(p)); if (hv <= 0) return; p.hp += hv; healSpend(p, hv); if (state.texts.length < 70) state.texts.push({ x: p.x, y: p.y - 20, dx: 0, v: '+' + Math.round(hv), c: '#f9a8d4', life: 0.7 }); } return; }
         enemyPool.forEachActive(e => {
           if (Math.hypot(e.x - z.x, e.y - z.y) > z.r + e.radius) return;
-          if (hasU('flask', 'acid')) e.acidT = 3;
-          SRC = 'flask'; damageEnemy(e, p.damage * 0.3, true); SRC = null;
+          if (!z.ally && hasU('flask', 'acid')) e.acidT = 3;
+          SRC = z.ally ? 'ally' : 'flask'; damageEnemy(e, p.damage * 0.3, true); SRC = null;
           if (!e.active) return;
           if (z.el && ELEMENTS[z.el]) { const keep = state.elements; state.elements = { [z.el]: Math.max(hasU('flask', 'elemix') ? 2 : 1, keep[z.el] || 0) }; try { SRC = 'el:' + z.el; applyStatus(e, p.damage * 0.3); } finally { state.elements = keep; SRC = null; } }
-          if (tox) nwPoison(e, p.damage * 0.5);
+          if (tox && !z.ally) nwPoison(e, p.damage * 0.5);
         });
       });
       if (hasU('flask', 'unstable')) state.puddles.forEach(z => {
@@ -7879,11 +7904,11 @@
       // esqueletos
       (state.minions || []).forEach(m => {
         const pos = worldToScreen(m.x, m.y); if (pos.x < -60 || pos.x > canvas.width + 60 || pos.y < -60 || pos.y > canvas.height + 60) return;
-        const sz = 54, bob = Math.abs(Math.sin(m.wp)) * 3;
+        const sz = 54, bob = m.mv ? Math.abs(Math.sin(m.wp)) * 2.5 : 0, lunge = m.hitT > 0 ? Math.sin(m.hitT / 0.16 * Math.PI) * 6 : 0;
         ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(pos.x, pos.y + 2, 11, 5, 0, 0, 6.2832); ctx.fill();
-        ctx.save(); ctx.translate(pos.x, pos.y - bob); ctx.scale(m.face, 1); ctx.globalAlpha = 0.5; ctx.drawImage(glowSpr('#4ade80'), -sz * 0.6, -sz * 1.05, sz * 1.2, sz * 1.2);
+        ctx.save(); ctx.translate(pos.x + lunge * m.face, pos.y - bob); ctx.scale(m.face, 1); ctx.globalAlpha = 0.5; ctx.drawImage(glowSpr('#4ade80'), -sz * 0.6, -sz * 1.05, sz * 1.2, sz * 1.2);
         ctx.globalAlpha = m.tmp && m.life < 1.5 ? 0.5 + 0.5 * Math.sin(t * 20) : 1;
-        const img = SPRITES.skeleton; if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -sz / 2, -sz + 4, sz, sz); else { ctx.fillStyle = '#e7e2c8'; ctx.beginPath(); ctx.arc(0, -16, 9, 0, 6.2832); ctx.fill(); }
+        const img = enemyFrame('skeleton', m.mv ? ((Math.floor(m.wp / (Math.PI / 4)) % 8) + 8) % 8 : -1); if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -sz / 2, -sz + 4, sz, sz); else { ctx.fillStyle = '#e7e2c8'; ctx.beginPath(); ctx.arc(0, -16, 9, 0, 6.2832); ctx.fill(); }
         ctx.restore();
       });
       // cruces sagradas (boomerang)
@@ -7922,15 +7947,15 @@
         }
         ctx.restore();
       });
-      if (state.pzone) {   // v259: Bastión sagrado: 6 pilares de luz unidos
-        const Z = state.pzone, fin = Math.min(1, Z.life / 0.6), drop = Math.min(1, Z.t / 0.2), pts = [];
+      [state.pzone, state.apz].forEach(Z => { if (!Z) return;   // v259: Bastión sagrado: 6 pilares de luz unidos
+        const fin = Math.min(1, Z.life / 0.6), drop = Math.min(1, Z.t / 0.2), pts = [];
         for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 2; pts.push(worldToScreen(Z.x + Math.cos(a) * Z.R, Z.y + Math.sin(a) * Z.R)); }
         ctx.save(); ctx.globalAlpha = fin;
         const gc = worldToScreen(Z.x, Z.y); fxG(fxSeal('paladin', '253,224,71'), gc.x, gc.y, Z.R * 0.96, t * 0.15, 0.55 * fin * drop);
         if (drop >= 1) for (let i = 0; i < 6; i++) { const A = pts[i], B = pts[(i + 1) % 6]; ctx.strokeStyle = `rgba(253,224,71,${0.22 * fin})`; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(A.x, A.y - 66); ctx.lineTo(B.x, B.y - 66); ctx.stroke(); ctx.strokeStyle = `rgba(255,250,215,${(0.65 + 0.3 * Math.sin(Z.t * 8 + i)) * fin})`; ctx.lineWidth = 2.5; ctx.stroke(); }
         pts.slice().sort((a, b) => a.y - b.y).forEach(q => { ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, 20, 8, 0, 0, 6.3); ctx.fill(); ctx.drawImage(WPN.pillar(), q.x - 18, q.y - 86 - (1 - drop) * 260, 37, 93); });
         ctx.restore();
-      }
+      });
       if (state.shieldT > 0) {   // escudo sagrado
         const pos = worldToScreen(p.x, p.y), a = Math.min(1, state.shieldT / 0.6);
         fxA(fxTex.dome('253,224,71'), pos.x, pos.y - 20, 78, 92, 0, a);
@@ -8088,7 +8113,7 @@
               if ((e.yoCd || 0) > 0) return;
               const t = Math.max(0, Math.min(1, ((e.x - p.x) * sx + (e.y - p.y) * sy) / sl));
               if (Math.hypot(e.x - (p.x + sx * t), e.y - (p.y + sy * t)) > e.radius + reach) return;
-              e.yoCd = 0.4;
+              e.yoCd = boost ? 0.22 : 0.4;
               if (hasU('yoyo', 'tangle') && !yoFixed(e)) { e.tangleT = 1; e.tangleY = y; }
               const { amount, isCrit } = rollDamage(p.damage * 0.9 * coinM(), p);
               SRC = 'yoyo'; damageEnemy(e, amount); applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('yoyo', e, amount);
@@ -8124,7 +8149,7 @@
           enemyPool.forEachActive(o => { if (!touched.includes(o) && Math.hypot(o.x - y.x, o.y - y.y) < R2 + o.radius) { SRC = 'yoyo'; damageEnemy(o, p.damage * 0.5); SRC = null; } });
           if (hasU('yoyo', 'yoboom') && (state.yoN = (state.yoN || 0) + 1) % 3 === 0) { const dm = state.combos.has('demolicion'); areaHit(y.x, y.y, dm ? 220 : 140, p.damage * (dm ? 3 : 1.5)); state.rings.push({ x: y.x, y: y.y, r0: 10, r1: dm ? 230 : 150, life: 0.35, max: 0.35, c: '239, 68, 68', w: 7 }); burst(y.x, y.y, 12, '#f87171', 220); }
           if (hasU('yoyo', 'spring')) y.springT = 0.6;
-          y.dir *= -1; y.lock = 0.2; sfx(300, 0.06, 'triangle', 0.04);
+          if (!boost) y.dir *= -1; y.lock = boost ? 0.12 : 0.2; sfx(300, 0.06, 'triangle', 0.04);
         });
       }
       if (hasW('scythe')) {
@@ -8473,7 +8498,7 @@
 
     // ---- aliado liberado: pelea 15 s con su arma base y se va corriendo ----
     const ALLY_W = {}; Object.assign(ALLY_W, NW_ALLY); delete ALLY_W.claw;
-    const allyArt = h => h === 'wolf' ? 'wolfH' : h;   // v337: el Lobo aliado va en forma humana
+    const allyArt = (h, a) => h === 'wolf' && !(a && a.wolf > 0) ? 'wolfH' : h;   // v337: el Lobo aliado va en forma humana hasta la luna llena
     function allyHit(x, y, r, dmg) {
       enemyPool.forEachActive(e => {
         if ((e.type === 'hunter' && !e.weak) || Math.hypot(e.x - x, e.y - y) > r + e.radius) return;
@@ -8488,17 +8513,24 @@
       const allyHitR = (R, k) => enemyPool.forEachActive(e => { if ((e.type === 'hunter' && !e.weak) || Math.hypot(e.x - a.x, e.y - a.y) > R + e.radius) return; SRC = 'ally'; damageEnemy(e, dmg * k); SRC = null; });
       if (a.hero === 'mage') { const tg = meteorTargets(a.x, a.y, 10); for (let i = 0; i < 10; i++) state.meteors.push({ x: tg[i] ? tg[i].x : a.x + (Math.random() - 0.5) * 520, y: tg[i] ? tg[i].y : a.y + (Math.random() - 0.5) * 520, radius: 80, t: 0.3 + i * 0.12, small: false, giant: false, ally: true }); }
       else if (a.hero === 'warrior') { allyHitR(230, 4); state.blasts.push({ x: a.x, y: a.y, radius: 230, life: 0.35, c: rgb }); state.shake = Math.max(state.shake, 4); }
-      else if (a.hero === 'archer') { const near = []; enemyPool.forEachActive(e => { if (!(e.type === 'hunter' && !e.weak)) near.push(e); }); near.sort((u, v) => Math.hypot(u.x - a.x, u.y - a.y) - Math.hypot(v.x - a.x, v.y - a.y)); for (let i = 0; i < 7; i++) { const t = near[i % Math.max(1, near.length)], an = t ? Math.atan2(t.y - a.y, t.x - a.x) : i * 0.9; state.allyShots.push({ x: a.x, y: a.y - 14, vx: Math.cos(an) * 560, vy: Math.sin(an) * 560, life: 1.6, dmg: dmg * 1.5, pierce: 2, hit: new Set() }); } }
+      else if (a.hero === 'archer') { const near = []; enemyPool.forEachActive(e => { if (!(e.type === 'hunter' && !e.weak)) near.push(e); }); near.sort((u, v) => Math.hypot(u.x - a.x, u.y - a.y) - Math.hypot(v.x - a.x, v.y - a.y)); for (let i = 0; i < 7; i++) { const t = near[i % Math.max(1, near.length)], an = i * 6.283 / 7; state.allyShots.push({ x: a.x, y: a.y - 14, vx: Math.cos(an) * 560, vy: Math.sin(an) * 560, life: 2.2, dmg: dmg * 1.5, pierce: 1, hit: new Set(), hom: near[i % Math.max(1, near.length)] || null, sp: 520, green: 1 }); } }
       else if (a.hero === 'count') spawnBats(12, 7, { x: a.x, y: a.y, ally: 1, dm: dmg / Math.max(1, p.damage) });
       else if (a.hero === 'cleric') state.holy.push({ x: a.x, y: a.y, r: 175, life: 6, max: 6, t: 0.2, ally: 1 });
       else if (a.hero === 'jester') { a.yoB = 4; }
       else if (a.hero === 'fabi') { for (let i = 0; i < 12; i++) { spawnJunk({ x: a.x, y: a.y, damage: dmg * 1.3 }, JUNK_SEQ[i % JUNK_SEQ.length], i * Math.PI / 6); state.junk[state.junk.length - 1].ally = 1; } }
       else if (a.hero === 'reaper') { state.scythes.push({ x: a.x, y: a.y, vx: Math.cos(ang) * 700, vy: Math.sin(ang) * 700, a: ang, t: 0, flight: 0.55, spin: 3.2, r: 46 * 2.3 * Math.sqrt(p.area), big: 2.3, dmg: 1.6 * dmg / Math.max(1, p.damage), cd: new Map(), grown: 0, ally: 1 }); if (state.scythes.length > 14) state.scythes.shift(); }
-      else if (a.hero === 'rogue') { const L = 240, x0 = a.x, y0 = a.y; for (let s2 = 1; s2 <= 4; s2++) { const q = { x: x0 + Math.cos(ang) * L * s2 / 4, y: y0 + Math.sin(ang) * L * s2 / 4 }; allyHit(q.x, q.y, 60, dmg * 1.6); burst(q.x, q.y - 16, 5, '#94a3b8', 140); } const q = projectOpen(x0 + Math.cos(ang) * L, y0 + Math.sin(ang) * L, 16); a.x = q.x; a.y = q.y; }
+      else if (a.hero === 'rogue') { a.dashT = 0.32; a.dashA = ang; a.dashHit = new Set(); }   // v338: atraviesa a los enemigos en vez de aparecer del otro lado
       else if (a.hero === 'necro') { for (let i = 0; i < 5; i++) { spawnMinion(a, true, i * 1.256); const m = state.minions[state.minions.length - 1]; m.own = a; } }
-      else if (a.hero === 'alchemist') { const near = []; enemyPool.forEachActive(e => { if (Math.hypot(e.x - a.x, e.y - a.y) < FLASK_RANGE && !(e.type === 'hunter' && !e.weak)) near.push(e); }); for (let i = 0; i < 8; i++) { const t = near.length ? near[Math.floor(Math.random() * near.length)] : { x: a.x + (Math.random() - 0.5) * 300, y: a.y + (Math.random() - 0.5) * 300 }, T = 0.45 + i * 0.2; state.allyShots.push({ x: a.x, y: a.y, vx: (t.x - a.x) / T, vy: (t.y - a.y) / T, life: T, T, dmg: dmg * 1.4, kind: 'flask' }); } }
+      else if (a.hero === 'alchemist') { const near = []; enemyPool.forEachActive(e => { if (Math.hypot(e.x - a.x, e.y - a.y) < FLASK_RANGE && !(e.type === 'hunter' && !e.weak)) near.push(e); }); for (let i = 0; i < 8; i++) { const t = near.length ? near[Math.floor(Math.random() * near.length)] : { x: a.x + (Math.random() - 0.5) * 300, y: a.y + (Math.random() - 0.5) * 300 }, T = 0.45 + i * 0.2; state.allyShots.push({ x: a.x, y: a.y, vx: (t.x - a.x) / T, vy: (t.y - a.y) / T, life: T, T, dmg: dmg * 1.3, kind: 'flask' }); } }
+      else if (a.hero === 'paladin') {   // v338: levanta el mismo Bastión sagrado: a ti también te protege
+        const R = 170; state.apz = { x: a.x, y: a.y, R, t: 0, life: 8, max: 8, k: 1 }; state.shake = Math.max(state.shake, 6);
+        for (let i = 0; i < 6; i++) { const q = i * Math.PI / 3 - Math.PI / 2; allyHit(a.x + Math.cos(q) * R, a.y + Math.sin(q) * R, 46, dmg * 1.5); }
+      } else if (a.hero === 'wolf') {   // v338: el Aullido empuja, aturde, acelera y llena la luna, como el del héroe
+        a.howlT = 5; if (!a.wolf) a.moon = Math.min(MOON_NEED, (a.moon || 0) + MOON_NEED * 0.25);
+        enemyPool.forEachActive(e => { const d = Math.hypot(e.x - a.x, e.y - a.y) || 1; if (d > 300 || e.type === 'miniboss' || e.type === 'finalboss' || e.type === 'hunter' || e.type === 'nest' || e.dormant) return; e.pushX = (e.x - a.x) / d; e.pushY = (e.y - a.y) / d; e.pushT = PUSH_T; e.stunT = Math.max(e.stunT || 0, 0.8); });
+      }
       else { allyHitR(210, 3.5); state.blasts.push({ x: a.x, y: a.y, radius: 210, life: 0.3, c: rgb }); }
-      state.rings.push({ x: a.x, y: a.y, r0: 16, r1: 200, life: 0.55, max: 0.55, c: rgb, w: 8 }); burst(a.x, a.y - 20, 16, col, 220); sfx(420, 0.25, 'sawtooth', 0.05);
+      { const n0 = state.rings.length; if (SKILL_FX[a.hero]) SKILL_FX[a.hero]({ x: a.x, y: a.y, area: 1 }); for (let i = n0; i < state.rings.length; i++) state.rings[i].who = a; } sfx(420, 0.25, 'sawtooth', 0.05);   // v338: mismo sello y efecto que el héroe
       if (state.texts.length < 70) state.texts.push({ x: a.x, y: a.y - 50, dx: 0, v: (SKILLS[a.hero] ? SKILLS[a.hero].name : '¡Habilidad!'), c: col, life: 1.1 });
     }
     function spawnAlly(hero, x, y) {
@@ -8517,13 +8549,17 @@
           {   // te acompaña como un compañero: se queda a tu lado, se acerca a pelear sin alejarse mucho y te alcanza si te vas
             const dp = Math.hypot(p.x - a.x, p.y - a.y), foe = findClosestEnemy(a.x, a.y, 340);
             let tx = p.x - (p.lastAimX || 0) * 60 + a.side * 85, ty = p.y - (p.lastAimY || 0) * 40 + 25;   // al costado y un poco atrás
-            if (foe && dp < 260) { const fd = Math.hypot(foe.x - a.x, foe.y - a.y) || 1; tx = foe.x - (foe.x - a.x) / fd * 120; ty = foe.y - (foe.y - a.y) / fd * 120; }
+            if (foe && dp < 260) { const fd = Math.hypot(foe.x - a.x, foe.y - a.y) || 1; const nr = (a.w === 'sword' || a.w === 'aura' || a.wolf > 0 ? 58 : 120) + (foe.radius > 22 ? foe.radius - 16 : 0); tx = foe.x - (foe.x - a.x) / fd * nr; ty = foe.y - (foe.y - a.y) / fd * nr; }
             if (Math.hypot(tx - p.x, ty - p.y) > 280) { const k = 280 / Math.hypot(tx - p.x, ty - p.y); tx = p.x + (tx - p.x) * k; ty = p.y + (ty - p.y) * k; }
             const dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy);
             a.mv = d > (a.mv ? 12 : 45);   // no anda temblando: arranca cuando se aleja y frena cerca
             if (dp > 1000) { a.x = p.x + a.side * 85; a.y = p.y + 25; }
             else if (a.mv) { const sp = Math.min(Math.max(p.moveSpeed || 200, 200) * (dp > 320 ? 1.5 : 1.05), d * 5); const q = projectOpen(a.x + dx / d * sp * dt, a.y + dy / d * sp * dt, 16); a.x = q.x; a.y = q.y; a.ph += dt * 9; a.face = dx >= 0 ? 1 : -1; a.sp = sp; }
             else { a.sp = 0; if (foe) a.face = foe.x >= a.x ? 1 : -1; }
+          }
+          if (a.dashT > 0) {   // Paso sombra del Pícaro aliado
+            a.dashT -= dt; const q = projectOpen(a.x + Math.cos(a.dashA) * 760 * dt, a.y + Math.sin(a.dashA) * 760 * dt, 16); a.x = q.x; a.y = q.y; burst(a.x, a.y, 1, '#64748b', 60);
+            enemyPool.forEachActive(e => { if (a.dashHit.has(e) || (e.type === 'hunter' && !e.weak) || Math.hypot(e.x - a.x, e.y - a.y) > e.radius + 50) return; a.dashHit.add(e); SRC = 'ally'; damageEnemy(e, Math.max(60, p.damage) * 3); SRC = null; });
           }
           if ((a.skT -= dt) <= 0) { a.skT = Math.max(9, (SKILLS[a.hero] ? SKILLS[a.hero].cd : 12)); allySkill(a); }
           a.cd -= dt;
@@ -8542,12 +8578,23 @@
             }
           } else if (a.w === 'dagger') {   // Pícaro aliado: tira dagas rápidas
             if (a.cd <= 0) { const t = findClosestEnemy(a.x, a.y, 560); if (t) { a.cd = 0.35; const an = Math.atan2(t.y - a.y, t.x - a.x) + (Math.random() - 0.5) * 0.12; state.allyShots.push({ x: a.x, y: a.y - 14, vx: Math.cos(an) * 760, vy: Math.sin(an) * 760, life: 0.8, dmg: dmg * 0.8, kind: 'dagger' }); } else a.cd = 0.25; }
-          } else if (a.w === 'claw') {   // v337: Lobo aliado en forma humana: abanico de 3 dagas
-            if (a.cd <= 0) { const t = findClosestEnemy(a.x, a.y, 360); if (t) { a.cd = 0.7; const an = Math.atan2(t.y - a.y, t.x - a.x); for (let i = -1; i <= 1; i++) state.allyShots.push({ x: a.x, y: a.y - 14, vx: Math.cos(an + i * 0.24) * 640, vy: Math.sin(an + i * 0.24) * 640, life: 0.6, dmg: dmg * 0.6, kind: 'knife' }); sfx(760, 0.04, 'triangle', 0.02); } else a.cd = 0.2; }
+          } else if (a.w === 'claw') {   // v338: igual que el héroe: humano con dagas; con luna llena, lobo a zarpazos por WOLF_T segundos
+            const hk = a.howlT > 0 ? 1.5 : 1; if (a.howlT > 0) a.howlT -= dt;
+            const dk = state.kills - (a.k0 === undefined ? state.kills : a.k0); a.k0 = state.kills;
+            if (a.wolf > 0) {
+              if ((a.wolf -= dt) <= 0) { a.wolf = 0; a.moon = 0; burst(a.x, a.y, 14, '#cbd5e1', 160); if (state.texts.length < 60) state.texts.push({ x: a.x, y: a.y - 46, v: 'Vuelve a ser humano', c: '#cbd5e1', life: 1 }); }
+            } else if ((a.moon = (a.moon || 0) + dk + dt * MOON_NEED / 30) >= MOON_NEED) {   // acompaña solo 45 s: la luna también se llena de a poco sola
+              a.wolf = WOLF_T; a.cd = 0; state.rings.push({ x: a.x, y: a.y, r0: 20, r1: 260, life: 0.7, max: 0.7, c: '226, 232, 240', w: 10 }); burst(a.x, a.y, 26, '#e2e8f0', 240);
+              if (state.texts.length < 60) state.texts.push({ x: a.x, y: a.y - 50, v: '¡Luna llena!', c: '#fde68a', life: 1.2 }); sfx(180, 0.5, 'sawtooth', 0.06);
+            }
+            if (a.wolf > 0) {
+              if (a.cd <= 0) { let tw = null, bw = 190; enemyPool.forEachActive(e => { const d = Math.hypot(e.x - a.x, e.y - a.y) - e.radius; if (d < bw) { bw = d; tw = e; } });
+                if (tw) { a.cd = 0.55 / hk; allyHit(a.x, a.y, 120, dmg * 0.9); state.claws.push({ x: a.x, y: a.y, ang: Math.atan2(tw.y - a.y, tw.x - a.x), R: 120, life: 0.22, max: 0.22 }); if (state.claws.length > 8) state.claws.shift(); sfx(260, 0.07, 'sawtooth', 0.03); } else a.cd = 0.1; }
+            } else if (a.cd <= 0) { const t = findClosestEnemy(a.x, a.y, 360); if (t) { a.cd = 0.7 / hk; const an = Math.atan2(t.y - a.y, t.x - a.x); for (let i = -1; i <= 1; i++) state.allyShots.push({ x: a.x, y: a.y - 14, vx: Math.cos(an + i * 0.24) * 640, vy: Math.sin(an + i * 0.24) * 640, life: 0.6, dmg: dmg * 0.6, kind: 'knife' }); sfx(760, 0.04, 'triangle', 0.02); } else a.cd = 0.2; }
           } else if (a.w === 'minion') {   // Nigromante aliado: invoca esqueletos que pelean a su lado
             if (a.cd <= 0) { a.cd = 2.2; if (state.minions.filter(m => m.own === a).length < 4) { spawnMinion(a, true); const m = state.minions[state.minions.length - 1]; m.own = a; m.life = Math.max(1, a.life); } }
           } else if (a.w === 'flask') {   // Alquimista aliado: tira frascos que explotan donde caen
-            if (a.cd <= 0) { const t = findClosestEnemy(a.x, a.y, 520); if (t) { a.cd = 1.1; const T = 0.55; state.allyShots.push({ x: a.x, y: a.y, vx: (t.x - a.x) / T, vy: (t.y - a.y) / T, life: T, T, dmg: dmg * 1.4, kind: 'flask' }); } else a.cd = 0.3; }
+            if (a.cd <= 0) { const t = findClosestEnemy(a.x, a.y, 520); if (t) { a.cd = 1.1; const T = 0.55; state.allyShots.push({ x: a.x, y: a.y, vx: (t.x - a.x) / T, vy: (t.y - a.y) / T, life: T, T, dmg: dmg * 1.3, kind: 'flask', el: (a.fn = (a.fn || 0) + 1) % 5 === 0 ? FLASK_EL[Math.floor(Math.random() * FLASK_EL.length)] : null }); } else a.cd = 0.3; }
           } else if (ALLY_W[a.w]) {
             const c = ALLY_W[a.w];
             if (a.cd <= 0) { a.cd = c.tick; allyHit(a.x, a.y, c.R, dmg); }
@@ -8573,15 +8620,15 @@
           } else if (a.w === 'bat') {
             if (a.cd <= 0) { a.cd = 0.9; spawnBats(1, 6, { x: a.x, y: a.y, ally: 1, dm: dmg / Math.max(1, p.damage) }); }
           } else if (a.w === 'yoyo') {
-            const y = a.yo = a.yo || { ang: 0, dir: 1, lock: 0, stack: 0, stackT: 0 }, R = 105;
-            a.yoB = Math.max(0, (a.yoB || 0) - dt); const yb = a.yoB > 0 ? 1.8 : 1;
+            const y = a.yo = a.yo || { ang: 0, dir: 1, lock: 0, stack: 0, stackT: 0 }, R = 105 * (a.yoB > 0 ? 1.5 : 1);
+            a.yoB = Math.max(0, (a.yoB || 0) - dt); const yb = a.yoB > 0 ? 2.2 : 1;
             y.ang += y.dir * dt * 3.4 * yb; y.x = a.x + Math.cos(y.ang) * R; y.y = a.y + Math.sin(y.ang) * R; y.lock -= dt; y.stackT -= dt;
             { const sx = y.x - a.x, sy = y.y - a.y, sl = sx * sx + sy * sy || 1;
               enemyPool.forEachActive(en => {
                 if ((en.yoCd || 0) > 0 || (en.type === 'hunter' && !en.weak)) return;
                 const t = Math.max(0, Math.min(1, ((en.x - a.x) * sx + (en.y - a.y) * sy) / sl));
                 if (Math.hypot(en.x - (a.x + sx * t), en.y - (a.y + sy * t)) > en.radius + 9) return;
-                en.yoCd = 0.4 / yb; SRC = 'ally'; damageEnemy(en, dmg * 0.9 * yb); SRC = null;
+                en.yoCd = a.yoB > 0 ? 0.22 : 0.4; SRC = 'ally'; damageEnemy(en, dmg * 0.9); SRC = null;
               }); }
             if (y.lock <= 0) {
               const touched = []; enemyPool.forEachActive(en => { if ((en.type !== 'hunter' || en.weak) && Math.hypot(en.x - y.x, en.y - y.y) <= en.radius + 17) touched.push(en); });
@@ -8590,7 +8637,7 @@
                 touched.forEach((en, i) => { SRC = 'ally'; damageEnemy(en, dmg * 1.3 * (1 + 0.25 * (i === 0 ? y.stack : 0))); SRC = null; });
                 state.blasts.push({ x: y.x, y: y.y, radius: 75, life: 0.25, c: '239, 68, 68' });
                 enemyPool.forEachActive(o => { if (!touched.includes(o) && Math.hypot(o.x - y.x, o.y - y.y) < 75 + o.radius) { SRC = 'ally'; damageEnemy(o, dmg * 0.5); SRC = null; } });
-                y.dir *= -1; y.lock = 0.2; sfx(300, 0.06, 'triangle', 0.04);
+                if (!(a.yoB > 0)) y.dir *= -1; y.lock = a.yoB > 0 ? 0.12 : 0.2; sfx(300, 0.06, 'triangle', 0.04);
               }
             }
           } else if (a.w === 'junk') {   // El Fabi aliado: tira sus objetos (antes no atacaba)
@@ -8607,7 +8654,10 @@
       for (let i = state.allyShots.length - 1; i >= 0; i--) {
         const sh = state.allyShots[i]; sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.life -= dt;
         let hit = false;
-        if (sh.kind === 'flask') { if (sh.life <= 0) { allyHit(sh.x, sh.y, 105, sh.dmg); state.blasts.push({ x: sh.x, y: sh.y, radius: 105, life: 0.25, c: '52, 211, 153' }); sfx(200, 0.12, 'triangle', 0.04); state.allyShots.splice(i, 1); } continue; }
+        if (sh.kind === 'flask') { if (sh.life <= 0) { allyHit(sh.x, sh.y, 72, sh.dmg); const ec = sh.el ? rgbOf(ELEMENTS[sh.el].color) : null; state.blasts.push({ x: sh.x, y: sh.y, radius: 72, life: 0.25, c: ec || '203, 213, 225' });
+          if (sh.el) flaskElement({ x1: sh.x, y1: sh.y, el: sh.el }, 100);
+          state.puddles.push({ x: sh.x, y: sh.y, r: 65, life: 3.5, max: 3.5, col: 4, t: 0.3, el: sh.el || null, rgb: ec, ally: 1, noBoom: true }); if (state.puddles.length > 14) state.puddles.shift();   // v338: charco como el del héroe
+          sfx(200, 0.12, 'triangle', 0.04); state.allyShots.splice(i, 1); } continue; }
         if (sh.kind === 'holy' && sh.own) {   // cruz boomerang: sale, frena y vuelve al Clérigo (pega a la ida y a la vuelta)
           sh.out -= dt;
           if (sh.out <= 0) {
@@ -8616,6 +8666,10 @@
             sh.vx = dx / d * v; sh.vy = dy / d * v;
             if (d < 22 || !state.allies.includes(sh.own)) { state.allyShots.splice(i, 1); continue; }
           } else { sh.vx *= 1 - dt * 1.6; sh.vy *= 1 - dt * 1.6; }
+        }
+        if (sh.sp && sh.hom !== undefined) {   // flecha buscadora
+          let t2 = sh.hom; if (!t2 || !t2.active || sh.hit.has(t2)) { let bd = 600; t2 = null; enemyPool.forEachActive(e => { if (sh.hit.has(e) || (e.type === 'hunter' && !e.weak)) return; const d = Math.hypot(e.x - sh.x, e.y - sh.y); if (d < bd) { bd = d; t2 = e; } }); sh.hom = t2; }
+          if (t2) { const d = Math.hypot(t2.x - sh.x, t2.y - sh.y) || 1, k = Math.min(1, dt * 10); sh.vx += ((t2.x - sh.x) / d * sh.sp - sh.vx) * k; sh.vy += ((t2.y - sh.y) / d * sh.sp - sh.vy) * k; }
         }
         if (sh.kind === 'bat' || sh.kind === 'shadow') {
           let bt = null, bd = 320; enemyPool.forEachActive(e => { if (sh.hit.has(e) || (e.type === 'hunter' && !e.weak)) return; const d = Math.hypot(e.x - sh.x, e.y - sh.y); if (d < bd) { bd = d; bt = e; } });
@@ -8637,26 +8691,28 @@
         if (sh.kind === 'dagger') fxA(WPN.dagger(), pos.x, y, 38, 17, an);
         else if (sh.kind === 'knife') fxA(WPN.dagger(), pos.x, y, 36, 16, t * 22);
         else if (sh.kind === 'shadow') { const o = SHOT.orb('74,222,128'); ctx.drawImage(o, pos.x - 14, y - 14, 28, 28); }
-        else if (sh.kind === 'flask') fxA(WPN.flask('74,222,128'), pos.x, y - Math.sin(Math.PI * (1 - sh.life / sh.T)) * 60, 28, 36, t * 12);
+        else if (sh.kind === 'flask') fxA(WPN.flask(sh.el ? rgbOf(ELEMENTS[sh.el].color).replace(/\s/g, '') : '203,213,225'), pos.x, y - Math.sin(Math.PI * (1 - sh.life / sh.T)) * 60, 28, 36, t * 12);
         else if (sh.kind === 'holy') fxA(WPN.cross(), pos.x, y, 34, 44, t * 14);
         else if (sh.kind === 'bat') fxA(WPN.bat(Math.floor(t * 14) % 4), pos.x, y, 40, 29, 0);
         else if (sh.kind === 'yoyo') fxA(WPN.yoyo(), pos.x, y, 28, 28, t * 16);
-        else fxA(WPN.arrow('s'), pos.x, y, 60, 17, an);
+        else fxA(WPN.arrow(sh.green ? 's' : 'n'), pos.x, y, 65, 19, an);
       });
       state.allies.forEach(a => {
         const pos = worldToScreen(a.x, a.y);
         if (pos.x < -80 || pos.x > canvas.width + 80 || pos.y < -80 || pos.y > canvas.height + 80) return;
         const fight = !a.run, k = Math.max(0, a.life / a.max), mv = a.sp > 10 ? 1 : 0, bob = mv * Math.abs(Math.sin(a.ph)) * 4;
         ctx.save(); ctx.translate(pos.x, pos.y);
-        ctx.globalAlpha = a.run ? Math.max(0.35, 1 + a.life / 6) : 1;
+        ctx.globalAlpha = a.run ? Math.max(0.35, 1 + a.life / 6) : a.dashT > 0 ? 0.45 : 1;
         // aro verde bajo los pies + tiempo restante
         if (fight) {
           ctx.strokeStyle = 'rgba(74,222,128,.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 4, 22, 10, 0, 0, 6.3); ctx.stroke();
           ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, 4, 22, 10, 0, -Math.PI / 2, -Math.PI / 2 + 6.283 * k); ctx.stroke();
         }
         ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 4, 15, 6, 0, 0, 6.3); ctx.fill();
+        if (fight && a.w === 'aura') { ctx.save(); ctx.translate(-pos.x, -pos.y); fxG(fxSeal('paladin', '147,197,253'), pos.x, pos.y, ALLY_W.aura.R, t * 0.25, 0.42 + 0.4 * Math.max(0, a.cd / ALLY_W.aura.tick)); ctx.restore(); }
+        if (fight && a.howlT > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(glowSpr('#f59e0b'), -46, -66, 92, 92); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
         // efecto del arma (orbita)
-        if (fight && ALLY_W[a.w] && !['dagger', 'minion', 'flask', 'orb'].includes(a.w)) {
+        if (fight && ALLY_W[a.w] && !['dagger', 'minion', 'flask', 'orb', 'aura'].includes(a.w)) {
           const R = ALLY_W[a.w].R * 0.75, n = a.w === 'sword' ? 2 : a.w === 'bat' ? 3 : a.w === 'scythe' ? 2 : a.w === 'orb' ? 2 : 1;
           for (let i = 0; i < n; i++) {
             const an = t * (a.w === 'yoyo' ? 5 : 6.5) + i * 6.283 / n, x = Math.cos(an) * R, y = -18 + Math.sin(an) * R * ISO_TILT_Y;
@@ -8675,7 +8731,7 @@
           }
         }
         ctx.translate(0, -bob); ctx.scale(a.face, 1);
-        const img = heroFrame(allyArt(a.hero), -1) || SPRITES[allyArt(a.hero)];
+        const img = heroFrame(allyArt(a.hero, a), mv ? ((Math.floor(a.ph * 0.5 / (Math.PI / 4)) % 8) + 8) % 8 : -1) || SPRITES[allyArt(a.hero, a)];
         if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -24, -46 + 6, 48, 48);
         ctx.restore();
         if (fight && a.w === 'sword') {
@@ -9434,7 +9490,7 @@
     // v328: un cuadro de embestida. Recorre justo lo marcado: sin pasarse en el último cuadro y sin sumar los pasos de la caminata (e.noWalk). Devuelve true si la frenó el Bastión
     function dashStep(e, dt) {
       const t = Math.min(dt, e.dash); e.dash -= dt; e.noWalk = 1;
-      { const Z = state.pzone; if (Z && e.type !== 'finalboss' && Math.hypot(e.x + e.dirX * 700 * dt - Z.x, e.y + e.dirY * 700 * dt - Z.y) < Z.R + (e.radius || 20)) {   // v262: el Bastión frena las embestidas
+      { const Z = e.type !== 'finalboss' && pzAt(e.x + e.dirX * 700 * dt, e.y + e.dirY * 700 * dt, e.radius || 20); if (Z) {   // v262: el Bastión frena las embestidas
             e.dash = 0; e.stunT = Math.max(e.stunT || 0, 0.8); burst(e.x, e.y, 12, '#fde047', 200); state.rings.push({ x: e.x, y: e.y, r0: 10, r1: 70, life: 0.3, max: 0.3, c: '253, 224, 71', w: 6 }); if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - 30, v: '¡Frenado!', c: '#fde047', life: 0.8 }); return true; } }
       e.x += e.dirX * 700 * t; e.y += e.dirY * 700 * t; return false;
     }
@@ -11139,7 +11195,7 @@
         if (e.contactCd > 0) e.contactCd -= dt;
         if (dist <= e.radius + p.radius && e.contactCd <= 0) {
           e.contactCd = finDuel(e) ? 1.1 : (e.type === 'miniboss' || e.type === 'finalboss') ? btOf(e).contactCd : 0.65;
-          { const d0 = enemyDamage(e) * (finDuel(e) ? 0.6 : 1), inPZ = state.pzone && Math.hypot(p.x - state.pzone.x, p.y - state.pzone.y) < state.pzone.R, d = inPZ ? d0 * 0.5 : d0; if (inPZ && d0 > 0) { damageEnemy(e, Math.max(d0 * 3, p.damage) * (state.pzone.k || 1)); burst(e.x, e.y, 6, '#fde047', 140); }   // v259: dentro del Bastión el golpe rebota
+          { const d0 = enemyDamage(e) * (finDuel(e) ? 0.6 : 1), inPZ = pzAt(p.x, p.y), d = inPZ ? d0 * 0.5 : d0; if (inPZ && d0 > 0) { damageEnemy(e, Math.max(d0 * 3, p.damage) * (inPZ.k || 1)); burst(e.x, e.y, 6, '#fde047', 140); }   // v259: dentro del Bastión el golpe rebota
             if (d > 0) { hurtPlayer(d); if (finDuel(e)) { const kd = Math.hypot(p.x - e.x, p.y - e.y) || 1; p.x += (p.x - e.x) / kd * 80; p.y += (p.y - e.y) / kd * 80; } } }
         }
       });
@@ -11244,7 +11300,7 @@
       state.blasts = state.blasts.filter(b => b.life > 0);
       state.texts.forEach(t => { t.life -= dt; t.y -= 40 * dt; });
       state.texts = state.texts.filter(t => t.life > 0);
-      const PZ = state.pzone; if (PZ && hasU('aura', 'aegis')) { PZ.x = p.x; PZ.y = p.y; } if (PZ && (PZ.t += dt, PZ.life -= dt) <= 0) state.pzone = null;
+      const PZ = state.pzone; if (PZ && hasU('aura', 'aegis')) { PZ.x = p.x; PZ.y = p.y; } if (PZ && (PZ.t += dt, PZ.life -= dt) <= 0) state.pzone = null; const AZ = state.apz; if (AZ && (AZ.t += dt, AZ.life -= dt) <= 0) state.apz = null;
       state.shots.forEach(b => {
         if (b.home > 0) { b.home -= dt; const cur = Math.atan2(b.vy, b.vx), sp = Math.hypot(b.vx, b.vy); let d = Math.atan2(p.y - b.y, p.x - b.x) - cur; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; const na = cur + Math.max(-2.1 * dt, Math.min(2.1 * dt, d)); b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp; }   // v318: orbes del mago que te persiguen un rato
         if (b.ret > 0 && !b.refl && (b.ret -= dt) <= 0) { b.vx *= -1; b.vy *= -1; }   // v328: huesos que van y vuelven
@@ -11254,7 +11310,7 @@
           enemyPool.forEachActive(e => { if (b.life > 0 && Math.hypot(e.x - b.x, e.y - b.y) < e.radius + 8) { b.life = 0; damageEnemy(e, Math.max((b.dmg || dmgFor('shooter')) * 3, p.damage * 1.5) * (b.rk || 1)); } });
           return;
         }
-        if (state.pzone && b.life > 0 && Math.hypot(b.x - state.pzone.x, b.y - state.pzone.y) < state.pzone.R) { b.refl = 1; b.rk = state.pzone.k || 1; b.c = '#fde047'; b.vx *= -1; b.vy *= -1; b.life = 1.4; burst(b.x, b.y, 4, '#fde047', 90); return; }
+        const bz = b.life > 0 && pzAt(b.x, b.y); if (bz) { b.refl = 1; b.rk = bz.k || 1; b.c = '#fde047'; b.vx *= -1; b.vy *= -1; b.life = 1.4; burst(b.x, b.y, 4, '#fde047', 90); return; }
         if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + (b.r || 7)) { b.life = 0; hurtPlayer((b.dmg || dmgFor('shooter')) * (state.duel ? 1 : 1)); if (b.slow) p.slowT = 2; }
       });
       state.shots = state.shots.filter(b => b.life > 0);
@@ -11788,7 +11844,7 @@
 
       ctx.save();
       ctx.translate(pos.x, pos.y);
-      if (p.inv > 0) ctx.globalAlpha = 0.45 + 0.4 * Math.abs(Math.sin(performance.now() / 70));
+      if (p.inv > 0 && !inScene()) ctx.globalAlpha = 0.45 + 0.4 * Math.abs(Math.sin(performance.now() / 70));
 
       if (p === state.player && !state.dying && !(state.betrayFall > 0)) drawHeroLight(p);
       p.bobY = bob;
@@ -12171,7 +12227,7 @@
       ctx.fillStyle = CUR_MAP.bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const hurt = state.mode === 'playing' && state.player.hurtT > 0;
+      if (inScene()) state.player.hurtT = 0; const hurt = state.mode === 'playing' && state.player.hurtT > 0;
       ctx.save();
       const sh = save.set.shake ? (hurt ? 14 : state.shake) : 0;
       if (sh > 0.5) ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
@@ -12879,7 +12935,7 @@
     // v268: guardar la partida en curso. Se guarda sola cada 8 s y al pasar a segundo plano; al volver se ofrece "Continuar partida".
     // Se guarda lo del héroe y el progreso de la partida; los enemigos y efectos en pantalla no (vuelven a aparecer). Un jefe vivo reaparece.
     const RUN_KEY = 'horde-run';
-    const RUN_SKIP = new Set(['roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'scars', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
+    const RUN_SKIP = new Set(['roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
     const runRep = (k, v) => v instanceof Set ? { __set: [...v] } : (v instanceof Map || typeof v === 'function' || (v && typeof v === 'object' && v.active !== undefined && v.hp !== undefined)) ? undefined : v;
     const runRev = (k, v) => v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
     let runBad = new Set();
@@ -12890,6 +12946,7 @@
           try { const j = JSON.stringify(v, runRep); if (j !== undefined && j.length < 60000) st[k] = JSON.parse(j); } catch (e) { runBad.add(k); } }
         const pl = {}; for (const k in state.player) { const v = state.player[k]; if (k === 'x' || k === 'y' || typeof v === 'function' || v instanceof Map) continue;
           try { const j = JSON.stringify(v, runRep); if (j !== undefined) pl[k] = JSON.parse(j); } catch (e) {} }
+        if (state.wolfF) pl.moveSpeed /= WOLF_MS; if (state.hungerOn) pl.moveSpeed /= 1.15;   // v338: la forma de lobo no se guarda, su velocidad tampoco
         const bosses = []; enemyPool.items.forEach(e => { if (e.active && (e.type === 'miniboss' || e.type === 'finalboss')) bosses.push(e.type); });
         localStorage.setItem(RUN_KEY, JSON.stringify({ v: 1, hero: state.player.id, map: CUR_MAP.id, st, pl, bosses, at: Date.now() }, runRep));
       } catch (e) {}
