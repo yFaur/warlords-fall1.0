@@ -1010,7 +1010,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v324</div>
+    <div id="titleVer">v325</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1030,7 +1030,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v324</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v325</div>
     </div>
   </div>
 
@@ -6163,10 +6163,13 @@
         g.globalAlpha = .4; rot(40, 66, 0, .94, () => shp('M-30 58 C-32 20 -22 -8 -18 -22 C-10 -46 14 -50 24 -24 C30 -4 36 20 34 58 Z', '#7f98c4', 2)); g.globalAlpha = 1; [[8, 40], [2, 62], [6, 86], [2, 106]].forEach(([x, y]) => lne(`M${x} ${y} L${x + 24} ${y}`, 'rgba(190,210,245,.7)', 4));
         shp('M44 122 C44 92 50 82 56 72 C44 40 62 10 86 10 C106 10 118 36 108 70 C116 82 122 96 122 122 Z', lin(114, 14, 50, 118, '#5d6c86', '#2a3447', '#0c1019'), 3, () => { lne('M62 70 C54 40 70 18 88 16', 'rgba(185,205,240,.5)', 3); lne('M64 84 L58 122 M104 84 L110 122', 'rgba(0,2,10,.6)', 4); }); shp('M64 66 C58 42 70 28 86 28 C102 28 108 44 102 66 Q84 78 64 66 Z', '#06070c', 2); shp('M62 60 Q84 72 104 58 L100 76 Q84 86 66 76 Z', lin(102, 58, 66, 80, '#a02c37', '#5a121d', '#23060b'), 2);
         glow(76, 48, 12, 'rgba(255,215,60,.6)', 'rgba(255,180,0,0)'); glow(96, 47, 12, 'rgba(255,215,60,.6)', 'rgba(255,180,0,0)'); fil('M68 44 L83 50 L80 54 L70 51 Z M103 42 L89 49 L92 53 L102 50 Z', '#ffe35a');
-      } else if (k === 'wolf') {   // aullido a la luna
-        dot(74, 52, 42, lin(104, 20, 50, 92, '#ffffff', '#c6cfe0', '#6e7b94'), 3); fil('M86 26 Q96 24 98 34 Q92 40 84 36 Z M96 60 Q104 58 104 68 Q98 74 92 68 Z', 'rgba(70,85,115,.35)');
-        shp('M10 126 L14 98 L6 92 L18 84 L14 72 L28 70 L28 52 L40 58 Q48 40 62 30 L72 12 L78 28 L82 40 L72 50 L70 62 L78 74 L76 92 L88 102 L82 108 L92 126 Z', lin(78, 20, 20, 120, '#6c6069', '#352d36', '#100c12'), 3, () => { lne('M34 66 L26 92 M44 60 L38 96 M54 58 L52 100 M62 76 L66 108 M30 100 L28 120', 'rgba(210,200,220,.35)', 2.6); }); shp('M66 34 L72 12 L79 27 L83 39 L75 45 L70 40 Z', lin(80, 14, 66, 44, '#7a6d76', '#3b323b', '#171118'), 2.2); fil('M58 43 L66 40 L62 47 Z', '#ffb02e'); shp('M34 58 L22 44 L42 48 Z', '#2b242c', 2.2); fil('M70 40 L73 31 L75 41 Z', '#fff');
-        ['M92 18 Q102 26 100 38', 'M102 8 Q118 22 114 44'].forEach(d => { lne(d, '#0b080d', 8); lne(d, '#f4f8ff', 4); });
+      } else if (k === 'wolf') {   // v325: luna llena con cráteres y nubes (Yoel: sin el lobo)
+        glow(64, 62, 64, 'rgba(205,220,255,.75)', 'rgba(120,150,230,0)'); dot(64, 60, 43, lin(94, 24, 34, 98, '#ffffff', '#d3dcee', '#76859f'), 3);
+        [[50, 44, 9], [79, 52, 12], [56, 73, 10], [82, 80, 6], [66, 30, 5], [36, 62, 5], [96, 66, 4], [68, 91, 4]].forEach(([x, y, r]) => { dot(x, y, r, lin(x + r, y - r, x - r, y + r, '#7f8da8', '#b3bfd6'), 0); g.beginPath(); g.arc(x, y, r, .9, 3.6); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.8; g.stroke(); });
+        fil('M64 17 A43 43 0 1 0 100 84 A48 48 0 0 1 64 17 Z', 'rgba(30,40,75,.3)'); lne('M78 22 Q98 32 102 52', 'rgba(255,255,255,.95)', 3);
+        shp('M-6 100 Q8 86 24 92 Q34 78 50 88 Q62 84 70 94 Q84 90 90 101 Q80 108 64 106 L-6 110 Z', lin(60, 80, 20, 110, '#5a6684', '#2b3350', '#12162a'), 2.6, () => lne('M22 95 Q34 84 48 92', 'rgba(215,225,255,.5)', 2.4));
+        shp('M134 40 Q122 30 110 37 Q100 33 94 42 Q104 50 134 47 Z', lin(120, 32, 100, 50, '#5a6684', '#2b3350', '#12162a'), 2.4);
+        [[14, 30, 3], [24, 14, 2], [112, 16, 2.6], [112, 104, 2.4], [12, 62, 2]].forEach(([x, y, r]) => { lne(`M${x - r * 2} ${y} L${x + r * 2} ${y} M${x} ${y - r * 2} L${x} ${y + r * 2}`, '#eef3ff', r * .7); });
       } else if (k === 'necro') {   // mano de hueso que sale de la tierra
         glow(64, 98, 56, 'rgba(90,250,140,.75)', 'rgba(30,200,90,0)'); lne('M64 122 L64 84', '#0b080d', 21); lne('M59 122 L59 84 M69 122 L69 84', '#0b080d', 11); lne('M58.5 122 L58.5 84', '#a5987f', 6); lne('M69.5 122 L69.5 84', '#ded4bd', 6);
         [['M50 76 L30 66 L20 50', 0], ['M54 66 L44 40 L40 18', 0], ['M63 63 L62 34 L64 10', 1], ['M72 64 L80 38 L88 18', 1], ['M79 72 L96 54 L110 46', 1]].forEach(([d, l]) => { lne(d, '#0b080d', 13); lne(d, l ? '#e6dcc6' : '#b9ad95', 7.5); const q = d.match(/L(\d+) (\d+) L/); dot(+q[1], +q[2], 5.5, bone(+q[1] + 5, +q[2] - 5, +q[1] - 5, +q[2] + 5), 1.8); const e = d.match(/L(\d+) (\d+)$/); dot(+e[1], +e[2], 4, '#f3ecda', 1.8); });
