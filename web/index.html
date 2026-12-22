@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v292</div>
+    <div id="titleVer">v293</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v292</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v293</div>
     </div>
   </div>
 
@@ -5427,6 +5427,7 @@
       arrowPool.forEachActive(a => { a.active = false; });
     }
     // ===== v289: modo sin fin =====
+    const ENDLESS_ON = false;   // v293: Yoel lo desactivó por ahora (el código queda para más adelante)
     function askEndless() {
       resetJoystick(); state.mode = 'ask';
       const ov = document.createElement('div'); ov.id = 'endlessAsk'; ov.style.cssText = 'position:fixed;inset:0;z-index:150;background:rgba(5,3,10,.82);display:flex;align-items:center;justify-content:center;padding:16px';
@@ -8675,7 +8676,7 @@
           state.chests.splice(i, 1);
           if (chest.isFinal && isBetray() && startBetrayal()) {
             state.bigOpened = true;
-          } else if (chest.isFinal && !state.endless) {
+          } else if (chest.isFinal && ENDLESS_ON && !state.endless) {
             state.bigOpened = true; askEndless();
           } else if (chest.isFinal) {
             state.bigOpened = true; state.endT = 2; state.endWhite = true; state.endFade = 0; resetJoystick();   // destello de 2 s y fin de la partida
