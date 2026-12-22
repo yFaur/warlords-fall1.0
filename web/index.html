@@ -998,7 +998,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v303</div>
+    <div id="titleVer">v304</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1018,7 +1018,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v303</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v304</div>
     </div>
   </div>
 
@@ -1604,6 +1604,8 @@
     const btOf = e => Object.assign({}, BT_BASE, BTUNE[e && e.bi] || {});
     let BK = 1;
     function dmgFor(kind) { return DMG[kind] * (1 + state.time / DMG_GROWTH) * D().dmg * BK * (kind === 'boss' && state.pact === 'marca' ? 1.5 : 1); }
+    const bossDmg = e => dmgFor('boss') * (e && e.type === 'finalboss' ? (state.wlDmg || 1) : 1);   // v304: el castigo por misiones falladas sube también los ataques especiales
+    const wlN = () => (CUR_MAP.id === 'm5' || state.corrupt) ? 'Warlord' : 'general';   // v304: en los mapas 1 a 4 el jefe final es un general
     const finDuel = e => e.type === 'finalboss' && state.duel;   // el Gran Jefe del duelo pega menos y más espaciado
     function enemyDamage(e) {
       const t = e.type;
@@ -3854,7 +3856,7 @@
           shoutClear(); const W = state.wlInfo || warlordMult();
           setTimeout(() => {
             shout({ w: W.f ? '¡Tus fracasos me alimentaron! Ahora peleo yo.' : W.o >= 4 ? 'Arruinaste todos mis planes… ¡pero no vas a pasar de mí!' : '¡Basta de juegos! Ahora peleo yo.', secs: 3.5 });
-            if (W.f) shout({ t: 'EL WARLORD LLEGA MÁS FUERTE', s: `Fallaste ${W.f} ${W.f === 1 ? 'misión' : 'misiones'}: +${W.f * 15}% de vida y +${W.f * 8}% de daño`, secs: 4 });
+            if (W.f) shout({ t: 'EL ' + wlN().toUpperCase() + ' LLEGA MÁS FUERTE', s: `Fallaste ${W.f} ${W.f === 1 ? 'misión' : 'misiones'}: +${W.f * 15}% de vida y +${W.f * 8}% de daño`, secs: 4 });
           }, 4200);
         }
         finalArena(b);
@@ -3979,7 +3981,7 @@
       const C = state.duelCut, T = DUEL_CUT, t = C.t, W = canvas.width, H = canvas.height;
       const bar = Math.min(1, t / 0.5, Math.max(0, (T.end - t) / 0.5)) * H * 0.09;
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
-      const line = t >= T.say1 && t < T.move + 0.2 ? 'Espera...' : t >= T.say2 && t < T.boom + 0.3 ? 'Veo que eres fuerte, veamos qué puedes hacer ahora.' : '';
+      const line = t >= T.say1 && t < T.move + 0.2 ? 'Esperá...' : t >= T.say2 && t < T.boom + 0.3 ? 'Veo que sos fuerte, veamos qué podés hacer ahora.' : '';
       if (!line) return;
       const st = t >= T.say2 ? T.say2 : T.say1, n = Math.min(line.length, Math.floor((t - st) * 38) + 1), txt = line.slice(0, n);
       const pos = worldToScreen(C.b.x, C.b.y); ctx.save(); ctx.font = 'bold 22px system-ui';
@@ -5314,7 +5316,7 @@
         { at: 0.8, t: 'MOVERTE', s: touch ? 'Apoyá el dedo en cualquier lugar y arrastrá. Tu arma ataca sola.' : 'Movete con WASD o las flechas. Tu arma ataca sola.' },
         { at: 8, t: 'SUBIR DE NIVEL', s: 'Juntá los cristales verdes. Con cada nivel elegís una mejora.' },
         { at: 22, t: 'ESQUIVAR Y HABILIDAD', s: touch ? 'El botón de las botas te hace esquivar. El otro usa la habilidad de tu héroe.' : 'Espacio para esquivar y X para la habilidad de tu héroe.' },
-        { at: 45, t: 'TU OBJETIVO', s: 'Cumplí misiones, vencé a los jefes y aguantá hasta el minuto 10: ahí llega el Warlord.' }
+        { at: 45, t: 'TU OBJETIVO', s: 'Cumplí misiones, vencé a los jefes y aguantá hasta el minuto 10: ahí llega el general del Warlord.' }
       ];
     }
     // v294: historia "La caída del Warlord": cartel al entrar por primera vez a cada mapa y al ganarlo por primera vez
@@ -5763,7 +5765,7 @@
       g.gain.setValueAtTime(Math.max(0.0002, 0.045 * save.set.vs), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
       o.connect(g); g.connect(sfxBus()); o.start(t); o.stop(t + 0.055);
     }
-    const END_TXT0 = '¡El Gran Jefe cayó! Desde hoy, tú serás nuestro nuevo líder.', END_TXT5 = '¡Vorgath cayó! La Corona de Hierro está entera... Desde hoy, el Warlord sos vos.';
+    const END_TXT0 = '¡El Gran Jefe cayó! Desde hoy, vos vas a ser nuestro nuevo líder.', END_TXT5 = '¡Vorgath cayó! La Corona de Hierro está entera... Desde hoy, el Warlord sos vos.';
     let END_TXT = END_TXT0;
     const escT = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     function endSched(txt) {   // tiempo en que aparece cada letra (estilo Pokémon: una a una, con pausa en la puntuación)
@@ -6940,7 +6942,7 @@
       m.total = m.left;
       if (!quiet && !m.waiting) showToast(`Misión: ${m.text}`);
       if (m.waiting) showToast(`Misión: ${m.text} · acercate para empezar`);
-      if (!quiet) bigCall('MISIÓN: ' + m.text.toUpperCase(), MIS_GOAL[type] || '', type === 'escort' ? '#4ade80' : type === 'gold' ? '#facc15' : type === 'hunter' ? '#f87171' : '#38bdf8', 5);
+      if (!quiet) bigCall('MISIÓN: ' + m.text.toUpperCase(), (type === 'zone' && lootTheme() === 'm3' ? MIS_GOAL.zone3 : MIS_GOAL[type]) || '', type === 'escort' ? '#4ade80' : type === 'gold' ? '#facc15' : type === 'hunter' ? '#f87171' : '#38bdf8', 5);
     }
 
     // ---- aliado liberado: pelea 15 s con su arma base y se va corriendo ----
@@ -7214,7 +7216,7 @@
       if (m.tower) { m.tower.active = false; if (!ok) { m.tower.alive = false; m.tower.hp = 0; } enemyPool.forEachActive(e => { e.tw = false; }); }
       if (state.stats) state.stats.miss.push({ t: m.type, ok: !!ok });
       if (ok && !state.wlQuiet) holdCards([{ t: 'MISIÓN CUMPLIDA', secs: 3 }, { w: pickOf(WL_WIN), secs: 3 }]);
-      if (!state.wlQuiet) { if (ok) { } else { shout({ t: 'MISIÓN FALLIDA', s: 'El Warlord se hace más fuerte', secs: 3 }); shout({ w: pickOf(WL_LOSE), secs: 3 }); } }
+      if (!state.wlQuiet) { if (ok) { } else { shout({ t: 'MISIÓN FALLIDA', s: 'El ' + wlN() + ' se hace más fuerte', secs: 3 }); shout({ w: pickOf(WL_LOSE), secs: 3 }); } }
       { const mh = document.getElementById('missionHint'); if (mh) mh.style.display = 'none'; }
       state.mission = null; state.missionIdx += 1;
       document.getElementById('missionBar').style.display = 'none';
@@ -7273,7 +7275,7 @@
       if (H.t > 0) { H.t -= dt; if (H.t <= 0) H.list.forEach(o => shout(o)); return; }
       if (!shoutOn) { state.cardHold = null; checkPendingCardDrafts(); }
     }
-    const WL_BOSSDOWN = ['Ese inútil no era nada. Tengo más.', '¿Te creés fuerte por eso? Ya vas a ver.', 'Caíste en mi trampa: cada victoria te cansa más.', 'Uno menos… y todavía faltan muchos.'];
+    const WL_BOSSDOWN = ['Ese inútil no era nada. Tengo más.', '¿Te creés fuerte por eso? Ya vas a ver.', 'Disfrutalo. Lo peor todavía no llegó.', 'Uno menos… y todavía faltan muchos.'];
     const WL_SAY = {
       armor: 'Lo que es tuyo ahora es mío. Recuperalo… si podés.',
       gold: 'Mi recaudador ya juntó el oro de las aldeas. Antes de que lo alcances, va a estar en mi tesoro.',
@@ -7307,7 +7309,7 @@
       requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = '0.7'; }));
       clearTimeout(bigMidTo); bigMidTo = setTimeout(() => { el.style.opacity = '0'; setTimeout(() => { if (el.style.opacity === '0') el.style.display = 'none'; }, 950); }, Math.max(1, (secs || 3) - 0.9) * 1000);
     }
-    const MIS_GOAL = { armor: 'Juntá las 5 piezas antes de que se acabe el tiempo', gold: 'Lleva el oro robado a las aldeas al tesoro del Warlord: alcanzalo antes de que llegue', hunter: 'Esquivalo hasta que se canse: no lo podés lastimar', zone: 'Acercate a la torre y defendela de los enemigos', escort: 'Acercate a tu aliado y llevalo hasta la bandera', nests: 'Rompé las 3 antes de que se acabe el tiempo', shrink: 'Corré a la piedra rúnica: es lo único que frena la niebla del Warlord' };
+    const MIS_GOAL = { armor: 'Juntá las 5 piezas antes de que se acabe el tiempo', gold: 'Lleva el oro robado a las aldeas al tesoro del Warlord: alcanzalo antes de que llegue', hunter: 'Esquivalo hasta que se canse: no lo podés lastimar', zone: 'Acercate a la torre y defendela de los enemigos', zone3: 'Acercate a la cripta y defendela de los enemigos', escort: 'Acercate a tu aliado y llevalo hasta la bandera', nests: 'Rompé las 3 antes de que se acabe el tiempo', shrink: 'Corré a la piedra rúnica: es lo único que frena la niebla del Warlord' };
     function showMissionHint(m) {
       const el = document.getElementById('missionHint'); if (!el) return;
       const esc = m.type === 'escort', col = esc ? '#4ade80' : '#38bdf8', k = esc ? 'ally' : mkKind('zone');
@@ -7334,7 +7336,7 @@
           state.mpre.t -= dt; if (state.mpre.t <= 0) { const ty = state.mpre.type; state.mpre = null; startMission(ty, true); }
         } else if (state.missionIdx < 4 && state.time >= MIS_T[state.missionIdx]) {
           const ty = state.missionOrder[state.missionIdx]; state.mpre = { type: ty, t: 5 };
-          shout({ t: 'MISIÓN: ' + (ty === 'zone' ? (lootTheme() === 'm3' ? 'Defendé la cripta' : 'Defendé la torre') : ty === 'escort' ? 'Escoltá al aliado' : ty === 'nests' ? (lootTheme() === 'm2' ? 'Destruí las casas de duendes' : lootTheme() === 'm3' ? 'Destruí las tumbas' : 'Destruí los campamentos') : ty === 'shrink' ? 'La niebla maldita' : missionName(ty)).toUpperCase(), s: MIS_GOAL[ty] || '', secs: 5 });
+          shout({ t: 'MISIÓN: ' + (ty === 'zone' ? (lootTheme() === 'm3' ? 'Defendé la cripta' : 'Defendé la torre') : ty === 'escort' ? 'Escoltá al aliado' : ty === 'nests' ? (lootTheme() === 'm2' ? 'Destruí las casas de duendes' : lootTheme() === 'm3' ? 'Destruí las tumbas' : 'Destruí los campamentos') : ty === 'shrink' ? 'La niebla maldita' : missionName(ty)).toUpperCase(), s: (ty === 'zone' && lootTheme() === 'm3' ? MIS_GOAL.zone3 : MIS_GOAL[ty]) || '', secs: 5 });
           sfx(520, 0.15, 'triangle', 0.07);   // la cuenta regresiva de 15 s la muestra el cartel de arriba; no hay pantalla de cuenta aparte
         }
         return;
@@ -7731,7 +7733,7 @@
     function archAbility(e, dt, dx, dy, dist) {
       const pl = state.player, fin = e.type === 'finalboss', A = BOSS_ARCH[e.arch];
       const fan = (n, spread, sp, extra) => { const a0 = Math.atan2(dy, dx); for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * spread; state.shots.push(Object.assign({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 3.2, dmg: dmgFor('shooter'), c: A.col }, extra || {})); } };
-      const haz = (x, y, r, warn, slow) => state.hazards.push({ x, y, r, t: warn, max: warn, slow: !!slow, col: A.col, dmg: dmgFor('boss') * (finDuel(e) ? 0.8 : 1) });
+      const haz = (x, y, r, warn, slow) => state.hazards.push({ x, y, r, t: warn, max: warn, slow: !!slow, col: A.col, dmg: bossDmg(e) * (finDuel(e) ? 0.8 : 1) });
       if (e.cast > 0) {   // lanzando: queda quieto mientras carga
         e.cast -= dt;
         if (e.cast <= 0) {
@@ -7834,7 +7836,7 @@
     }
     // v277: la habilidad de cada héroe, versión del Warlord corrompido: apunta al jugador, más lenta y con aviso
     function corruptCast(e) {
-      const p = state.player, id = e.corrupt, col = '#4ade80', rgb = '74, 222, 128', D = dmgFor('boss') * 0.9, S = dmgFor('shooter');
+      const p = state.player, id = e.corrupt, col = '#4ade80', rgb = '74, 222, 128', D = bossDmg(e) * 0.9, S = dmgFor('shooter');
       const hz = (x, y, r, w, o) => { const q = projectOpen(x, y, 20); state.hazards.push(Object.assign({ x: q.x, y: q.y, r, t: w, max: w, slow: false, rgb, bcol: col, dmg: D }, o || {})); };
       const shot = (x, y, a, v, o) => state.shots.push(Object.assign({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 3.2, dmg: S, c: col }, o || {}));
       const later = (t, f) => e.hq.push({ t, f }), aim = () => Math.atan2(p.y - e.y, p.x - e.x), rr = (a, b) => a + Math.random() * (b - a);
@@ -7885,7 +7887,7 @@
       if (e.descend) {   // cuerpo a cuerpo: además de sus ataques de siempre, cada 7 s salta sobre vos (con aviso)
         if (e.lp) { e.lp.t -= dt; if (e.lp.t <= 0) { e.x = e.lp.x; e.y = e.lp.y; e.lp = null; burst(e.x, e.y, 30, '#a8a29e', 300); state.shake = Math.max(state.shake, 14); sfx(60, 0.5, 'square', 0.1); } return true; }
         if (state.duelCut || e.dash > 0 || e.wind > 0) return false;
-        if ((e.lpT -= dt) <= 0) { e.lpT = 7; const q = projectOpen(p.x, p.y, 60); e.lp = { x: q.x, y: q.y, t: 1.3 }; state.hazards.push({ x: q.x, y: q.y, r: 150, t: 1.3, max: 1.3, col: '#fff', dmg: dmgFor('boss') * 1.2, rgb: '249, 115, 22', bcol: '#f97316' }); burst(e.x, e.y, 16, '#78716c', 200); return true; }
+        if ((e.lpT -= dt) <= 0) { e.lpT = 7; const q = projectOpen(p.x, p.y, 60); e.lp = { x: q.x, y: q.y, t: 1.3 }; state.hazards.push({ x: q.x, y: q.y, r: 150, t: 1.3, max: 1.3, col: '#fff', dmg: bossDmg(e) * 1.2, rgb: '249, 115, 22', bcol: '#f97316' }); burst(e.x, e.y, 16, '#78716c', 200); return true; }
         return false;
       }
       // fase del trono
@@ -7896,7 +7898,7 @@
       e.vAt -= dt; if (e.vAt > 0) return true;
       e.vAt = state.duelLim ? 2.6 : 3.2; const k = e.vCyc++ % 3, base = Math.atan2(p.y - e.y, p.x - e.x);
       if (k === 0) {   // lluvia de hachas
-        for (let i = -2; i <= 2; i++) { const a = base + i * 0.2; state.shots.push({ x: e.x, y: e.y - 70, vx: Math.cos(a) * 330, vy: Math.sin(a) * 330, life: 3, dmg: dmgFor('boss') * 0.55, c: '#a8a29e', r: 15 }); }
+        for (let i = -2; i <= 2; i++) { const a = base + i * 0.2; state.shots.push({ x: e.x, y: e.y - 70, vx: Math.cos(a) * 330, vy: Math.sin(a) * 330, life: 3, dmg: bossDmg(e) * 0.55, c: '#a8a29e', r: 15 }); }
         sfx(300, 0.15, 'sawtooth', 0.06);
         if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - 190, v: '¡Hachas!', c: '#fca5a5', life: 1 });
       } else if (k === 1) {   // guardia real
@@ -7904,7 +7906,7 @@
         if (n < 14) for (let i = 0; i < 3; i++) { const a = base + Math.PI + (i - 1) * 0.9, q = projectOpen(p.x + Math.cos(a) * 330, p.y + Math.sin(a) * 280, 40); state.rings.push({ x: q.x, y: q.y, r0: 10, r1: 60, life: 0.6, max: 0.6, c: '168, 162, 158', w: 5 }); const g = spawnEnemy(q); if (g) { g.x = q.x; g.y = q.y; g.type = 'brute'; g.elite = 1; g.mixK = ''; g.radius = 23; g.speedMult = 0.95; g.maxHp = Math.round(hpBase(state.time) * 2.4 * 1.5); g.hp = g.maxHp; } }
         shout({ w: '¡Guardia! ¡Aplasten a esta rata!', secs: 2 });
       } else {   // golpe de cetro: una línea de explosiones hacia vos
-        for (let i = 1; i <= 5; i++) { const d = i * 120; state.hazards.push({ x: e.x + Math.cos(base) * d, y: e.y + Math.sin(base) * d, r: 80, t: 0.7 + i * 0.18, max: 0.7 + i * 0.18, col: '#fff', dmg: dmgFor('boss') * 0.9, rgb: '220, 38, 38', bcol: '#ef4444' }); }
+        for (let i = 1; i <= 5; i++) { const d = i * 120; state.hazards.push({ x: e.x + Math.cos(base) * d, y: e.y + Math.sin(base) * d, r: 80, t: 0.7 + i * 0.18, max: 0.7 + i * 0.18, col: '#fff', dmg: bossDmg(e) * 0.9, rgb: '220, 38, 38', bcol: '#ef4444' }); }
         sfx(90, 0.4, 'square', 0.08);
       }
       return true;
@@ -8014,7 +8016,7 @@
         }
       }
       if (e.type === 'finalboss' && !e.dormant && !(e.dash > 0) && !(e.wind > 0) && !(e.cast > 0) && !(e.spiral > 0) && !(e.spW > 0)) {   // habilidades extra del Gran Jefe: lluvia de zonas, salto y rayos cruzados (siempre avisadas)
-        const colX = (BOSS_ARCH[e.arch] || {}).col, hzX = (x, y, r, w) => state.hazards.push({ x, y, r, t: w, max: w, slow: false, col: colX, dmg: dmgFor('boss') * (finDuel(e) ? 0.8 : 1) });
+        const colX = (BOSS_ARCH[e.arch] || {}).col, hzX = (x, y, r, w) => state.hazards.push({ x, y, r, t: w, max: w, slow: false, col: colX, dmg: bossDmg(e) * (finDuel(e) ? 0.8 : 1) });
         if (e.xT > 0) {
           e.xT -= dt;
           if (e.xT <= 0) {
@@ -8082,7 +8084,7 @@
             if (e.atkType === 'slam') {
               state.blasts.push({ x: e.x, y: e.y, radius: 150, life: 0.3 });
               sfx(60, 0.35, 'sawtooth', 0.1);
-              if (dist < 150 + state.player.radius) hurtPlayer(dmgFor('boss') * (finDuel(e) ? 0.8 : 1));
+              if (dist < 150 + state.player.radius) hurtPlayer(bossDmg(e) * (finDuel(e) ? 0.8 : 1));
             } else if (e.atkType === 'charge') e.dash = (e.dashLen || 300) / 700;
             else if (e.atkType === 'ring') {
               const bone = e.arch === 'bone', n = bone ? 20 : 14;
@@ -9528,10 +9530,10 @@
       if (m.style.display !== 'block') { m.textContent = 'Se avecina un infierno inminente...'; m.style.display = 'block'; }
       m.style.opacity = op.toFixed(2);
     }
-    const WL_BOSS = [n => `¡Ve, ${n}! Traeme su cabeza.`, n => `${n}, encargate de esta molestia.`, n => `¡Ve, ${n}! Que no quede nada.`, n => `A ver cuánto aguantás contra ${n}.`];
+    const WL_BOSS = [n => `¡Andá, ${n}! Traeme su cabeza.`, n => `${n}, encargate de esta molestia.`, n => `¡Andá, ${n}! Que no quede nada.`, n => `A ver cuánto aguantás contra ${n}.`];
     function warlordAnnounce(e) {
       shoutClear();
-      if (e.k === 'final') { shout({ w: 'Se terminó. Me encargaré yo mismo.', secs: 4 }); return; }
+      if (e.k === 'final') { shout({ w: 'Se terminó. Me voy a encargar yo mismo.', secs: 4 }); return; }
       if (e.k.startsWith('mis')) { if (WL_SAY[e.ty]) shout({ w: WL_SAY[e.ty], secs: 4 }); return; }
       const arch = state.bossPlan && state.bossPlan[0], nm = arch && BOSS_ARCH[arch] ? nextBossName() : 'mi guerrero';   // v262: el Warlord lo nombra por su nombre
       shout({ w: pickOf(WL_BOSS)(nm), secs: 4 });
