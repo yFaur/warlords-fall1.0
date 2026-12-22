@@ -1008,7 +1008,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v317</div>
+    <div id="titleVer">v318</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1028,7 +1028,7 @@
         <button class="menu-btn" id="comboBtn"><span class="mi">⚔️</span><span>Combos</span></button>
         <button class="menu-btn" id="histBtn"><span class="mi">📜</span><span>Historial</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v317</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v318</div>
     </div>
   </div>
 
@@ -1708,7 +1708,7 @@
     // v313: colores de la guardia de Vorgath en el mapa 5
     const M5_TINT = { guard: 'grayscale(.9) brightness(.7) sepia(.5) hue-rotate(-28deg) saturate(1.5) contrast(1.15)', elite: 'grayscale(1) brightness(.62) sepia(.4) hue-rotate(-30deg) saturate(2.2) contrast(1.3)', shade: 'grayscale(1) brightness(.55) sepia(1) hue-rotate(225deg) saturate(3.5) contrast(1.2)', ember: 'grayscale(.4) sepia(.6) hue-rotate(-40deg) saturate(2.4) brightness(.75)', frost: 'grayscale(.8) brightness(.8) sepia(.3) hue-rotate(170deg) saturate(1.4) contrast(1.2)', bomber: 'grayscale(1) brightness(.85) sepia(1) hue-rotate(-20deg) saturate(3.2)', split: 'grayscale(1) brightness(.7) sepia(.3) contrast(1.25)' };
     const m5Tint = e => { if (e.mixK === 'ghost') return M5_TINT.shade; if (e.elite || e.type === 'champion') return M5_TINT.elite; const t = e.type; return t === 'ember' ? M5_TINT.ember : t === 'frost' ? M5_TINT.frost : t === 'bomber' ? M5_TINT.bomber : (t === 'splitter' || t === 'mini') ? M5_TINT.split : ORC_T.includes(t) ? M5_TINT.guard : ''; };
-    const enemySpriteKey = e => { const sk = CUR_MAP.skin; if (CUR_MAP.id === 'm5' && e.type === 'ember') return 'necro'; /* v313: brujo de la corona */ if (e.mixK && ORC_T.includes(e.type)) return e.mixK; return sk && !(e.orcy && ORC_T.includes(e.type)) ? (sk[e.type] || sk.def) : 'orc'; };
+    const enemySpriteKey = e => { const sk = CUR_MAP.skin; if (e.arch === 'mage' && (e.type === 'miniboss' || e.type === 'finalboss') && !e.corrupt && !e.vorgath && !e.custodio) { if (CUR_MAP.id === 'm2') return 'goblinShaman'; if (CUR_MAP.id === 'm3') return 'necro'; } if (CUR_MAP.id === 'm5' && e.type === 'ember') return 'necro'; /* v313: brujo de la corona */ if (e.mixK && ORC_T.includes(e.type)) return e.mixK; return sk && !(e.orcy && ORC_T.includes(e.type)) ? (sk[e.type] || sk.def) : 'orc'; };
     // v262: nombres propios de los jefes (Yoel). Cada jefe de la partida saca uno distinto.
     const BOSS_PNAMES = { m1: ["Yolak Fakar", "Peluk'gar Navac", "Ton'gash Rak", "God'rok Bertum", "Guv'stog Kar", "Portnak Karbm", "Tarug Morroz’k", "Jetumn Kuer'bra", "Biok Baz'or", "Chuk’n Kraver", "Pikum Anrik'oz", "Khaal Mal'ok"], m2: ["Yoelín Fore-Musgo", "Pelukín Bata-Roja", "Tonicillo del Faure", "Godorrio Berterón", "Guvstón Caramelo-Roto", "Portencisco Carbonilla", "Tarugón Marossino", "Getoncito Chierabruja", "Mostachón Buz-Espina", "Chuequín Cravers", "Pikatinta Anramm", "Chalarín Malanoche"], m3: ["Yalum de la Falange Rota", "Pelukra Navaja-de-Cal", "Tónix del Epígrafe", "Godrek Mausoleo-Ciego", "Guv'astor del Clepsidrazo", "Portenmortis Carbón-Eterno", "Tarugoss de la Bóveda", "Geton'kráneo de los Relieves", "Báez-Cerda del Sepulturero", "Chuequix Tibia-Torcida", "Pik'osario de la Cera", "Malanox de la Mortaja"] , m4: ["Drogmar Puño de Hierro", "Kruzak Muralla Negra", "Vashnok el Forjador", "Ulgrath Diente Roto", "Morkul Yunque Rojo", "Bazgor Cadena Larga", "Tharzuk Ceniza", "Rugnak Torre Alta", "Skarvok el Herrero", "Gnasha Hoja Partida", "Durbak Escudo Gris", "Zolvar Brasa Eterna"], m5: ["Urzhak el Juramentado", "Velkra, Sombra del Trono", "Gorrum el Portaestandarte", "Draknul, Verdugo Real"] };
     function nextBossName() {
@@ -3987,18 +3987,30 @@
 
     const BOSS_ARCH = {
       orc: { name: 'ORCO', fin: 'GRAN SEÑOR ORCO', hp: 1, spd: 0.88, filter: '', col: '#ef4444' },
-      mage: { name: 'OGRO MAGO', fin: 'GRAN OGRO MAGO', hp: 0.8, spd: 0.8, filter: 'hue-rotate(235deg) saturate(1.5)', col: '#a78bfa' },
+      mage: { name: 'CHAMÁN ORCO', fin: 'GRAN CHAMÁN ORCO', hp: 0.8, spd: 0.8, filter: 'hue-rotate(235deg) saturate(1.5)', col: '#a78bfa' },
       troll: { name: 'ORCO DE HIELO', fin: 'GRAN ORCO DE HIELO', hp: 1.3, spd: 0.7, filter: 'hue-rotate(110deg) saturate(1.3) brightness(1.25)', col: '#67e8f9' },
       spider: { name: 'ARAÑA GIGANTE', fin: 'REINA ARAÑA', hp: 0.85, spd: 1.3, filter: 'hue-rotate(-45deg) saturate(1.8) brightness(0.7)', col: '#fb923c' },
       bone: { name: 'SEÑOR DE LOS HUESOS', fin: 'REY DE LOS HUESOS', hp: 1.05, spd: 0.85, filter: 'grayscale(1) brightness(1.7) contrast(1.1)', col: '#e5e7eb' }
     };
+    // v318: jefes magos rehechos: báculo con orbe, círculo de runas, se teletransportan, orbes que persiguen y anillo con un hueco
+    const MAGE_COL = { m1: '#a78bfa', m2: '#4ade80', m3: '#5eead4', m4: '#fb923c', m5: '#c084fc' };
+    const MAGE_TINT = { m1: 'hue-rotate(235deg) saturate(1.5)', m2: '', m3: '', m4: 'sepia(.7) hue-rotate(-25deg) saturate(2.4) brightness(.95)', m5: 'grayscale(1) brightness(.72) sepia(.35) hue-rotate(225deg) saturate(2.4) contrast(1.2)' };
+    const mageCol = () => MAGE_COL[CUR_MAP.id] || '#a78bfa';
+    const isMageB = e => e.arch === 'mage' && (e.type === 'miniboss' || e.type === 'finalboss') && !e.corrupt && !e.vorgath && !e.custodio;
+    function mageBlink(e, pl) {
+      const c = mageCol(); burst(e.x, e.y - 60, 24, c, 240); state.rings.push({ x: e.x, y: e.y, r0: 10, r1: 130, life: 0.45, max: 0.45, c: rgbOf(c), w: 6 });
+      let best = null; for (let i = 0; i < 12 && !best; i++) { const a = Math.random() * 6.2832, q = projectOpen(pl.x + Math.cos(a) * 420, pl.y + Math.sin(a) * 340, 90); if (Math.hypot(q.x - pl.x, q.y - pl.y) > 300) best = q; }
+      if (!best) return false;
+      e.x = best.x; e.y = best.y; e.blinkFx = 0.5; burst(e.x, e.y - 60, 24, c, 240); state.rings.push({ x: e.x, y: e.y, r0: 130, r1: 10, life: 0.45, max: 0.45, c: rgbOf(c), w: 6 }); sfx(880, 0.18, 'sine', 0.05);
+      e.atk = Math.min(e.atk, 0.7); return true;   // después del salto ataca enseguida
+    }
     function shuffleArch() { return ['mage', 'troll', 'spider', 'bone'].sort(() => Math.random() - 0.5); }
     function spawnBoss(kind = 'miniboss', labelOverride = null, noArena = false) {
       const pos = getOffscreenSpawnPosition(110);
       const b = enemyPool.acquire();
       b.x = pos.x;
       b.y = pos.y;
-      b.corrupt = null; b.custodio = 0; b.cg = 0; b.awake = 1; b.rage = 0; b.shT = 9; b.summoned = 0; b.mixK = ''; b.elite = 0; b.vorgath = 0; b.descend = 0; b.seat = 0; b.lp = null; b.hq = []; b.hcCd = 0; b.sum30 = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
+      b.corrupt = null; b.custodio = 0; b.cg = 0; b.awake = 1; b.rage = 0; b.shT = 9; b.summoned = 0; b.mixK = ''; b.elite = 0; b.vorgath = 0; b.descend = 0; b.seat = 0; b.lp = null; b.hq = []; b.hcCd = 0; b.sum30 = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.blinkCd = 2; b.blinkFx = 0; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
 
       const scaleByTime = 1 + state.time / 90;
       if (!state.bossPlan || !state.bossPlan.length) state.bossPlan = shuffleArch();
@@ -8056,25 +8068,29 @@
         e.cast -= dt;
         if (e.cast <= 0) {
           if (e.pend === 'orbs') { fan(fin ? 7 : 5, 0.28, 220); sfx(330, 0.2, 'sawtooth', 0.06); }
+          else if (e.pend === 'homing') { const n = fin ? 5 : 3, a0 = Math.atan2(dy, dx), c = mageCol(); for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.75; state.shots.push({ x: e.x, y: e.y - 20, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 4.6, dmg: dmgFor('shooter') * 1.1, c, r: 11, home: 2.6, arc: 1 }); } sfx(520, 0.25, 'sine', 0.06); }
+          else if (e.pend === 'nova') { const n = fin ? 24 : 18, gap = Math.random() * 6.2832, c = mageCol(); for (let i = 0; i < n; i++) { const a = i * 6.2832 / n; let d = Math.abs(a - gap) % 6.2832; d = Math.min(d, 6.2832 - d); if (d < 0.45) continue; state.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 165, vy: Math.sin(a) * 165, life: 3.6, dmg: dmgFor('shooter'), c, r: 9, arc: 1 }); } state.rings.push({ x: e.x, y: e.y, r0: 20, r1: 160, life: 0.4, max: 0.4, c: rgbOf(c), w: 5 }); sfx(260, 0.3, 'sawtooth', 0.06); }
           else if (e.pend === 'webs') { fan(fin ? 5 : 3, 0.3, 260, { slow: true }); sfx(500, 0.15, 'square', 0.05); }
           else if (e.pend === 'shards') { const n = fin ? 16 : 12; for (let i = 0; i < n; i++) { const a = i * 6.283 / n; state.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * 190, vy: Math.sin(a) * 190, life: 3, dmg: dmgFor('shooter'), c: A.col, slow: true }); } }
         }
         return true;
       }
-      if (e.arch === 'mage') {
-        // Distancia media (~330): nunca huye. Si falta poco para el hechizo o está lejos, se acerca; si no, se planta y orbita despacio.
-        const keep = (dist > 480 || (e.atk < 1.4 && dist > 340)) ? 'come' : 'stay';
-        if (e.atk <= 0 && dist > 470) return false;   // el hechizo se lanza de cerca: primero se acerca
+      if (e.arch === 'mage') {   // v318: mantiene distancia, se teletransporta si lo alcanzas y alterna 3 hechizos
+        e.blinkCd = (e.blinkCd === undefined ? 2 : e.blinkCd) - dt;
+        if (dist < 230 && e.blinkCd <= 0 && !state.duelCut && !e.dummy) { if (mageBlink(e, pl)) { e.blinkCd = fin ? 4 : 5.5; return true; } e.blinkCd = 1; }
+        const keep = (dist > 480 || (e.atk < 1.4 && dist > 360)) ? 'come' : 'stay';
+        if (e.atk <= 0 && dist > 520) return false;
         if (e.atk <= 0) {
-          e.atk = fin ? (state.duel ? 2.5 : 2.6) : 3.4; e.cycle2 = (e.cycle2 + 1) % 2;
-          if (e.cycle2) { e.pend = 'orbs'; e.cast = 0.7; }
-          else { const n = fin ? 8 : 5; haz(pl.x, pl.y, 75, 1.3); for (let i = 1; i < n; i++) { const a = Math.random() * 6.28, d = 60 + Math.random() * 220; haz(pl.x + Math.cos(a) * d, pl.y + Math.sin(a) * d, 75, 1.3 + i * 0.12); }; }
+          e.atk = fin ? (state.duel ? 2.6 : 2.8) : 3.4; e.cycle2 = (e.cycle2 + 1) % 3;
+          if (e.cycle2 === 0) { e.pend = 'homing'; e.cast = 0.8; }
+          else if (e.cycle2 === 1) { e.pend = 'nova'; e.cast = 0.7; }
+          else { const n = fin ? 8 : 5; haz(pl.x, pl.y, 75, 1.3); for (let i = 1; i < n; i++) { const a = Math.random() * 6.28, d = 60 + Math.random() * 220; haz(pl.x + Math.cos(a) * d, pl.y + Math.sin(a) * d, 75, 1.3 + i * 0.12); } e.cast = 0.5; e.pend = 'none'; }
           return true;
         }
-        if (keep === 'stay') {   // orbita lento alrededor del héroe en vez de quedarse clavado
+        if (keep === 'stay') {
           e.orb = e.orb || (Math.random() < 0.5 ? 1 : -1);
-          const mv = e.speedMult * WORLD_SPEED_PX * 0.3 * dt, tx = -dy / dist * e.orb, ty = dx / dist * e.orb;
-          { const q = projectOpen(e.x + tx * mv, e.y + ty * mv, 60); e.x = q.x; e.y = q.y; } e.facing = dx >= 0 ? 1 : -1; e.walkPhase += dt * 4;
+          const mv = e.speedMult * WORLD_SPEED_PX * 0.35 * dt, tx = -dy / dist * e.orb, ty = dx / dist * e.orb, back = dist < 300 ? -0.6 : 0;
+          { const q = projectOpen(e.x + (tx + dx / dist * back) * mv, e.y + (ty + dy / dist * back) * mv, 60); e.x = q.x; e.y = q.y; } e.facing = dx >= 0 ? 1 : -1; e.walkPhase += dt * 4;
           return true;
         }
         return false;
@@ -9727,6 +9743,7 @@
       state.texts = state.texts.filter(t => t.life > 0);
       const PZ = state.pzone; if (PZ && hasU('aura', 'aegis')) { PZ.x = p.x; PZ.y = p.y; } if (PZ && (PZ.t += dt, PZ.life -= dt) <= 0) state.pzone = null;
       state.shots.forEach(b => {
+        if (b.home > 0) { b.home -= dt; const cur = Math.atan2(b.vy, b.vx), sp = Math.hypot(b.vx, b.vy); let d = Math.atan2(p.y - b.y, p.x - b.x) - cur; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; const na = cur + Math.max(-2.1 * dt, Math.min(2.1 * dt, d)); b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp; }   // v318: orbes del mago que te persiguen un rato
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         if (blockedAt(b.x, b.y, 4)) b.life = 0;
         if (b.refl) {   // v259: disparo reflejado por el Bastión sagrado: ahora daña a los enemigos
@@ -10122,12 +10139,23 @@
       ctx.scale(e.facing * esqX * (e.type === 'gold' ? 1.38 : 1), esqY * (e.type === 'gold' ? 1.06 : 1));   // el monstruo dorado es más gordito
 
       const HT = e.type === 'hunter' ? HUNTER_TH[CUR_MAP.id === 'm5' ? 'm5' : lootTheme()] : null, skey = HT ? HT.sprite : (e.type === 'finalboss' && e.corrupt) ? e.corrupt : enemySpriteKey(e), img = SPRITES[skey] || SPRITES.orc, isB = e.type === 'miniboss' || e.type === 'finalboss';
-      const tint = (e.cg || e.custodio) ? M5_TINT.elite : (e.type === 'finalboss' && e.corrupt) ? CORR_TINT : e.vorgath ? (e.rage ? VORG_TINT2 : VORG_TINT) : HT ? HT.filter : e.type === 'gold' ? 'sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.25)' : (CUR_MAP.id === 'm5' && !isB && m5Tint(e)) ? m5Tint(e) : (e.elite || (CUR_MAP.eliteTint && (e.type === 'champion' || e.type === 'brute') && !e.mixK)) && CUR_MAP.eliteTint ? CUR_MAP.eliteTint : isB && e.arch && ((CUR_MAP.bossFilter && CUR_MAP.bossFilter[e.arch] !== undefined) ? CUR_MAP.bossFilter[e.arch] : BOSS_ARCH[e.arch].filter);
+      const tint = (e.cg || e.custodio) ? M5_TINT.elite : (e.type === 'finalboss' && e.corrupt) ? CORR_TINT : e.vorgath ? (e.rage ? VORG_TINT2 : VORG_TINT) : HT ? HT.filter : e.type === 'gold' ? 'sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.25)' : (CUR_MAP.id === 'm5' && !isB && m5Tint(e)) ? m5Tint(e) : (e.elite || (CUR_MAP.eliteTint && (e.type === 'champion' || e.type === 'brute') && !e.mixK)) && CUR_MAP.eliteTint ? CUR_MAP.eliteTint : isB && isMageB(e) ? (MAGE_TINT[CUR_MAP.id] || '') : isB && e.arch && ((CUR_MAP.bossFilter && CUR_MAP.bossFilter[e.arch] !== undefined) ? CUR_MAP.bossFilter[e.arch] : BOSS_ARCH[e.arch].filter);
       if (skey === 'ghost') { ctx.globalAlpha = CUR_MAP.id === 'm5' ? 0.72 : 0.8; ctx.translate(0, -7 - Math.sin(performance.now() / 280 + e.x * 0.01) * 4); }
       const dimg = ((e.spec || TINT_TYPES.includes(e.type)) && e.tv > 0 && !tint && img && img.complete && img.naturalWidth > 0) ? tintedSprite(img, CROWD_TINTS[e.tv]) : img;   // público: colores distintos (precalculados)
       if (img && img.complete && img.naturalWidth > 0) {
+        const mgB = isB && isMageB(e);
+        if (mgB) {   // v318: círculo de runas bajo los pies (brilla más mientras lanza)
+          const c = mageCol(), k = e.cast > 0 ? 1 : 0.45, rr = spriteW * 0.55, now2 = performance.now() / 1000; ctx.save(); ctx.scale(1, 0.38); ctx.globalAlpha = 0.55 * k + 0.15; ctx.strokeStyle = c; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 6.3); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, rr * 0.72, 0, 6.3); ctx.stroke();
+          ctx.rotate(now2 * (e.cast > 0 ? 2.4 : 0.6)); ctx.lineWidth = 3; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * 1.0472; ctx.moveTo(Math.cos(a) * rr * 0.72, Math.sin(a) * rr * 0.72); ctx.lineTo(Math.cos(a + 2.094) * rr * 0.72, Math.sin(a + 2.094) * rr * 0.72); } ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1; }
         if (e.vorgath && e.rage) { const pu = 0.5 + Math.sin(performance.now() / 220) * 0.2; ctx.fillStyle = `rgba(46,16,101,${pu * 0.55})`; ctx.beginPath(); ctx.ellipse(0, -spriteH * 0.42, spriteW * 0.62, spriteH * 0.58, 0, 0, 6.3); ctx.fill(); ctx.strokeStyle = `rgba(167,139,250,${pu})`; ctx.lineWidth = 3; ctx.stroke(); }   // v310: aura de sombra violeta
         ctx.drawImage(tint ? tintedSprite(img, tint) : dimg, -spriteW * 0.5, -spriteH + 6 * scale, spriteW, spriteH);   // v243: teñido precalculado
+        if (mgB) {   // báculo con orbe
+          const c = mageCol(), hx = spriteW * 0.36, top = -spriteH * 1.02, pu = e.cast > 0 ? 1.5 : 1 + Math.sin(performance.now() / 260) * 0.12;
+          ctx.strokeStyle = '#3f2a1d'; ctx.lineWidth = Math.max(4, spriteW * 0.032); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx, 2); ctx.lineTo(hx, top); ctx.stroke();
+          ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hx, top - spriteW * 0.05, spriteW * 0.075, 0.3, 2.84, true); ctx.stroke();
+          ctx.globalAlpha = 0.35; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(hx, top - spriteW * 0.06, spriteW * 0.13 * pu, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
+          ctx.fillStyle = c; ctx.beginPath(); ctx.arc(hx, top - spriteW * 0.06, spriteW * 0.055 * pu, 0, 6.3); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx - 2, top - spriteW * 0.07, spriteW * 0.018, 0, 6.3); ctx.fill();
+        }
         if (e.custodio) { const hx = spriteW * 0.34; ctx.strokeStyle = '#44403c'; ctx.lineWidth = Math.max(4, spriteW * 0.03); ctx.beginPath(); ctx.moveTo(hx, 4); ctx.lineTo(hx, -spriteH * 1.08); ctx.stroke(); ctx.fillStyle = '#a8a29e'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx, -spriteH * 1.08); ctx.lineTo(hx + spriteW * 0.16, -spriteH * 0.9); ctx.lineTo(hx, -spriteH * 0.84); ctx.closePath(); ctx.fill(); ctx.stroke(); }   // v315: el Custodio con su alabarda
         if (e.vorgath) { const cw2 = spriteW * 0.2, cy2 = -spriteH * 0.76; if (e.rage) { const pu = 0.55 + Math.sin(performance.now() / 160) * 0.25; ctx.fillStyle = `rgba(139,92,246,${pu * 0.45})`; ctx.beginPath(); ctx.arc(0, cy2 - cw2 * 0.3, cw2 * 2.2, 0, 6.3); ctx.fill(); ctx.fillStyle = '#ddd6fe'; [[-spriteW * 0.07, -spriteH * 0.6], [spriteW * 0.07, -spriteH * 0.6]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, spriteW * 0.018, 0, 6.3); ctx.fill(); }); } ctx.fillStyle = e.rage ? '#6d28d9' : '#52525b'; ctx.strokeStyle = '#120a06'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-cw2, cy2); ctx.lineTo(-cw2, cy2 - cw2 * 0.5); ctx.lineTo(-cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(0, cy2 - cw2 * 0.75); ctx.lineTo(cw2 * 0.5, cy2 - cw2 * 0.25); ctx.lineTo(cw2, cy2 - cw2 * 0.5); ctx.lineTo(cw2, cy2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, cy2 - cw2 * 0.2, cw2 * 0.12, 0, 6.3); ctx.fill(); }   // v301: la Corona de Hierro
       } else {
@@ -11161,6 +11189,7 @@
         const pos = worldToScreen(b.x, b.y), sp = Math.hypot(b.vx, b.vy) || 1;
         const sc = b.c || '#e879f9';
         const br = b.r || 7; if (b.vg) { ctx.fillStyle = 'rgba(20, 6, 40, .55)'; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br + 7, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br + 2, 0, 6.3); ctx.stroke(); } ctx.globalAlpha = 0.28; ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x - b.vx / sp * 8, pos.y - 16 - b.vy / sp * 5, br + 1, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+        if (b.arc) { ctx.globalAlpha = 0.35; ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br * 1.9, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1; }
         ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(pos.x, pos.y - 16, br, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fdf4ff'; ctx.beginPath(); ctx.arc(pos.x - 1.5, pos.y - 17.5, 2.5, 0, Math.PI * 2); ctx.fill();
       });
