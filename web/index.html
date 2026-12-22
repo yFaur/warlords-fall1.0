@@ -227,11 +227,11 @@
     #hud .bars-row { justify-content: center; }   /* v276: nombre, nivel y tiempo centrados sobre la barra de vida */
     #hudKills { margin-top: 2px; }
     /* v237: la barra de vida va dentro del recuadro del héroe; todos los estilos ocupan el mismo lugar */
-    #hud #hpBox { flex: 1 1 100%; width: 100%; height: 22px; border-radius: 8px; margin-top: 5px; min-width: 0; }
+    #hud #hpBox { flex: 1 1 100%; width: 100%; min-width: 0; }
     #hud #hpBox .hp-text { font-size: 13.5px; }
     @media (pointer: coarse) and (orientation: portrait) {   /* v274: celular parado: HUD más abajo (cámara frontal) y vida más gruesa */
       #hud { padding-top: calc(max(8px, env(safe-area-inset-top)) + 26px); }
-      #hud #hpBox { height: 30px; border-radius: 10px; }
+      #hud #hpBox { height: 32px !important; }
       #hud #hpBox .hp-text { font-size: 16px; font-weight: 800; }
     }
     #hudStats { display: none !important; }
@@ -292,20 +292,19 @@
     #bigCallS { font-size: clamp(14px, 2vw, 22px); font-weight: 800; color: #f8fafc; text-shadow: 0 2px 6px #000; margin-top: 4px; }
     #nextEv.big { font-size: clamp(22px, 4.6vw, 48px) !important; padding: 4px 22px !important; background: rgba(15,23,42,.45) !important; border-width: 3px !important; opacity: .82; text-shadow: 0 2px 6px #000; }
     /* v239: estilos con íconos (Corazones, Gemas): mismo recuadro, repartidos en todo el ancho */
-    .hp-box[data-hs="1"] .hp-fill, .hp-box[data-hs="1"] .hp-ghost, .hp-box[data-hs="5"] .hp-fill, .hp-box[data-hs="5"] .hp-ghost { display: none; }
-    .hp-box[data-hs="1"] .hp-text, .hp-box[data-hs="5"] .hp-text { display: flex; align-items: center; justify-content: space-between; gap: 1px; padding: 0 6px 0 4px; }
-    .hp-ghost { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 6px 3px 3px 6px; background: linear-gradient(180deg, #fffbeb, #fca5a5); opacity: .8; transition: width .55s ease-in .4s; }
-    .hp-box[data-hs="4"] { padding-left: 26px; box-sizing: border-box; }
-    .hp-box[data-hs="4"] .hp-ghost { left: 26px; }
-    .hpOrb { position: absolute; left: 2px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 60%, #2a0d0d, #0b0505); border: 1.5px solid #d4a64a; box-shadow: 0 0 6px rgba(220,38,38,.6); }
-    .hpOrb i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #fb7185, #b91c1c); }
-    .hpOrb i::before { content: ''; position: absolute; left: -20%; right: -20%; top: -2px; height: 4px; border-radius: 50%; background: rgba(255,200,200,.7); animation: orbW 1.4s ease-in-out infinite; }
-    .hpOrb::after { content: ''; position: absolute; left: 4px; top: 3px; width: 7px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.75); }
-    @keyframes orbW { 0%, 100% { transform: translateX(-12%) rotate(-4deg); } 50% { transform: translateX(12%) rotate(4deg); } }
-    .hpH { width: 18px; height: 17px; flex: none; filter: drop-shadow(0 1px 1px #000); } .hpN { margin-left: 6px; font-size: 13px; font-weight: 800; color: #fecaca; text-shadow: 0 1px 3px #000; }
-    .hp-box[data-hs="2"]::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(11,11,16,.9) calc(10% - 2px) 10%); pointer-events: none; border-radius: inherit; }
-    .hp-box[data-hs="2"] .hp-text { z-index: 1; text-shadow: 0 1px 3px #000, 0 0 4px #000; }
-    .hp-box[data-hs="3"] .hp-text { font-size: 18px !important; font-weight: 900; letter-spacing: 1px; }
+    #hud #hpBox { background: none; border: 0; box-shadow: none; overflow: visible; position: relative; margin-top: 7px; height: 26px; }
+    #hpCv, #xpCv { position: absolute; pointer-events: none; }
+    #hud #hpBox.low::after { content: ''; position: absolute; inset: -3px; border-radius: 9px; box-shadow: 0 0 12px 3px #ef4444, inset 0 0 10px 2px rgba(255,90,80,.8); animation: hpLow 1s ease-in-out infinite; pointer-events: none; }
+    @keyframes hpLow { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+    #hud .xp-track, .xp-track { height: 18px; left: 6px; right: 6px; width: auto; bottom: 4px; background: none; border: 0; box-shadow: none; overflow: visible; }
+    #xpFlow { position: absolute; top: 4px; bottom: 4px; overflow: hidden; pointer-events: none; }
+    #xpFlow b { position: absolute; top: 0; bottom: 0; left: 0; width: 120px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); will-change: transform; animation: xpFlow 3.4s linear infinite; }
+    .xp-track[data-xs="1"] #xpFlow { display: none; }
+    @keyframes xpFlow { from { transform: translateX(-130px); } to { transform: translateX(100vw); } }
+    #xpUp { position: absolute; inset: -5px -4px; border-radius: 8px; opacity: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,250,220,.2), #fffbe6 50%, rgba(255,250,220,.2)); box-shadow: 0 0 22px 7px rgba(253,224,71,.85); }
+    #xpUp.on { animation: xpUp .9s ease-out; }
+    @keyframes xpUp { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+    .barPv { display: block; width: 100%; max-width: 190px; height: auto; margin: 2px auto; }
     body[data-btnf="1"] #skills #dashBtn, body[data-btnf="1"] #skills #skillBtn { border-radius: 22%; }
     body[data-btnf="1"] #skills button.rdy::before { border-radius: 22%; }
     body[data-btnf="2"] #skills #dashBtn, body[data-btnf="2"] #skills #skillBtn { border-radius: 14%; transform: rotate(45deg) scale(.86); }
@@ -934,28 +933,12 @@
     .btn-primary{background:linear-gradient(#ffe9a3,#e8b43a 50%,#b9791a);color:#2a1604;border:2px solid #f6d77a;border-radius:11px;font-family:Georgia,'Times New Roman',serif;font-weight:900;letter-spacing:.04em;box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.55)}
     .btn-primary:active{filter:brightness(.92);transform:translateY(1px)}
       /* v238: barras con textura (vida, experiencia y jefe): canal hundido con marco de bronce, relleno con brillo arriba, vetas y borde luminoso */
-    #hud #hpBox { background: linear-gradient(180deg, #120a08, #26150f); border: 1.5px solid #7a5a22; box-shadow: inset 0 2px 5px rgba(0,0,0,.85), 0 0 0 1px rgba(0,0,0,.55), 0 1px 0 rgba(255,220,150,.12); }
-    .hp-fill { position: relative; border-radius: 6px 3px 3px 6px;
-      background: linear-gradient(180deg, rgba(255,255,255,.38) 0, rgba(255,255,255,.12) 30%, transparent 48%, rgba(0,0,0,.22) 100%),
-        repeating-linear-gradient(115deg, rgba(0,0,0,.13) 0 3px, transparent 3px 9px),
-        linear-gradient(180deg, #fb7185, #dc2626 55%, #8f1414);
-      box-shadow: inset -2px 0 0 rgba(255,230,230,.55), inset 0 -1px 0 rgba(0,0,0,.35); }
-    #hud #hpBox.low .hp-fill { animation: hpLow 1s ease-in-out infinite; }
-    @keyframes hpLow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.45) saturate(1.2); } }
-    #hud #hpBox.low { border-color: #dc2626; }
-    #hud #hpBox .hp-text { letter-spacing: .3px; text-shadow: 0 1px 2px #000, 0 0 4px rgba(0,0,0,.9); }
-    .xp-track { height: 12px; background: linear-gradient(180deg, #07101a, #0f1d2b); border-top: 1.5px solid #7a5a22; box-shadow: inset 0 2px 4px rgba(0,0,0,.8); }
-    .xp-track::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0,0,0,.55) calc(10% - 1px) 10%); }
-    .xp-fill { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.4) 0, rgba(255,255,255,.1) 35%, transparent 55%, rgba(0,0,0,.2) 100%),
-        repeating-linear-gradient(115deg, rgba(0,0,0,.12) 0 3px, transparent 3px 9px),
-        linear-gradient(90deg, #15803d, #22c55e 70%, #86efac);   /* v241: mismo verde que los cristales de experiencia */
-      box-shadow: inset -2px 0 0 rgba(220,252,231,.9), 0 0 8px rgba(34,197,94,.45); }
     #bossBarWrap { border: 1.5px solid #7a5a22; background: linear-gradient(180deg, rgba(28,16,12,.92), rgba(12,9,8,.92)); box-shadow: 0 2px 10px rgba(0,0,0,.6), 0 0 14px rgba(220,38,38,.25); }
     /* v332: la barra de Vorgath solo anima opacidad y movimiento (antes repintaba sombras y degradados en cada cuadro) */
     #bossBarWrap.warlord { border-color: #fbbf24; box-shadow: 0 0 14px rgba(251,191,36,.65), 0 0 26px rgba(220,38,38,.45); position: relative; overflow: visible; }
     #bossBarWrap.warlord #bossNameLabel { background: linear-gradient(90deg, #fde68a, #fffbeb 45%, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; }
     #bossBarWrap.warlord .boss-hp-track { overflow: hidden; position: relative; }
-    #bossBarWrap.warlord #bossHpFill { background: linear-gradient(90deg, #7f1d1d, #dc2626 60%, #fbbf24) !important; }
+    #bossBarWrap.warlordX #bossHpFill { background: linear-gradient(90deg, #7f1d1d, #dc2626 60%, #fbbf24) !important; }
     #bossBarWrap.warlord .boss-hp-track::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255,240,190,.6), transparent); will-change: transform; animation: wlSweep 2.2s linear infinite; }
     #bossBarWrap.warlord::after { content: ''; position: absolute; inset: -7px; pointer-events: none; border-radius: 12px; background-image: radial-gradient(circle, #fff 0 1.6px, transparent 2.6px), radial-gradient(circle, #fde68a 0 1.3px, transparent 2.2px), radial-gradient(circle, #fff 0 1px, transparent 2px); background-size: 92px 34px, 131px 46px, 67px 28px; will-change: opacity; animation: wlTw .8s ease-in-out infinite alternate; }
     @keyframes wlSweep { from { transform: translateX(-110%); } to { transform: translateX(440%); } }
@@ -995,13 +978,13 @@
         <span id="hudElements" style="display:flex;gap:4px"></span>
         <span class="hud-brk"></span>
         <span id="hudKills" style="display:none">Bajas: 0</span>
-        <div class="hp-box" id="hpBox"><div id="hpGhost" class="hp-ghost"></div><div id="hpFill" class="hp-fill"></div><div id="hpText" class="hp-text">0 / 0</div></div>
+        <div class="hp-box" id="hpBox"></div>
       </div>
       <div class="hud-r"><button class="dev-btn hb tbtn" id="speedBtn" aria-label="Velocidad de juego">x1</button><button class="dev-btn hb tbtn" id="pauseBtn" aria-label="Pausa y menú" style="font-weight:900;letter-spacing:2px;font-size:17px !important">II</button><button id="devToggleBtn" class="tbtn">DEV</button></div>
       <div class="tags" id="hudStats"></div>
       <div id="hudHidden" style="display:none"><button id="statsBtn"></button><button id="menuBtn"></button><button id="sndBtn">🔊</button><button id="musBtn">🎵</button></div>
     </div>
-    <div class="xp-track"><div id="xpFill" class="xp-fill"></div></div>
+    <div class="xp-track"></div>
     <div id="missionCountdown" style="display:none;position:fixed;left:0;right:0;top:20%;text-align:center;pointer-events:none;z-index:15"><div id="mcdTitle" style="font-size:15px;font-weight:700;color:#fde68a;text-shadow:0 2px 6px #000"></div><div id="mcdNum" style="font-size:72px;font-weight:900;color:#fff;text-shadow:0 3px 10px #000;line-height:1"></div><div id="mcdText" style="font-size:15px;color:#fff;text-shadow:0 2px 6px #000"></div></div>
     <div id="infernoMsg" style="display:none;position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:13;pointer-events:none;width:88%;max-width:520px;text-align:center;font-size:26px;font-weight:800;letter-spacing:.5px;line-height:1.25;color:#fecaca;text-shadow:0 0 14px #dc2626,0 0 32px #7f1d1d,0 2px 4px #000;font-family:Georgia,serif;opacity:0"></div>
     <div id="nextEv" style="display:none;position:fixed;left:50%;transform:translateX(-50%);z-index:12;pointer-events:none;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(15,23,42,.8);border:1px solid #475569;color:#e2e8f0;white-space:nowrap"></div>
@@ -1043,7 +1026,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v348</div>
+    <div id="titleVer">v349</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1063,7 +1046,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v348</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v349</div>
     </div>
   </div>
 
@@ -6643,7 +6626,7 @@
     }
     if (save.treePaid === undefined) save.treePaid = save.tree2.reduce((t, n) => t + COSTS_V2.slice(0, n).reduce((a, c) => a + c, 0), 0);   // v271: lo gastado de verdad (con los precios viejos), para que reiniciar no regale monedas
     save.diff = Math.max(0, Math.min(2, save.diff | 0));
-    save.set = Object.assign({ vib: 1, shake: 1, nums: 1, joy: 1, vm: 1, vs: 1, hpst: 0, btnf: 0, rng: 1, gfx: 1, cam: 0 }, save.set || {}); save.set.shake = 1;   // la sacudida de pantalla ya no es ajuste
+    save.set = Object.assign({ vib: 1, shake: 1, nums: 1, joy: 1, vm: 1, vs: 1, hpst: 0, xpst: 0, btnf: 0, rng: 1, gfx: 1, cam: 0 }, save.set || {}); save.set.shake = 1;   // la sacudida de pantalla ya no es ajuste
     var CTL_DEF = { kv: 'KeyB', pv: 10, kU: 'KeyW', kDn: 'KeyS', kL: 'KeyA', kR: 'KeyD', kp: 'KeyP', k2: 'KeyQ', k3: 'KeyE', km: 'KeyM', kf: 'KeyF', kr: 'KeyR', pp: 9, p2: 4, p3: 6 };   // teclas y botones configurables (v208)
     save.ctl = Object.assign({ kd: 'Space', ks: 'KeyX', pd: 1, ps: 0, ac: 0, av: 3 }, CTL_DEF, save.ctl || {});
     if ((save.ctl.v || 0) < 3) { save.ctl.v = 3; if (save.ctl.ks === 'KeyC' || save.ctl.ks === 'AltLeft' || save.ctl.ks === 'AltRight') save.ctl.ks = 'KeyX'; }   // valor por defecto de la habilidad: X (ALT+flecha era Atrás del navegador)   // controles: teclado y mando   // ajustes de calidad de vida
@@ -6855,7 +6838,7 @@
       const T = gearTotals(), cnt = setInfo(), rows = GS_ROWS.filter(([k]) => Math.abs(T[k]) > 0.004), fmt = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
       let html = '<div class="eq-h">Mejoras activas</div>';
       if (!rows.length && !T.keys.length) html += '<div style="color:#8c7a52;font-size:12.5px;text-align:left">Sin piezas puestas. Equipa algo y aquí verás lo que te da.</div>';
-      else html += '<div class="eq-stats">' + rows.map(([k, ic, nm, u]) => `<div><span>${ic} ${nm}</span><b>+${fmt(T[k])}${u}</b></div>`).join('') + '</div>';
+      else html += '<div class="eq-stats">' + rows.map(([k, ic, nm, u]) => `<div><span class="gsI">${stI({ dmg: 'damage', hp: 'maxHp', atk: 'attackSpeed', mov: 'moveSpeed', arm: 'armour', crit: 'critChance', cdmg: 'critDamage', luck: 'luck', dodge: 'dodge', regen: 'regen', area: 'area' }[k])} ${nm}</span><b>+${fmt(T[k])}${u}</b></div>`).join('') + '</div>';
       if (T.keys.length) html += T.keys.map(k => { const S = Object.values(EXC_SETS).find(x => x.key === k);   // v288: efectos especiales del equipo
         const nm = S ? S.keyName : k === 'elemUp' ? 'Trofeos +15% daño' : k, tx = S ? S.keyTxt : '';
         return `<div style="margin-top:6px;padding:6px 8px;text-align:left;font-size:12px;border-radius:6px;border:1px solid ${S ? S.col : '#c084fc'}66;background:#120d08;color:${S ? S.col : '#c084fc'}"><b>★ ${nm}</b>${tx ? `<div style="color:#b9a77a;font-size:11px;line-height:1.3">${tx}</div>` : ''}</div>`; }).join('');
@@ -9648,7 +9631,7 @@
     const TAG_ART = { 'Arma nueva': '🗡️', 'Mod de arma': '✦', 'Sacrificio': '🩸', 'Omitir': '⏭️', 'Rechazar': '✖️' };
     // ===== v334: cartas. Marco de metal por rareza, medallón pintado y un dibujo propio para cada estadística, mod, pacto y elemento =====
     const CD_PAL = {   // [luz, medio, sombra, color de acento, fondo arriba, fondo abajo]
-      common: ['#b4bbb0', '#5c645a', '#1b1f1a', '134,190,120', '#1d2419', '#0a0d09'], rare: ['#cfe2f7', '#4f7199', '#14202f', '75,146,255', '#17253a', '#080d16'],
+      common: ['#e4ecdd', '#84917c', '#283025', '160,226,140', '#334329', '#141c0e'], rare: ['#cfe2f7', '#4f7199', '#14202f', '75,146,255', '#17253a', '#080d16'],
       epic: ['#ead9f7', '#7d5a9c', '#24142f', '199,125,255', '#291a38', '#0d0813'], legendary: ['#ffe9ad', '#b9852c', '#3f270a', '255,176,32', '#33230d', '#120b04'],
       mod: ['#e8c49a', '#96622f', '#2e1a0b', '251,146,60', '#2a1c12', '#0f0906'], pact: ['#d9a49c', '#7d2a26', '#260908', '239,68,68', '#30100f', '#0f0404']
     };
@@ -9671,7 +9654,7 @@
     const cdBack = k => cdUrl('b' + k, 100, 170, g => {   // cuero viejo con el color de la carta
       const [, , , ac, t, d] = cdPal(k), R = mapRnd(9); g.fillStyle = mapLin(g, 0, 0, 0, 170, t, d); g.fillRect(0, 0, 100, 170); mapGlow(g, 50, 52, 66, ac, .26); mapGrain(g, R, 0, 0, 100, 170, 260);
       g.strokeStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 9; i++) { g.lineWidth = R(.4, 1.1); g.beginPath(); let x = R(0, 100), y = R(0, 170); g.moveTo(x, y); for (let j = 0; j < 4; j++) g.lineTo(x += R(-10, 10), y += R(2, 13)); g.stroke(); }
-      const V = g.createRadialGradient(50, 78, 40, 50, 84, 112); V.addColorStop(0, 'rgba(0,0,0,0)'); V.addColorStop(1, 'rgba(0,0,0,.72)'); g.fillStyle = V; g.fillRect(0, 0, 100, 170);
+      const V = g.createRadialGradient(50, 78, 40, 50, 84, 112); V.addColorStop(0, 'rgba(0,0,0,0)'); V.addColorStop(1, k === 'common' ? 'rgba(0,0,0,.5)' : 'rgba(0,0,0,.72)'); g.fillStyle = V; g.fillRect(0, 0, 100, 170);   // v349: comunes con más luz
     });
     // ---- piezas para armar los dibujos (centro en 0,0; radio útil 46) ----
     function cdKit(g) {
@@ -12102,21 +12085,20 @@
 
       const bossBarWrap = document.getElementById('bossBarWrap');
       if (activeBoss) {
-        bossBarWrap.style.display = 'block'; bossBarWrap.classList.toggle('warlord', !!activeBoss.vorgath);   // v307: barra del verdadero Warlord con brillo y destellos
+        bossBarWrap.style.display = 'block'; bossBarLook(activeBoss); bossBarWrap.classList.toggle('warlord', !!activeBoss.vorgath);   // v307: barra del verdadero Warlord con brillo y destellos
         { const nl = document.getElementById('bossNameLabel'), bEl = [], key = activeBoss.bossLabel + (activeBoss.p2 ? ' · FURIA' : '') + '|' + bEl.join();
           if (nl._k !== key) { nl._k = key; nl.innerHTML = bEl.map(k => `<img src="${elemIconUrl(k)}" style="width:${bEl.length > 3 ? 22 : 19}px;height:${bEl.length > 3 ? 22 : 19}px;vertical-align:-3px;margin-right:2px">`).join('') + (bEl.length ? ' ' : '') + ''; nl.appendChild(document.createTextNode(activeBoss.bossLabel + (activeBoss.p2 ? ' · FURIA' : ''))); } }
         document.getElementById('bossHpLabel').textContent = `${Math.ceil(activeBoss.hp)} / ${activeBoss.maxHp}`;
         document.getElementById('bossHpFill').style.width = `${Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100)}%`;
       } else if (state.mission && (state.mission.type === 'zone' || state.mission.type === 'escort') && state.tower && state.tower.active) {
         const T = state.tower;
-        bossBarWrap.style.display = 'block';
+        bossBarWrap.style.display = 'block'; bossBarLook(null);
         document.getElementById('bossNameLabel').textContent = T.esc ? 'ESCOLTA: ' + (HERO_DEFS[T.hero].name || T.hero).toUpperCase() : (lootTheme() === 'm3' ? 'CRIPTA DEL ALIADO' : 'TORRE DEL ALIADO');
         document.getElementById('bossHpLabel').textContent = `${Math.ceil(Math.max(0, T.hp))} / ${T.max}`;
-        const fl = document.getElementById('bossHpFill'); fl.style.width = `${Math.max(0, T.hp / T.max * 100)}%`; fl.style.background = 'linear-gradient(90deg,#16a34a,#4ade80)';
+        const fl = document.getElementById('bossHpFill'); fl.style.width = `${Math.max(0, T.hp / T.max * 100)}%`;
       } else {
         bossBarWrap.style.display = 'none';
       }
-      if (activeBoss) document.getElementById('bossHpFill').style.background = '';
 
       // fusión de XP dispersa: si hay mucha en el piso, se junta en una gema grande dorada
       state.xpMergeT = (state.xpMergeT || 0) - dt;
@@ -12390,24 +12372,123 @@
       });
     }
     let hpKey = '';
-    function drawHpStyle(p) {   // 4 estilos de barra de vida (Pausa → Barra de vida)
-      const st = save.set.hpst | 0, fr = Math.max(0, Math.min(1, p.hp / p.maxHp)), box = document.querySelector('#hud .hp-box'), tx = document.getElementById('hpText');
-      const key = st + ':' + Math.round(fr * 200) + ':' + Math.ceil(p.hp) + ':' + p.maxHp + ':' + !!state.dev.godMode; if (key === hpKey) return; hpKey = key;
-      if (box) { box.dataset.hs = st; box.classList.toggle('low', fr < 0.3 && !state.dev.godMode); }
-      if (state.dev.godMode) { tx.textContent = 'DIOS ∞'; return; }
-      const N = `<small class="hpN">${Math.ceil(p.hp)}</small>`;
-      if (st === 1 || st === 5) {   // Corazones / Gemas: 10 íconos con brillo, repartidos en todo el ancho
-        let h = ''; for (let i = 0; i < 10; i++) {
-          const f = Math.max(0, Math.min(1, fr * 10 - i)) * 100;
-          const grad = `<defs><linearGradient id="hg${i}"><stop offset="${f}%" stop-color="${st === 1 ? '#ef4444' : '#e11d48'}"/><stop offset="${f}%" stop-color="${st === 1 ? '#3f1d1d' : '#2a0a14'}"/></linearGradient></defs>`;
-          h += st === 1
-            ? `<svg viewBox="0 0 24 22" class="hpH">${grad}<path d="M12 21 C5 15 1 11 1 6.5 A5.5 5.5 0 0 1 12 4 A5.5 5.5 0 0 1 23 6.5 C23 11 19 15 12 21Z" fill="url(#hg${i})" stroke="#0b0b10" stroke-width="1.6"/>${f > 0 ? '<ellipse cx="7" cy="7.5" rx="2.6" ry="1.8" fill="rgba(255,255,255,.6)"/>' : ''}</svg>`
-            : `<svg viewBox="0 0 22 22" class="hpH">${grad}<path d="M11 1 L20 8 L11 21 L2 8 Z" fill="url(#hg${i})" stroke="#0b0b10" stroke-width="1.6"/>${f > 0 ? '<path d="M11 3 L16 8 L11 8 Z" fill="rgba(255,255,255,.45)"/><path d="M6 8 L11 3 L11 8 Z" fill="rgba(255,255,255,.25)"/>' : ''}</svg>`;
-        }
-        tx.innerHTML = h + N;
-      } else if (st === 3) tx.textContent = Math.ceil(fr * 100) + '%';
-      else if (st === 4) tx.innerHTML = `<span class="hpOrb"><i style="height:${Math.round(fr * 100)}%"></i></span>${Math.ceil(p.hp)} / ${p.maxHp}`;
-      else tx.textContent = `${Math.ceil(p.hp)} / ${p.maxHp}`;
+    // ===== v349: barras pintadas (vida y experiencia), una sola vez por tamaño; después solo se recorta lo lleno =====
+    const barHeart = (g, x, y, s, on, R) => {
+      const d = `M${x} ${y + s * .52} C${x - s * .3} ${y + s * .28} ${x - s * .56} ${y + s * .06} ${x - s * .54} ${y - s * .2} C${x - s * .52} ${y - s * .5} ${x - s * .12} ${y - s * .54} ${x} ${y - s * .24} C${x + s * .12} ${y - s * .54} ${x + s * .52} ${y - s * .5} ${x + s * .54} ${y - s * .2} C${x + s * .56} ${y + s * .06} ${x + s * .3} ${y + s * .28} ${x} ${y + s * .52} Z`;
+      const G = g.createRadialGradient(x - s * .2, y - s * .24, s * .04, x, y, s * .62); (on ? ['#ff8d80', '#d41f22', '#6b0a10'] : ['#6a6264', '#393436', '#161315']).forEach((c, i) => G.addColorStop([0, .45, 1][i], c));
+      mapShape(g, R, d, G, 1.5, () => {
+        if (on) { g.strokeStyle = 'rgba(70,0,6,.6)'; g.lineWidth = s * .05; g.beginPath(); g.moveTo(x + s * .06, y - s * .26); g.quadraticCurveTo(x + s * .2, y, x + s * .02, y + s * .3); g.moveTo(x + s * .14, y - s * .05); g.quadraticCurveTo(x + s * .3, y - s * .06, x + s * .36, y - s * .2); g.moveTo(x - s * .1, y + s * .1); g.quadraticCurveTo(x - s * .26, y + s * .1, x - s * .34, y - s * .04); g.stroke(); g.fillStyle = 'rgba(255,240,235,.75)'; g.beginPath(); g.ellipse(x - s * .27, y - s * .25, s * .13, s * .07, -.6, 0, 6.3); g.fill(); }
+        else { g.strokeStyle = '#050405'; g.lineWidth = s * .08; g.beginPath(); g.moveTo(x - s * .02, y - s * .34); g.lineTo(x + s * .1, y - s * .1); g.lineTo(x - s * .1, y + s * .06); g.lineTo(x + s * .04, y + s * .26); g.lineTo(x - s * .02, y + s * .5); g.moveTo(x + s * .1, y - s * .1); g.lineTo(x + s * .3, y - s * .02); g.stroke(); }
+      });
+    };
+    const barGem = (g, x, y, s, on, R) => {   // rubí tallado
+      const w = s * .5, h = s * .52, P = [[-.55, -1], [.55, -1], [1, -.35], [0, 1], [-1, -.35]].map(([a, b]) => [x + a * w, y + b * h]), T = [[-.42, -.35], [.42, -.35]].map(([a, b]) => [x + a * w, y + b * h]), c = on ? ['#ff9aa8', '#f43f5e', '#c4123a', '#7a0722', '#e11d48', '#560417'] : ['#5f585e', '#4a444a', '#373238', '#1d1a1e', '#413b42', '#141216'];
+      const f = (p, k) => mapPoly(g, p, c[k]); mapPoly(g, P, c[2], 2.4); f([P[0], P[1], T[1], T[0]], 0); f([P[0], T[0], P[4]], 1); f([P[1], P[2], T[1]], 4); f([P[4], T[0], P[3]], 2); f([T[0], T[1], P[3]], on ? 4 : 2); f([T[1], P[2], P[3]], 3); g.strokeStyle = on ? 'rgba(255,220,226,.5)' : 'rgba(200,190,200,.12)'; g.lineWidth = .7; g.beginPath(); g.moveTo(...P[4]); g.lineTo(...T[0]); g.lineTo(...T[1]); g.lineTo(...P[2]); g.stroke();
+      if (on) { g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(x - w * .34, y - h * .84); g.lineTo(x + w * .06, y - h * .84); g.lineTo(x - w * .1, y - h * .5); g.lineTo(x - w * .3, y - h * .5); g.fill(); }
+    };
+    const barPlate = (g, x, y, w, h, on, R) => {   // placa de armadura
+      const k = Math.min(5, h * .24), d = on ? `M${x + k} ${y} H${x + w - k} L${x + w} ${y + k} V${y + h - k} L${x + w - k} ${y + h} H${x + k} L${x} ${y + h - k} V${y + k} Z` : `M${x} ${y + h - k} V${y + h * .55} L${x + w * .16} ${y + h * .3} L${x + w * .27} ${y + h * .62} L${x + w * .44} ${y + h * .45} L${x + w * .58} ${y + h * .78} L${x + w * .74} ${y + h * .5} L${x + w} ${y + h * .72} V${y + h - k} L${x + w - k} ${y + h} H${x + k} Z`;
+      mapShape(g, R, d, mapLin(g, x, y, x + w * .4, y + h, ...(on ? ['#f08a78', '#b3231f', '#4a0a0a'] : ['#4b4648', '#2a2628', '#121011'])), 1.4, () => { mapGrain(g, R, x, y, w, h, 26); if (on) { g.fillStyle = 'rgba(255,235,225,.4)'; g.fillRect(x + k, y + 1.4, w - k * 2, 1.5); g.strokeStyle = 'rgba(60,4,4,.6)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(x + w * .25, y + h * .68); g.lineTo(x + w * .5, y + h * .3); g.lineTo(x + w * .75, y + h * .68); g.stroke(); [[x + 4, y + h / 2], [x + w - 4, y + h / 2]].forEach(([a, b]) => { g.fillStyle = '#2b0505'; g.beginPath(); g.arc(a, b, 1.9, 0, 6.3); g.fill(); g.fillStyle = '#ffc9ba'; g.beginPath(); g.arc(a - .4, b - .5, .9, 0, 6.3); g.fill(); }); } });
+    };
+    const barFrame = (g, R, x, y, w, h, t) => {   // marco de hierro gastado con remaches
+      const o = `M${x + 5} ${y} H${x + w - 5} L${x + w} ${y + 5} V${y + h - 5} L${x + w - 5} ${y + h} H${x + 5} L${x} ${y + h - 5} V${y + 5} Z`, i = `M${x + t + 3} ${y + t} H${x + w - t - 3} L${x + w - t} ${y + t + 3} V${y + h - t - 3} L${x + w - t - 3} ${y + h - t} H${x + t + 3} L${x + t} ${y + h - t - 3} V${y + t + 3} Z`, P = new Path2D(o + i);
+      g.fillStyle = mapLin(g, 0, y, 0, y + h, '#b9bdc2', '#6b7178', '#3a3f45', '#6e747b'); g.fill(P, 'evenodd'); g.save(); g.clip(P, 'evenodd'); mapGrain(g, R, x, y, w, h, Math.min(500, w * 1.4)); for (let k = 0; k < w / 16; k++) { g.fillStyle = 'rgba(122,66,28,.4)'; g.beginPath(); g.ellipse(x + R(0, w), y + (k % 2 ? R(0, t) : h - R(0, t)), R(2, 7), R(.6, 1.7), 0, 0, 6.3); g.fill(); } g.restore();
+      g.strokeStyle = '#08090b'; g.lineWidth = 1.5; g.stroke(new Path2D(o)); g.lineWidth = 1.2; g.stroke(new Path2D(i));
+      [[x, 1], [x + w, -1]].forEach(([q, s]) => { mapShape(g, R, `M${q - s * 3} ${y + h / 2} L${q + s * 3} ${y - 2} H${q + s * 13} L${q + s * 9} ${y + h / 2} L${q + s * 13} ${y + h + 2} H${q + s * 3} Z`, mapLin(g, 0, y - 2, 0, y + h + 2, '#c9cdd1', '#747b83', '#2f343a'), 1.5, () => mapGrain(g, R, Math.min(q - s * 3, q + s * 13), y - 2, 16, h + 4, 24)); g.fillStyle = '#08090b'; g.beginPath(); g.arc(q + s * 4.5, y + h / 2, 3, 0, 6.3); g.fill(); g.fillStyle = mapLin(g, q + s * 4.5 - 2, y + h / 2 - 2, q + s * 4.5 + 2, y + h / 2 + 2, '#f3e2b0', '#8a6420'); g.beginPath(); g.arc(q + s * 4.5, y + h / 2, 2.1, 0, 6.3); g.fill(); });
+      const n = Math.max(2, Math.round(w / 90)); for (let k = 1; k < n; k++) [y + t / 2, y + h - t / 2].forEach(yy => { g.fillStyle = '#15171a'; g.beginPath(); g.arc(x + w * k / n, yy, 1.5, 0, 6.3); g.fill(); g.fillStyle = '#dfe3e6'; g.beginPath(); g.arc(x + w * k / n - .3, yy - .4, .7, 0, 6.3); g.fill(); });
+    };
+    const barLiquid = (g, R, x, y, w, h, c, hi) => {   // líquido espeso con vetas y burbujas
+      g.fillStyle = mapLin(g, 0, y, 0, y + h, ...c); g.fillRect(x, y, w, h); for (let k = 0; k < w / 9; k++) { const a = x + R(0, w), b = y + R(h * .3, h), l = R(12, 40); g.strokeStyle = k % 2 ? `rgba(${hi},.22)` : 'rgba(0,0,0,.22)'; g.lineWidth = R(1, 2.6); g.beginPath(); g.moveTo(a, b); g.bezierCurveTo(a + l * .3, b - R(1, 5), a + l * .6, b + R(1, 5), a + l, b + R(-2, 2)); g.stroke(); }
+      for (let k = 0; k < w / 13; k++) { const a = x + R(0, w), b = y + R(h * .25, h - 2), r = R(.8, 2); g.strokeStyle = `rgba(${hi},.55)`; g.lineWidth = .7; g.beginPath(); g.arc(a, b, r, 0, 6.3); g.stroke(); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(a - r * .5, b - r * .5, .8, .8); }
+    };
+    const RUNES = ['M0 -5V5M0 -5L4 -1M0 0L4 4', 'M-3 5V-5L3 1V-5M3 5V1', 'M0 -5V5M-4 -1L0 -5L4 -1', 'M-3 -5V5M-3 -4L3 0L-3 4', 'M-4 -5L4 5M4 -5L-4 5', 'M-3 -5V5M3 -5V5M-3 -1L3 1', 'M0 -5L4 0L0 5L-4 0Z', 'M-3 5V-5L3 -2L-3 1L3 5', 'M0 -5V5M-4 2L0 -2L4 2', 'M-4 -4L0 0L4 -4M0 0V5'];
+    // geometría: [x inicial, x final] de lo que se llena
+    const barSpan = (k, st, w, h) => k === 'hp' ? st === 1 || st === 5 ? [12, w - 58] : st === 4 ? [h + 18, w - 11] : [11, w - 11] : st === 4 ? [58, w - 8] : [11, w - 11];
+    const _bar = {};
+    function barArt(k, st, w, h, dp) {
+      const id = k + st + '|' + w + '|' + h + '|' + dp; if (_bar[id]) return _bar[id]; for (const q in _bar) if (q.startsWith(k) && Object.keys(_bar).length > 24) delete _bar[q];
+      const PX = 6, PY = k === 'hp' && st === 4 ? 24 : 8, mk = f => { const c = document.createElement('canvas'); c.width = Math.ceil((w + PX * 2) * dp); c.height = Math.ceil((h + PY + 6) * dp); const g = c.getContext('2d'); g.scale(dp, dp); g.translate(PX, PY); g.lineJoin = g.lineCap = 'round'; f(g, mapRnd(61 + st * 7)); return c; };
+      const [a, b] = barSpan(k, st, w, h), n = 10, cw = (b - a) / n, cy = h / 2, y0 = 4, hh = h - 8, F = [], A = { PX, PY, a, b };
+      const pit = g => { g.fillStyle = mapLin(g, 0, 0, 0, h, '#050304', '#1b1416'); g.fillRect(4, 3, w - 8, h - 6); }, cells = f => { for (let i = 0; i < n; i++) f(a + cw * (i + .5), i); };
+      if (k === 'hp') {
+        const it = on => (g, R) => { if (!on) pit(g);
+          if (st === 1) cells(x => barHeart(g, x, cy, Math.min(h * .82, cw * .86), on, R)); else if (st === 5) cells(x => barGem(g, x, cy, Math.min(h * .84, cw * .84), on, R)); else if (st === 2) cells(x => barPlate(g, x - cw / 2 + 1, y0, cw - 2, hh, on, R));
+          else if (on) { barLiquid(g, R, a - 8, 3, b - a + 16, h - 6, st === 3 ? ['#c2453a', '#8c1713', '#3b0505'] : ['#ff8a7a', '#d3201f', '#8f0f10', '#4d0606'], '255,150,140'); if (st === 3) for (let x = a - 20; x < b + 10; x += 9) { g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, h - 3); g.lineTo(x + h * .6, 3); g.stroke(); g.strokeStyle = 'rgba(255,190,170,.14)'; g.lineWidth = .8; g.beginPath(); g.moveTo(x + 2, h - 3); g.lineTo(x + 2 + h * .6, 3); g.stroke(); } } };
+        A.e = mk(it(0)); A.f = mk(it(1)); A.fr = mk((g, R) => { if (st === 0 || st === 4) { g.fillStyle = mapLin(g, 0, 3, 0, h * .5, 'rgba(255,255,255,.5)', 'rgba(255,255,255,.04)'); g.fillRect(a - 4, 4.5, b - a + 8, h * .3); g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(a - 4, h - 7, b - a + 8, 1.6); } barFrame(g, R, 0, 0, w, h, 4); });
+        if (st === 4) { const r = h / 2 + 9, sx = r - 4, sy = h / 2 - 6; A.orb = { r, sx, sy }; const ball = (g, c) => { const G = g.createRadialGradient(sx - r * .3, sy - r * .35, r * .1, sx, sy, r); c.forEach((q, i) => G.addColorStop(i / (c.length - 1), q)); g.fillStyle = G; g.beginPath(); g.arc(sx, sy, r - 3, 0, 6.3); g.fill(); };
+          A.oe = mk(g => ball(g, ['#3a1c1e', '#1a0a0c', '#060203'])); A.of = mk((g, R) => { ball(g, ['#ff7b6c', '#cf1d1e', '#6d090c', '#2f0304']); g.save(); g.beginPath(); g.arc(sx, sy, r - 3, 0, 6.3); g.clip(); for (let i = 0; i < 12; i++) { const y = sy + R(-r, r); g.strokeStyle = i % 2 ? 'rgba(255,170,150,.3)' : 'rgba(40,0,0,.3)'; g.lineWidth = R(1, 3); g.beginPath(); g.moveTo(sx - r, y); g.bezierCurveTo(sx - r * .4, y - 7, sx + r * .3, y + 7, sx + r, y - 2); g.stroke(); } g.restore(); });
+          A.og = mk((g, R) => { [[MAP_OUT, 7], ['#7b8188', 4.4]].forEach(([c, q]) => { g.strokeStyle = c; g.lineWidth = q; g.beginPath(); g.arc(sx, sy, r - 1.5, 0, 6.3); g.stroke(); }); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1.2; g.beginPath(); g.arc(sx, sy, r - .6, 3.4, 5.2); g.stroke(); for (let i = 0; i < 6; i++) { const q = i * 1.047 + .5; g.fillStyle = '#0a0b0d'; g.beginPath(); g.arc(sx + Math.cos(q) * (r - 1.5), sy + Math.sin(q) * (r - 1.5), 2.5, 0, 6.3); g.fill(); g.fillStyle = '#e8cf8a'; g.beginPath(); g.arc(sx + Math.cos(q) * (r - 1.5) - .3, sy + Math.sin(q) * (r - 1.5) - .4, 1.5, 0, 6.3); g.fill(); } g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(sx - r * .34, sy - r * .42, r * .27, r * .15, -.6, 0, 6.3); g.fill(); g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.ellipse(sx + r * .2, sy + r * .5, r * .3, r * .1, -.4, 0, 6.3); g.fill(); }); }
+      } else if (st === 4) {   // espada que se llena de luz
+        const bl = `M50 ${cy - h * .27} H${w - 26} L${w - 3} ${cy} L${w - 26} ${cy + h * .27} H50 Z`;
+        A.e = mk((g, R) => { g.fillStyle = 'rgba(4,5,8,.72)'; g.fillRect(-6, 0, w + 12, h); mapShape(g, R, bl, mapLin(g, 0, cy - h * .3, 0, cy + h * .3, '#8d949c', '#555c65', '#23272d'), 1.6, () => { mapGrain(g, R, 50, 0, w - 50, h, w / 3); g.fillStyle = 'rgba(8,9,12,.55)'; g.fillRect(50, cy - 1.2, w - 84, 2.4); }); });
+        A.f = mk((g, R) => { mapGlow(g, w * .5, cy, 1, '134,239,172', 0); mapShape(g, R, bl, mapLin(g, 0, cy - h * .3, 0, cy + h * .3, '#f0fff4', '#6ee7a0', '#15803d'), 1.4, () => { g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(50, cy - 1.1, w - 84, 2.2); for (let i = 0; i < w / 22; i++) { g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1; const x = R(54, w - 20); g.beginPath(); g.moveTo(x, cy - h * .25); g.lineTo(x + 6, cy + h * .25); g.stroke(); } }); });
+        A.fr = mk((g, R) => { mapShape(g, R, `M14 ${cy - 3.4} H44 V${cy + 3.4} H14 Z`, mapLin(g, 0, cy - 4, 0, cy + 4, '#8a5a36', '#4a2c18', '#1b0e07'), 1.4, () => { for (let x = 16; x < 44; x += 4) { g.strokeStyle = 'rgba(230,190,120,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, cy + 4); g.lineTo(x + 3, cy - 4); g.stroke(); } }); g.beginPath(); g.arc(9, cy, 6, 0, 6.3); g.fillStyle = mapLin(g, 4, cy - 6, 14, cy + 6, '#ffe9ad', '#b9852c', '#3f270a'); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#4ade80'; g.beginPath(); g.arc(9, cy, 2.6, 0, 6.3); g.fill(); mapShape(g, R, `M43 ${cy - h * .5} Q50 ${cy - h * .58} 53 ${cy - h * .42} L51 ${cy} L53 ${cy + h * .42} Q50 ${cy + h * .56} 43 ${cy + h * .48} L45 ${cy} Z`, mapLin(g, 42, cy - h / 2, 54, cy + h / 2, '#ffe9ad', '#b9852c', '#3f270a'), 1.5); });
+      } else {
+        A.e = mk((g, R) => { pit(g); if (st === 1) cells((x, i) => { mapBlock(g, R, x - cw / 2 + 1.5, 3, cw - 3, h - 6, ['#6d727a', '#454951', '#1d2026'], { cr: 1 }); barRune(g, x, cy, h, i, 0); }); if (st === 3) { g.fillStyle = '#1c1310'; g.fillRect(4, 3, w - 8, h - 6); mapGrain(g, R, 4, 3, w - 8, h - 6, w); } });
+        A.f = mk((g, R) => {
+          if (st === 0) barLiquid(g, R, 4, 3, w - 8, h - 6, ['#a7f3c0', '#22c55e', '#12813a', '#063d1b'], '200,255,215');
+          else if (st === 1) cells((x, i) => { mapBlock(g, R, x - cw / 2 + 1.5, 3, cw - 3, h - 6, ['#5f7f86', '#2f4c55', '#12232a'], { cr: 1 }); mapGlow(g, x, cy, h * 1.25, '94,234,212', .65); barRune(g, x, cy, h, i, 1); });
+          else if (st === 2) { g.fillStyle = mapLin(g, 0, 3, 0, h - 3, '#dff6ff', '#38bdf8', '#1d4ed8', '#0b1b52'); g.fillRect(4, 3, w - 8, h - 6); for (let i = 0; i < w / 7; i++) { const x = R(0, w), y = R(3, h - 3), l = R(24, 80); g.strokeStyle = i % 3 ? 'rgba(224,247,255,.4)' : 'rgba(10,20,80,.35)'; g.lineWidth = R(.8, 2.6); g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + l * .3, y - R(2, 8), x + l * .6, y + R(2, 8), x + l, y); g.stroke(); } for (let i = 0; i < w / 34; i++) mapGlow(g, R(4, w), R(4, h - 4), R(4, 9), '255,255,255', .5); }
+          else { g.fillStyle = mapLin(g, 0, 3, 0, h - 3, '#fff3b0', '#fbbf24', '#ea7a0c', '#7c2408'); g.fillRect(4, 3, w - 8, h - 6); for (let i = 0; i < w / 12; i++) { const x = R(0, w), y = R(5, h - 3), q = R(4, 13); g.fillStyle = i % 2 ? 'rgba(92,30,6,.55)' : 'rgba(255,248,200,.5)'; g.beginPath(); g.ellipse(x, y, q, R(1, 2.6), R(-.2, .2), 0, 6.3); g.fill(); } for (let i = 0; i < w / 40; i++) mapGlow(g, R(4, w), R(4, h - 4), R(5, 10), '255,250,210', .6); }
+        });
+        A.fr = mk((g, R) => { if (st !== 1) { g.fillStyle = mapLin(g, 0, 3, 0, h * .55, 'rgba(255,255,255,.42)', 'rgba(255,255,255,0)'); g.fillRect(4, 4, w - 8, h * .3); for (let i = 1; i < 10; i++) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(a + cw * i - .8, 3, 1.6, h - 6); g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(a + cw * i + .8, 3, .8, h - 6); } } barFrame(g, R, 0, 0, w, h, 3); });
+      }
+      return _bar[id] = A;
+    }
+    function barRune(g, x, y, h, i, on) { const s = h / 17; g.save(); g.translate(x, y); g.scale(s, s); const P = new Path2D(RUNES[i % 10]); g.strokeStyle = on ? 'rgba(4,47,46,.9)' : 'rgba(255,255,255,.12)'; g.lineWidth = on ? 3.2 : 1.6; if (!on) g.translate(.6, .7); g.stroke(P); if (!on) g.translate(-.6, -.7); g.strokeStyle = on ? '#d9fff8' : '#0b0d11'; g.lineWidth = 1.7; g.stroke(P); g.restore(); }
+    const barDpr = () => Math.min(2, window.devicePixelRatio || 1);
+    function barText(g, t, x, y, s, al, col) { g.font = `900 ${s}px Georgia, 'Times New Roman', serif`; g.textAlign = al || 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,2,2,.92)'; g.lineWidth = s * .26; g.strokeText(t, x, y); g.fillStyle = col || '#fff6e4'; g.fillText(t, x, y); }
+    function barPaint(c, k, st, w, h, dp, fr, gh, txt) {   // junta las capas
+      const A = barArt(k, st, w, h, dp), W = A.e.width, H = A.e.height; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; c.style.left = -A.PX + 'px'; c.style.top = -A.PY + 'px'; c.style.width = w + A.PX * 2 + 'px'; c.style.height = h + A.PY + 6 + 'px'; }
+      const g = c.getContext('2d'), X = f => Math.round((A.PX + A.a + (A.b - A.a) * f) * dp), cut = (im, x0, x1) => { if (x1 > x0) g.drawImage(im, x0, 0, x1 - x0, H, x0, 0, x1 - x0, H); }; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(A.e, 0, 0);
+      const xf = fr <= 0 ? 0 : X(fr); cut(A.f, 0, xf);
+      if (gh > fr + .002) { const x1 = X(gh); cut(A.f, xf, x1); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,240,225,.72)'; g.fillRect(xf, (A.PY + 3) * dp, x1 - xf, (h - 6) * dp); g.restore(); }
+      if (fr > 0 && fr < 1 && !(k === 'hp' && (st === 1 || st === 2 || st === 5)) && !(k === 'xp' && (st === 1 || st === 4))) { g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(xf - dp * 1.4, (A.PY + 4) * dp, dp * 1.4, (h - 8) * dp); }
+      g.drawImage(A.fr, 0, 0);
+      if (A.orb) { const o = A.orb, y = Math.round((A.PY + o.sy + (o.r - 3) * (1 - 2 * fr)) * dp); g.drawImage(A.oe, 0, 0); g.save(); g.beginPath(); g.rect(0, y, (A.PX + o.r * 2 + 2) * dp, H); g.clip(); g.drawImage(A.of, 0, 0); g.restore(); if (fr > .02 && fr < .98) { const q = Math.sqrt(Math.max(0, (o.r - 3) ** 2 - ((o.r - 3) * (1 - 2 * fr)) ** 2)); g.fillStyle = 'rgba(255,170,155,.75)'; g.beginPath(); g.ellipse((A.PX + o.sx) * dp, y, q * dp, 2.4 * dp, 0, 0, 6.3); g.fill(); } g.drawImage(A.og, 0, 0); }
+      if (txt) { g.setTransform(dp, 0, 0, dp, A.PX * dp, A.PY * dp); const s = Math.round(h * .56), side = st === 1 || st === 5; if (side) barText(g, txt, w - 34, h / 2 + 1, Math.round(h * .54)); else if (st === 3) { barText(g, txt, w / 2, h / 2 + 1, Math.round(h * .88), 'center', mapLin(g, 0, 2, 0, h - 2, '#ffffff', '#d9dde2', '#7f868e')); } else barText(g, txt, (A.a + A.b) / 2, h / 2 + 1, s); }
+    }
+    const HB2 = { gh: 1, t: 0, hold: 0, k: '' };
+    function drawHpStyle(p) {
+      const box = document.getElementById('hpBox'); let c = document.getElementById('hpCv'); if (!box) return; if (!c) { c = document.createElement('canvas'); c.id = 'hpCv'; box.appendChild(c); }
+      const st = save.set.hpst | 0, fr = Math.max(0, Math.min(1, p.hp / p.maxHp)), now = performance.now() / 1000, dt = Math.min(.1, now - HB2.t); HB2.t = now;
+      if (HB2.sz === undefined || now - HB2.szT > .7) { HB2.sz = box.clientWidth; HB2.h = box.clientHeight; HB2.szT = now; }
+      if (fr >= HB2.gh) { HB2.gh = fr; HB2.hold = .35; } else if (HB2.last !== undefined && fr < HB2.last - .001) HB2.hold = .35; HB2.last = fr;   // la franja clara muestra cuánto te pegaron
+      if (HB2.gh > fr) { if (HB2.hold > 0) HB2.hold -= dt; else HB2.gh = Math.max(fr, HB2.gh - dt * 1.1); }
+      const w = HB2.sz, h = HB2.h, dp = barDpr(); if (!w || !h) return; const god = !!state.dev.godMode, txt = god ? 'DIOS ∞' : st === 3 ? Math.ceil(fr * 100) + '%' : st === 1 || st === 5 ? '' + Math.ceil(p.hp) : `${Math.ceil(p.hp)} / ${p.maxHp}`;
+      const key = [st, w, h, Math.round(fr * w), Math.round(HB2.gh * w), txt].join('|'); if (key === hpKey) return; hpKey = key; box.dataset.hs = st; box.classList.toggle('low', fr < .3 && !god); barPaint(c, 'hp', st, w, h, dp, fr, HB2.gh, txt);
+    }
+    const XB = { k: '', lv: 0 };
+    function drawXpBar() {
+      const tr = document.querySelector('#hud .xp-track') || document.querySelector('.xp-track'); if (!tr) return; let c = document.getElementById('xpCv'); if (!c) { c = document.createElement('canvas'); c.id = 'xpCv'; tr.appendChild(c); const f = document.createElement('i'); f.id = 'xpFlow'; f.innerHTML = '<b></b>'; tr.appendChild(f); const l = document.createElement('i'); l.id = 'xpUp'; tr.appendChild(l); }
+      const now = performance.now(); if (!XB.w || now - XB.t > 700) { XB.w = tr.clientWidth; XB.h = tr.clientHeight; XB.t = now; } const st = save.set.xpst | 0, w = XB.w, h = XB.h, fr = Math.max(0, Math.min(1, state.xp / state.xpToNext)); if (!w || !h) return;
+      if (state.level > XB.lv && XB.lv) { const l = document.getElementById('xpUp'); l.classList.remove('on'); void l.offsetWidth; l.classList.add('on'); } XB.lv = state.level;
+      const key = st + '|' + w + '|' + h + '|' + Math.round(fr * w); if (key === XB.k) return; XB.k = key; tr.dataset.xs = st; barPaint(c, 'xp', st, w, h, barDpr(), fr, 0, ''); const [a, b] = barSpan('xp', st, w, h), F = document.getElementById('xpFlow'); F.style.left = a + 'px'; F.style.width = Math.max(0, (b - a) * fr) + 'px';
+    }
+    const XP_STYLES = ['Clásica', 'Runas', 'Alma', 'Oro fundido', 'Espada'], _bpv = {};
+    const barPrev = (k, st) => { const id = k + st; if (!_bpv[id]) { const c = document.createElement('canvas'), h = k === 'hp' ? 26 : 20, w = 190; barPaint(c, k, st, w, h, 2, .65, 0, k === 'hp' ? (st === 3 ? '65%' : st === 1 || st === 5 ? '65' : '65 / 100') : ''); _bpv[id] = c.toDataURL(); } return `<img class="barPv" src="${_bpv[id]}" alt="">`; };
+    // barra de los jefes, botones y joystick: hierro pintado como fondo de las piezas que ya existían
+    const stI = k => k === 'mag' ? uiI('magnet') : `<img class="ui" src="${cdUrl('si' + k, 64, 64, g => { g.translate(32, 32); g.scale(.66, .66); cdArt['s:' + k](cdKit(g), 'sword'); })}" alt="">`;
+    function ironUi() {
+      const css = document.createElement('style'), fr = mapSprite(90, 60, g => { const R = mapRnd(17), P = new Path2D('M6 0H84L90 6V54L84 60H6L0 54V6Z M9 5L5 9V51L9 55H81L85 51V9L81 5Z'); g.fillStyle = mapLin(g, 0, 0, 0, 60, '#b9bdc2', '#5f656c', '#33383e'); g.fill(P, 'evenodd'); g.save(); g.clip(P, 'evenodd'); mapGrain(g, R, 0, 0, 90, 60, 200); g.fillStyle = 'rgba(122,66,28,.35)'; for (let i = 0; i < 12; i++) g.fillRect(R(0, 90), i % 2 ? R(0, 5) : R(55, 60), R(3, 9), 1.6); g.restore(); g.strokeStyle = '#08090b'; g.lineWidth = 1.3; g.stroke(P); [[9, 9], [81, 9], [9, 51], [81, 51]].forEach(([x, y]) => { const s = x < 45 ? 1 : -1, t = y < 30 ? 1 : -1; mapShape(g, R, `M${x - 9 * s} ${y - 9 * t} h${15 * s} l${-3 * s} ${8 * t} l${-4 * s} ${4 * t} l${-8 * s} ${3 * t} Z`, mapLin(g, x - 9, y - 9, x + 6, y + 6, '#d5d9dc', '#6f767d', '#2c3136'), 1.2); g.fillStyle = '#08090b'; g.beginPath(); g.arc(x - 4 * s, y - 4 * t, 2.4, 0, 6.3); g.fill(); g.fillStyle = '#e8cf8a'; g.beginPath(); g.arc(x - 4 * s - .3, y - 4 * t - .4, 1.5, 0, 6.3); g.fill(); }); }).toDataURL();
+      const disc = (k, n) => mapSprite(n, n, g => { const R = mapRnd(29), c = n / 2, r = c - 2; g.beginPath(); g.arc(c, c, r, 0, 6.3); g.fillStyle = 'rgba(12,12,16,.5)'; g.fill(); const w = k === 'base' ? 9 : 6; [['#08090b', w + 2.4], [mapLin(g, 0, 0, n, n, '#c6cacf', '#666d74', '#2b3036'), w]].forEach(([q, l]) => { g.strokeStyle = q; g.lineWidth = l; g.beginPath(); g.arc(c, c, r - w / 2, 0, 6.3); g.stroke(); }); g.strokeStyle = k === 'base' ? 'rgba(212,166,74,.6)' : '#c9983f'; g.lineWidth = 1.4; g.beginPath(); g.arc(c, c, r - w - 2, 0, 6.3); g.stroke(); const m = k === 'base' ? 12 : 8; for (let i = 0; i < m; i++) { const a = i * 6.2832 / m + .39; g.fillStyle = '#0a0b0d'; g.beginPath(); g.arc(c + Math.cos(a) * (r - w / 2), c + Math.sin(a) * (r - w / 2), w * .3, 0, 6.3); g.fill(); g.fillStyle = '#e4e7ea'; g.beginPath(); g.arc(c + Math.cos(a) * (r - w / 2) - .4, c + Math.sin(a) * (r - w / 2) - .5, w * .16, 0, 6.3); g.fill(); }
+        if (k === 'base') for (let i = 0; i < 4; i++) { g.save(); g.translate(c, c); g.rotate(i * 1.5708); g.fillStyle = 'rgba(232,207,138,.55)'; g.beginPath(); g.moveTo(0, -r + w + 6); g.lineTo(7, -r + w + 15); g.lineTo(-7, -r + w + 15); g.fill(); g.restore(); } }).toDataURL();
+      const knob = mapSprite(60, 60, g => { const R = mapRnd(41), G = g.createRadialGradient(22, 19, 2, 30, 30, 29); G.addColorStop(0, '#dfe3e7'); G.addColorStop(.4, '#7d858d'); G.addColorStop(1, '#22272c'); g.beginPath(); g.arc(30, 30, 27, 0, 6.3); g.fillStyle = G; g.fill(); g.save(); g.clip(); mapGrain(g, R, 0, 0, 60, 60, 160); g.restore(); g.strokeStyle = '#08090b'; g.lineWidth = 2; g.stroke(); g.strokeStyle = '#c9983f'; g.lineWidth = 2; g.beginPath(); g.arc(30, 30, 20, 0, 6.3); g.stroke(); mapSkull(g, 30, 30, 12, ['#f4dfa6', '#b9852c', '#4d2f0b']); }).toDataURL();
+      const tex = mapSprite(120, 16, g => { const R = mapRnd(53); g.fillStyle = mapLin(g, 0, 0, 0, 16, 'rgba(255,255,255,.55)', 'rgba(255,255,255,.08)', 'rgba(0,0,0,.12)', 'rgba(0,0,0,.6)'); g.fillRect(0, 0, 120, 16); for (let i = 0; i < 16; i++) { const x = R(0, 120), y = R(4, 15), l = R(10, 30); g.strokeStyle = i % 2 ? 'rgba(255,255,255,.2)' : 'rgba(0,0,0,.25)'; g.lineWidth = R(.8, 2.2); g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + l * .3, y - 4, x + l * .6, y + 4, x + l, y); g.stroke(); } }).toDataURL();
+      css.textContent = `#bossBarWrap, #missionBar { border: 7px solid transparent !important; border-image: url(${fr}) 32 / 14px / 0 stretch !important; border-radius: 9px !important; background: linear-gradient(180deg, rgba(26,20,20,.94), rgba(9,8,10,.94)) padding-box !important; box-shadow: 0 3px 10px rgba(0,0,0,.6) !important; padding: 2px 9px 4px !important; }
+        #bossBarTitle { font: 700 12.5px Georgia, serif; color: #f3e3c6; text-shadow: 0 1px 2px #000; align-items: center; }
+        #bossNameLabel { margin-right: auto; }
+        #bossBarTitle .bsk { width: 19px; height: 19px; flex: none; margin-right: 5px; }
+        .boss-hp-track { position: relative; height: 15px !important; border-radius: 3px !important; border: 1.5px solid #08090b !important; background: linear-gradient(180deg, #050304, #1d1618) !important; }
+        #bossHpFill { border-radius: 0 !important; background: url(${tex}) 0 0 / 120px 100%, var(--bc, #dc2626) !important; box-shadow: inset -2px 0 0 rgba(255,255,255,.75) !important; }
+        #bossBarWrap.rage .boss-hp-track::before { content: ''; position: absolute; z-index: 1; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: #0a0b0d; box-shadow: 1px 0 0 rgba(255,255,255,.35); }
+        body:not(.ui-edit) #skills button#pauseFab, body:not(.ui-edit) #skills button#speedBtn { border: 0 !important; background: url(${disc('b', 60)}) center / 100% 100% no-repeat !important; font-family: Georgia, serif !important; color: #f3e3c6 !important; text-shadow: 0 2px 3px #000; opacity: .88; }
+        #joystickBase { border: 0; background: url(${disc('base', 150)}) center / 100% 100% no-repeat; opacity: .72; } #joystickKnob { border: 0; background: url(${knob}) center / 100% 100% no-repeat; box-shadow: 0 4px 8px rgba(0,0,0,.55); }
+        .setBtn2 img.ui, .setBtn img.ui, .btn-primary img.ui { width: 21px; height: 21px; vertical-align: -5px; margin-right: 3px; } .st-ic img.ui { width: 22px; height: 22px; display: block; margin: -3px 0; } .gsI img.ui { width: 19px; height: 19px; vertical-align: -4px; }`;
+      document.head.appendChild(css);
+    }
+    function bossBarLook(e) {   // cada jefe con su color; la muesca marca la mitad, donde se enfurece
+      const w = document.getElementById('bossBarWrap'), c = e ? (e.vorgath ? '#9333ea' : bossCol(e)) : '#22c55e', r = !!e; if (w._c === c + r) return; w._c = c + r; w.style.setProperty('--bc', c); w.classList.toggle('rage', r); let i = w.querySelector('.bsk'); if (!i) { i = document.createElement('img'); i.className = 'bsk'; i.alt = ''; const t = document.getElementById('bossBarTitle'); t.insertBefore(i, t.firstChild); } i.style.display = r ? '' : 'none'; if (r) i.src = cdUrl('bsk', 40, 40, g => mapSkull(g, 20, 19, 16));
     }
     function syncHud() {
       const p = state.player;
@@ -12417,11 +12498,8 @@
       document.getElementById('hudTime').textContent = `${clockFrozen() ? '⏸ ' : ''}${formatTime(state.time)}${state.endless ? ' · ♾️ ' + state.endless.wave : ' / 10:00'}`;
       { const hk = document.getElementById('hudKills'); if (hk.style.display !== 'none') hk.style.display = 'none'; }   // v226: las bajas se ven al final
       updateNextEv();
-      { const w = Math.max(0, (p.hp / p.maxHp) * 100); document.getElementById('hpFill').style.width = `${w}%`;
-        const g = document.getElementById('hpGhost'), gw = Math.round(w * 2) / 2;   // v239: daño "fantasma": la franja clara baja despacio y muestra cuánto te pegaron
-        if (g && g._w !== gw) { g.style.transition = gw > (g._w || 0) ? 'none' : ''; g.style.width = (save.set.hpst | 0) === 4 ? `calc((100% - 26px) * ${gw / 100})` : gw + '%'; g._w = gw; } }
       drawHpStyle(p);
-      document.getElementById('xpFill').style.width = `${Math.min(100, (state.xp / state.xpToNext) * 100)}%`;
+      drawXpBar();
 
       { const he = document.getElementById('hudElements'), hk = Object.keys(TROPHY).filter(troLv).map(k => k + troLv(k)).join(',');
         if (he.dataset.k !== hk) { he.dataset.k = hk; he.innerHTML = Object.keys(TROPHY).filter(troLv).map(k => `<span class="elI" title="${TROPHY[k].name}" style="border-color:${TROPHY[k].color};color:${TROPHY[k].color}"><img src="${troUrl(k)}" alt="">${ROM[troLv(k)]}</span>`).join(''); } }
@@ -12962,6 +13040,7 @@
       K.S('M16 78 L18 14 L28 26 L36 4 L44 20 L50 -2 L56 20 L64 4 L72 26 L82 14 L84 78 Z', K.L(16, 0, 84, 78, ...D), 2.800, () => mapGrain(K.g, K.R, 14, 0, 72, 80, 120)); K.S('M29 34 Q50 20 71 34 L70 74 H30 Z', K.L(30, 26, 70, 74, '#a3262a', '#5c0f13', '#1f0406'), 2.200, () => [[40, 40], [50, 36], [60, 40], [45, 52], [55, 52], [40, 64], [60, 64], [50, 64]].forEach(([x, y]) => itRivet(K.g, x, y, 1.400)));
       K.S('M20 74 H80 L84 86 H16 Z', K.L(20, 74, 80, 86, '#a3262a', '#4d0c10'), 2.200); K.S('M12 84 H88 V96 H12 Z', K.L(0, 84, 0, 96, ...D), 2.400); [[8, 1], [80, 1]].forEach(([x]) => { K.S(`M${x} 56 h12 v46 h-12 Z`, K.L(x, 0, x + 12, 0, ...D), 2.400); K.skull(x + 6, 53, 8); }); K.S('M14 96 L10 118 H26 L28 96 Z M86 96 L90 118 H74 L72 96 Z', K.L(10, 96, 90, 118, ...D), 2.400); [[18, 13], [36, 3], [50, -3], [64, 3], [82, 13]].forEach(([x, y]) => { K.g.beginPath(); K.g.arc(x, y + 1, 3.600, 0, 6.3); K.g.fillStyle = '#e0a93a'; K.g.fill(); K.g.strokeStyle = MAP_OUT; K.g.lineWidth = 1.600; K.g.stroke(); }); }
     const uiU = k => cdUrl('u' + k, 64, 64, g => { g.translate(32, 32); g.scale(.7, .7); cdUi[k](cdKit(g)); }), uiI = k => `<img class="ui" src="${uiU(k)}" alt="">`;
+    ironUi();
     const throneI = () => `<img src="${cdUrl('thr', 100, 126, g => { g.translate(0, 5); paintThroneI(cdKit(g)); })}" alt="" style="width:100%;height:100%;display:block">`;
     const chestU = () => cdUrl('uchest', 60, 52, g => { const o = chestSp(1); g.drawImage(o.im, -2, -3, o.w, o.h); });
     // v336: cofre diario propio: laca carmesí, herrajes de oro pulido y esmeraldas; abierto (con luz) cuando hay uno para reclamar
@@ -13741,10 +13820,10 @@
       const pct = v => Math.round(v * 100) + '%';
       const syn = (() => { const r = []; if (p.weapons.length > 1) r.push('Combo de armas'); if (p.dodge > 0) r.push('Contragolpe'); return r.join(', '); })();
       // v271: estadísticas en fichas con ícono (más fáciles de leer de un vistazo)
-      const T = [['❤', 'Vida', `${Math.ceil(p.hp)}/${p.maxHp}`], ['⚔', 'Daño', Math.round(p.damage)], ['⚡', 'Vel. ataque', pct(p.attackSpeed / d.attackSpeed)], ['👟', 'Movimiento', pct(p.moveSpeed / d.moveSpeed)],
-        ['⭕', 'Tamaño', pct(p.area)], ['🎯', 'Rango', pct(p.range || 1)], ['➶', 'Proyectiles', 1 + p.extraProjectiles], ['✦', 'Crítico', pct(p.critChance)],
-        ['💥', 'Daño crítico', '+' + pct(critDmgOf(p))], ['🛡', 'Armadura', Math.round(Math.min(p.armour, CAP.armour)) + '/' + CAP.armour], ['✚', 'Regeneración', Math.min(p.regen, CAP.regen).toFixed(1) + '/s'],
-        ['🍀', 'Suerte', p.luck + '/20'], ['💨', 'Esquiva', p.dodge + '%'], ['🧲', 'Recolección', Math.round(p.pickupRadius)]];
+      const T = [[stI('maxHp'), 'Vida', `${Math.ceil(p.hp)}/${p.maxHp}`], [stI('damage'), 'Daño', Math.round(p.damage)], [stI('attackSpeed'), 'Vel. ataque', pct(p.attackSpeed / d.attackSpeed)], [stI('moveSpeed'), 'Movimiento', pct(p.moveSpeed / d.moveSpeed)],
+        [stI('area'), 'Tamaño', pct(p.area)], [stI('range'), 'Rango', pct(p.range || 1)], [stI('extraProjectiles'), 'Proyectiles', 1 + p.extraProjectiles], [stI('critChance'), 'Crítico', pct(p.critChance)],
+        [stI('critDamage'), 'Daño crítico', '+' + pct(critDmgOf(p))], [stI('armour'), 'Armadura', Math.round(Math.min(p.armour, CAP.armour)) + '/' + CAP.armour], [stI('regen'), 'Regeneración', Math.min(p.regen, CAP.regen).toFixed(1) + '/s'],
+        [stI('luck'), 'Suerte', p.luck + '/20'], [stI('dodge'), 'Esquiva', p.dodge + '%'], [stI('mag'), 'Recolección', Math.round(p.pickupRadius)]];
       const L = [['Arma', WEAPONS[p.weapons[0]][0] + (state.evolved ? ' (evolucionada)' : ' · evoluciona en nivel 10')], ['Trofeos', troList()], ['Mods', modList()], ...(syn ? [['Extra', syn]] : []), ['Combos', comboList()]];
       openPause(`${heroFull(p.id)} · Nivel ${state.level}`,
         '<div class="st-grid">' + T.map(([ic, k, v]) => `<div class="st-tile"><span class="st-ic">${ic}</span><span class="st-k">${k}</span><b>${v}</b></div>`).join('') + '</div>'
@@ -13761,7 +13840,7 @@
     applyJoySize();
     function quickHtml() {
       const q = (act, t) => `<button class="btn-primary setBtn2" data-act="${act}" style="margin:0;padding:10px 6px;font-size:14px;width:100%">${t}</button>`;
-      return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${q('snd', muted ? '🔇 Sonido: NO' : '🔊 Sonido: SÍ')}${q('mus', Music.enabled ? '🎵 Música: SÍ' : '🎵 Música: NO')}</div>`;
+      return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${q('snd', uiI('sound') + (muted ? ' Sonido: NO' : ' Sonido: SÍ'))}${q('mus', uiI('note') + (Music.enabled ? ' Música: SÍ' : ' Música: NO'))}</div>`;
     }
     function volHtml() {
       const r = (k, t) => `<div class="pz-vol"><span>${t}</span><input type="range" min="0" max="100" step="5" value="${Math.round(save.set[k] * 100)}" data-vol="${k}"><b>${Math.round(save.set[k] * 100)}%</b></div>`;
@@ -13791,27 +13870,19 @@
     const HP_STYLES = ['Clásica', 'Corazones', 'Bloques', 'Porcentaje', 'Orbe', 'Gemas'], BTN_SHAPES = ['Círculo', 'Cuadrado', 'Rombo', 'Gota'];
     function applyBtnShape() { document.body.dataset.btnf = save.set.btnf | 0; }
     applyBtnShape();
-    // v237: vista previa chica de cada estilo, adentro del mismo botón
-    function hpPrev(st) {
-      if (st === 1) return '<span class="pvH">' + '<i></i>'.repeat(4) + '<i class="h"></i></span>';
-      if (st === 2) return '<span class="pvB pvSeg"><i style="width:70%"></i></span>';
-      if (st === 3) return '<span class="pvP">70%</span>';
-      if (st === 4) return '<span class="pvB" style="padding-left:12px;box-sizing:border-box"><span class="pvO"></span><i style="width:70%;left:12px"></i></span>';
-      if (st === 5) return '<span class="pvH">' + '<i class="g"></i>'.repeat(4) + '<i class="g h"></i></span>';
-      return '<span class="pvB"><i style="width:70%"></i><em>70/100</em></span>';
-    }
     const btnPrev = st => `<span class="pvS pvS${st}"></span>`;
     function settingsHtml() {
-      return `<button class="btn-primary setBtn2" data-act="stats" style="margin:0 0 10px;padding:11px;font-size:15px;width:100%">📊 Estadísticas del héroe</button>` + quickHtml() + volHtml() + `<button class="btn-primary setBtn2" data-act="cfg" style="margin:12px 0 0;padding:11px;font-size:15px;width:100%">⚙ Configuración</button>`;
+      return `<button class="btn-primary setBtn2" data-act="stats" style="margin:0 0 10px;padding:11px;font-size:15px;width:100%">${uiI('scroll')} Estadísticas del héroe</button>` + quickHtml() + volHtml() + `<button class="btn-primary setBtn2" data-act="cfg" style="margin:12px 0 0;padding:11px;font-size:15px;width:100%">${uiI('gear')} Configuración</button>`;
     }
     function configHtml() {
       const on = k => save.set[k] ? 'ON' : 'OFF', row = (k, t) => `<button class="btn-primary setBtn${save.set[k] ? '' : ' off'}" data-set="${k}"><span>${t}</span><b>${on(k)}</b></button>`;
       return `<div class="pz-sec">Configuración</div><div class="pz-grid">`
-        + `<button class="btn-primary setBtn2" data-act="ctl" style="grid-column:1/3;margin:0;padding:9px;font-size:13px;width:100%">🎮 Configurar controles</button>`
+        + `<button class="btn-primary setBtn2" data-act="ctl" style="grid-column:1/3;margin:0;padding:9px;font-size:13px;width:100%">${uiI('pad')} Configurar controles</button>`
         + `${row('vib', 'Vibración')}${row('nums', 'Números de daño')}`
         + `<button class="btn-primary setBtn" data-set="joy" style="grid-column:1/3"><span>Tamaño del joystick</span><b>${JOY_SZ[save.set.joy].n}</b></button>`
-        + `<button class="btn-primary setBtn" data-set="hpst"><span>Barra de vida</span>${hpPrev(save.set.hpst | 0)}<b>${HP_STYLES[save.set.hpst] || HP_STYLES[0]}</b></button>`
-        + `<button class="btn-primary setBtn" data-set="btnf"><span>Forma de botones</span>${btnPrev(save.set.btnf | 0)}<b>${BTN_SHAPES[save.set.btnf] || BTN_SHAPES[0]}</b></button>`
+        + `<button class="btn-primary setBtn" data-set="hpst"><span>Barra de vida</span>${barPrev('hp', save.set.hpst | 0)}<b>${HP_STYLES[save.set.hpst] || HP_STYLES[0]}</b></button>`
+        + `<button class="btn-primary setBtn" data-set="xpst"><span>Barra de experiencia</span>${barPrev('xp', save.set.xpst | 0)}<b>${XP_STYLES[save.set.xpst] || XP_STYLES[0]}</b></button>`
+        + `<button class="btn-primary setBtn" data-set="btnf" style="grid-column:1/3"><span>Forma de botones</span>${btnPrev(save.set.btnf | 0)}<b>${BTN_SHAPES[save.set.btnf] || BTN_SHAPES[0]}</b></button>`
         + `<button class="btn-primary setBtn" data-set="cam" style="grid-column:1/3"><span>Cámara</span><b>${CAM_N[save.set.cam | 0]}</b></button>`
         + `<button class="btn-primary setBtn${save.set.fps ? '' : ' off'}" data-set="fps" style="grid-column:1/3"><span>Mostrar FPS</span><b>${FPS_POS[save.set.fps | 0]}</b></button>`
         + `<button class="btn-primary setBtn${save.set.gfx ? '' : ' off'}" data-set="gfx" style="grid-column:1/3"><span>Gráficos</span><b>${save.set.gfx ? 'Altos' : 'Bajos (celu lento)'}</b></button></div>`
@@ -13830,7 +13901,7 @@
       }
       const b = ev.target.closest && ev.target.closest('.setBtn'); if (!b) return;
       const k = b.dataset.set;
-      if (k === 'joy') { save.set.joy = (save.set.joy + 1) % 3; applyJoySize(); } else if (k === 'hpst') { save.set.hpst = ((save.set.hpst | 0) + 1) % HP_STYLES.length; hpKey = ''; { const g = $('hpGhost'); if (g) g._w = -1; } if (state.player) syncHud(); } else if (k === 'gfx') { save.set.gfx = save.set.gfx ? 0 : 1; } else if (k === 'cam') { save.set.cam = ((save.set.cam | 0) + 1) % CAM_Z.length; resize(); } else if (k === 'fps') { save.set.fps = ((save.set.fps | 0) + 1) % FPS_POS.length; applyFps(); } else if (k === 'btnf') { save.set.btnf = ((save.set.btnf | 0) + 1) % BTN_SHAPES.length; applyBtnShape(); } else { save.set[k] = save.set[k] ? 0 : 1; if (k === 'vib' && save.set.vib) { try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} } }
+      if (k === 'joy') { save.set.joy = (save.set.joy + 1) % 3; applyJoySize(); } else if (k === 'hpst') { save.set.hpst = ((save.set.hpst | 0) + 1) % HP_STYLES.length; hpKey = ''; if (state.player) syncHud(); } else if (k === 'xpst') { save.set.xpst = ((save.set.xpst | 0) + 1) % XP_STYLES.length; XB.k = ''; if (state.player) syncHud(); } else if (k === 'gfx') { save.set.gfx = save.set.gfx ? 0 : 1; } else if (k === 'cam') { save.set.cam = ((save.set.cam | 0) + 1) % CAM_Z.length; resize(); } else if (k === 'fps') { save.set.fps = ((save.set.fps | 0) + 1) % FPS_POS.length; applyFps(); } else if (k === 'btnf') { save.set.btnf = ((save.set.btnf | 0) + 1) % BTN_SHAPES.length; applyBtnShape(); } else { save.set[k] = save.set[k] ? 0 : 1; if (k === 'vib' && save.set.vib) { try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} } }
       persist(); b.outerHTML = configHtml().match(new RegExp('<button[^>]*data-set="' + k + '"[\\s\\S]*?</button>'))[0];
     }
     $('pauseBody').addEventListener('click', onSettingsClick);
