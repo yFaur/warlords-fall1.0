@@ -1023,7 +1023,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v372</div>
+    <div id="titleVer">v373</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1044,7 +1044,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v372</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v373</div>
     </div>
   </div>
 
@@ -13825,6 +13825,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     });
     // ===== v370: Grandes Jefes propios de cada mapa. Cada uno sale solo en el suyo: Roble Podrido (m1), Rey Sapo (m2), Sepulturero (m3) y Coloso de Vapor (m4) =====
     const FB_OWN = { m1: 'oak', m2: 'toad', m3: 'digger', m4: 'steam' };
+    const ownBeat = k => { const c = save.cvB || {}, n = (save.ach && save.ach.n && save.ach.n['fb:' + k]) || 0; return c[k] === 1 || n > (c['-' + k] || 0); };   // v373: ¿ya lo venciste? (los botones DEV lo prenden o apagan solo para la portada)
     // Quién espera al final: la primera vez que ganas un mapa nunca es el corrompido; después, primero el propio del mapa hasta que lo venzas y desde ahí se reparten
     function pickFinal() {
       const id = CUR_MAP.id, own = FB_OWN[id], won = (save.mapWins || {})[id] > 0, beat = own && save.ach && save.ach.n && save.ach.n['fb:' + own] > 0, L = ['orc', 'bone', 'troll', 'mage'];
@@ -14639,8 +14640,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const g2 = grid();
         B(g2, 'Bloquear personajes', () => { devBakUp(); save.unlocked = {}; save.prog = devProg0(); save.heroSel = 'warrior'; persist(); renderHeroSel(); T('Quedan solo los 3 del principio'); }, { re: true });
         B(g2, 'Desbloquear personajes', () => { save.unlocked = save.unlocked || {}; HEROES.forEach(h => { save.unlocked[h.id] = 1; }); persist(); renderHeroSel(); T('Personajes desbloqueados'); }, { re: true });
-        B(g2, 'Bloquear jefes y mapas', () => { devBakUp(); save.mapWins = { m1: 0 }; save.mapOwned = { m1: 1 }; save.thrones = {}; save.mapSel = 'm1'; persist(); renderMapBar(); T('Jefes y mapas bloqueados'); }, { re: true });
-        B(g2, 'Desbloquear jefes y mapas', () => { devBakUp(); MAP_ORDER.forEach(id => { save.mapOwned[id] = 1; save.mapWins[id] = Math.max(1, save.mapWins[id] || 0); }); persist(); renderMapBar(); T('Jefes y mapas desbloqueados'); }, { re: true });
+        B(g2, 'Bloquear jefes y mapas', () => { devBakUp(); save.cvB = {}; Object.values(FB_OWN).forEach(k => { save.cvB['-' + k] = (save.ach && save.ach.n && save.ach.n['fb:' + k]) || 0; }); save.mapWins = { m1: 0 }; save.mapOwned = { m1: 1 }; save.thrones = {}; save.mapSel = 'm1'; persist(); renderMapBar(); T('Jefes y mapas bloqueados'); }, { re: true });
+        B(g2, 'Desbloquear jefes y mapas', () => { devBakUp(); save.cvB = { oak: 1, toad: 1, digger: 1, steam: 1 }; MAP_ORDER.forEach(id => { save.mapOwned[id] = 1; save.mapWins[id] = Math.max(1, save.mapWins[id] || 0); }); persist(); renderMapBar(); T('Jefes y mapas desbloqueados'); }, { re: true });
         B(g2, 'Logros: la mitad', () => { devBakUp(); achDev(.5); rankBtnUpd(); T('Logros a la mitad: ábrelos en el menú'); }, { re: true }); B(g2, 'Logros: todos', () => { devBakUp(); achDev(1); rankBtnUpd(); T('Todos listos para reclamar'); }, { re: true });
         B(g2, 'Logros: empezar de cero', () => { devBakUp(); save.ach = { n: {}, x: {}, m: {}, v: {}, c: {} }; persist(); rankBtnUpd(); T('Logros en cero'); }, { re: true, full: true });
         B(g2, 'Ver la portada ahora', () => { saveRun(); devReload(); }, { full: true, keep: true });
@@ -17602,7 +17603,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const Cover = (() => {
       const cv = document.getElementById('titleCv'), g = cv.getContext('2d'), sil = {}; let job = null, late = false, onReady = null, base = null, L = null, raf = 0, last = 0, parts = [], bolt = 0, nextBolt = 2.5, on = true;
       const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
-      const BOSSES = [['m1', 'orcLord'], ['m2', 'gobKing'], ['m3', 'skKing'], ['m4', 'irLord']];
+      const BOSSES = ['m1', 'm2', 'm3', 'm4'].map(m => [FB_OWN[m], FB_SPR[FB_OWN[m]]]);   // v373: el jefe propio de cada mapa
       const dark = (im, rim) => { const c = mk(im.width, im.height), h = c.getContext('2d'), b = mk(im.width, im.height), q = b.getContext('2d'); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#050308'; q.fillRect(0, 0, b.width, b.height); h.filter = `drop-shadow(0 0 ${Math.max(1.5, im.width / 110)}px ${rim})`; h.drawImage(b, 0, 0); return c; };
       const lit = (im, rgb, side) => { const c = mk(im.width, im.height), h = c.getContext('2d'); h.drawImage(im, 0, 0); h.globalCompositeOperation = 'source-atop'; const G = h.createLinearGradient(side > 0 ? 0 : c.width, 0, side > 0 ? c.width : 0, 0); G.addColorStop(0, 'rgba(4,2,10,.62)'); G.addColorStop(.55, 'rgba(4,2,10,.12)'); G.addColorStop(1, `rgba(${rgb},.34)`); h.fillStyle = G; h.fillRect(0, 0, c.width, c.height); const V = h.createLinearGradient(0, c.height * .45, 0, c.height); V.addColorStop(0, 'rgba(4,2,8,0)'); V.addColorStop(1, 'rgba(4,2,8,.55)'); h.fillStyle = V; h.fillRect(0, 0, c.width, c.height); return c; };
       function layout(W, H, btn) {
@@ -17636,8 +17637,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         // Vorgath en el trono
         const vs = th * .62, vc = enemyCanvas('vorgath', Math.min(900, Math.round(vs * 1.1)), null); L.vs = vs; L.vy = ty - th * .015; b.drawImage(lit(vc, '139,92,246', 1), cx - vs / 2, L.vy - vs * .985, vs, vs);
         // jefes: los que ya venciste se ven; los demás, en silueta con los ojos encendidos
-        L.eyes = []; const bx = tall ? [.4, .3] : [.32, .225]; for (let i = 0; i < 4; i++) { yield; const [m, id] = BOSSES[i]; const s = i % 2 ? 1 : -1, back = i < 2 ? 0 : 1, x = cx + s * W * bx[back], y = floor + (tall ? hs * (back ? .3 : .66) : hs * (back ? .2 : .42)), z = bs * (back ? .92 : 1.04), open = (save.mapWins || {})[m] > 0; let im = enemyCanvas(id, Math.round(z), null); im = open ? lit(im, '139,92,246', -s) : dark(im, 'rgba(167,139,250,.85)');
-          b.save(); b.translate(x, y); b.fillStyle = 'rgba(0,0,0,.55)'; b.beginPath(); b.ellipse(0, 0, z * .34, z * .07, 0, 0, 6.3); b.fill(); b.scale(-s, 1); b.drawImage(im, -z / 2, -z * .955, z, z); b.restore(); }
+        L.eyes = []; const bx = tall ? [.385, .315] : [.35, .235]; for (const i of [2, 3, 0, 1]) { yield; const [own, id] = BOSSES[i]; const s = i % 2 ? 1 : -1, back = i < 2 ? 0 : 1, x = cx + s * W * bx[back], y = floor + (tall ? hs * (back ? .02 : .78) : hs * (back ? .1 : .5)), z = bs * (back ? .92 : 1.04), open = ownBeat(own); let im = enemyCanvas(id, Math.round(z), null); im = open ? lit(im, '139,92,246', -s) : dark(im, 'rgba(167,139,250,.85)');
+          b.save(); b.translate(x, y); b.fillStyle = 'rgba(0,0,0,.55)'; b.beginPath(); b.ellipse(0, 0, z * .34, z * .07, 0, 0, 6.3); b.fill(); b.scale(-s, 1); b.drawImage(im, -z / 2, -z * .955, z, z);
+          if (!open) { const c = BOSS_ARCH[own].col, u = z / 128; b.globalCompositeOperation = 'lighter'; (BOSS_EYES[id] || []).forEach(q => { const ex = -z / 2 + q[0] * u, ey = -z * .955 + q[1] * u, r = 11 * u; b.globalAlpha = .85; b.drawImage(glowSpr(c), ex - r, ey - r, r * 2, r * 2); b.drawImage(glowSpr(c), ex - r * 1.8, ey - r * .35, r * 3.6, r * .7); b.globalAlpha = 1; b.fillStyle = c; b.beginPath(); b.ellipse(ex, ey, 4 * u, 2 * u, 0, 0, 6.3); b.fill(); b.fillStyle = 'rgba(255,255,255,.85)'; b.beginPath(); b.ellipse(ex, ey, 1.8 * u, .9 * u, 0, 0, 6.3); b.fill(); }); }   // v373: en silueta solo le brillan los ojos
+          b.restore(); }
         // héroes: adelante, mirando al trono; el último que usaste va al centro
         const sel = HERO_DEFS[save.heroSel] && HERO_ART[save.heroSel] && heroUnlocked(save.heroSel) ? save.heroSel : 'warrior', rest = H_ORDER.filter(h => h !== sel && HERO_ART[h]), P = [];
         if (tall) { const y0 = Math.min(floor + hs * 2.05, L.btn - hs * 1.12), A = [.14, .315], B = [.105, .27, .4]; [-1, 1].forEach(s => { A.forEach((u, i) => P.push([cx + s * W * (.5 - u) * 1.02, y0 - (i ? 0 : hs * .1), .86, s])); }); [-1, 1].forEach(s => { [.42, .27, .135].forEach((u, i) => P.push([cx + s * W * u, y0 + hs * (.62 + i * .1), .98, s])); }); P.push([cx, y0 + hs * .28, .86, 1]); L.sel = [cx, Math.min(L.btn - hs * .06, y0 + hs * 1.2), 1.32]; P.splice(10, 1); P.push([cx - W * .09, y0 + hs * .1, .84, -1]); }
