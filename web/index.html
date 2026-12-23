@@ -1023,7 +1023,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v375</div>
+    <div id="titleVer">v376</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1044,7 +1044,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v375</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v376</div>
     </div>
   </div>
 
@@ -3029,8 +3029,32 @@
     const capF = t => t[0] + t.slice(1).toLowerCase();
     function takeBossName() { const n = nextBossName(); state.nextBossName = null; (state.usedBossNames = state.usedBossNames || []).push(n); return n; }
     const bossNm = arch => (CUR_MAP.bossNames && CUR_MAP.bossNames[arch]) || [BOSS_ARCH[arch].name, BOSS_ARCH[arch].fin];
+    // v376 (Yoel): mapa de pruebas: vacío, piso liso con cuadrícula; se elige de qué mapa salen los enemigos, jefes y misiones ('lab:m2')
+    const LABS = {};
+    const labMap = id => LABS[id] || (LABS[id] = Object.assign({}, MAPS[id], { lab: 1, name: 'Mapa de pruebas', icon: '🧪', W: 3600, H: 3600, regionCy: undefined, region: { a: 1500, b: 1500, sq: 1, k: [] }, road: false, obs: 0, terrain: {}, traps: 0, catapult: 0, amb: '', voidShade: 'rgba(0,0,0,.55)' }));
+    const LAB_TONE = [['#8b929c', '#7d848e', 'rgba(30,36,46,.38)', 'rgba(20,25,34,.62)'], ['#565d68', '#4d545f', 'rgba(205,216,232,.15)', 'rgba(205,216,232,.32)'], ['#272b33', '#21252c', 'rgba(170,186,210,.12)', 'rgba(170,186,210,.28)']];
+    function makeGroundLab() {
+      const k = state.dev.labTone === undefined ? 1 : state.dev.labTone, T = LAB_TONE[k], t = document.createElement('canvas'), S = t.width = t.height = 400, g = t.getContext('2d');
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = T[(i + j) & 1]; g.fillRect(i * 100, j * 100, 100, 100); }
+      g.fillStyle = T[2]; for (let i = 0; i < 4; i++) { g.fillRect(i * 100, 0, 2, S); g.fillRect(0, i * 100, S, 2); }
+      g.fillStyle = T[3]; g.fillRect(0, 0, 3, S); g.fillRect(0, 0, S, 3); return t;
+    }
+    function labTheme(id) {   // cambia de qué mapa salen las cosas sin reiniciar la partida
+      if (state.mission) endMission(false); state.mission = null; state.mpre = state.mcd = null; enemyPool.forEachActive(e => { e.active = false; });
+      const p = state.player, x = p.x, y = p.y; setMap('lab:' + id); p.x = x; p.y = y; state.corrupt = null; state.finalArch = null; state.usedBossNames = []; state.nextBossName = null; state.missionIdx = 2; state.missionOrder = makeMissionOrder(); warmEnemies(); labClean();
+    }
+    function labClean() { ['shots', 'hazards', 'mbo', 'meteors', 'zones', 'waves', 'scars', 'brk', 'stains', 'chests', 'magnets', 'pots'].forEach(k => { if (Array.isArray(state[k])) state[k].length = 0; }); state.arena = state.pendArena = state.duelCut = null; state.duel = state.duelLim = false; state.redK = 0; state.bossDefeated = false; state.finalBossSpawned = false; state.bossFight = null; state.altar = null; xpPool.clearAll(); }
+    function labFinalDown(e) { state.arena = state.pendArena = null; state.duel = state.duelLim = false; state.redK = 0; state.bossDefeated = false; state.finalBossSpawned = false; state.shots = []; state.hazards = []; state.mbo = []; state.missionIdx = 2; if (state.duelCut) { state.player.weapons = state.duelCut.w || state.player.weapons; state.duelCut = null; } showToast('¡' + (e.pname || 'Gran Jefe') + ' derrotado!'); }
+    function labBoss(kind, pre) {   // el jefe aparece a la vista, con o sin arena
+      if (pre) pre(); const ar = !!state.dev.labArena, b = spawnBoss(kind, 'dev', !ar); if (b && !ar) { const p = state.player, q = projectOpen(p.x, p.y - 340, 90); b.x = q.x; b.y = q.y; b.dormant = false; b.awake = 1; } return b;
+    }
+    const LAB_T = { grunt: [1, 17], runner: [1.25, 14], brute: [0.8, 23], shooter: [0.85, 17], splitter: [0.9, 21], mini: [1.2, 11], bomber: [1, 17], ember: [1, 17], frost: [1, 17], champion: [0.95, 27] };
+    function labSpawn(ty, n) {
+      const V = LAB_T[ty] || [1, 17];
+      for (let i = 0; i < n; i++) { const q = devPlace(i, n, 260, 1), e = spawnEnemy(q); if (!e) return; Object.assign(e, { type: ty, speedMult: V[0], radius: V[1], bossLabel: '', mixK: '', elite: 0, orcy: false }); e.maxHp = e.hp = Math.round(hpBase(state.time) * (ty === 'mini' ? 0.4 : HP_MULT[ty] || 1)); }
+    }
     function setMap(id) {
-      const M = MAPS[id] || MAPS.m1; CUR_MAP = M;
+      const lab = /^lab:/.test(id), M = lab ? labMap(MAPS[id.slice(4)] ? id.slice(4) : 'm1') : MAPS[id] || MAPS.m1; CUR_MAP = M; state.lab = lab;
       WORLD_WIDTH = M.W; WORLD_HEIGHT = M.H;
       if (M.region) {
         REGION = { cx: M.W / 2, cy: M.regionCy || M.H / 2, a: M.region.a, b: M.region.b, k: M.region.k, sq: M.region.sq, poly: [] };
@@ -3038,7 +3062,7 @@
         else for (let i = 0; i <= 200; i++) { const th = i / 200 * Math.PI * 2, rho = regionRho(th); REGION.poly.push([REGION.cx + rho * REGION.a * Math.cos(th), REGION.cy + rho * REGION.b * Math.sin(th)]); }
       } else REGION = null;
       SC_CUR = SCN[M.sc] || SCENERY;
-      groundTile = GROUNDS[M.id] || (GROUNDS[M.id] = makeGround(M.id)); groundPattern = null;
+      groundTile = lab ? makeGroundLab() : GROUNDS[M.id] || (GROUNDS[M.id] = makeGround(M.id)); groundPattern = null;
       state.mapId = M.id;
     }
     const ISO_TILT_Y = 0.72;
@@ -4185,14 +4209,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.shots.forEach(b => {
         const pos = worldToScreen(b.x, b.y); if (pos.x < -90 || pos.x > canvas.width + 90 || pos.y < -90 || pos.y > canvas.height + 90) return;
         const sc = b.c || '#e879f9', c = shotRGB[sc] || (shotRGB[sc] = /^#[0-9a-f]{6}$/i.test(sc) ? rgbOf(sc).replace(/\s/g, '') : '232,121,249');
-        const an = Math.atan2(b.vy * ISO_TILT_Y, b.vx), y = pos.y - 18, ax = b.r >= 12 && sc === '#a8a29e', br = b.hal || b.vax ? 24 : ax ? 24 : b.bone ? 17 : b.web ? (b.r || 10) * 1.35 : b.ice ? (b.r || 9) * 1.5 : b.ar ? 11 : (b.r || 7);
+        const an = Math.atan2(b.vy * ISO_TILT_Y, b.vx), y = pos.y - 18, ax = b.r >= 12 && sc === '#a8a29e', br = b.hal || b.vax ? 24 : ax ? 24 : b.bone ? 17 : b.web ? (b.r || 10) * 1.35 : b.ice ? (b.r || 9) * 1.5 : b.ar ? 8 : (b.r || 7);
         ctx.globalAlpha = 0.6; ctx.drawImage(SHOT.gnd(), pos.x - br * 1.5, pos.y + 5 - br * 0.7, br * 3, br * 1.4);   // sombra en el piso
-        const gl = b.refl ? 0 : b.ar ? 62 + 8 * Math.sin(now / 70 + b.x) : Math.max(54, br * 5);   // v363: todos los proyectiles enemigos llevan luz propia
+        const gl = b.refl ? 0 : b.ar ? 36 + 4 * Math.sin(now / 70 + b.x) : Math.max(54, br * 5);   // v363: todos los proyectiles enemigos llevan luz propia
         ctx.globalAlpha = 0.65; const bk = br * (b.hal ? 1.7 : 2.5); if (!b.ar) ctx.drawImage(SHOT.back(), pos.x - bk, y - bk, bk * 2, bk * 2);
         if (gl && !b.hal && !b.vax) { ctx.globalAlpha = b.ar ? 0.9 : 0.85; ctx.drawImage(glowSpr(b.ar ? '#ff3b4e' : /^#[0-9a-f]{6}$/i.test(sc) ? sc : '#e879f9'), pos.x - gl, y - gl, gl * 2, gl * 2); }
         ctx.globalAlpha = 1;
         const cc = ax ? '167,139,250' : c, L = br * (b.arc ? 4 : 5);
-        if (!b.hal && !b.bone && !b.vax) { ctx.save(); ctx.translate(pos.x, y); ctx.rotate(an); ctx.globalAlpha = 0.8; const w = br * (b.ar ? 1.9 : 1.7), l = b.ar ? 92 : L; ctx.drawImage(SHOT.tail(b.ar ? '255,96,84' : cc), -l, -w / 2, l, w); ctx.restore(); }
+        if (!b.hal && !b.bone && !b.vax) { ctx.save(); ctx.translate(pos.x, y); ctx.rotate(an); ctx.globalAlpha = 0.8; const w = br * (b.ar ? 1.2 : 1.7), l = b.ar ? 54 : L; ctx.drawImage(SHOT.tail(b.ar ? '255,96,84' : cc), -l, -w / 2, l, w); ctx.restore(); }
         if (b.vax) { ctx.globalAlpha = 0.55; ctx.drawImage(glowSpr('#4ade80'), pos.x - 66, y - 66, 132, 132); ctx.globalAlpha = 1; ctx.save(); ctx.translate(pos.x, y); ctx.rotate(now / 65 * (b.vx < 0 ? -1 : 1)); ctx.drawImage(vAxe(false), -38, -58, 76, 117); ctx.restore(); }
         else if (b.hal) { ctx.globalAlpha = 0.35; ctx.drawImage(glowSpr('#dc2626'), pos.x - 62, y - 62, 124, 124); ctx.globalAlpha = 1; fxA(WPN.halberd(), pos.x, y, 134, 45, now / 55); }
         else if (ax) fxA(SHOT.axe(), pos.x, y, 50, 74, now / 60);
@@ -4201,7 +4225,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         else if (b.ice) fxA(SHOT.ice(), pos.x, y, br * 4.2, br * 2.1, an);
         else if (b.web) fxA(SHOT.web(), pos.x, y, br * 2.7, br * 2.7, b.life * 5);
         else if (b.bone) fxA(WPN.bone(), pos.x, y, 60, 28, now / 70);
-        else if (b.ar && !b.refl) fxA(SHOT.bolt('255,214,120'), pos.x, y, 82, 33, an);
+        else if (b.ar && !b.refl) fxA(SHOT.bolt('255,214,120'), pos.x, y, 50, 20, an);
         else { const os = Math.max(38, br * 4.1); ctx.drawImage(SHOT.orb(c), pos.x - os / 2, y - os / 2, os, os); }
       });
       ctx.globalAlpha = 1;
@@ -5125,7 +5149,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const isWild = () => ['m1', 'm2', 'm3'].includes(CUR_MAP.id);
     function layoutMap() {
       state.scn = isWild() ? state.scn : null;
-      state.plan = null; if (!inPlan() || !REGION) return;
+      state.plan = null; if (state.lab || !inPlan() || !REGION) return;
       const m = CUR_MAP.id, cx = REGION.cx, cy = REGION.cy, O = [], put = (kind, v, x, y, s) => { if (inOpen(cx + x, cy + y, 40)) O.push({ x: cx + x, y: cy + y, r: kind === 'rock' ? 34 : 26, kind, v, s: s || 1 }); }, T = (v, x, y, s) => put('tree', v, x, y, s), K = (v, x, y) => put('rock', v, x, y), mir = f => [-1, 1].forEach(f);
       state.plan = m; state.graves = [];
       if (m === 'm5') {
@@ -5238,6 +5262,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
 
     function generateWorld() {
+      if (state.lab) { Object.assign(state, { obstacles: [], forest: [], terrain: [], graves: [], grates: [], btraps: [], scn: null, plan: null, roadX: null, obsGrid: new Map() }); return; }
       if (REGION && !CUR_MAP.road) return generateRegionWorld();
       let xL = 0, xR = WORLD_WIDTH; while (!inOpen(xL, corrCenter(xL))) xL += 10; while (!inOpen(xR, corrCenter(xR))) xR -= 10;   // v336: hasta dónde llega el camino
       state.roadX = [xL - 60, xR + 60];
@@ -5493,7 +5518,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
 
     function generateMapDecorations() {
-      state.decorations = [];
+      state.decorations = []; if (state.lab) return;
       for (let i = 0; i < 120; i++) {
         const dx0 = 120 + Math.random() * (WORLD_WIDTH - 240), dy0 = 120 + Math.random() * (WORLD_HEIGHT - 240);
         if (!inOpen(dx0, dy0, 40)) continue;
@@ -5940,7 +5965,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const def = HERO_DEFS[heroId];
       setMap(devMapPick || (save.mapOwned && save.mapOwned[save.mapSel] ? save.mapSel : 'm1')); devMapPick = null;
       state.mode = 'playing';
-      state.tut = (save.tutForce || (!save.tut && !(save.history && save.history.length))) ? { i: 0 } : null; save.tutForce = 0;   // v279: tutorial corto en la primera partida
+      if (state.lab) { state.dev.labOn = 1; state.dev.noSpawn = true; state.dev.godMode = true; } else if (state.dev.labOn) { state.dev.labOn = 0; state.dev.noSpawn = false; state.dev.godMode = false; }   // v376
+      state.tut = !state.lab && (save.tutForce || (!save.tut && !(save.history && save.history.length))) ? { i: 0 } : null; if (!state.lab) save.tutForce = 0;   // v279: tutorial corto en la primera partida
       state.court = null; state.vThrone = null; state.vPath = null; state.grates = []; state.btraps = []; _hallBake = null;   // v332: el salón del mapa 5 no pasa a la partida siguiente (en el mapa 1 quedaba dibujado y no salían enemigos)
       warmEnemies(); state.devUsed = false; state.vWake = null; state.vCine = null; state.vBroken = false; state.vDark = false; state.custodio = null; state.custT = 0; { const F = pickFinal(); state.corrupt = F.corr; state.finArch0 = F.arch; }   /* v327: la primera vez en cada mapa nunca sale el corrompido; v370: pickFinal reparte */ state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
       state.time = 0; state.rcd = {};
@@ -6023,16 +6049,17 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       renderDevPanel();
       syncHud();
       Music.start();
+      if (state.lab) { state.time = 300; state.storyDone = true; state.devUsed = true; state.missionIdx = 2; state.player.x = WORLD_WIDTH / 2; state.player.y = WORLD_HEIGHT / 2; camera.x = state.player.x; camera.y = state.player.y; state.dev.cat = 2; state.dev.sub = 'jefes'; renderDevPanel(); syncHud(); }
     }
 
-    const MAG_CD = 40, MAG_P = 0.005;
+    const MAG_CD = 40, MAG_P = 0.005, magNear = () => state.magnets.some(q => Math.hypot(q.x - state.player.x, q.y - state.player.y) < 1300);
     function spawnMagnetNearPlayer(dist = 420) {
       const p = state.player;
       if (!p) return;
       const ang = Math.random() * Math.PI * 2;
       const mq = projectOpen(p.x + Math.cos(ang) * dist, p.y + Math.sin(ang) * dist, 80), mx = mq.x, my = mq.y;
       const pr = projectOpen(mx, my, 60);
-      if (state.magnets.filter(q => Math.hypot(q.x - p.x, q.y - p.y) < 750).length >= 2) return;   // ya hay 2 cerca
+      if (magNear()) return;   // v376 (Yoel): si ya hay uno cerca no cae otro hasta que lo agarres
       if (state.magnets.length >= 3) dropFarthest(state.magnets);   // máx. 3: se borra el más lejano
       state.magnets.push({ x: pr.x, y: pr.y, bob: Math.random() * Math.PI * 2 });
     }
@@ -6292,6 +6319,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (enemy.bk === undefined) enemy.bk = bossCapR(enemy) * (enemy.summoned ? 1 : 1.5);
         amount = Math.min(amount, enemy.bk); enemy.bk -= amount; if (amount <= 0) return;
       }
+      if (enemy.type === 'nest' && enemy.bell === 'spore') {   // v376 (Yoel): los hongos aguantan 5 golpes como mínimo
+        amount = Math.min(amount, enemy.maxHp / 5 + 0.01); if (state.simT - (enemy.cutT || -9) < 0.12) return; enemy.cutT = state.simT;
+      } else if (enemy.type === 'nest' && enemy.bell === 'forge') {   // y las forjas tienen tope de daño por segundo (caen en 6 s como mínimo; un jefe tarda bastante más)
+        const R = enemy.maxHp / 6, t = state.simT; enemy.bk = Math.min(R * 0.6, (enemy.bk === undefined ? R * 0.6 : enemy.bk) + R * Math.max(0, t - (enemy.bkT === undefined ? t : enemy.bkT))); enemy.bkT = t;
+        amount = Math.min(amount, enemy.bk); enemy.bk -= amount; if (amount <= 0) return;
+      }
       if (state.stats) { const k = SRC || (show === 'burn' || show === 'poison' || show === 'bleed' ? show : 'otros'); state.stats.dmg[k] = (state.stats.dmg[k] || 0) + Math.min(amount, Math.max(0, enemy.hp)); const T0 = state.stats.t0 = state.stats.t0 || {}; if (T0[k] === undefined) T0[k] = state.time; }
       const dot = show === 'venom' || show === 'burn' || show === 'poison' || show === 'bleed';
       if (!dot) { enemy.hitAt = state.time; if (save.set.gfx && Math.random() < 0.45 && state.parts.length < 130) sparks(enemy.x, enemy.y, 2, '#fde68a'); }
@@ -6351,7 +6384,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (enemy.type === 'miniboss' || enemy.type === 'finalboss') {
           state.bossKills += 1;
           if (enemy.type === 'finalboss') recordThrone(enemy);
-          if (enemy.type === 'finalboss') { addScar(enemy); if (state.bossFight && !state.bossFight.dmg) state.noHitFinal = 1; if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null; state.bossDefeated = true; if (HORSE_ON && !isBetray()) state.hatchIn = 5; startEnding(enemy); return; }
+          if (enemy.type === 'finalboss') { addScar(enemy); if (state.bossFight && !state.bossFight.dmg) state.noHitFinal = 1; if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null; state.bossDefeated = true; if (state.lab) { labFinalDown(enemy); return; } if (HORSE_ON && !isBetray()) state.hatchIn = 5; startEnding(enemy); return; }
           if (enemy.custodio) state.custodio = 'done';   // v308: cayó el Custodio: después de las cartas aparece Vorgath
           if (!enemy.summoned && !enemy.custodio) (state.bossDraftQ = state.bossDraftQ || []).push({ tr: TRO_BY[enemy.arch] });   // v319: el Custodio no da carta ni elemento (Yoel)   // v296: el minijefe que invoca Zorath no da carta
           addScar(enemy); if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; if (!finFight()) state.bossFight = null;   // v351: matar a un minijefe durante la pelea final ya no anula el desbloqueo del Pícaro
@@ -6377,7 +6410,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           orb.magnetized = state.magnetActiveTimer > 0;
 
           const mSince = state.time - (state.magLast === undefined ? -999 : state.magLast);
-          if (mSince > MAG_CD && state.magnets.filter(q => Math.hypot(q.x - state.player.x, q.y - state.player.y) < 750).length < 2 && (Math.random() < MAG_P || (state.magnets.length < 2 && groundXp() >= Math.min(3 * state.xpToNext, 600)))) {
+          if (mSince > MAG_CD && !magNear() && (Math.random() < MAG_P || (state.magnets.length < 2 && groundXp() >= Math.min(3 * state.xpToNext, 600)))) {
             state.magLast = state.time; if (state.magnets.length >= 3) dropFarthest(state.magnets); state.magnets.push({ x: enemy.x, y: enemy.y, bob: 0 }); if (state.stats) state.stats.orbs = (state.stats.orbs || 0) + 1;
           }
         }
@@ -6552,6 +6585,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           enemyPool.forEachActive(o => { if (o !== b && !['nest', 'gold', 'hunter'].includes(o.type) && !o.tw) { burst(o.x, o.y, 4, '#e2e8f0', 110); o.active = false; } });
           state.shots = []; state.hazards = []; state.mbo = []; state.pendArena = { boss: b, mini: false, fin: true, cx: T.x, cy: T.y, R: ARENA_R };
           setTimeout(() => { if (state.pendArena && state.pendArena.boss === b) shout({ t: 'VORGATH DUERME', s: 'Lleva los 4 fragmentos de la corona a su trono', secs: 4.5 }); }, labelOverride ? 200 : 1500);
+        } else if (CUR_MAP.id === 'm4' && REGION) {   // v376 (Yoel): en la Fortaleza espera en el centro del mapa; la arena se cierra cuando llegas
+          enemyPool.forEachActive(o => { if (o !== b && !['nest', 'gold', 'hunter'].includes(o.type) && !o.tw) { burst(o.x, o.y, 4, '#e2e8f0', 110); o.active = false; } });
+          state.shots = []; state.hazards = []; state.mbo = []; clearScenery(REGION.cx, REGION.cy, ARENA_R * 1.42 + 60); b.x = REGION.cx; b.y = REGION.cy - 160; b.dormant = true; state.pendArena = { boss: b, mini: false, fin: true, cx: REGION.cx, cy: REGION.cy, R: ARENA_R, wait: 3 };
+          setTimeout(() => { if (state.pendArena && state.pendArena.boss === b) shout({ t: 'TE ESPERA EN EL PATIO', s: 'Ve al centro de la fortaleza', secs: 4 }); }, labelOverride ? 200 : 8500);
         } else finalArena(b);
       }
       if (kind === 'finalboss' && b.corrupt) { const nm = heroFull(b.corrupt); setTimeout(() => shout({ t: nm.toUpperCase(), s: `La sed de poder corrompió el cuerpo y el alma de ${nm}. Ahora ${heroEl(b.corrupt)} es el nuevo general de estas tierras.`, secs: 5.5 }), labelOverride ? 300 : 1200); }
@@ -6564,6 +6601,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     // ---- Duelo final: el público forma una ronda y mira ----
     const ARENA_R = 560, ARENA_R_MINI = 340;
+    // v376 (Yoel): en el mapa 4 la arena es un cuadrado con pocos guardias. arClamp devuelve el punto metido adentro (redonda o cuadrada)
+    const arClamp = (A, x, y, m) => { const dx = x - A.cx, dy = y - A.cy; if (A.sq) return { x: A.cx + Math.max(-m, Math.min(m, dx)), y: A.cy + Math.max(-m, Math.min(m, dy)) }; const d = Math.hypot(dx, dy); return d > m ? { x: A.cx + dx / d * m, y: A.cy + dy / d * m } : { x, y }; };
+    const arSide = (A, u, r) => { const k = Math.floor(u) % 4, f = (u % 1) * 2 - 1; return k === 0 ? { x: A.cx + f * r, y: A.cy - r } : k === 1 ? { x: A.cx + r, y: A.cy + f * r } : k === 2 ? { x: A.cx - f * r, y: A.cy + r } : { x: A.cx - r, y: A.cy - f * r }; };
     // El jefe aparece lejos, fuera de pantalla, quieto. La arena se arma cuando el jugador llega al lugar.
     function pendArena(boss, mini) {
       enemyPool.forEachActive(o => { if (o !== boss && !['nest', 'gold', 'hunter'].includes(o.type) && !o.tw) { burst(o.x, o.y, 4, '#e2e8f0', 110); o.active = false; } });   // al aparecer el jefe se despeja el camino
@@ -6805,13 +6845,15 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function startArena(boss, mini, cx0, cy0, R0, existing) {
       const AR = mini ? ARENA_R_MINI : ARENA_R, RR = R0 || AR;
       const p = state.player, q = cx0 !== undefined ? { x: cx0, y: cy0 } : projectOpen(p.x, p.y, AR + 120), cx = q.x, cy = q.y;
-      const A = state.arena = { cx, cy, R: RR, RF: AR, phase: 'in', t: 0, out: 0, boss, crowd: [], mini: !!mini, helpCd: 6, helped: 0 };
-      clearScenery(cx, cy, AR + 100);
-      state.terrain = (state.terrain || []).filter(z => Math.hypot(z.x - cx, z.y - cy) > AR + z.r + 60);
+      const A = state.arena = { cx, cy, R: RR, RF: AR, phase: 'in', t: 0, out: 0, boss, crowd: [], mini: !!mini, helpCd: 6, helped: 0, sq: CUR_MAP.id === 'm4' ? 1 : 0 };
+      clearScenery(cx, cy, A.sq ? AR * 1.42 + 60 : AR + 100);
+      state.terrain = (state.terrain || []).filter(z => Math.hypot(z.x - cx, z.y - cy) > (A.sq ? AR * 1.42 : AR) + z.r + 60);
       state.graves = (state.graves || []).filter(g => Math.hypot(g.x - cx, g.y - cy) > AR + 80);
       const types = ['grunt', 'grunt', 'grunt', 'runner', 'brute', 'shooter', 'grunt', 'grunt'];
       const CF = R0 ? 1.3 : 1;
-      [[RR + 34, Math.round(70 * AR / 480 * CF), 0], [RR + 84, Math.round(66 * AR / 480 * CF), 0.045]].forEach(([r, n, off], row) => {
+      if (A.sq) { const n = mini ? 5 : 7; for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) {   // guardias firmes, a la misma distancia uno de otro
+        const u = k + (i + 0.5) / n, q = arSide(A, u, RR + 46), o = arSide(A, u, RR + 520); A.crowd.push({ off: 46, u, row: 0, type: i % 3 === 1 ? 'brute' : 'grunt', x: o.x, y: o.y, tx: q.x, ty: q.y, a: Math.atan2(q.y - cy, q.x - cx), walkPhase: 0, facing: 1, hp: 1, maxHp: 1, flash: 0, radius: 17, delay: 0.15 * i, k: 1, arrived: false, spec: true, sc: i % 3 === 1 ? 1.25 : 1.05, tv: 0 }); }
+      } else [[RR + 34, Math.round(70 * AR / 480 * CF), 0], [RR + 84, Math.round(66 * AR / 480 * CF), 0.045]].forEach(([r, n, off], row) => {
         const ph = Math.random() * 6.3;
         for (let i = 0; i < n; i++) {
           const a = (i + off * n + Math.random() * 0.7) / n * 6.2832;
@@ -6821,7 +6863,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           A.crowd.push(s);
         }
       });
-      if (!mini) {   // gente dispersa hacia afuera: que todo lo que NO es arena tampoco quede vacío
+      if (!mini && !A.sq) {   // gente dispersa hacia afuera: que todo lo que NO es arena tampoco quede vacío
         const nSc = R0 ? 370 : 310;   // v219: 150 espectadores menos
         for (let i = 0; i < nSc; i++) {
           const a = Math.random() * 6.2832, so = 170 + Math.random() * 1500, d0 = RR + so + 400 + Math.random() * 300, gx = cx + Math.cos(a) * (AR + so), gy = cy + Math.sin(a) * (AR + so);
@@ -6856,7 +6898,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const P = state.pendArena;
       if (P) {
         if (!P.boss.active || (P.boss.type !== 'miniboss' && P.boss.type !== 'finalboss')) { P.boss.dormant = false; state.pendArena = null; }
-        else if (Math.hypot(state.player.x - P.cx, state.player.y - P.cy) < P.R - 10) beginArena(P);
+        else if (P.wait > 0) P.wait -= dt; else if (Math.hypot(state.player.x - P.cx, state.player.y - P.cy) < P.R - 10) beginArena(P);
       }
       const A = state.arena; if (!A) return;
       A.t += dt;
@@ -6872,8 +6914,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           let alive = 0; enemyPool.forEachActive(e => { if (e.helper) alive++; });
           const cand = A.crowd.filter(s => s.arrived);
           for (let i = 0; i < n && cand.length && alive < bt.helpMax; i++) {
-            const s = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; A.crowd.splice(A.crowd.indexOf(s), 1);
-            if (crowdToEnemy(s, 'helper')) { alive++; if (A.helped++ === 0) showToast('¡Un espectador se mete a ayudar al jefe!'); }
+            const s = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; if (!A.sq) A.crowd.splice(A.crowd.indexOf(s), 1);
+            const hp0 = crowdToEnemy(s, 'helper'); if (hp0 && A.sq) { const o = arSide(A, s.u, A.R + 480); s.x = o.x; s.y = o.y; s.arrived = false; }   // en el cuadrado llega otro guardia a cubrir el puesto
+            if (hp0) { alive++; if (A.helped++ === 0) showToast('¡Un espectador se mete a ayudar al jefe!'); }
           }
         }
       }
@@ -6884,7 +6927,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (A.phase === 'in' && A.R > A.RF && A.t > 3) A.R = Math.max(A.RF, A.R - 45 * dt);   // la arena se va cerrando
       A.crowd.forEach(s => {
         const toC = A.cx - s.x;
-        if (s.off !== undefined) { const tr = A.R + s.off; s.tx = A.cx + Math.cos(s.a) * tr; s.ty = A.cy + Math.sin(s.a) * tr * 0.97; }
+        if (s.u !== undefined) { const q = arSide(A, s.u, A.R + s.off); s.tx = q.x; s.ty = q.y; } else if (s.off !== undefined) { const tr = A.R + s.off; s.tx = A.cx + Math.cos(s.a) * tr; s.ty = A.cy + Math.sin(s.a) * tr * 0.97; }
         if (!s.arrived) {
           if (A.t < s.delay) return;
           const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy);
@@ -6897,7 +6940,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       });
       if (A.phase === 'out') return;
       const lim = A.R - 26;
-      const clamp = o => { const dx = o.x - A.cx, dy = o.y - A.cy, d = Math.hypot(dx, dy); if (d > lim) { o.x = A.cx + dx / d * lim; o.y = A.cy + dy / d * lim; } };
+      const clamp = o => { const q = arClamp(A, o.x, o.y, lim); o.x = q.x; o.y = q.y; };
       clamp(state.player); if (A.boss && A.boss.active) clamp(A.boss);
     }
 
@@ -8836,7 +8879,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     function updateAltar(dt) {
       const p = state.player; if (CUR_MAP.id === 'm5') return;   // v311: en El Trono de Vorgath no hay altar de pactos
-      if (!state.altar && state.time >= 150) {
+      if (!state.altar && state.time >= 150 && !state.lab) {
         for (let t = 0; t < 60 && !state.altar; t++) {
           const a = Math.random() * 6.28, d = 700 + Math.random() * 700, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
           if (x > 150 && x < WORLD_WIDTH - 150 && inOpen(x, y, 110) && !blockedAt(x, y, 80)) { state.altar = { x, y, used: false, dwell: 0, cd: 0 }; }
@@ -10831,7 +10874,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     };
 
     const MX = {}, NK = {}, MAI = {};
-    const mxNest = (m, kind, q, k, r, o) => { const e = spawnEnemy(); if (!e) return null; Object.assign(e, { type: 'nest', x: q.x, y: q.y, radius: r || 34, speedMult: 0, bossLabel: '', bell: kind, bellT: 0, nestCd: 2, mixK: '', orcy: false }, o || {}); e.maxHp = e.hp = Math.max(260, Math.round(hpBase(state.time) * k * mxI([.42, .8], 1))); m.nests.push(e); return e; };
+    const mxNest = (m, kind, q, k, r, o) => { const e = spawnEnemy(); if (!e) return null; Object.assign(e, { type: 'nest', x: q.x, y: q.y, radius: r || 34, speedMult: 0, bossLabel: '', bell: kind, bellT: 0, nestCd: 2, bk: undefined, bkT: undefined, cutT: undefined, mixK: '', orcy: false }, o || {}); e.maxHp = e.hp = Math.max(260, Math.round(hpBase(state.time) * k * mxI([.42, .8], 1))); m.nests.push(e); return e; };
     const mxMob = (q, o, hk) => { const e = spawnEnemy(q); if (!e) return null; gruntify(e); Object.assign(e, o || {}); if (hk) e.maxHp = e.hp = Math.round(hpBase(state.time) * hk * mxI([.6, .85], 1)); return e; };
     const mxCount = f => { let n = 0; enemyPool.forEachActive(e => { if (!f || f(e)) n++; }); return n; };
     const mxPop = (x, y, c, n) => { burst(x, y - 12, n || 18, c, 220); };
@@ -11043,8 +11086,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       air(m) { if (m.items.some(o => o.st === 1)) mxHold(() => itD(ctx, mxBall(), 0, 4, .95)); m.balls.forEach(b => { const k = b.t / b.T, q = worldToScreen(m.goal.x + (m.T.x - m.goal.x) * k, m.goal.y + (m.T.y - m.goal.y) * k); itD(ctx, mxBall(), q.x, q.y - 34 - 40 * k - Math.sin(k * Math.PI) * 70, .9); }); }
     };
     MX.pit = {
-      left: 85, R: 285,
-      start(m) { const q = cmSpots(1, 380, 560)[0]; clearScenery(q.x, q.y, 300); m.c = q; m.need = mxI([26, 48], 75); m.n = 0; m.phase = 'go'; m.spawnT = 0; },
+      left: 100, R: 285,
+      start(m) { const q = { x: REGION.cx, y: REGION.cy }; clearScenery(q.x, q.y, 330); state.terrain = (state.terrain || []).filter(z => Math.hypot(z.x - q.x, z.y - q.y) > MX.pit.R + z.r + 20); m.c = q; m.need = mxI([26, 48], 75); m.n = 0; m.phase = 'go'; m.spawnT = 0; },
       tick(m, dt) {
         const p = state.player, d = mxP(p, m.c); m.in = d < MX.pit.R;
         if (m.phase === 'go') { if (m.in && d < 200) { m.phase = 'on'; mxRing(m.c.x, m.c.y, MX.pit.R, '239, 68, 68', 10); sfx(180, .5, 'sawtooth', .07); showToast('¡Empieza la pelea! No salgas del foso'); } return; }
@@ -11778,7 +11821,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (ok && !state.wlQuiet) holdCards([{ t: 'MISIÓN CUMPLIDA', secs: 3 }, { w: pickOf(wlL('win')), secs: 3 }]);
       if (!state.wlQuiet) { if (ok) { } else { shout({ t: 'MISIÓN FALLIDA', s: 'El ' + wlN() + ' se hace más fuerte', secs: 3 }); shout({ w: pickOf(wlL('lose')), secs: 3 }); } }
       { const mh = document.getElementById('missionHint'); if (mh) mh.style.display = 'none'; }
-      state.mission = null; state.missionIdx += 1;
+      state.mission = null; state.missionIdx += 1; if (state.lab) state.missionIdx = 2;
       document.getElementById('missionBar').style.display = 'none';
       if (ok) {
         state.missionsDone += 1; state.pendingWU += 1;
@@ -11918,7 +11961,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           document.getElementById('mcdText').textContent = missionName(cd.type);
         } else if (state.mpre) {   // el cartel de la misión está en pantalla: todavía no aparece nada
           state.mpre.t -= dt; if (state.mpre.t <= 0) { const ty = state.mpre.type; state.mpre = null; startMission(ty, true); }
-        } else if (state.missionIdx < 4 && state.time >= MIS_T[state.missionIdx]) {
+        } else if (!state.lab && state.missionIdx < 4 && state.time >= MIS_T[state.missionIdx]) {
           const ty = state.missionOrder[state.missionIdx]; state.mpre = { type: ty, t: 5 };
           shout({ t: 'MISIÓN: ' + (m5Mis() && M5_MIS[ty] ? M5_MIS[ty][0] : ty === 'zone' ? (lootTheme() === 'm3' ? 'Defiende la cripta' : 'Defiende la torre') : ty === 'escort' ? 'Escolta al aliado' : ty === 'nests' ? (lootTheme() === 'm2' ? 'Destruye las casas de duendes' : lootTheme() === 'm3' ? 'Destruye las tumbas' : 'Destruye los campamentos') : ty === 'shrink' ? 'La niebla maldita' : missionName(ty)).toUpperCase(), s: misGoal(ty) || '', secs: 5 });
           sfx(520, 0.15, 'triangle', 0.07);   // la cuenta regresiva de 15 s la muestra el cartel de arriba; no hay pantalla de cuenta aparte
@@ -12606,7 +12649,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // camino con rebotes en el borde del mapa (o de la ronda): devuelve los puntos por donde pasa
     function bouncePath(x, y, a, L) {
       const A = state.arena, ring = A && A.R && A.R < 5000 && A.phase !== 'out', pts = [{ x, y }]; let c = Math.cos(a), s = Math.sin(a), left = L;
-      const push = (X, Y) => { if (ring) { const dx = X - A.cx, dy = Y - A.cy, d = Math.hypot(dx, dy), m = A.R - 60; if (d > m) return [-dx / d * (d - m), -dy / d * (d - m)]; } const q = projectOpen(X, Y, 55); return [q.x - X, q.y - Y]; };
+      const push = (X, Y) => { if (ring) { const q = arClamp(A, X, Y, A.R - 60); if (q.x !== X || q.y !== Y) return [q.x - X, q.y - Y]; } const q = projectOpen(X, Y, 55); return [q.x - X, q.y - Y]; };
       while (left > 0 && pts.length < 7) {
         const X = x + c * 16, Y = y + s * 16, [ox, oy] = push(X, Y), o = Math.hypot(ox, oy); left -= 16;
         if (o > 1) { const nx = ox / o, ny = oy / o, d = c * nx + s * ny; pts.push({ x, y }); if (d < 0) { c -= 2 * d * nx; s -= 2 * d * ny; } else { c = nx; s = ny; } x += nx * 2; y += ny * 2; }
@@ -13105,7 +13148,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (e.over <= 0 && dist < 90 && (e.overCd || 0) <= 0) { e.over = HUNT.over; e.overCd = 2.2; }
         e.overCd = (e.overCd || 0) - dt;
         if (e.over <= 0) e.heading += Math.max(-HUNT.turn * dt, Math.min(HUNT.turn * dt, diff));
-        { const hs = HUNT.spd * (e.weak ? 0.5 : 1), q = projectOpen(e.x + Math.cos(e.heading) * hs * dt, e.y + Math.sin(e.heading) * hs * dt, 0); e.x = q.x; e.y = q.y; }
+        { const hs = HUNT.spd * (e.weak ? 0.5 : 1), q = projectOpen(e.x + Math.cos(e.heading) * hs * dt, e.y + Math.sin(e.heading) * hs * dt, 0); e.x = q.x; e.y = q.y;
+          // v376 (Yoel): se trababa contra árboles y rocas. Si casi no avanza, dobla hacia el lado libre; si sigue igual, pasa por arriba
+          const mv = e.hpx === undefined ? 1e9 : Math.hypot(e.x - e.hpx, e.y - e.hpy); e.hpx = e.x; e.hpy = e.y; e.stk = mv < hs * dt * 0.45 ? (e.stk || 0) + dt : Math.max(0, (e.stk || 0) - dt * 2);
+          if (e.stk > 0.12 && !(e.gho > 0)) { let ba = null; for (let i = 1; i < 10 && ba === null; i++) for (const s of [1, -1]) { const a = e.heading + s * i * 0.32, X = e.x + Math.cos(a) * 70, Y = e.y + Math.sin(a) * 70; if (inOpen(X, Y, 20) && !blockedAt(X, Y, e.radius)) { ba = a; break; } } if (ba !== null) e.heading = ba; e.over = 0.35; if (e.stk > 0.5) { e.gho = 0.7; e.stk = 0; } }
+          e.gho = (e.gho || 0) - dt; }
         e.hitCd -= dt; e.walkPhase += dt * 16; e.facing = Math.cos(e.heading) > 0 ? 1 : -1;
         if (Math.random() < dt * 40) { const tc = HUNTER_TH[CUR_MAP.id === 'm5' ? 'm5' : lootTheme()]; state.parts.push({ x: e.x - Math.cos(e.heading) * 14 + (Math.random() - 0.5) * 16, y: e.y - Math.sin(e.heading) * 14 + (Math.random() - 0.5) * 10, z: 4, vx: 0, vy: 0, vz: 18 + Math.random() * 20, life: 0.7, max: 0.7, c: tc.trail, r: 3 + Math.random() * 2 }); }
         if (dist < e.radius + pl.radius + 4 && e.hitCd <= 0) { hurtPlayer(dmgFor('hunter') * HUNT.dmgK); e.hitCd = HUNT.cd; }
@@ -13753,7 +13800,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // v345: ajuste por nivel, medido contra la vida real de los enemigos en los minutos 4 y 8:30 (bal345.js)
     const TRO_F = { orb: [0, 2.2, 2.8, 2.6, 1.8], frost: [0, .8, 1.1, 1.25, 1.4], web: [0, .8, 1.3, 1.35, 1.3], bones: [0, .8, 1.1, 1.35, 1.6], tusk: [0, 1.6, 2.2, 2.2, 2.3], quake: [0, 1.4, 1.9, 1.7, 1.8], hook: [0, 1.6, 2, 2.4, 2.6], gale: [0, 1.1, 1.5, 1.3, 1.1] };
     // ===== v366: patrones nuevos de los Grandes Jefes de los mapas 1 a 4 (dos por cada uno; los minijefes no los usan) =====
-    const gjOpen = (x, y, r) => { const A = state.arena; if (A && A.R && A.R < 5000 && A.phase !== 'out') { const dx = x - A.cx, dy = y - A.cy, d = Math.hypot(dx, dy), m = A.R - 40; if (d > m) { x = A.cx + dx / d * m; y = A.cy + dy / d * m; } } return projectOpen(x, y, r); };
+    const gjOpen = (x, y, r) => { const A = state.arena; if (A && A.R && A.R < 5000 && A.phase !== 'out') { const q = arClamp(A, x, y, A.R - 40); x = q.x; y = q.y; } return projectOpen(x, y, r); };
     const FIN_X = { orc: ['banners', 'recall'], bone: ['jaws', 'rotor'], troll: ['lances', 'crystals'], mage: ['sweep', 'portals'] };
     const gjLine = (H, x, y, a, L, w, t, o) => state.hazards.push(Object.assign({ x, y, r: w, a, L, w, t, max: t, rgb: H.rgb, bcol: H.col, col: H.col, dmg: H.D * 0.75, mute: 1 }, o || {}));
     const rotorR = m => 440 * Math.min(1, m.t / 0.9), rotorA = m => m.a + m.s * (Math.max(0, m.t - 0.9) * m.v + Math.min(m.t, 0.9) * m.v * 0.25);
@@ -14529,6 +14576,15 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         upd(); g.appendChild(row);
       };
       const key = cat + '.' + sub;
+      if (state.lab && ['2.jefes', '2.ctrl', '2.muneco', '3.mis', '3.ev', '4.mapa'].includes(key)) {   // v376: mapa de pruebas
+        note('🧪 <b>Mapa de pruebas</b>: enemigos, jefes y misiones de:');
+        const gl = document.createElement('div'); gl.style.cssText = 'display:flex;gap:5px;margin-bottom:6px'; devBody.appendChild(gl);
+        MAP_ORDER.forEach((id, i) => { const b = B(gl, 'Mapa ' + (i + 1), () => { labTheme(id); T('Ahora sale todo lo de: ' + MAPS[id].name); }, { on: CUR_MAP.id === id, re: true }); b.dataset.lab = id; b.style.cssText = 'flex:1;min-width:0;padding-left:2px;padding-right:2px'; });
+        const g = grid();
+        if (key === '4.mapa') ['Claro', 'Medio', 'Oscuro'].forEach((n, i) => B(g, 'Piso: ' + n, () => { state.dev.labTone = i; groundTile = makeGroundLab(); groundPattern = null; }, { on: (state.dev.labTone === undefined ? 1 : state.dev.labTone) === i, re: true }));
+        if (key === '2.jefes') B(g, 'Pelea con arena: ' + (state.dev.labArena ? 'SÍ' : 'NO'), () => { state.dev.labArena = !state.dev.labArena; }, { on: state.dev.labArena, re: true, full: true });
+        B(g, 'Limpiar todo', () => { if (state.mission) endMission(false); enemyPool.forEachActive(e => { e.active = false; }); labClean(); T('Mapa limpio'); }, { full: true });
+      }
       if (key === '0.estado') {
         const g = grid();
         B(g, 'Modo Dios: ' + (state.dev.godMode ? 'ON' : 'OFF'), () => { state.dev.godMode = !state.dev.godMode; if (state.dev.godMode) p.hp = p.maxHp; }, { on: state.dev.godMode, re: true, full: true });
@@ -14546,7 +14602,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         Object.values(HERO_DEFS).filter(hd => hd.id !== 'fabi').forEach(hd => B(g, (HERO_NM[hd.id] ? HERO_NM[hd.id][0] + ' (' + hd.name + ')' : hd.name) + (hd.devOnly ? ' (solo DEV)' : SOON.has(hd.id) ? ' (próximamente)' : ''), () => { recordRun('quit'); closeDev(); startGame(hd.id); T('Nueva partida como ' + hd.name); }, { full: true }));
       } else if (key === '4.mapa') {
         const g = grid();
-        MAP_ORDER.forEach(id => { const m = MAPS[id]; B(g, m.icon + ' ' + m.name + (m.id === CUR_MAP.id ? ' (actual)' : ''), () => { const hid = state.player.id; recordRun('quit'); closeDev(); devMapPick = m.id; startGame(hid); T('Nueva partida en ' + m.name); }, { full: true }); });
+        B(g, '🧪 Mapa de pruebas' + (state.lab ? ' (actual)' : ''), () => { const hid = state.player.id, id = CUR_MAP.id; recordRun('quit'); closeDev(); devMapPick = 'lab:' + id; startGame(hid); T('Mapa de pruebas: invoca lo que quieras desde DEV'); }, { full: true });
+        MAP_ORDER.forEach(id => { const m = MAPS[id]; B(g, m.icon + ' ' + m.name + (m.id === CUR_MAP.id && !state.lab ? ' (actual)' : ''), () => { const hid = state.player.id; recordRun('quit'); closeDev(); devMapPick = m.id; startGame(hid); T('Nueva partida en ' + m.name); }, { full: true }); });
         B(g, 'Desbloquear todos los mapas', () => { MAP_ORDER.forEach(id => { save.mapOwned[id] = 1; }); persist(); renderMapBar(); T('Mapas desbloqueados'); }, { full: true });
         note('Elegir un mapa reinicia la partida con el mismo héroe. Los mapas 2 a 5 se compran en el menú principal tras 10 victorias en el anterior.');
       } else if (key === '0.stats') {
@@ -14612,21 +14669,27 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const setHp = k => { const L = bossesOn(); if (!L.length) return T('No hay ningún jefe vivo'); L.forEach(e => { e.hp = Math.max(1, Math.round(e.maxHp * k)); }); T('Jefe al ' + Math.round(k * 100) + '% de vida'); };
         note('Vida del jefe que está en pie:');
         const g0 = grid(); B(g0, 'Jefe al 50%', () => setHp(0.5)); B(g0, 'Jefe al 10%', () => setHp(0.1));
-        if (m5) {
+        if (m5 && state.lab) {
+          note('El Trono de Vorgath:'); const g = grid();
+          B(g, 'Vorgath el Inmortal', () => { state.finalArch = 'orc'; state.corrupt = null; labBoss('finalboss'); T('Gran Jefe: Vorgath'); }, { full: true });
+          B(g, 'El Custodio del Trono', () => { spawnCustodio(p.x, p.y - 340); enemyPool.forEachActive(e => { if (e.custodio) e.dormant = false; }); T('Jefe: El Custodio'); }, { full: true });
+          note('Guardianes del trono (minijefes):');
+          const g1 = grid(); MB_ARCH.forEach(k => { const l = tc(bossNm(k)[0]); B(g1, l, () => { (state.bossPlan = state.bossPlan || []).unshift(k); labBoss('miniboss'); T('Jefe: ' + l); }); });
+        } else if (m5) {
           note('El Trono de Vorgath:');
           const g = grid();
           B(g, 'Ir a la sala del tesoro', () => { if (!state.court) return; closeDev(); state.vCine = null; state.custodio = 'done'; state.court.hallOn = true; state.court.phase = 'done'; state.silence = true; state.bossDefeated = true; enterVault(); state.player.y = state.vault.y + 900; }, { full: true });
           B(g, 'Abrir las puertas (minuto 10 completo)', () => { if (state.court && !state.custodio) { closeDev(); devTime(0, MATCH_DURATION_SEC); } else T('Ya empezó la pelea final'); }, { full: true });
           B(g, 'Saltar al despertar de Vorgath', () => { const C = state.court; if (!C || state.finalBossSpawned) return T('Ya despertó'); closeDev(); state.vCine = null; C.hallOn = true; C.doors = 0; C.lock = true; state.custodio = 'done'; state.custT = 0; enemyPool.forEachActive(e => { e.active = false; }); state.player.x = C.cx; state.player.y = C.gy - 330; state.time = Math.max(state.time, MATCH_DURATION_SEC); startCrownCine(); }, { full: true });
           note('Guardianes del trono (minijefes):');
-          const g1 = grid(); MB_ARCH.forEach(k => { const l = tc(bossNm(k)[0]); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
+          const g1 = grid(); MB_ARCH.forEach(k => { const l = tc(bossNm(k)[0]); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); if (state.lab) labBoss('miniboss'); else spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
         } else {
           note('Minijefe de este mapa (con un nombre propio al azar):');
-          const g1 = grid(); MB_ARCH.forEach(k => { const l = tc(bossNm(k)[0]); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
+          const g1 = grid(); MB_ARCH.forEach(k => { const l = tc(bossNm(k)[0]); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); if (state.lab) labBoss('miniboss'); else spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
           note('Gran Jefe (el general de este mapa):');
-          const g2 = grid(); [FB_OWN[CUR_MAP.id], 'orc', 'mage', 'troll', 'bone'].forEach((k, i) => { const l = tc(bossNm(k)[1]); B(g2, l + (i ? '' : ' (propio del mapa)'), () => { state.finalArch = k; state.corrupt = null; spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }, { full: !i }); });
+          const g2 = grid(); [FB_OWN[CUR_MAP.id], 'orc', 'mage', 'troll', 'bone'].forEach((k, i) => { const l = tc(bossNm(k)[1]); B(g2, l + (i ? '' : ' (propio del mapa)'), () => { state.finalArch = k; state.corrupt = null; if (state.lab) labBoss('finalboss'); else spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }, { full: !i }); });
           note('Nuevo general corrompido (el último héroe que ganó):');
-          const gC = grid(); ['warrior', 'mage', 'archer', 'jester', 'cleric', 'count', 'wolf', 'paladin', 'reaper', 'necro', 'alchemist', 'rogue'].forEach(k => B(gC, HERO_NM[k][0], () => { state.corrupt = k; spawnBoss('finalboss', 'dev'); T('Nuevo general: ' + heroFull(k)); }));
+          const gC = grid(); ['warrior', 'mage', 'archer', 'jester', 'cleric', 'count', 'wolf', 'paladin', 'reaper', 'necro', 'alchemist', 'rogue'].forEach(k => B(gC, HERO_NM[k][0], () => { state.corrupt = k; if (state.lab) { labBoss('finalboss'); state.corrupt = null; } else spawnBoss('finalboss', 'dev'); T('Nuevo general: ' + heroFull(k)); }));
         }
         note('Otros:');
         const g3 = grid(); B(g3, 'Elegir trofeo', () => { state.pendingLegendaryDrafts += 1; checkPendingCardDrafts(); }); B(g3, 'Tutorial en la próxima partida', () => { save.tutForce = 1; persist(); T('El tutorial sale en la próxima partida'); });
@@ -14636,6 +14699,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         B(g, 'Limpiar enemigos', () => { enemyPool.forEachActive(e => { e.active = false; }); T('Arena despejada'); });
         B(g, 'Invocar 10', () => { for (let i = 0; i < 10; i++) spawnEnemy(); T('+10 enemigos'); });
         B(g, 'Invocar 50', () => { for (let i = 0; i < 50; i++) spawnEnemy(); T('+50 enemigos'); });
+        note('Enemigos de ' + MAPS[CUR_MAP.id].name + ' (cada toque suma):');
+        const gE = grid(), BN = BEST_N[CUR_MAP.id] || BEST_N.m1; Object.keys(LAB_T).forEach(k => { const nm = (BN[k] || BEST_N.m1[k] || [k])[0]; B(gE, nm + (k === 'champion' ? '' : ' x5'), () => { labSpawn(k, k === 'champion' ? 1 : 5); T('+ ' + nm); }); });   // v376
         let n = 0; enemyPool.forEachActive(() => { n++; }); note('Enemigos activos: <b>' + n + '</b>');
       } else if (key === '3.mis') {
         const idx = state.missionIdx, cur = idx >= 4 ? null : (state.mcd ? state.mcd.type : state.missionOrder[idx]);
@@ -14665,6 +14730,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       } else if (key === '3.ev') {
         const g = grid();
         B(g, 'Cofre final + corcel', () => { state.chests.push({ x: p.x + 140, y: p.y, bob: 0, isFinal: true, big: true }); state.hatchIn = HORSE_ON ? 5 : 0; closeDev(); });
+        B(g, 'Imán', () => { state.magnets = [{ x: p.x + 150, y: p.y, bob: 0 }]; closeDev(); }); B(g, 'Poción', () => { state.pots.push({ x: p.x - 150, y: p.y, t: 0 }); closeDev(); });
+        B(g, '30 orbes de experiencia', () => { for (let i = 0; i < 30; i++) { const o = xpPool.acquire(), a = i * 2.4, r = 130 + i * 5; Object.assign(o, { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, value: [3, 15, 60][i % 3], big: false, radius: 6, magnetized: false }); } closeDev(); });
+        B(g, 'Aliado al azar', () => { const L = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h)); spawnAlly(L[Math.floor(Math.random() * L.length)], p.x + 70, p.y); closeDev(); });
         B(g, 'Cofre de recompensa', () => { T('Se gana al terminar la partida'); }, { keep: true });
       } else if (key === '4.tiempo') {
         const g = grid();
@@ -14910,6 +14978,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
 
     function clockFrozen() {
+      if (state.lab) return true;   // v376: en el mapa de pruebas el reloj queda donde lo pongas
       if (state.mission || state.mcd) return true;
       let mb = false; enemyPool.forEachActive(e => { if (e.type === 'miniboss') mb = true; });
       return mb;
@@ -14927,6 +14996,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.redK > 0.22 && !state.duelCut) state.redK = Math.max(0.22, state.redK - dt * 0.55);
       if (state.duel && !state.duelLim && !state.duelCut && !state.bossDefeated && state.arena && state.arena.boss) { const fb = state.arena.boss; if (fb.active && fb.type === 'finalboss' && fb.hp > 0 && fb.hp <= fb.maxHp * 0.8) { startDuelCut(fb); return; } }
       if (!clockFrozen()) state.time += dt;
+      state.simT = (state.simT || 0) + dt;   // v376: reloj que no se frena en las misiones
       p.reapCd = (p.reapCd || 0) - dt; healTick(p, dt); { const cap = CAP.steal * (finLim() ? FIN_LIM.steal : 1); p.stealPool = Math.min(cap, (p.stealPool === undefined ? cap : p.stealPool) + cap * dt); }
       if (state.startGrant > 0 && state.time >= 0.3) { const g = state.startGrant; state.startGrant = 0; state.xp += g; while (state.xp >= state.xpToNext) { state.xp -= state.xpToNext; levelUpOnce(); } checkPendingCardDrafts(); }
       if (!state.storyDone && state.time >= 0.5) { state.storyDone = true; storyIntro(); }
@@ -14957,7 +15027,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
       // Mini-Bosses en minutos 2, 4, 6 y 8
       const currentMinute = Math.floor(state.time / 60);
-      if (currentMinute >= 2 && currentMinute <= 8 && currentMinute % 2 === 0 && !state.dev.noSpawn) {
+      if (currentMinute >= 2 && currentMinute <= 8 && currentMinute % 2 === 0 && !state.dev.noSpawn && !state.lab) {
         if (!state.spawnedBossMinutes.has(currentMinute)) {
           state.spawnedBossMinutes.add(currentMinute);
           spawnBoss('miniboss');
@@ -14965,7 +15035,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
 
       // Al minuto 10 (600s) sale el Gran Boss
-      if (state.time >= MATCH_DURATION_SEC && !state.finalBossSpawned && !state.dev.noSpawn) {
+      if (state.time >= MATCH_DURATION_SEC && !state.finalBossSpawned && !state.dev.noSpawn && !state.lab) {
         if (CUR_MAP.id === 'm5' && !state.corrupt && state.court) {   // v315: se abren las puertas, llegas al salón, el Custodio y después la corona
           if (!state.custodio && state.mode === 'playing' && !state.cardHold) startThroneOpen();
           else if (state.custodio === 'done' && state.court.phase === 'keeper' && !state.vCine && !state.cardHold && state.mode === 'playing' && (state.custT -= dt) <= 0) { state.court.phase = 'altar'; shout({ t: 'EL ALTAR DE LA CORONA', s: 'Acércate y deposita los 4 fragmentos', secs: 4 }); sfx(330, 0.8, 'triangle', 0.05); }
@@ -15486,7 +15556,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.zaps.forEach(z => z.life -= dt);
       state.zaps = state.zaps.filter(z => z.life > 0);
 
-      enemyPool.forEachActive(e => { if (bossRush(e)) rushWorld(e, dt); else resolveWorld(e); });
+      enemyPool.forEachActive(e => { if (bossRush(e)) rushWorld(e, dt); else if (e.type === 'hunter' && e.gho > 0) { const q = projectOpen(e.x, e.y, e.radius); e.x = q.x; e.y = q.y; } else resolveWorld(e); });
       // las crías nacen al final del cuadro, para que no mueran con el mismo golpe
       state.splits.splice(0).forEach(pos => {
         const n = 2 + Math.floor(Math.random() * 2);
@@ -15535,6 +15605,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     function recordRun(result, coins) {
       if (!state.stats || state.recorded || !state.player) return;
+      if (state.lab) { state.recorded = true; if (state.ach) state.ach.done = 1; return; }
       if (result === 'quit' && state.time < 15) { if (state.ach) state.ach.done = 1; return; }
       achCommit(result);
       state.recorded = true;
@@ -15610,7 +15681,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
 
     function nextEvent() {
-      if (state.mission || state.mpre || state.mcd || state.duel || state.arena || state.mode === 'select') return null;
+      if (state.lab || state.mission || state.mpre || state.mcd || state.duel || state.arena || state.mode === 'select') return null;
       let boss = false; enemyPool.forEachActive(e => { if (e.type === 'miniboss' || e.type === 'finalboss') boss = true; });
       if (boss) return null;
       const c = [];
@@ -15647,7 +15718,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function updateNextEv() {
       const el = document.getElementById('nextEv'); if (el && el.style.display !== 'none') el.style.display = 'none';
       updateInferno();
-      if (!state.player || state.mode !== 'playing' || state.dev.noSpawn || state.duel) return;
+      if (!state.player || state.mode !== 'playing' || state.dev.noSpawn || state.duel || state.lab) return;
       const A = state.ann = state.ann || new Set(), T = state.time, ev = [];
       [2, 4, 6, 8].forEach(m => { if (!state.spawnedBossMinutes.has(m)) ev.push({ t: m * 60, k: 'boss' + m }); });
       if (!state.finalBossSpawned) ev.push({ t: MATCH_DURATION_SEC, k: 'final' });
@@ -15829,6 +15900,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       return (DECAL_CACHE[id] = out);
     }
     function makeDecals() {
+      if (state.lab) return [];
       const L = [], W = WORLD_WIDTH, H = WORLD_HEIGHT, sp = decalSprites(CUR_MAP.id || 'm1');
       const pick = a => a[Math.floor(Math.random() * a.length)];
       for (let i = 0; i < 26; i++) L.push({ x: Math.random() * W, y: Math.random() * H, s: pick(sp.patch), w: 300 + Math.random() * 240, a: 0.35 + Math.random() * 0.35, big: 1 });   // variación grande: rompe el dibujo repetido
@@ -16247,16 +16319,15 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const relicMist = i => fxS('relM' + i, 96, 96, g => { const R = mapRnd(41 + i * 9); g.translate(48, 48); g.lineCap = 'round'; for (let a = 0; a < 3; a++) for (const [w, al] of [[9, .22], [4.5, .5], [1.6, 1]]) { g.strokeStyle = `rgba(255,255,255,${al})`; g.lineWidth = w; g.beginPath(); for (let t = 0; t < 1; t += .05) { const r = 5 + t * 34, q = a * 2.094 + t * (i ? 3.6 : 4.6) + R(-.03, .03); g.lineTo(Math.cos(q) * r, Math.sin(q) * r); } g.stroke(); } });
     function drawMagnet25D(m) {
       const pos = worldToScreen(m.x, m.y); if (pos.x < -80 || pos.x > canvas.width + 80 || pos.y < -80 || pos.y > canvas.height + 90) return;
-      const t = performance.now() / 1000 + (m.bob0 || (m.bob0 = m.bob || 1)), hv = Math.sin(m.bob) * 4, pu = .5 + .5 * Math.sin(t * 3), hue = 182 + 24 * Math.sin(t * .9), H = (l, a, d) => `hsla(${hue + (d || 0)},90%,${l}%,${a})`, K = .92;
-      ctx.save(); ctx.translate(pos.x, pos.y); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.ellipse(0, 4, 17 - hv * .5, 7 - hv * .2, 0, 0, 6.3); ctx.fill();
+      const t = performance.now() / 1000 + (m.bob0 || (m.bob0 = m.bob || 1)), hv = Math.sin(m.bob) * 4, pu = .5 + .5 * Math.sin(t * 3), hue = 182 + 24 * Math.sin(t * .9), H = (l, a, d) => `hsla(${hue + (d || 0)},90%,${l}%,${a})`, K = .92, MZ = .62;   // v376: más chico y sin cristales alrededor
+      ctx.save(); ctx.translate(pos.x, pos.y); ctx.scale(MZ, MZ); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.ellipse(0, 4, 17 - hv * .5, 7 - hv * .2, 0, 0, 6.3); ctx.fill();
       for (let i = 0; i < 2; i++) { const k = (t * .55 + i / 2) % 1, r = 84 - 66 * k; ctx.globalAlpha = Math.sin(k * 3.1416) * .8; ctx.strokeStyle = H(74, 1); ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(0, 4, r, r * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke(); }   // aros en el piso que se cierran: atrae
       ctx.globalAlpha = 1; const cy = -26 + hv; let g = ctx.createRadialGradient(0, cy, 6, 0, cy, 66); g.addColorStop(0, H(66, .85)); g.addColorStop(.4, H(52, .36)); g.addColorStop(1, H(45, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, cy, 66, 0, 6.3); ctx.fill();
-      const bits = f => { for (let i = 0; i < 5; i++) { const v = (t * .42 + i / 5) % 1, a = i * 2.51 + v * 4.6, z = Math.sin(a); if ((z > 0) !== f) continue; const r = 56 * (1 - v) + 10; ctx.globalAlpha = Math.min(1, v * 5) * Math.min(1, (1 - v) * 4); itD(ctx, xpSp(i % 3), Math.cos(a) * r, cy + 4 + z * r * .42, .42); } ctx.globalAlpha = 1; };   // cristales que van cayendo hacia la esfera
-      bits(false); ctx.translate(0, hv - 6); ctx.scale(K, K); itD(ctx, relicBack(), 0, 0, 1);
+      ctx.translate(0, hv - 6); ctx.scale(K, K); itD(ctx, relicBack(), 0, 0, 1);
       g = ctx.createRadialGradient(-6, -29, 2, 0, -22, 21); g.addColorStop(0, H(88, 1)); g.addColorStop(.35, H(62, 1)); g.addColorStop(.75, H(34, 1, 25)); g.addColorStop(1, H(12, 1, 40)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -22, 20, 0, 6.3); ctx.fill();
       ctx.save(); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; [0, 1].forEach(i => { ctx.save(); ctx.translate(0, -22); ctx.rotate(t * (i ? -1.3 : 1.9)); ctx.globalAlpha = i ? .4 : .7; ctx.drawImage(relicMist(i), -24, -24, 48, 48); ctx.restore(); }); ctx.globalAlpha = .75 + .25 * pu; ctx.drawImage(glowSpr('#ffffff'), -13, -35, 26, 26); ctx.restore();
       ctx.strokeStyle = '#08050c'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(0, -22, 20, 0, 6.3); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, -22, 16.500, 3.6, 4.9); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(-8, -31, 4, 2.4, -.7, 0, 6.3); ctx.fill();
-      itD(ctx, relicFront(), 0, 0, 1); ctx.restore(); ctx.save(); ctx.translate(pos.x, pos.y); bits(true);
+      itD(ctx, relicFront(), 0, 0, 1); ctx.restore(); ctx.save(); ctx.translate(pos.x, pos.y); ctx.scale(MZ, MZ);
       const s = Math.pow(pu, 3); if (s > .1) { ctx.globalAlpha = s; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(9 - 9 * s, cy - 26); ctx.lineTo(9 + 9 * s, cy - 26); ctx.moveTo(9, cy - 26 - 9 * s); ctx.lineTo(9, cy - 26 + 9 * s); ctx.stroke(); } ctx.restore();
     }
     const potSp = () => IT('pot', 56, 64, 28, 46, (g, R, L) => { mapGlow(g, 0, -13, 26, '239,68,68', .5); g.lineJoin = 'round'; g.lineWidth = 6.5; g.strokeStyle = '#fff1e2'; g.stroke(new Path2D('M-5 -36 H5 V-22 Q14 -18 14 -9 Q14 3 0 3 Q-14 3 -14 -9 Q-14 -18 -5 -22 Z'));
@@ -16895,6 +16966,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       collectScenery(renderables);
       enemyPool.forEachActive(e => renderables.push({ y: e.y, kind: 'orc', obj: e }));
       if (state.arena) state.arena.crowd.forEach(s => renderables.push({ y: s.y, kind: 'orc', obj: s }));
+      { const A = state.arena || (state.pendArena && CUR_MAP.id === 'm4' ? Object.assign({ sq: 1 }, state.pendArena) : null); if (A && A.sq) for (let k = 0; k < 4; k++) [0, 0.25, 0.5, 0.75].forEach((f, i) => { const o = arSide(A, k + f, A.R + 6), x = o.x, y = o.y; renderables.push({ y, kind: 'cm', obj: { d: () => { const q = worldToScreen(x, y); if (cmOff(q, 60)) return; itD(ctx, mxPost(), q.x, q.y, i ? 1 : 1.35); if (i !== 1 && i !== 3) drawFlame(q.x, q.y - (i ? 50 : 68), i ? 22 : 34, A.phase === 'in' ? 'red' : '', k * 4 + i); } } }); }); }   // v376: postes de hierro con fuego en el borde del cuadrado
       const p = state.player;
       if (p && state.mode !== 'select') {
         renderables.push({ y: p.y, kind: 'hero', obj: p });
@@ -17204,7 +17276,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const mi = state.mission; let nearNest = null;
       enemyPool.forEachActive(e => {
         if (e.type === 'finalboss') targets.push({ x: e.x, y: e.y, col: '#dc2626', k: 'boss' });
-        else if (e.type === 'hunter') targets.push({ x: e.x, y: e.y, col: '#ef4444', k: 'hunter', mk: true, hh: 70 });
+        else if (e.type === 'hunter' && !e.weak && mi) targets.push({ x: e.x, y: e.y, col: '#ef4444', k: 'hunter', mk: true, hh: 70 });
         else if (e.type === 'nest') { if (!nearNest || Math.hypot(e.x - state.player.x, e.y - state.player.y) < Math.hypot(nearNest.x - state.player.x, nearNest.y - state.player.y)) nearNest = e; }   // solo se marca la guarida más cercana
       });
       if (nearNest && NK[nearNest.bell]) { const K = NK[nearNest.bell], L = K.pick ? K.pick(mi.nests.filter(e => e.active && e.bell === nearNest.bell)) : nearNest; targets.push({ x: L.x, y: L.y, col: K.col, k: K.ic, mk: true, hh: K.hh }); }
@@ -17484,7 +17556,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     let runBad = new Set();
     function saveRun() {
       try {
-        if (window.__noSave) return;
+        if (window.__noSave || state.lab) return;
         const m = state.mode; if (!state.player || !(m === 'playing' || m === 'paused' || m === 'levelup') || state.dying || state.ending || state.vault || state.duelCut || state.player.hp <= 0) return;
         const st = {}; for (const k in state) { if (RUN_SKIP.has(k) || runBad.has(k)) continue; const v = state[k]; if (typeof v === 'function') continue;
           try { const j = JSON.stringify(v, runRep); if (j !== undefined && j.length < 60000) st[k] = JSON.parse(j); } catch (e) { runBad.add(k); } }
