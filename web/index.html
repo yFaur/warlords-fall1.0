@@ -1023,7 +1023,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v370</div>
+    <div id="titleVer">v371</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1044,7 +1044,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v370</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v371</div>
     </div>
   </div>
 
@@ -3111,7 +3111,32 @@
       unstable: ['Charco inestable', 'Los charcos explotan al terminarse.', 'alchemist'],
       acid: ['Ácido', 'Los charcos envenenan y corroen: los enemigos reciben más daño.', 'alchemist'],
       elemix: ['Alquimia elemental', 'La poción con elemento sale cada 3 frascos en vez de cada 5, y más fuerte.', 'alchemist'],
-      twinf: ['Frasco doble', 'Lanzas dos frascos a la vez.', 'alchemist']
+      twinf: ['Frasco doble', 'Lanzas dos frascos a la vez.', 'alchemist'],
+      // v371: dos más por héroe
+      scissor: ['Tijera', 'Tus espadas se juntan de a pares. Al cerrarse cortan con el doble de daño todo lo que quedó en el medio.', 'warrior'],
+      planted: ['Espada plantada', 'Al esquivar dejas una espada enorme girando en el lugar durante 4 s.', 'warrior'],
+      igneo: ['Escudo ígneo', 'Dos meteoros chicos giran a tu alrededor y salen disparados contra el que se acerque. Se rehacen solos.', 'mage'],
+      volcano: ['Volcán', 'Si dos meteoros caen cerca uno del otro, se abre un volcán que escupe fuego durante 6 s.', 'mage'],
+      tense: ['Arco tenso', 'Si te quedas sin moverte, el arco se tensa: tus flechas pegan hasta 60% más y atraviesan 3 enemigos más.', 'archer'],
+      snare: ['Trampa de caza', 'Vas dejando trampas en el piso. El que pisa una queda atrapado y salen 8 flechas para todos lados.', 'archer'],
+      pendulum: ['Péndulo', 'El yoyó va y viene. Al volver pega más del doble.', 'jester'],
+      jackbox: ['Caja sorpresa', 'Cada 7 s cae una caja que atrae enemigos y explota. Lo que trae adentro cambia cada vez.', 'jester'],
+      cloak: ['Capa viva', 'Cuando un disparo está por tocarte, un murciélago lo frena con su cuerpo y los demás muerden alrededor.', 'count'],
+      royal: ['Presa real', 'Si hay un campeón o un jefe cerca, todos tus murciélagos van contra él. Cada mordida seguida pega más, hasta más del doble.', 'count'],
+      pack: ['Manada', 'Mientras eres lobo, dos lobos fantasma cazan contigo.', 'wolf'],
+      scent: ['Olfato', 'Hueles la sangre: corres 20% más rápido hacia los heridos y les pegas 60% más.', 'wolf'],
+      oath: ['Juramento', 'Sin moverte, el aura crece 45% y pega 35% más fuerte. En movimiento, pega 35% más seguido.', 'paladin'],
+      lumen: ['Cadena de luz', 'Cada golpe del aura salta a 3 enemigos más, aunque estén afuera, y de ellos a otros 3.', 'paladin'],
+      moonline: ['Hilo de luna', 'Un hilo de luz te une a tus guadañas clavadas y corta a los que lo cruzan.', 'reaper'],
+      grind: ['Molienda', 'Cuanto más tiempo pasa un enemigo dentro de la guadaña, más daño recibe: hasta dos veces y media.', 'reaper'],
+      bowbone: ['Arqueros de hueso', 'La mitad de tus esqueletos se queda a tu lado y dispara flechas que atraviesan.', 'necro'],
+      sacrif: ['Sacrificio', 'Al usar tu habilidad, tus esqueletos explotan y vuelven a salir del piso.', 'necro'],
+      plantx: ['Cruz plantada', 'Una de cada 3 cruces queda clavada donde pega durante 5 s: quema a los enemigos y te cura si estás cerca.', 'cleric'],
+      process: ['Procesión', 'Tus cruces dejan un camino de luz que quema a los que lo pisan.', 'cleric'],
+      vacuum: ['Frasco vacío', 'Uno de cada 5 frascos chupa a los enemigos hacia su charco y estalla.', 'alchemist'],
+      distill: ['Destilado', 'Tres charcos juntos sueltan una nube tóxica que persigue enemigos durante 6 s.', 'alchemist'],
+      wire: ['Hilo de acero', 'Donde termina cada daga queda clavada, y se unen con hilos que cortan.', 'rogue'],
+      contract: ['Contrato', 'Cada tanto se marca una presa. Si la matas, el esquive vuelve al instante y tus dagas pegan el doble durante 6 s.', 'rogue']
     };
     // Los mods genéricos no están disponibles para todos: cada héroe ve solo los que van con su estilo
     const UP_HEROES = {
@@ -5257,7 +5282,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       active: false, x: 0, y: 0, vx: 0, vy: 0, radius: 6,
       damage: 90, pierceLeft: 3, life: 1.7, hitIds: new Set(), w: 'arrow'
     }), 100);
-    { const acq = arrowPool.acquire; arrowPool.acquire = function () { const a = acq.call(this); a.w = 'arrow'; a.src = null; a.amb = false; a.boom = a.frost = a.snipe = a.homing = a.shard = false; a.bounces = 0; a.target = null; return a; }; }   // v335: un fragmento podía heredar 'daga clavada', 'hueso' o la explosión del proyectil anterior
+    { const acq = arrowPool.acquire; arrowPool.acquire = function () { const a = acq.call(this); a.w = 'arrow'; a.src = null; a.amb = false; a.bowA = 0; a.tens = 0; a.boom = a.frost = a.snipe = a.homing = a.shard = false; a.bounces = 0; a.target = null; return a; }; }   // v335: un fragmento podía heredar 'daga clavada', 'hueso' o la explosión del proyectil anterior
 
     const xpPool = new Pool(() => ({
       active: false, x: 0, y: 0, value: 15, radius: 6, magnetized: false
@@ -5790,7 +5815,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.swordAngle = 0;
       state.zones = []; state.champCd = 0;
       state.mcd = null; state.duel = false; state.arena = null; state.pendArena = null; state.mbCount = 0; document.getElementById('missionCountdown').style.display = 'none';
-      state.fan2 = null; state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.usedBossNames = []; state.nextBossName = null; state.pzone = state.apz = null; state.wolfF = false; state.wolfT = 0; state.wolfMax = 0; state.hungerT = 0; state.hungerOn = 0; state.hamT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
+      state.mdx = null; state.flaskV = 0; state.fan2 = null; state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.usedBossNames = []; state.nextBossName = null; state.pzone = state.apz = null; state.wolfF = false; state.wolfT = 0; state.wolfMax = 0; state.hungerT = 0; state.hungerOn = 0; state.hamT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0;
       state.bats = []; state.scythes = []; state.scyTimer = 0.6; state.yoyos = []; state.wu = {}; state.yoBoost = 0; state.batTimer = 0.5;
       state.pendingWeapon = 0; state.pendingWU = 0; state.weaponOffers = 0;
       state.scars = []; state.brk = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
@@ -6149,7 +6174,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (SRC === 'yoyo' && hasU('yoyo', 'juggle')) spawnJuggle(enemy);
         if (SRC === 'sword' && (hasU('sword', 'fury') || hasU('sword', 'storm'))) state.fury = Math.min(30, (state.fury || 0) + 1);
         if (state.stats) state.stats.kills[enemy.type] = (state.stats.kills[enemy.type] || 0) + 1;
-        achKill(enemy);
+        achKill(enemy); if (state.mdx && state.mdx.ct && state.mdx.ct.e === enemy) state.mdx.ct.dead = 1;   // v371: Contrato
         if (!enemy.dummy && !devRun()) { const bm = save.best[CUR_MAP.id] || (save.best[CUR_MAP.id] = {}), bk = enemy.type === 'finalboss' && enemy.corrupt ? 'corrupt' : enemy.type; bm[bk] = (bm[bk] || 0) + 1; if (enemy.type === 'miniboss' && !enemy.custodio && enemy.arch) { const mk = save.mbk || (save.mbk = {}); mk[enemy.arch] = (mk[enemy.arch] || 0) + 1; } }   // v289: bestiario
         burst(enemy.x, enemy.y, enemy.type === 'miniboss' || enemy.type === 'finalboss' ? 24 : enemy.type === 'champion' ? 16 : 7, DEATH_COL[enemy.type] || '#84cc16', enemy.type === 'finalboss' ? 260 : 170);
         if (enemy.type === 'champion' || enemy.type === 'miniboss' || enemy.type === 'finalboss') state.shake = Math.max(state.shake, 12);
@@ -8210,7 +8235,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       p.dashCd = 4 * p.cdMult * (p.dashMult || 1); p.dashT = 0.18; p.inv = p.key && p.key.longDash ? 0.6 : 0.4;
       sfx(440, 0.15, 'sine', 0.06); if (state.ach) state.ach.dash++;
       if (p.id === 'rogue') rogueDash(p);
-      troDash(p); if (state.pact) pactDash(p);
+      troDash(p); modDash(p); if (state.pact) pactDash(p);
       if (p.key && p.key.shadow) { p.inv = Math.max(p.inv, 1); state.shadowNext = true; if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 40, v: '¡Sombra!', c: '#cbd5e1', life: 0.8 }); }   // v287: Manto de Sombra
       if (p.key && p.key.dashBlast) { areaHit(p.x, p.y, fitR(150 * p.area, 300), p.damage * 2); state.rings.push({ x: p.x, y: p.y, r0: 10, r1: fitR(150 * p.area, 300) * 1.1, life: 0.35, max: 0.35, c: '74, 222, 128', w: 7 }); }
       state.rings.push({ x: p.x, y: p.y, r0: 10, r1: 70, life: 0.3, max: 0.3, c: '125, 211, 252', w: 4 }); burst(p.x, p.y, 8, '#e2e8f0', 140);
@@ -8231,7 +8256,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.mode !== 'playing' || p.skillCd > 0 || cineLock()) return;
       const sk = SKILLS[skKey(p)] || SKILLS[p.id];
       p.skillCd = sk.cd * p.cdMult; if (state.ach) { state.ach.sk++; state.ach.sT = 0; state.ach.sb = 0; }
-      sk.use(p);
+      modSkill(p); sk.use(p);
       if (SKILL_FX[skKey(p)]) SKILL_FX[skKey(p)](p);
       sfx(330, 0.3, 'sawtooth', 0.07);
     }
@@ -9187,6 +9212,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const f = { x0: p.x, y0: p.y, x1: to.x, y1: to.y, t: 0, T: T || 0.5, col: 4, m: mult || 1 };   // común: vidrio gris, sin elemento
       state.flasks.push(f);
       if (count && hasU('flask', 'potion') && (state.flaskN = (state.flaskN || 0) + 1) % 6 === 0) state.flasks.push({ x0: p.x, y0: p.y, x1: p.x + (Math.random() - 0.5) * 30, y1: p.y + (Math.random() - 0.5) * 20, t: 0, T: 0.4, col: 3, m: 1, heal: true });   // v337: la pócima sale aparte, sin gastar frasco
+      if (count) modFlask(f);
       if (count && pact('xalchemist') && (pkN().n = pkN().n + 1) % 5 === 0) { f.big = 1; f.m *= 3; f.T *= 1.35; const dx = to.x - p.x, dy = to.y - p.y, d = Math.hypot(dx, dy) || 1; if (d < 200) { const q = projectOpen(p.x + dx / d * 200, p.y + dy / d * 200, 10); f.x1 = q.x; f.y1 = q.y; } }
       if (sameEl) { f.el = sameEl; f.T *= 1.1; }
       else if (count && !f.heal && (state.flaskE = (state.flaskE || 0) + 1) % (hasU('flask', 'elemix') ? 3 : 5) === 0) { f.el = FLASK_EL[Math.floor(Math.random() * FLASK_EL.length)]; f.T *= 1.1; }   // 4 comunes y la 5ª con UN elemento al azar
@@ -9220,18 +9246,19 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           sfx(160, 0.2, 'sawtooth', 0.07);   // v337: después de la reacción queda un charco nuevo
         }
       }
+      modFlaskBoom(f, p);
       const life = state.evolved ? 5 : 3.5;
       state.puddles.push({ x: f.x1, y: f.y1, r: R * 0.9, life, max: life, col: f.col, t: 0.3, el: f.el || null, rgb: eRGB });
       if (state.puddles.length > 14) state.puddles.shift();
       sfx(200, 0.15, 'triangle', 0.05);
     }
     const pzAt = (x, y, pad = 0) => { for (const Z of [state.pzone, state.apz]) if (Z && Math.hypot(x - Z.x, y - Z.y) < Z.R + pad) return Z; return null; };
-    const auraR = p => 105 * Math.sqrt(p.area) * (hasU('aura', 'radiant') ? 1.4 : 1);
+    const auraR = p => oathR(105 * Math.sqrt(p.area) * (hasU('aura', 'radiant') ? 1.4 : 1));
     function doClaw(p, R, ang, km = 1) {
       const rm = 1 + 0.05 * (state.rage || 0), sv = hasU('claw', 'savage') ? 1.3 : 1;
       enemyPool.forEachActive(e => {
         if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.radius) return;
-        nwHit('claw', e, 0.9 * rm * sv * km);
+        nwHit('claw', e, 0.9 * rm * sv * km * scentHit(e));
         if (!e.active) { state.rage = Math.min(10, (state.rage || 0) + 1); state.rageT = state.evolved ? 6 : 4; }
       });
       state.claws.push({ x: p.x, y: p.y, ang, R, life: 0.22, max: 0.22 });
@@ -9324,7 +9351,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (hasW('dagger')) {
         state.dagT -= dt;
         if (state.dagT <= 0) {
-          const tg = findClosestEnemy(p.x, p.y, 600);
+          const tg = ctAim(p) || findClosestEnemy(p.x, p.y, 600);
           if (!tg) state.dagT = 0;
           else {
             const base = Math.atan2(tg.y - p.y, tg.x - p.x), cnt = 1 + p.extraProjectiles + (state.evolved ? 1 : 0), dm = 1, amb = state.ambN > 0; if (amb) state.ambN--;
@@ -9371,6 +9398,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           if (state.minions.filter(m => !m.tmp).length < max) { spawnMinion(p, false); if (pact('xnecro')) { const c = state.minions[state.minions.length - 1]; c.big = 1; state.rings.push({ x: c.x, y: c.y, r0: 12, r1: 120, life: 0.5, max: 0.5, c: '74, 222, 128', w: 7 }); } state.minT = Math.max(0.8, 2.4 / (p.attackSpeed * wfast('minion'))); } else state.minT = 0.5;
         }
       }
+      { const bw = hasU('minion', 'bowbone'); let n = 0; state.minions.forEach(m => { m.bow = bw && !m.own && !m.tmp && !m.big && n++ % 2 === 1 ? 1 : 0; }); }   // v371: Arqueros de hueso
       for (let i = state.minions.length - 1; i >= 0; i--) {
         const m = state.minions[i]; if (!m) continue;
         if ((m.life -= dt) <= 0) { burst(m.x, m.y, 6, '#4ade80', 120); state.minions.splice(i, 1); continue; }
@@ -9386,6 +9414,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (t) {   // se para al lado del enemigo, del lado por el que llegó
           const ex = m.x - t.x, ey = m.y - t.y; d = Math.hypot(ex, ey); const k = (t.radius + 8) / (d || 1); tx = t.x + (d ? ex * k : 8); ty = t.y + (d ? ey * k : 0);
         }
+        if (m.bow) {   // el arquero no se acerca: se queda al lado del héroe y tira de lejos
+          tx = o.x + Math.cos(m.ph + state.time * 0.25) * 58; ty = o.y + Math.sin(m.ph + state.time * 0.25) * 40; m.bcd2 = (m.bcd2 === undefined ? Math.random() * 0.6 : m.bcd2) - dt;
+          if (t && m.bcd2 <= 0 && d < 440) { m.bcd2 = 0.8 / Math.max(0.5, p.attackSpeed / ((HERO_DEFS.necro && HERO_DEFS.necro.attackSpeed) || 1) * wfast('minion')); m.hitT = 0.16; const an = Math.atan2(t.y - m.y, t.x - m.x), a = arrowPool.acquire(); Object.assign(a, { w: 'bone', bowA: 1, x: m.x, y: m.y, vx: Math.cos(an) * 640, vy: Math.sin(an) * 640, radius: 7, damage: p.damage * 1.5, pierceLeft: 3, life: 0.95 }); a.hitIds.clear(); sfx(620, 0.04, 'triangle', 0.02); }
+        }
         if (Math.hypot(m.x - o.x, m.y - o.y) > 900) { m.x = o.x; m.y = o.y; m.vx = m.vy = 0; }
         {
           const dx = tx - m.x, dy = ty - m.y, gd = Math.hypot(dx, dy) || 1, top = t ? 310 : Math.max(270, p.moveSpeed * WORLD_SPEED_PX * 1.25), sp = Math.min(top, gd * 11);
@@ -9397,12 +9429,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         }
         { const q = projectOpen(m.x, m.y, 20); m.x = q.x; m.y = q.y; }
         m.bcd = (m.bcd || 0) - dt;
-        if (t && !m.own && hasU('minion', 'bone') && m.bcd <= 0 && d < 300) {   // v279: también tira huesos de cerca (antes casi nunca tiraba)
+        if (t && !m.own && !m.bow && hasU('minion', 'bone') && m.bcd <= 0 && d < 300) {   // v279: también tira huesos de cerca (antes casi nunca tiraba)
           m.bcd = 0.9; const an = Math.atan2(t.y - m.y, t.x - m.x), a = arrowPool.acquire();
           Object.assign(a, { w: 'bone', x: m.x, y: m.y, vx: Math.cos(an) * 520, vy: Math.sin(an) * 520, radius: 6, damage: p.damage * 0.6, pierceLeft: 1, life: 0.7, homing: false, shard: false, bounces: 0, target: null }); a.hitIds.clear();
         }
         if (m.big) { if (t && t.active && m.cd <= 0 && d < t.radius + 62) colossusHit(m, t, p); }
-        else if (t && t.active && m.cd <= 0 && d < t.radius + 34) { m.hitT = 0.16; if (m.own) { SRC = 'ally'; damageEnemy(t, Math.max(60, p.damage) * 0.8); SRC = null; } else nwHit('minion', t, 0.8); m.cd = m.own ? 0.45 : Math.max(0.15, 0.45 / Math.max(0.5, p.attackSpeed / ((HERO_DEFS.necro && HERO_DEFS.necro.attackSpeed) || 1) * wfast('minion'))); }   // v279: la velocidad de ataque ahora acelera los golpes de los esqueletos
+        else if (t && t.active && !m.bow && m.cd <= 0 && d < t.radius + 34) { m.hitT = 0.16; if (m.own) { SRC = 'ally'; damageEnemy(t, Math.max(60, p.damage) * 0.8); SRC = null; } else nwHit('minion', t, 0.8); m.cd = m.own ? 0.45 : Math.max(0.15, 0.45 / Math.max(0.5, p.attackSpeed / ((HERO_DEFS.necro && HERO_DEFS.necro.attackSpeed) || 1) * wfast('minion'))); }   // v279: la velocidad de ataque ahora acelera los golpes de los esqueletos
       }
       // ---- Clérigo: orbes ----
       if (hasW('orb')) {   // cruz boomerang: va, vuelve, y deja luz sagrada por donde pasa
@@ -9414,7 +9446,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           if (!tg) state.crossT = 0.25;
           else {
             const base = Math.atan2(tg.y - p.y, tg.x - p.x);
-            for (let i = 0; i < n; i++) state.crosses.push({ x: p.x, y: p.y, a: base + (i - (n - 1) / 2) * 0.32, ph: 0, d: 0, R: RG, spin: Math.random() * 6, tr: 0, age: 0 });
+            for (let i = 0; i < n; i++) state.crosses.push({ x: p.x, y: p.y, a: base + (i - (n - 1) / 2) * 0.32, ph: 0, d: 0, R: RG, spin: Math.random() * 6, tr: 0, age: 0, pl: hasU('orb', 'plantx') && (state.crossN = (state.crossN || 0) + 1) % 3 === 0 });
             state.crossT = 0.3 / (p.attackSpeed * wfast('orb')); sfx(520, 0.08, 'triangle', 0.04);
           }
         }
@@ -9434,11 +9466,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
             }
             const sp = 560 * fk; c.x += dx / dd * sp * dt; c.y += dy / dd * sp * dt;
           }
+          if (c.pl && (c.ph === 1 || c.pz)) {   // v371: Cruz plantada: se clava donde pega
+            const q = projectOpen(c.x, c.y, 10), r = fitR(112 * Math.sqrt(p.area), 210); state.holy.push({ x: q.x, y: q.y, r, life: 5, max: 5, t: 0.1, k: 1.3, h: 0.008, src: 'orb', cx: 1 }); state.rings.push({ x: q.x, y: q.y, r0: 12, r1: r, life: 0.35, max: 0.35, c: '253, 224, 71', w: 6 }); burst(q.x, q.y, 8, '#fde047', 170); sfx(180, 0.14, 'triangle', 0.06); state.crosses.splice(i, 1); continue;
+          }
           const cx = c.x, cy = c.y, hcd = halo ? (c.cd = c.cd || new Map()) : p.orbCd;   // v337: con Cruz extra, cada cruz pega por su cuenta
           if (halo) hcd.forEach((v, en) => { if (v - dt <= 0) hcd.delete(en); else hcd.set(en, v - dt); });
           enemyPool.forEachActive(e => {
             if (hcd.has(e) || Math.hypot(e.x - cx, e.y - cy) > e.radius + rr) return;
-            hcd.set(e, (c.hold > 0 ? 0.15 : 0.5) / fk); if (hasU('orb', 'holymark')) e.holyT = 4; nwHit('orb', e, (c.hold > 0 ? 1.6 : 2.2) * (halo ? 0.7 : 1));   // girando (Vigilia) pega muy seguido
+            if (c.pl && c.d > 50) c.pz = 1; hcd.set(e, (c.hold > 0 ? 0.15 : 0.5) / fk); if (hasU('orb', 'holymark')) e.holyT = 4; nwHit('orb', e, (c.hold > 0 ? 1.6 : 2.2) * (halo ? 0.7 : 1));   // girando (Vigilia) pega muy seguido
             
             if (hasU('orb', 'smite') && (state.orbN = (state.orbN || 0) + 1) % 4 === 0) { areaHit(e.x, e.y, 130, p.damage * 3, null, 'orb'); state.zaps.push({ x1: e.x, y1: e.y - 420, x2: e.x, y2: e.y, life: 0.25 }); state.rings.push({ x: e.x, y: e.y, r0: 10, r1: 100, life: 0.3, max: 0.3, c: '253, 224, 71', w: 6 }); }
           });
@@ -9460,10 +9495,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (hasW('aura')) {
         state.auraT -= dt; const R = auraR(p);
         if (state.auraT <= 0) {
-          state.auraT = (state.evolved ? 0.4 : 0.5) / (p.attackSpeed * wfast('aura')); state.auraFx = 0.25;
+          state.auraT = (state.evolved ? 0.4 : 0.5) / (p.attackSpeed * wfast('aura') * (p.isMoving && hasU('aura', 'oath') ? 1.35 : 1)); state.auraFx = 0.25; const inA = hasU('aura', 'lumen') ? [] : null, ok = 1 + 0.35 * (state.mdx && hasU('aura', 'oath') ? state.mdx.oath : 0);
           const m = 0.55 * (hasU('aura', 'ward') ? 1.3 : 1);
           const rad = hasU('aura', 'radiant');
-          enemyPool.forEachActive(e => { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d <= R + e.radius) nwHit('aura', e, m * (rad && d >= R * 0.65 ? 2 : 1)); });
+          enemyPool.forEachActive(e => { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d <= R + e.radius) { if (inA) inA.push(e); nwHit('aura', e, m * ok * (rad && d >= R * 0.65 ? 2 : 1)); } }); if (inA && inA.length) lightChain(p, inA);
         }
         if (hasU('aura', 'hammer') && (state.hamT = (state.hamT || 0) - dt) <= 0) {   // v261: Martillo justiciero
           const tg = findClosestEnemy(p.x, p.y, 320);
@@ -9532,6 +9567,311 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.holy = state.holy.filter(z => z.life > 0);
       state.claws.forEach(c => c.life -= dt); state.claws = state.claws.filter(c => c.life > 0);
     }
+    // =========================================================================
+    // v371: 24 mods nuevos (2 por héroe). Todo lo que dejan en el mapa vive en state.mdx (no se guarda: se vuelve a armar solo)
+    // =========================================================================
+    const MX2 = () => state.mdx || (state.mdx = { sn: 0, snC: 0, snips: [], plants: [], orb: [], fell: [], vol: [], volT: 0, lob: [], tn: 0, trapT: 1, traps: [], boxT: 5, box: [], clkT: 0, clk: [], prey: new Map(), kt: null, ktT: 0, pack: [], scT: 0, scK: 1, scOn: 0, oath: 0, lineT: 0, glow: [], glowT: 0, vort: [], mistT: 0, mist: [], pins: [], pinT: 0, ctT: 5, ct: null, dbl: 0 });
+    const onU = (w, u) => hasW(w) && hasU(w, u);
+    const modAS = (p, w) => p.attackSpeed / ((HERO_DEFS[p.id] || {}).attackSpeed || 1) * wfast(w);
+    const mdFix = e => ['miniboss', 'finalboss', 'champion', 'hunter', 'nest', 'gold'].includes(e.type);
+    function softHit(w, e, mult) {   // golpe continuo (hilos, estelas, nubes): no dispara los demás mods
+      const { amount } = rollDamage(state.player.damage * mult, state.player); SRC = w; damageEnemy(e, amount, true); SRC = null; return amount;
+    }
+    const hitArea = (x, y, R, d, w, c, src) => { areaHit(x, y, R, d, w, src); state.blasts[state.blasts.length - 1].c = c; };   // como areaHit, con su color
+    const segDist = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - ax - dx * t, py - ay - dy * t); };
+
+    // ---- Guerrero · Tijera: las espadas se juntan de a pares y cortan todo lo que quedó en el medio ----
+    const snipK = u => u < 0.4 ? 0 : u < 0.62 ? Math.pow((u - 0.4) / 0.22, 2) : u < 0.7 ? 1 : Math.max(0, 1 - (u - 0.7) / 0.3);
+    function swordOff(i, N) {
+      if (!hasU('sword', 'scissor') || !state.mdx) return 0;
+      const k = snipK(state.mdx.sn); if (N < 2) return Math.sin(state.mdx.sn * 6.2832) * 0.7;
+      if (N % 2 && i === N - 1) return 0; return (i % 2 ? -1 : 1) * Math.PI / N * k * 0.94;
+    }
+    function updSnip(M, dt, p) {
+      const T = 1.05 / Math.max(0.6, modAS(p, 'sword')), u0 = M.sn; M.sn = (M.sn + dt / T) % 1;
+      if (!(u0 < 0.62 && M.sn >= 0.62)) return;
+      const N = wcount('sword', p), len = swordL(p) * (state.whirlT > 0 ? 1.3 : 1), R = 46 + len, half = Math.PI / N;
+      for (let i = 0; i + 1 < Math.max(2, N); i += 2) {
+        const a = state.swordAngle + 6.2832 / N * (i + 0.5), hw = N < 2 ? 0.8 : half;
+        enemyPool.forEachActive(e => {
+          const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy); if (d > R + e.radius) return;
+          let q = Math.atan2(dy, dx) - a; q = Math.atan2(Math.sin(q), Math.cos(q)); if (Math.abs(q) > hw + e.radius / Math.max(30, d)) return;
+          const { amount, isCrit } = rollDamage(p.damage * 2 * furyM(), p); SRC = 'sword'; damageEnemy(e, amount); applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('sword', e, amount); burst(e.x, e.y - 12, 3, '#e2e8f0', 170);
+        });
+        M.snips.push({ a, hw, R, t: 0 });
+      }
+      sfx(1350, 0.05, 'triangle', 0.05); sfx(820, 0.07, 'square', 0.02);
+    }
+
+    // ---- Lo que pasa al esquivar y al usar la habilidad ----
+    function modDash(p) {
+      if (onU('sword', 'planted')) { const M = MX2(); if (M.plants.length >= 3) M.plants.shift(); M.plants.push({ x: p.x, y: p.y, t: 0, life: 4, a: 0, tk: 0.12, R: fitR(46 + swordL(p) * 0.9, 190) }); sfx(420, 0.16, 'triangle', 0.06); }
+    }
+    function modSkill(p) {
+      if (!onU('minion', 'sacrif')) return;
+      const L = state.minions.filter(m => !m.own); if (!L.length) return; const big = L.some(m => m.big), R = fitR(95 * Math.sqrt(p.area), 190), base = L.filter(m => !m.tmp).length;
+      state.minions = state.minions.filter(m => m.own);
+      L.forEach(m => { hitArea(m.x, m.y, m.big ? R * 1.5 : R, p.damage * (m.big ? 6 : 1.8), null, '74, 222, 128', 'minion'); state.rings.push({ x: m.x, y: m.y, r0: 10, r1: (m.big ? R * 1.5 : R) * 1.05, life: 0.4, max: 0.4, c: '74, 222, 128', w: 6 }); burst(m.x, m.y, 10, '#e7e2c8', 230); });
+      for (let i = 0; i < base; i++) { spawnMinion(p, false, i * 6.2832 / base + 0.4); if (big) state.minions[state.minions.length - 1].big = 1; }
+      state.shake = Math.max(state.shake || 0, 7); sfx(80, 0.35, 'sawtooth', 0.08);
+    }
+
+    // ---- Mago · Volcán ----
+    function modMeteor(m) {   // cayó un meteoro grande
+      if (!onU('meteor', 'volcano')) return; const M = MX2(), o = M.fell.find(f => Math.hypot(f.x - m.x, f.y - m.y) < 135);
+      if (o && M.volT <= 0 && !M.vol.some(v => Math.hypot(v.x - m.x, v.y - m.y) < 190)) {
+        const q = projectOpen((o.x + m.x) / 2, (o.y + m.y) / 2, 24); if (M.vol.length >= 2) M.vol.shift(); M.vol.push({ x: q.x, y: q.y, t: 0, life: 6, tk: 0.5 }); M.volT = 2.5; M.fell.length = 0;
+        state.rings.push({ x: q.x, y: q.y, r0: 12, r1: 130, life: 0.5, max: 0.5, c: '251, 146, 60', w: 8 }); burst(q.x, q.y, 18, '#fb923c', 260); state.shake = Math.max(state.shake, 7); sfx(60, 0.5, 'sawtooth', 0.09);
+      } else M.fell.push({ x: m.x, y: m.y, t: 1.6 });
+    }
+
+    // ---- Conde · Capa viva: un murciélago frena el disparo ----
+    function cloakStop(b) {
+      if (b.refl || !onU('bat', 'cloak')) return false; const M = MX2(), p = state.player; if (M.clkT > 0) return false;
+      let bat = null, bd = 420; state.bats.forEach(q => { if (q.ally || q.g || q.hits <= 0) return; const d = Math.hypot(q.x - b.x, q.y - b.y); if (d < bd) { bd = d; bat = q; } }); if (!bat) return false;
+      bat.hits = 0; bat.life = 0; b.life = 0; M.clkT = finFight() ? 2.2 : 0.5; M.clk.push({ x0: bat.x, y0: bat.y, x: b.x, y: b.y, t: 0 });
+      const R = fitR(105 * Math.sqrt(p.area), 200); hitArea(p.x, p.y, R, p.damage * 0.7, 'bat', '159, 18, 57'); state.rings.push({ x: p.x, y: p.y, r0: 24, r1: R, life: 0.35, max: 0.35, c: '205, 40, 80', w: 6 }); burst(b.x, b.y, 8, '#9f1239', 170); sfx(260, 0.1, 'sawtooth', 0.05); return true;
+    }
+    // ---- Conde · Presa real ----
+    function royalPrey(p) {
+      const M = MX2(); if (M.kt && M.kt.active && Math.hypot(M.kt.x - p.x, M.kt.y - p.y) < 520 && M.ktT > 0) return M.kt;
+      M.ktT = 0.5; let best = null, bs = -1; enemyPool.forEachActive(e => { if (e.charmT > 0 || e.dormant || e.sh || !['miniboss', 'finalboss', 'champion'].includes(e.type) || Math.hypot(e.x - p.x, e.y - p.y) > 480) return; if (e.maxHp > bs) { bs = e.maxHp; best = e; } }); return M.kt = best;
+    }
+    function royalK(e) {   // cada mordida seguida al mismo enemigo pega 5% más, hasta más del doble
+      const P = MX2().prey, q = P.get(e) || { n: 0, t: 0 }, k = 1 + Math.min(1.2, q.n * 0.05); q.n++; q.t = 2.5; P.set(e, q); return k;
+    }
+
+    // ---- Lobo · Olfato ----
+    const scentHit = e => hasU('claw', 'scent') && e.hp < e.maxHp * 0.6 ? 1.6 : 1;
+    function scentSpeed(nx, ny, p) { const M = state.mdx; return M && M.scK > 1.001 && onU('claw', 'scent') ? M.scK : 1; }
+
+    // ---- Paladín · Juramento ----
+    const oathR = r => { const k = state.mdx && hasU('aura', 'oath') ? state.mdx.oath : 0; return k > 0.01 ? Math.max(r, fitR(r * (1 + 0.45 * k), 320)) : r; };
+    function lightChain(p, inside) {   // Cadena de luz: prefiere a los que están fuera del aura; contra un jefe solo, le pega de nuevo
+      const used = new Set(inside); let from = inside.slice().sort((a, b) => Math.hypot(b.x - p.x, b.y - p.y) - Math.hypot(a.x - p.x, a.y - p.y)).slice(0, 3);
+      const hit = new Set();
+      for (let j = 0; j < 2; j++) { const nx = []; from.forEach(f => { let t = null, bd = 1e9; enemyPool.forEachActive(e => { if (e === f || hit.has(e) || e.dormant || e.charmT > 0) return; const d = Math.hypot(e.x - f.x, e.y - f.y); if (d < 210 && d + (used.has(e) ? 400 : 0) < bd) { bd = d + (used.has(e) ? 400 : 0); t = e; } }); if (!t) { if (j || !f.active || !yoFixed(f)) return; nwHit('aura', f, 0.4); state.zaps.push({ x1: p.x, y1: p.y, x2: f.x, y2: f.y, life: 0.22 }); return; } hit.add(t); state.zaps.push({ x1: f.x, y1: f.y, x2: t.x, y2: t.y, life: 0.22 }); nwHit('aura', t, 0.8); nx.push(t); }); from = nx; }
+    }
+
+    // ---- Alquimista · Frasco vacío ----
+    function modFlask(f) { if (hasU('flask', 'vacuum') && !f.heal && (state.flaskV = (state.flaskV || 0) + 1) % 5 === 0) f.vac = 1; }
+    function modFlaskBoom(f, p) { if (f.vac) MX2().vort.push({ x: f.x1, y: f.y1, t: 0, life: 1.4, R: fitR(250 * Math.sqrt(p.area), 330) }); }
+
+    // ---- Pícaro · Hilo de acero y Contrato ----
+    function pinDagger(a) { if (a.w !== 'dagger' || !hasU('dagger', 'wire')) return; const M = MX2(), L = M.pins; L.push({ x: a.x, y: a.y, a: Math.atan2(a.vy, a.vx), t: 0, life: 3 }); if (L.length > 9) L.shift(); }
+    function daggerK(e) {   // daño extra de Contrato; contra un jefe cuenta las dagas
+      const M = state.mdx; if (!M || !hasU('dagger', 'contract')) return 1; if (M.ct && M.ct.e === e && M.ct.boss && ++M.ct.n >= 12) contractDone(M); return M.dbl > 0 ? 2 : 1;
+    }
+    function contractDone(M) {
+      const p = state.player, c = M.ct; if (!c) return; M.ct = null; M.ctT = 9; M.dbl = 6; p.dashCd = 0;
+      state.rings.push({ x: p.x, y: p.y, r0: 16, r1: 90, life: 0.4, max: 0.4, c: '239, 68, 68', w: 6 }); burst(c.e.x, c.e.y, 14, '#fca5a5', 220); if (state.texts.length < 70) state.texts.push({ x: p.x, y: p.y - 44, v: '¡Contrato cumplido!', c: '#fca5a5', life: 1 }); sfx(660, 0.12, 'triangle', 0.06); sfx(990, 0.18, 'triangle', 0.05);
+    }
+
+    function updateMods2(dt, p) {
+      if (noArms()) { state.mdx = null; return; }
+      const wu = state.wu[p.weapons[0]] || []; if (!wu.length && !state.mdx) return;
+      const M = MX2(), F = f => enemyPool.forEachActive(f), ar = Math.sqrt(p.area || 1);
+
+      // Guerrero
+      if (onU('sword', 'scissor')) updSnip(M, dt, p);
+      M.snips.forEach(s => s.t += dt); M.snips = M.snips.filter(s => s.t < 0.22);
+      M.plants.forEach(s => { s.t += dt; s.life -= dt; s.a += dt * 13; if ((s.tk -= dt) > 0) return; s.tk = 0.26; F(e => { if (Math.hypot(e.x - s.x, e.y - s.y) <= s.R + e.radius) nwHit('sword', e, furyM()); }); });
+      M.plants = M.plants.filter(s => s.life > 0);
+
+      // Mago: Escudo ígneo
+      if (onU('meteor', 'igneo')) {
+        while (M.orb.length < 2) M.orb.push({ i: M.orb.length, rt: 0, fly: 0, x: p.x, y: p.y });
+        M.orb.forEach(o => {
+          const a = state.time * 2.4 + o.i * Math.PI, hx = p.x + Math.cos(a) * 72, hy = p.y + Math.sin(a) * 72;
+          if (o.fly) {
+            if (!o.t || !o.t.active) { o.t = findClosestEnemy(o.x, o.y, 260); if (!o.t) { o.fly = 0; o.rt = 0.4; return; } }
+            const dx = o.t.x - o.x, dy = o.t.y - o.y, d = Math.hypot(dx, dy) || 1, st = 660 * dt; o.va = Math.atan2(dy, dx);
+            if (d > st + o.t.radius * 0.6) { o.x += dx / d * st; o.y += dy / d * st; return; }
+            const R = fitR(62 * ar, 130); areaHit(o.t.x, o.t.y, R, p.damage * 0.85, 'meteor'); burst(o.t.x, o.t.y, 9, '#fb923c', 210); state.rings.push({ x: o.t.x, y: o.t.y, r0: 10, r1: R * 1.1, life: 0.3, max: 0.3, c: '251, 146, 60', w: 5 }); state.decals.push({ x: o.t.x, y: o.t.y, r: R * 0.6, life: 1.4, max: 1.4 }); if (state.decals.length > 24) state.decals.shift();
+            sfx(130, 0.12, 'triangle', 0.06); o.fly = 0; o.t = null; o.rt = 1.5 / modAS(p, 'meteor'); return;
+          }
+          o.x = hx; o.y = hy; if (o.rt > 0) { o.rt -= dt; return; }
+          const t = findClosestEnemy(p.x, p.y, 175); if (t) { o.fly = 1; o.t = t; sfx(300, 0.08, 'sawtooth', 0.03); }
+        });
+      } else M.orb.length = 0;
+      // Mago: Volcán
+      if (M.volT > 0) M.volT -= dt; M.fell.forEach(f => f.t -= dt); if (M.fell.length) M.fell = M.fell.filter(f => f.t > 0);
+      M.vol.forEach(v => {
+        v.t += dt; v.life -= dt; if ((v.tk -= dt) > 0 || v.life < 0.4) return; v.tk = 0.42;
+        const L = []; F(e => { if (!e.dormant && !(e.charmT > 0) && Math.hypot(e.x - v.x, e.y - v.y) < 340) L.push(e); }); if (!L.length) return;
+        const e = L[Math.floor(Math.random() * L.length)]; M.lob.push({ x0: v.x, y0: v.y, x1: e.x + (Math.random() - 0.5) * 26, y1: e.y + (Math.random() - 0.5) * 26, t: 0, T: 0.62 }); burst(v.x, v.y - 26, 3, '#fdba74', 150);
+      });
+      M.vol = M.vol.filter(v => v.life > 0);
+      M.lob.forEach(q => { q.t += dt; if (q.t < q.T || q.off) return; q.off = 1; const R = fitR(54 * ar, 115); areaHit(q.x1, q.y1, R, p.damage * 0.75, 'meteor'); burst(q.x1, q.y1, 5, '#fb923c', 170); state.decals.push({ x: q.x1, y: q.y1, r: R * 0.6, life: 1.2, max: 1.2 }); if (state.decals.length > 24) state.decals.shift(); });
+      if (M.lob.length) M.lob = M.lob.filter(q => !q.off);
+
+      // Arquera: Arco tenso
+      if (onU('arrow', 'tense')) { const f0 = M.tn; M.tn = p.isMoving || p.dashT > 0 ? Math.max(0, M.tn - dt * 2.5) : Math.min(1, M.tn + dt / 0.9); if (f0 < 1 && M.tn >= 1) { state.rings.push({ x: p.x, y: p.y, r0: 60, r1: 24, life: 0.3, max: 0.3, c: '134, 239, 172', w: 5 }); sfx(520, 0.1, 'triangle', 0.05); } } else M.tn = 0;
+      // Arquera: Trampa de caza
+      if (onU('arrow', 'snare') && (M.trapT -= dt) <= 0) { M.trapT = 0.4; if (!M.traps.some(z => Math.hypot(z.x - p.x, z.y - p.y) < 95)) { M.trapT = 2.6; if (M.traps.length >= 5) M.traps.shift(); M.traps.push({ x: p.x, y: p.y, t: 0, life: 26, sn: 0 }); } }
+      M.traps.forEach(z => {
+        z.t += dt; if (z.sn > 0) { z.sn -= dt; if (z.sn <= 0) z.life = 0; return; } z.life -= dt; if (z.t < 0.45) return;
+        let hit = null; F(e => { if (!hit && !e.dormant && e.type !== 'nest' && !(e.type === 'hunter' && !e.weak) && Math.hypot(e.x - z.x, e.y - z.y) < e.radius + 22) hit = e; }); if (!hit) return;
+        z.sn = 0.9; if (!mdFix(hit)) { hit.stunT = Math.max(hit.stunT || 0, 1.3); hit.x = z.x; hit.y = z.y; } nwHit('arrow', hit, 1.3);
+        const a0 = Math.random(); for (let i = 0; i < 8; i++) { const an = a0 + i * 0.7854, a = arrowPool.acquire(); Object.assign(a, { x: z.x, y: z.y, vx: Math.cos(an) * 520, vy: Math.sin(an) * 520, radius: 7 * ar, damage: p.damage * 0.75, pierceLeft: 3, life: 0.75, shard: true, src: 'arrow' }); a.hitIds.clear(); }
+        burst(z.x, z.y, 10, '#86efac', 190); state.rings.push({ x: z.x, y: z.y, r0: 8, r1: 70, life: 0.3, max: 0.3, c: '74, 222, 128', w: 5 }); sfx(900, 0.06, 'square', 0.04); sfx(300, 0.1, 'triangle', 0.05);
+      });
+      if (M.traps.length) M.traps = M.traps.filter(z => z.life > 0);
+
+      // Bufón: Caja sorpresa
+      if (onU('yoyo', 'jackbox') && (M.boxT -= dt) <= 0) { const t = findClosestEnemy(p.x, p.y, 420); if (!t) M.boxT = 0.5; else { M.boxT = 7; const d = Math.hypot(t.x - p.x, t.y - p.y) || 1, k = Math.max(110, Math.min(d, 230)) / d, q = projectOpen(p.x + (t.x - p.x) * k, p.y + (t.y - p.y) * k, 24); M.box.push({ x: q.x, y: q.y, t: 0, k: Math.floor(Math.random() * 3), s: 1 }); sfx(700, 0.12, 'triangle', 0.05); } }
+      M.box.forEach(b => {
+        const t0 = b.t; b.t += dt; if (t0 < 0.42 && b.t >= 0.42) { state.rings.push({ x: b.x, y: b.y, r0: 10, r1: 60, life: 0.3, max: 0.3, c: '232, 80, 200', w: 5 }); state.shake = Math.max(state.shake, 3); sfx(150, 0.12, 'triangle', 0.07); }
+        if (b.t < 0.42) return;
+        if (b.t < 2.3) { if (Math.floor(b.t / 0.24) !== Math.floor(t0 / 0.24)) sfx([523, 659, 784, 659, 698, 587, 880, 784][Math.floor(b.t / 0.24) % 8], 0.07, 'square', 0.018); F(e => { if (mdFix(e) || e.dormant) return; const dx = b.x - e.x, dy = b.y - e.y, d = Math.hypot(dx, dy); if (d > 270 || d < 22) return; const k = Math.min(d, 190 * dt) / d; e.x += dx * k; e.y += dy * k; }); return; }
+        if (!b.pop) {
+          b.pop = 1; const R = fitR(135 * ar * (b.s < 1 ? 0.75 : 1), 250); hitArea(b.x, b.y, R, p.damage * 8 * b.s, 'yoyo', '232, 80, 200'); state.rings.push({ x: b.x, y: b.y, r0: 12, r1: R * 1.05, life: 0.4, max: 0.4, c: '232, 80, 200', w: 8 }); ['#f472b6', '#fde047', '#4ade80', '#60a5fa'].forEach(c => burst(b.x, b.y, 7, c, 260)); state.shake = Math.max(state.shake, 6); sfx(210, 0.25, 'sawtooth', 0.07); sfx(1040, 0.2, 'triangle', 0.05);
+          const say2 = v => { if (state.texts.length < 70) state.texts.push({ x: b.x, y: b.y - 46, v, c: '#f9a8d4', life: 1 }); };
+          if (b.s < 1) return;
+          if (b.k === 0) { say2('¡Naipes!'); for (let i = 0; i < 12; i++) { const an = i * 0.5236, a = arrowPool.acquire(); Object.assign(a, { w: 'card', x: b.x, y: b.y, vx: Math.cos(an) * 430, vy: Math.sin(an) * 430, radius: 9 * ar, damage: p.damage * 2.2, pierceLeft: 4, life: 0.85, shard: true, src: 'yoyo' }); a.hitIds.clear(); } }
+          else if (b.k === 1) { say2('¡Confeti!'); F(e => { if (!mdFix(e) && Math.hypot(e.x - b.x, e.y - b.y) < R * 1.4) e.stunT = Math.max(e.stunT || 0, 1.8); }); ['#f472b6', '#fde047', '#4ade80', '#60a5fa', '#f8fafc'].forEach(c => burst(b.x, b.y, 10, c, 340)); }
+          else { say2('¡Otra más!'); const t = findClosestEnemy(b.x, b.y, 300), an = t ? Math.atan2(t.y - b.y, t.x - b.x) : Math.random() * 6.28, q = projectOpen(b.x + Math.cos(an) * 150, b.y + Math.sin(an) * 150, 24); M.box.push({ x: q.x, y: q.y, t: 0.02, k: 1, s: 0.7 }); }
+        }
+      });
+      if (M.box.length) M.box = M.box.filter(b => b.t < 2.95);
+
+      // Conde
+      if (M.clkT > 0) M.clkT -= dt; if (M.ktT > 0) M.ktT -= dt; M.clk.forEach(c => c.t += dt); if (M.clk.length) M.clk = M.clk.filter(c => c.t < 0.3);
+      M.prey.forEach((q, e) => { if ((q.t -= dt) <= 0 || !e.active) M.prey.delete(e); });
+
+      // Lobo: Manada
+      const wolfOn = onU('claw', 'pack') && (p.id !== 'wolf' || state.wolfF);
+      if (wolfOn) while (M.pack.length < 2) { const s = M.pack.length ? 1 : -1; M.pack.push({ x: p.x + s * 50, y: p.y + 20, vx: 0, vy: 0, f: s, ph: Math.random() * 6, cd: 0.3, rt: 0, s, bt: 0, a: 0 }); burst(p.x + s * 50, p.y + 20, 10, '#bfdbfe', 180); }
+      M.pack.forEach((m, i) => {
+        m.a = wolfOn ? Math.min(1, m.a + dt * 4) : m.a - dt * 3; m.cd -= dt; m.rt -= dt; if (m.bt > 0) m.bt -= dt; if (!wolfOn) return;
+        if (m.t && (!m.t.active || m.t.charmT > 0 || Math.hypot(m.t.x - p.x, m.t.y - p.y) > 480)) m.t = null;
+        if (m.rt <= 0) { m.rt = 0.35; let b = null, bs = 1e9; F(e => { if (e.dormant || e.charmT > 0 || (e.type === 'hunter' && !e.weak) || Math.hypot(e.x - p.x, e.y - p.y) > 430) return; let s = Math.hypot(e.x - m.x, e.y - m.y); if (M.pack[1 - i] && M.pack[1 - i].t === e) s += 160; if (MAIN_TARGET.includes(e.type)) s -= 200; if (s < bs) { bs = s; b = e; } }); m.t = b; }
+        const t = m.t, tx = t ? t.x : p.x + m.s * 62, ty = t ? t.y : p.y + 26, dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy) || 1, stop = t ? t.radius + 22 : 8, sp = d > stop ? Math.min(470, (d - stop) * 9 + 40) : 0, k = 1 - Math.exp(-dt * 11);
+        m.vx += (dx / d * sp - m.vx) * k; m.vy += (dy / d * sp - m.vy) * k; if (Math.hypot(m.x - p.x, m.y - p.y) > 800) { m.x = p.x; m.y = p.y; } const q = projectOpen(m.x + m.vx * dt, m.y + m.vy * dt, 18); m.x = q.x; m.y = q.y; const v = Math.hypot(m.vx, m.vy); m.ph += v * dt * 0.045; m.mv = v > 45;
+        const fx = t ? t.x - m.x : m.vx; if (Math.abs(fx) > 8) m.f = fx > 0 ? 1 : -1;
+        if (t && d < t.radius + 40 && m.cd <= 0) { m.cd = 0.5 / modAS(p, 'claw'); m.bt = 0.2; const R = 60 * ar, dm = (p.id === 'wolf' ? 1.15 : 0.5); F(e => { if (Math.hypot(e.x - t.x, e.y - t.y) <= R + e.radius * 0.5) nwHit('claw', e, dm); }); burst(t.x, t.y - 10, 4, '#bfdbfe', 150); }
+      });
+      if (M.pack.length) M.pack = M.pack.filter(m => m.a > 0);
+      // Lobo: Olfato
+      if (onU('claw', 'scent')) { if ((M.scT -= dt) <= 0) { M.scT = 0.12; M.scOn = 0; if (p.isMoving) F(e => { if (M.scOn || e.hp >= e.maxHp * 0.6 || e.dormant) return; const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy); if (d < 470 && (dx * p.lastAimX + dy * p.lastAimY) / (d * (Math.hypot(p.lastAimX, p.lastAimY) || 1)) > 0.75) M.scOn = 1; }); } M.scK += ((M.scOn ? 1.2 : 1) - M.scK) * Math.min(1, dt * 6); } else M.scK = 1;
+
+      // Paladín: Juramento
+      M.oath = onU('aura', 'oath') ? (p.isMoving ? Math.max(0, M.oath - dt * 1.6) : Math.min(1, M.oath + dt / 1.2)) : 0;
+
+      // Segador: Hilo de luna
+      if (onU('scythe', 'moonline')) { const L = moonPts(p); if ((M.lineT -= dt) <= 0) { M.lineT = 0.32; if (L.length > 1) F(e => { for (let i = 1; i < L.length; i++) if (segDist(e.x, e.y, L[i - 1].x, L[i - 1].y, L[i].x, L[i].y) < e.radius + 12) { softHit('scythe', e, 0.5); burst(e.x, e.y - 10, 1, '#ddd6fe', 90); break; } }); } }
+
+      // Clérigo: Procesión
+      if (onU('orb', 'process')) state.crosses.forEach(c => { if (c.hold > 0) return; if (c.gx === undefined || Math.hypot(c.x - c.gx, c.y - c.gy) > 30) { c.gx = c.x; c.gy = c.y; M.glow.push({ x: c.x, y: c.y, t: 0, life: 2.2 }); if (M.glow.length > 110) M.glow.shift(); } });
+      if (M.glow.length) { M.glow.forEach(z => { z.t += dt; z.life -= dt; }); M.glow = M.glow.filter(z => z.life > 0); if ((M.glowT -= dt) <= 0) { M.glowT = 0.35; const r = 26 * ar; F(e => { if (M.glow.some(z => Math.abs(z.x - e.x) < r + e.radius && Math.hypot(z.x - e.x, z.y - e.y) < r + e.radius)) softHit('orb', e, 0.42); }); } }
+
+      // Alquimista: Frasco vacío y Destilado
+      M.vort.forEach(z => { z.t += dt; z.life -= dt; F(e => { if (mdFix(e) || e.dormant) return; const dx = z.x - e.x, dy = z.y - e.y, d = Math.hypot(dx, dy); if (d > z.R || d < 14) return; const k = Math.min(d, 270 * dt) / d; e.x += dx * k; e.y += dy * k; }); if (z.life <= 0) { hitArea(z.x, z.y, fitR(95 * ar, 180), p.damage * 4, 'flask', '167, 139, 250'); state.rings.push({ x: z.x, y: z.y, r0: 90, r1: 12, life: 0.3, max: 0.3, c: '196, 181, 253', w: 6 }); burst(z.x, z.y, 10, '#c4b5fd', 200); sfx(170, 0.2, 'sine', 0.07); } });
+      if (M.vort.length) M.vort = M.vort.filter(z => z.life > 0);
+      if (onU('flask', 'distill') && (M.mistT -= dt) <= 0) {
+        M.mistT = 0.3; const L = state.puddles.filter(z => z.col !== 3 && !z.ally && !z.dst && z.life > 0); let T = null;
+        for (let i = 0; i < L.length && !T; i++) { const n = L.filter(z => z !== L[i] && Math.hypot(z.x - L[i].x, z.y - L[i].y) < L[i].r + z.r + 24).slice(0, 2); if (n.length === 2) T = [L[i], ...n]; }
+        if (T) { T.forEach(z => z.dst = 1); M.mistT = 2; if (M.mist.length >= 2) M.mist.shift(); const x = (T[0].x + T[1].x + T[2].x) / 3, y = (T[0].y + T[1].y + T[2].y) / 3; M.mist.push({ x, y, vx: 0, vy: 0, t: 0, life: 6, tk: 0.3, R: fitR(80 * ar, 165) }); state.rings.push({ x, y, r0: 90, r1: 20, life: 0.4, max: 0.4, c: '132, 204, 22', w: 6 }); burst(x, y, 12, '#a3e635', 160); sfx(240, 0.25, 'sine', 0.06); }
+      }
+      M.mist.forEach(z => {
+        z.t += dt; z.life -= dt; z.rt = (z.rt || 0) - dt; if (z.rt <= 0 || (z.e && !z.e.active)) { z.rt = 0.4; z.e = findClosestEnemy(z.x, z.y, 420); }
+        const dx = z.e ? z.e.x - z.x : 0, dy = z.e ? z.e.y - z.y : 0, d = Math.hypot(dx, dy) || 1, s = Math.min(165, d * 4), k = Math.min(1, dt * 3); z.vx += (dx / d * s - z.vx) * k; z.vy += (dy / d * s - z.vy) * k; z.x += z.vx * dt; z.y += z.vy * dt;
+        if ((z.tk -= dt) > 0) return; z.tk = 0.4; F(e => { if (Math.hypot(e.x - z.x, e.y - z.y) > z.R + e.radius) return; if (hasU('flask', 'acid')) e.acidT = 2; softHit('flask', e, 0.55); });
+      });
+      if (M.mist.length) M.mist = M.mist.filter(z => z.life > 0);
+
+      // Pícaro: Hilo de acero
+      if (M.pins.length) { M.pins.forEach(z => { z.t += dt; z.life -= dt; }); M.pins = M.pins.filter(z => z.life > 0); if ((M.pinT -= dt) <= 0) { M.pinT = 0.3; const L = M.pins; F(e => { for (let i = 1; i < L.length; i++) if (wireOk(L[i - 1], L[i]) && segDist(e.x, e.y, L[i - 1].x, L[i - 1].y, L[i].x, L[i].y) < e.radius + 7) { softHit('dagger', e, 0.21); burst(e.x, e.y - 8, 1, '#e2e8f0', 110); break; } }); } }
+      // Pícaro: Contrato
+      if (M.dbl > 0) M.dbl -= dt;
+      if (onU('dagger', 'contract')) {
+        const c = M.ct;
+        if (c) { c.t -= dt; if (c.dead) contractDone(M); else if (!c.e.active || c.t <= 0 || Math.hypot(c.e.x - p.x, c.e.y - p.y) > 900) { M.ct = null; M.ctT = 2; } }
+        else if ((M.ctT -= dt) <= 0) { let b = null, bs = 1e9, bo = null; F(e => { if (e.dormant || e.charmT > 0 || e.sh || ['hunter', 'nest', 'gold'].includes(e.type) || Math.hypot(e.x - p.x, e.y - p.y) > 430) return; if (e.type === 'miniboss' || e.type === 'finalboss') { bo = e; return; } const s = Math.hypot(e.x - p.x, e.y - p.y) + (e.type === 'champion' || e.type === 'brute' ? 220 : 0); if (s < bs) { bs = s; b = e; } }); if (bo) b = bo; if (!b) M.ctT = 0.5; else { M.ct = { e: b, t: 12, n: 0, boss: b === bo ? 1 : 0, t0: state.time }; sfx(420, 0.1, 'triangle', 0.05); state.rings.push({ x: b.x, y: b.y, r0: 80, r1: 24, life: 0.4, max: 0.4, c: '239, 68, 68', w: 5 }); } }
+      } else M.ct = null;
+    }
+    const ctAim = p => { const c = hasU('dagger', 'contract') && state.mdx && state.mdx.ct; return c && c.e.active && Math.hypot(c.e.x - p.x, c.e.y - p.y) < 460 && hasLOS(p.x, p.y, c.e.x, c.e.y) ? c.e : null; };
+    const wireOk = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < 330;
+    function moonPts(p) { const L = state.scythes.filter(s => !s.ally && !s.sweep && !s.ghost && s.t >= s.flight).slice(-5); return L.length ? [{ x: p.x, y: p.y }, ...L].filter((q, i, A) => !i || Math.hypot(q.x - A[i - 1].x, q.y - A[i - 1].y) < 560) : []; }
+    // ---- v371: dibujos de los mods nuevos (cada uno se pinta una vez y después se estampa) ----
+    const MDS = {
+      volc: () => fxS('mdVolc', 150, 104, g => { const R = mapRnd(71); g.translate(75, 92);
+        mapGlow(g, 0, -52, 44, '251,146,60', .55);
+        mapShape(g, R, 'M-66 6 Q-52 -8 -40 -26 Q-30 -44 -24 -60 L-15 -55 L-6 -62 L5 -56 L14 -63 L24 -57 Q32 -40 42 -24 Q54 -8 68 6 Q34 15 0 14 Q-36 15 -66 6 Z', mapLin(g, -50, -50, 50, 10, '#6a5148', '#3b2a25', '#150d0b'), 2.4, () => { mapGrain(g, R, -66, -64, 134, 80, 130); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.moveTo(10, -62); g.quadraticCurveTo(24, -26, 26, 14); g.lineTo(70, 14); g.lineTo(26, -62); g.fill();
+          [['rgba(154,52,18,.85)', 9], ['#f97316', 5], ['#fde68a', 1.8]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; [[-12, -58, -18, -34, -12, -18, -26, 6], [6, -58, 12, -36, 4, -14, 10, 10], [18, -58, 28, -36, 36, -22, 46, 0]].forEach(l => { g.beginPath(); g.moveTo(l[0], l[1]); g.bezierCurveTo(l[2], l[3], l[4], l[5], l[6], l[7]); g.stroke(); }); }); });
+        g.fillStyle = mapLin(g, 0, -64, 0, -50, '#fff3b0', '#fb923c', '#9a3412'); g.beginPath(); g.ellipse(0, -58, 21, 5.500, 0, 0, 6.3); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.6; g.stroke();
+        [[-44, 6, 7], [-28, 12, 5], [36, 11, 7], [54, 6, 5]].forEach(([x, y, r]) => mapShape(g, R, `M${x - r} ${y + r * .5} L${x - r * .6} ${y - r * .7} L${x + r * .4} ${y - r} L${x + r} ${y + r * .4} Z`, mapLin(g, x - r, y - r, x + r, y + r, '#5b4840', '#1c1310'), 1.3)); }),
+      trap: k => fxS('mdTrap' + k, 84, 60, g => { const R = mapRnd(72); g.translate(42, 32); g.fillStyle = 'rgba(0,0,0,.42)'; g.beginPath(); g.ellipse(0, 6, 34, 15, 0, 0, 6.3); g.fill();
+        const jaw = s => { const h = k ? 24 : 8; for (let i = 0; i < 7; i++) { const a = Math.PI * (i + .5) / 7, x = -Math.cos(a) * 27, y = s * (k ? 3 : Math.sin(a) * 12) + 3, up = k ? -(8 + Math.sin(a) * h) : -7; mapShape(g, R, `M${x - 3} ${y} L${x + (k ? -s * 1.5 : 0)} ${y + up} L${x + 3} ${y} Z`, mapLin(g, 0, y + up, 0, y, '#eef2f5', '#6b7580'), 1.2); } g.strokeStyle = MAP_OUT; g.lineWidth = 6; g.beginPath(); g.ellipse(0, 3, 28, k ? 5 : 12, 0, s < 0 ? Math.PI : 0, s < 0 ? 6.2832 : Math.PI); g.stroke(); g.strokeStyle = mapLin(g, -28, 0, 28, 0, '#a9b3bd', '#4c5660', '#8b96a1'); g.lineWidth = 3.200; g.stroke(); };
+        jaw(-1); mapShape(g, R, 'M-9 3 Q0 -3 9 3 Q0 9 -9 3 Z', mapLin(g, 0, -2, 0, 8, '#86efac', '#15803d'), 1.4); jaw(1); [-1, 1].forEach(s => mapShape(g, R, `M${s * 26} -2 H${s * 37} V8 H${s * 26} Z`, mapLin(g, 0, -2, 0, 8, ...WOOD), 1.4)); }),
+      box: () => fxS('mdBox', 72, 72, g => { const R = mapRnd(73); g.translate(36, 36); mapShape(g, R, 'M-24 -16 L24 -16 L24 26 L-24 26 Z', mapLin(g, -24, -16, 24, 26, '#a21caf', '#6b1477', '#2b0733'), 2.4, () => { mapGrain(g, R, -24, -16, 48, 42, 60); g.fillStyle = '#e9b949'; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2 === 0) { g.beginPath(); g.moveTo(-16 + i * 16, -9 + j * 13); g.lineTo(-10 + i * 16, -3 + j * 13); g.lineTo(-16 + i * 16, 3 + j * 13); g.lineTo(-22 + i * 16, -3 + j * 13); g.fill(); } g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(8, -16, 16, 42); });
+        [-1, 1].forEach(s => mapShape(g, R, `M${s * 25} -17 L${s * 18} -17 L${s * 18} 27 L${s * 25} 27 Z`, mapLin(g, 0, -17, 0, 27, ...GOLD), 1.5)); mapShape(g, R, 'M-28 -24 H28 V-14 H-28 Z', mapLin(g, 0, -24, 0, -14, ...GOLD), 2); g.strokeStyle = MAP_OUT; g.lineWidth = 5.500; g.beginPath(); g.moveTo(25, 6); g.lineTo(32, 6); g.lineTo(32, -4); g.stroke(); g.strokeStyle = '#a9b3bd'; g.lineWidth = 2.500; g.stroke(); mapShape(g, R, 'M28 -10 H35.500 V-3 H28 Z', mapLin(g, 28, 0, 35, 0, '#e2483d', '#7d1d1a'), 1.4); }),
+      clown: () => fxS('mdClown', 76, 110, g => { const R = mapRnd(74); g.translate(38, 40); [[8, MAP_OUT], [4.500, '#c3ccd4']].forEach(([w, c]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 44; i++) g.lineTo(Math.sin(i * .72) * 11, 22 + i * 1.02); g.stroke(); });
+        [[-1, '#a21caf', '#3b0a45'], [1, '#d6a02e', '#5a3a10']].forEach(([s, a, b]) => { mapShape(g, R, `M0 -10 Q${s * 14} -40 ${s * 31} -21 Q${s * 23} -20 ${s * 19} -4 Z`, mapLin(g, 0, -34, s * 28, -4, a, b), 2); g.beginPath(); g.arc(s * 31, -20, 4.500, 0, 6.3); g.fillStyle = '#f6d98a'; g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.5; g.stroke(); });
+        mapShape(g, R, 'M-19 0 Q-20 -19 0 -19 Q20 -19 19 0 Q17 22 0 25 Q-17 22 -19 0 Z', mapLin(g, -16, -18, 16, 22, '#f4eee0', '#c3b59a', '#6d5f49'), 2.2); g.fillStyle = '#120a10'; [[-8, -3, -.35], [8, -3, .35]].forEach(([x, y, r]) => { g.beginPath(); g.ellipse(x, y, 5.500, 3.400, r, 0, 6.3); g.fill(); }); g.fillStyle = '#fde047'; [-8, 8].forEach(x => { g.beginPath(); g.arc(x, -3, 1.700, 0, 6.3); g.fill(); }); g.beginPath(); g.arc(0, 4, 4, 0, 6.3); g.fillStyle = '#c81e2a'; g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.2; g.stroke();
+        mapShape(g, R, 'M-13 9 Q0 15 13 9 Q9 21 0 21 Q-9 21 -13 9 Z', '#2a0509', 1.5, () => { g.fillStyle = '#f3ecd8'; for (let x = -11; x < 12; x += 4.400) { g.beginPath(); g.moveTo(x - 2.200, 10 + (1 - Math.abs(x) / 13) * 2.500); g.lineTo(x, 16); g.lineTo(x + 2.200, 10 + (1 - Math.abs(x) / 13) * 2.500); g.fill(); } }); }),
+      card: () => fxS('mdCard', 30, 40, g => { const R = mapRnd(75); g.translate(15, 20); mapShape(g, R, 'M-10 -16 H10 Q12 -16 12 -14 V14 Q12 16 10 16 H-10 Q-12 16 -12 14 V-14 Q-12 -16 -10 -16 Z', mapLin(g, -12, -16, 12, 16, '#fffaf0', '#d8cbb0'), 1.7); g.fillStyle = '#b01722'; g.beginPath(); g.moveTo(0, -8); g.lineTo(7, 0); g.lineTo(0, 8); g.lineTo(-7, 0); g.fill(); g.fillRect(-9, -13, 3, 4); g.fillRect(6, 9, 3, 4); }),
+      bow: () => fxS('mdBow', 34, 56, g => { const R = mapRnd(76); g.translate(12, 28); g.strokeStyle = '#dfe6ea'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-4, -24); g.lineTo(-7, 0); g.lineTo(-4, 24); g.stroke(); [[6.500, MAP_OUT], [3.600, '#d8cfb6']].forEach(([w, c]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-4, -24); g.quadraticCurveTo(16, -14, 10, 0); g.quadraticCurveTo(16, 14, -4, 24); g.stroke(); }); mapShape(g, R, 'M7 -6 H13 V6 H7 Z', '#4a2f18', 1.2); }),
+      prey: () => fxS('mdPrey', 72, 72, g => { const R = mapRnd(77); g.translate(36, 36); mapGlow(g, 0, 0, 34, '239,68,68', .5); [[7, MAP_OUT], [3.500, '#dc2626']].forEach(([w, c]) => { g.strokeStyle = c; g.lineWidth = w; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(0, 0, 25, i * 1.5708 + .28, i * 1.5708 + 1.29); g.stroke(); } }); for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * 1.5708); mapShape(g, R, 'M0 -33 L4 -22 L0 -17 L-4 -22 Z', mapLin(g, 0, -33, 0, -17, ...STEEL), 1.2); g.restore(); } mapSkull(g, 0, 1, 11); }),
+      drop: () => fxS('mdDrop', 24, 30, g => { g.translate(12, 17); mapGlow(g, 0, 0, 12, '239,68,68', .6); mapShape(g, mapRnd(78), 'M0 -12 Q8 -1 7 4 A7 7 0 1 1 -7 4 Q-8 -1 0 -12 Z', mapLin(g, -6, -8, 6, 10, '#ff6b6b', '#7a0a14'), 1.5); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(-2.600, 3, 1.200, 2.800, .3, 0, 6.3); g.fill(); }),
+      swirl: () => fxRound('mdSw', (g, R) => { fxRad(g, 120, [[0, 'rgba(8,4,18,.95)'], [.3, 'rgba(46,16,101,.7)'], [.75, 'rgba(139,92,246,.28)'], [1, 'rgba(139,92,246,0)']]); g.lineCap = 'round'; for (let i = 0; i < 9; i++) { g.strokeStyle = `rgba(${i % 2 ? '221,214,254' : '167,139,250'},${R(.35, .7)})`; g.lineWidth = R(2, 5); g.beginPath(); for (let k = 0; k <= 16; k++) { const q = k / 16, a = i * .698 + q * 2.6, r = 14 + 100 * q; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); } }),
+      path: () => fxS('mdPath', 72, 72, g => { g.translate(36, 36); mapGlow(g, 0, 0, 35, '253,224,71', .55); g.globalAlpha = .8; g.fillStyle = '#fff7d6'; g.beginPath(); g.moveTo(-2.500, -13); g.lineTo(2.500, -13); g.lineTo(2.500, -4); g.lineTo(10, -4); g.lineTo(10, 1); g.lineTo(2.500, 1); g.lineTo(2.500, 15); g.lineTo(-2.500, 15); g.lineTo(-2.500, 1); g.lineTo(-10, 1); g.lineTo(-10, -4); g.lineTo(-2.500, -4); g.fill(); }),
+      wolf: f => fxS('mdWolf' + f, 128, 84, g => {   // lobo fantasma al galope: 6 cuadros (f = 6: quieto)
+        const R = mapRnd(79), run = f < 6, u = f / 6 * 6.2832, up = run ? Math.sin(u) * 3 : 0, A = '#e6f1ff', B = '#7ea6d8', C = '#22385c'; g.translate(62, 46 + up);
+        mapGlow(g, 0, 4, 46, '147,197,253', .32); const G = mapLin(g, 0, -22, 0, 26, A, B, C), D = mapLin(g, 0, 0, 0, 34, '#5f86b8', '#16263f');
+        const leg = (x, y, ph, back, dark) => { const s = run ? Math.sin(u + ph) : 0, l = run ? Math.max(0, Math.cos(u + ph)) : 0, kx = x + s * 11 + (back ? 4 : 0), ky = y + 14 - l * 4, fx = kx + s * 9 - (back ? 5 : 0), fy = y + 31 - l * 12; mapShape(g, R, `M${x - 6} ${y - 5} L${x + 6} ${y - 5} L${kx + 4} ${ky} L${fx + 2.500} ${fy - 2} L${fx + 8} ${fy + 2} L${fx - 3} ${fy + 2} L${kx - 3.500} ${ky + 1} Z`, dark ? D : G, 1.7); };
+        leg(20, 2, 2.6, 0, 1); leg(-24, 2, 5.6, 1, 1);
+        mapShape(g, R, `M-32 -6 Q-46 ${-10 + up} -57 ${-20 - up * 2} Q-50 ${-2 + up} -46 1 Q-54 0 -57 -4 Q-46 14 -30 7 Z`, G, 1.8);
+        mapShape(g, R, 'M-34 -4 Q-30 -17 -12 -14 L-6 -18 L-1 -14 L6 -20 L11 -15 L18 -22 L30 -12 Q34 2 24 9 Q8 14 -8 7 Q-20 5 -26 11 Q-37 9 -34 -4 Z', G, 2, () => { g.strokeStyle = 'rgba(18,34,60,.5)'; g.lineWidth = 1.4; for (let i = 0; i < 13; i++) { const x = -28 + i * 4.600, y = -8 + R(0, 9); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 5, y + 4); g.stroke(); } });
+        leg(22, 4, .5, 0, 0); leg(-22, 4, 3.6, 1, 0);
+        mapShape(g, R, 'M20 -16 L22 -33 L30 -25 L36 -34 L39 -23 Q46 -20 48 -14 L60 -9 Q62 -4 57 -2 L46 0 L58 4 Q52 9 42 6 Q30 9 24 2 Z', G, 1.9, () => { g.strokeStyle = 'rgba(18,34,60,.55)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(26, -6); g.lineTo(20, 2); g.moveTo(31, -4); g.lineTo(27, 4); g.stroke(); });
+        g.fillStyle = '#f8fbff'; [[49, -1.500], [53, -2]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x - 1.600, y); g.lineTo(x, y + 4.500); g.lineTo(x + 1.600, y); g.fill(); }); mapGlow(g, 41, -14, 8, '253,224,71', .9); g.fillStyle = '#fef08a'; g.beginPath(); g.ellipse(41, -14, 3, 1.700, .4, 0, 6.3); g.fill(); g.fillStyle = '#0b1424'; g.beginPath(); g.arc(59, -8, 2.200, 0, 6.3); g.fill(); })
+    };
+    const mdSee = (q, m) => q.x > -m && q.x < canvas.width + m && q.y > -m && q.y < canvas.height + m;
+
+    function drawMdGround() {
+      const M = state.mdx, p = state.player; if (!M || !p || state.mode === 'select' || noArms()) return;
+      const t = performance.now() / 1000, me = worldToScreen(p.x, p.y);
+      M.glow.forEach(z => { const q = worldToScreen(z.x, z.y); if (!mdSee(q, 40)) return; ctx.globalAlpha = Math.min(1, z.life / 0.7) * Math.min(1, z.t * 6) * 0.8; ctx.drawImage(MDS.path(), q.x - 27, q.y - 27 * ISO_TILT_Y, 54, 54 * ISO_TILT_Y); }); ctx.globalAlpha = 1;
+      M.vort.forEach(z => { const q = worldToScreen(z.x, z.y), a = Math.min(1, z.t * 5) * Math.min(1, z.life * 4); fxG(MDS.swirl(), q.x, q.y, z.R * (0.72 + 0.1 * Math.sin(t * 9)), -t * 5, a * 0.9); });
+      M.plants.forEach(s => { const q = worldToScreen(s.x, s.y), a = Math.min(1, s.life / 0.4) * Math.min(1, s.t * 6); fxG(fxTex.ring('186,230,253'), q.x, q.y, s.R, s.a * 0.4, a * 0.6); });
+      M.traps.forEach(z => { const q = worldToScreen(z.x, z.y); if (!mdSee(q, 60)) return; const k = z.sn > 0 ? 1 : 0, a = k ? Math.min(1, z.sn / 0.3) : Math.min(1, z.t * 4) * Math.min(1, z.life / 0.5); if (!k) fxG(fxTex.ring('74,222,128'), q.x, q.y, 30 + 3 * Math.sin(t * 4 + z.x), t, a * 0.55); fxA(MDS.trap(k), q.x, q.y - 3, 63, 45, 0, a); });
+      M.vol.forEach(v => { const q = worldToScreen(v.x, v.y); fxG(fxTex.scorch(), q.x, q.y + 4, 92, v.x % 6, Math.min(1, v.life / 0.8) * Math.min(1, v.t * 4)); });
+      if (M.oath > 0.03) fxG(fxTex.ring('253,224,71'), me.x, me.y, auraR(p), -t * 0.4, M.oath * 0.75);
+      if (M.tn > 0.03) { const r = 30, y = me.y; ctx.save(); ctx.translate(me.x, y); ctx.scale(1, ISO_TILT_Y); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(6,24,14,.6)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.3); ctx.stroke(); ctx.strokeStyle = M.tn >= 1 ? '#fde047' : '#4ade80'; ctx.lineWidth = 4.500; ctx.beginPath(); ctx.arc(0, 0, r, -1.5708, -1.5708 + 6.2832 * M.tn); ctx.stroke(); ctx.restore(); if (M.tn >= 1) fxG(fxTex.ring('253,224,71'), me.x, me.y, 42 + 3 * Math.sin(t * 8), t * 2, 0.7); }
+      if (M.dbl > 0) fxG(fxTex.ring('239,68,68'), me.x, me.y, 38 + 3 * Math.sin(t * 9), t * 3, Math.min(1, M.dbl) * 0.8);
+      if (M.scK > 1.03) { const n = 5; for (let i = 0; i < n; i++) { const k = ((t * 2.2 + i / n) % 1), x = me.x - p.lastAimX * (10 + k * 60), y = me.y - p.lastAimY * (10 + k * 60) * ISO_TILT_Y + Math.sin(i * 2.4) * 9; ctx.globalAlpha = (1 - k) * 0.5; ctx.drawImage(glowSpr('#ef4444'), x - 13, y - 9, 26, 18); } ctx.globalAlpha = 1; }
+      if (M.ct && M.ct.e.active) { const e = M.ct.e, q = worldToScreen(e.x, e.y); fxG(fxTex.ring('239,68,68'), q.x, q.y + e.radius * 0.5, e.radius + 16 + 3 * Math.sin(t * 7), -t * 2, 0.9); }
+      // hilos: van pegados al piso para que se vean todos los enemigos
+      const wire = (a, b, h, C, w, sag) => { const A = worldToScreen(a.x, a.y), B = worldToScreen(b.x, b.y); if (!mdSee(A, 300) && !mdSee(B, 300)) return; const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2 - h + sag; C.forEach(([c, k]) => { ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.beginPath(); ctx.moveTo(A.x, A.y - h); ctx.quadraticCurveTo(mx, my, B.x, B.y - h); ctx.stroke(); }); const u = (t * 1.3 + a.x) % 1, v = 1 - u, gx = v * v * A.x + 2 * u * v * mx + u * u * B.x, gy = v * v * (A.y - h) + 2 * u * v * my + u * u * (B.y - h); ctx.drawImage(glowSpr(C[2][0]), gx - 9, gy - 9, 18, 18); };
+      ctx.save(); ctx.lineCap = 'round';
+      if (onU('scythe', 'moonline')) { const L = moonPts(p); for (let i = 1; i < L.length; i++) wire(L[i - 1], L[i], 14, [['rgba(76,29,149,.5)', 4], ['rgba(167,139,250,.75)', 2], ['#f5f3ff', 0.8]], 3, 9 + 3 * Math.sin(t * 5 + i)); }
+      if (M.pins.length) { const L = M.pins; for (let i = 1; i < L.length; i++) if (wireOk(L[i - 1], L[i])) { ctx.globalAlpha = Math.min(1, Math.min(L[i - 1].life, L[i].life) / 0.5); wire(L[i - 1], L[i], 7, [['rgba(8,10,14,.6)', 3], ['rgba(148,163,184,.9)', 1.5], ['#ffffff', 0.55]], 2.200, 2); } L.forEach(z => { const q = worldToScreen(z.x, z.y); ctx.globalAlpha = Math.min(1, z.life / 0.4); ctx.save(); ctx.translate(q.x, q.y - 9); ctx.rotate(1.25 + Math.sin(z.a) * 0.5); ctx.drawImage(WPN.dagger(), -20, -8, 38, 17); ctx.restore(); }); }
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+
+    function drawMdAir() {
+      const M = state.mdx, p = state.player; if (!M || !p || state.mode === 'select' || noArms()) return;
+      const t = performance.now() / 1000, me = worldToScreen(p.x, p.y);
+      M.snips.forEach(s => {   // tajo de la tijera: dos medialunas que se cierran
+        const k = s.t / 0.22, r = s.R * 0.8; ctx.save(); ctx.translate(me.x, me.y - 16); ctx.scale(1, ISO_TILT_Y); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        [-1, 1].forEach(d => { const a0 = s.a + d * s.hw * (1 - k) * 0.9, a1 = s.a + d * s.hw * 0.95; [['rgba(148,163,184,', 0.4, 0.34], ['rgba(255,255,255,', 0.9, 0.08]].forEach(([c, al, w]) => { ctx.strokeStyle = c + al * (1 - k) + ')'; ctx.lineWidth = s.R * w; ctx.beginPath(); ctx.arc(0, 0, r, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke(); }); });
+        ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(Math.cos(s.a) * 40, Math.sin(s.a) * 40); ctx.lineTo(Math.cos(s.a) * s.R, Math.sin(s.a) * s.R); ctx.stroke(); ctx.restore(); });
+      M.plants.forEach(s => { const q = worldToScreen(s.x, s.y), a = Math.min(1, s.life / 0.4) * Math.min(1, s.t * 8); ctx.save(); ctx.translate(q.x, q.y - 15); ctx.scale(1, ISO_TILT_Y);
+        for (let k = 3; k >= 0; k--) { ctx.save(); ctx.rotate(s.a - k * 0.26); ctx.globalAlpha = a * (k ? 0.17 : 1); const u = s.R / 112; ctx.drawImage(WPN.sword(), -14 * u, -20 * u, 126 * u, 40 * u); ctx.rotate(Math.PI); ctx.drawImage(WPN.sword(), -14 * u, -20 * u, 126 * u, 40 * u); ctx.restore(); } ctx.restore(); });
+      M.vol.forEach(v => { const q = worldToScreen(v.x, v.y), g = Math.min(1, v.t * 3.5), a = Math.min(1, v.life / 0.5), w = 128, h = 89; if (!mdSee(q, 120)) return; ctx.save(); ctx.globalAlpha = a; const sh = v.tk < 0.1 ? Math.sin(t * 90) * 1.5 : 0; ctx.drawImage(MDS.volc(), q.x - w / 2 + sh, q.y + 10 - h * g, w, h * g); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * (0.45 + 0.2 * Math.sin(t * 11)); ctx.drawImage(glowSpr('#f97316'), q.x - 44, q.y - 44 * g - 38, 88, 66); ctx.restore(); });
+      M.lob.forEach(z => { const k = z.t / z.T, x = z.x0 + (z.x1 - z.x0) * k, y = z.y0 + (z.y1 - z.y0) * k, q = worldToScreen(x, y), h = 40 * (1 - k) + 340 * k * (1 - k), dx = z.x1 - z.x0, vy = (z.y1 - z.y0) * ISO_TILT_Y - (-40 + 340 * (1 - 2 * k)); const e = worldToScreen(z.x1, z.y1); fxG(fxTex.target(), e.x, e.y, 34, t, 0.35 + 0.4 * k); fxA(WPN.meteor(), q.x, q.y - h, 84, 40, Math.atan2(vy, dx)); });
+      M.orb.forEach(o => { const q = worldToScreen(o.x, o.y), s = o.rt > 0 ? Math.max(0, 1 - o.rt / 0.5) : 1; if (s <= 0.02) return; ctx.globalAlpha = 0.3 * s; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(q.x, q.y + 2, 9, 4, 0, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1; const an = o.fly ? Math.atan2(Math.sin(o.va || 0) * ISO_TILT_Y, Math.cos(o.va || 0)) : Math.atan2(Math.cos(state.time * 2.4 + o.i * Math.PI) * ISO_TILT_Y, -Math.sin(state.time * 2.4 + o.i * Math.PI)); ctx.drawImage(glowSpr('#f97316'), q.x - 24 * s, q.y - 42 * s, 48 * s, 48 * s); ctx.save(); ctx.translate(q.x, q.y - 18); ctx.rotate(an); const w = 88 * s; ctx.drawImage(WPN.meteor(), -w * 0.74, -w * 0.237, w, w * 0.474); ctx.restore(); });
+      M.box.forEach(b => { const q = worldToScreen(b.x, b.y), sz = 58 * (b.s < 1 ? 0.8 : 1); if (!mdSee(q, 160)) return; const h = b.t < 0.42 ? (1 - b.t / 0.42) * 420 : 0, wb = b.t > 0.42 && !b.pop ? Math.sin(t * (14 + b.t * 10)) * (0.03 + b.t * 0.05) : 0; ctx.globalAlpha = 0.35; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(q.x, q.y + 3, sz * 0.5, sz * 0.2, 0, 0, 6.3); ctx.fill(); ctx.globalAlpha = b.pop ? Math.max(0, Math.min(1, (2.95 - b.t) / 0.3)) : 1; if (b.t > 0.42 && !b.pop) { const k = 0.5 + 0.5 * Math.sin(t * 8); fxG(fxTex.ring('232,80,200'), q.x, q.y, 60 + 24 * (1 - (t * 1.2 % 1)), 0, 0.5 * k + 0.2); }
+        if (b.pop) { const k = Math.min(1, (b.t - 2.3) / 0.12), sw = Math.sin((b.t - 2.3) * 26) * 0.18; ctx.save(); ctx.translate(q.x, q.y - sz * 0.55); ctx.rotate(sw); ctx.drawImage(MDS.clown(), -31, -84 * k, 62, 90 * k); ctx.restore(); }
+        ctx.save(); ctx.translate(q.x, q.y + 6 - h); ctx.rotate(wb); ctx.drawImage(MDS.box(), -sz / 2, -sz * 0.9, sz, sz); ctx.restore(); ctx.globalAlpha = 1; });
+      M.pack.forEach(m => { const q = worldToScreen(m.x, m.y); if (!mdSee(q, 90)) return; const w = 96, h = 63, lun = m.bt > 0 ? Math.sin(m.bt / 0.2 * Math.PI) * 9 : 0, a = Math.max(0, m.a); ctx.globalAlpha = 0.32 * a; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(q.x, q.y + 3, 30, 8, 0, 0, 6.3); ctx.fill(); ctx.globalAlpha = 0.5 * a; ctx.drawImage(glowSpr('#60a5fa'), q.x - 48, q.y - 62, 96, 84); ctx.save(); ctx.translate(q.x + lun * m.f, q.y); ctx.scale(m.f, 1); ctx.globalAlpha = 0.9 * a; ctx.drawImage(MDS.wolf(m.mv ? ((Math.floor(m.ph * 1.35) % 6) + 6) % 6 : 6), -w * 0.48, -h + 6, w, h); ctx.restore(); ctx.globalAlpha = 1; });
+      M.mist.forEach(z => { const q = worldToScreen(z.x, z.y), a = Math.min(1, z.life / 0.8) * Math.min(1, z.t * 3); if (!mdSee(q, 220)) return; for (let i = 0; i < 6; i++) { const an = t * 0.9 + i * 1.257, w = z.R * (i ? 1.7 : 2.3), r = i ? z.R * 0.36 : 0, ox = Math.cos(an) * r, oy = Math.sin(an) * r * ISO_TILT_Y; fxA(fxTex.smoke(i % 2 ? '101,163,13' : '63,98,18'), q.x + ox, q.y - 12 + oy, w, w * 0.72, i * 2 + t * 0.3, a * 0.44); } ctx.globalAlpha = a * (0.55 + 0.25 * Math.sin(t * 6)); const L = z.vx < -5 ? -1 : 1; ctx.fillStyle = '#eaffb0'; [-9, 9].forEach(x => { ctx.save(); ctx.translate(q.x + x + L * 5, q.y - 22); ctx.rotate(x < 0 ? 0.35 : -0.35); ctx.beginPath(); ctx.ellipse(0, 0, 6.500, 3, 0, 0, 6.3); ctx.fill(); ctx.restore(); }); ctx.globalAlpha = 1; });
+      M.clk.forEach(c => { const k = Math.min(1, c.t / 0.12), q = worldToScreen(c.x0 + (c.x - c.x0) * k, c.y0 + (c.y - c.y0) * k), a = Math.min(1, (0.3 - c.t) / 0.14); ctx.globalAlpha = a; ctx.drawImage(glowSpr('#e11d48'), q.x - 34, q.y - 50, 68, 68); fxA(WPN.bat(0), q.x, q.y - 18, 78, 57, 0, a); ctx.globalAlpha = 1; });
+      if (M.kt && M.kt.active && M.ktT > 0 && onU('bat', 'royal')) { const e = M.kt, q = worldToScreen(e.x, e.y), n = (M.prey.get(e) || { n: 0 }).n, k = Math.min(1, n * 0.06 / 2); fxG(fxTex.ring('225,29,72'), q.x, q.y + e.radius * 0.5, e.radius + 14 + 10 * k, t * 2, 0.45 + 0.5 * k); }
+      if (M.ct && M.ct.e.active) { const e = M.ct.e, c = M.ct, q = worldToScreen(e.x, e.y), s = 40 * (1 + 0.06 * Math.sin(t * 8)) * Math.max(1, 2.2 - (state.time - c.t0) * 5), y = q.y - Math.max(44, e.radius * 2.6) - 14; fxA(MDS.prey(), q.x, y, s, s, t * 0.9, 1); ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(q.x, y, 24, -1.5708, -1.5708 + 6.2832); ctx.stroke(); ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, y, 24, -1.5708, -1.5708 + 6.2832 * (c.boss ? Math.min(1, c.n / 12) : Math.max(0, c.t / 12))); ctx.stroke(); }
+      if (onU('claw', 'scent')) { let n = 0; enemyPool.forEachActive(e => { if (n > 14 || e.dormant || e.hp >= e.maxHp * 0.6 || Math.hypot(e.x - p.x, e.y - p.y) > 470) return; const q = worldToScreen(e.x, e.y); if (!mdSee(q, 10)) return; n++; ctx.drawImage(MDS.drop(), q.x - 8, q.y - Math.max(40, e.radius * 2.5) - 16 + Math.sin(t * 5 + e.x) * 2, 16, 20); }); }
+    }
     function drawNWGround() {
       const p = state.player; if (!p || state.mode === 'select') return;
       const t = performance.now() / 1000;
@@ -9544,6 +9884,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       (state.holy || []).forEach(z => {
         const pos = worldToScreen(z.x, z.y), fade = Math.min(1, z.life / 1);
         fxG(fxSeal('cleric', '253,224,71'), pos.x, pos.y, z.r, t * 0.12, fade * (0.6 + 0.1 * Math.sin(t * 3)));
+        if (z.cx) { const g = Math.min(1, (z.max - z.life) * 7); fxA(WPN.cross(), pos.x, pos.y - 34 - (1 - g) * 40, 62, 80, 0.12, fade); }
         for (let i = 0; i < 6; i++) { const ph = (t * 0.5 + i / 6) % 1, a = i * 1.047 + t * 0.4; ctx.fillStyle = `rgba(255, 251, 200, ${0.8 * (1 - ph) * fade})`; ctx.beginPath(); ctx.arc(pos.x + Math.cos(a) * z.r * 0.6, pos.y + Math.sin(a) * z.r * 0.6 * ISO_TILT_Y - ph * 26, 2.5, 0, 6.2832); ctx.fill(); }
       });
       if (hasW('aura')) {
@@ -9562,6 +9903,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         ctx.save(); ctx.translate(pos.x + lunge * m.face * (m.big ? 2.4 : 1), pos.y - bob); ctx.scale(m.face, 1); ctx.globalAlpha = 0.5; ctx.drawImage(glowSpr('#4ade80'), -sz * 0.6, -sz * 1.05, sz * 1.2, sz * 1.2);
         ctx.globalAlpha = m.tmp && m.life < 1.5 ? 0.5 + 0.5 * Math.sin(t * 20) : 1;
         let img = enemyFrame('skeleton', m.mv ? ((Math.floor(m.wp / (Math.PI / 4)) % 8) + 8) % 8 : -1, !!m.big); if (m.big && img) ctx.drawImage(tintedSprite(img, 'hue-rotate(118deg) brightness(1.08)'), -sz / 2, -sz + 4, sz, sz); else if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -sz / 2, -sz + 4, sz, sz); else { ctx.fillStyle = '#e7e2c8'; ctx.beginPath(); ctx.arc(0, -16, 9, 0, 6.2832); ctx.fill(); }
+        if (m.bow) ctx.drawImage(MDS.bow(), 4, -40, 24, 40);
         ctx.restore();
       });
       // cruces sagradas (boomerang)
@@ -9757,7 +10099,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         });
         state.yoyos.forEach(y => {
           y.springT = Math.max(0, (y.springT || 0) - dt);
-          y.ang += y.dir * dt * 3.4 * p.attackSpeed * wfast('yoyo') * (boost ? 2.2 : 1) * (y.springT > 0 ? 1.6 : 1);
+          { const st = dt * 3.4 * p.attackSpeed * wfast('yoyo') * (boost ? 2.2 : 1) * (y.springT > 0 ? 1.6 : 1); y.ang += y.dir * st; if (hasU('yoyo', 'pendulum')) { if (y.dir !== y.d0) { y.d0 = y.dir; y.trv = 0; } if ((y.trv = (y.trv || 0) + st) > 6.6) { y.dir *= -1; y.trv = 0; y.d0 = y.dir; } } }
+          const pk = hasU('yoyo', 'pendulum') && y.dir < 0 ? 2.2 : 1;   // v371: Péndulo: al volver pega más
           y.x = p.x + Math.cos(y.ang) * R; y.y = p.y + Math.sin(y.ang) * R; y.lock -= dt; y.stackT = (y.stackT || 0) - dt;
           // la cuerda (del héroe al yoyó) golpea a todo lo que toque, así no queda un hueco adentro del círculo
           {
@@ -9768,7 +10111,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
               if (Math.hypot(e.x - (p.x + sx * t), e.y - (p.y + sy * t)) > e.radius + reach) return;
               e.yoCd = boost ? 0.22 : 0.4;
               if (hasU('yoyo', 'tangle') && !yoFixed(e)) { e.tangleT = 1; e.tangleY = y; }
-              const { amount, isCrit } = rollDamage(p.damage * 0.9 * coinM(), p);
+              const { amount, isCrit } = rollDamage(p.damage * 0.9 * pk * coinM(), p);
               SRC = 'yoyo'; damageEnemy(e, amount); applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('yoyo', e, amount);
             });
           }
@@ -9778,7 +10121,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
               if ((e.sawCd || 0) > 0) { e.sawCd -= dt; return; }
               if (Math.hypot(e.x - y.x, e.y - y.y) > e.radius + sr) return;
               e.sawCd = 0.3;
-              const { amount, isCrit } = rollDamage(p.damage * coinM(), p);
+              const { amount, isCrit } = rollDamage(p.damage * pk * coinM(), p);
               SRC = 'yoyo'; damageEnemy(e, amount); applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('yoyo', e, amount);
               burst(e.x, e.y, 1, '#fde047', 110);
               if (hasU('yoyo', 'yoboom') && (state.yoN = (state.yoN || 0) + 1) % 8 === 0) { const dm = state.combos.has('demolicion'); areaHit(y.x, y.y, dm ? 220 : 140, p.damage * (dm ? 3 : 1.5)); state.rings.push({ x: y.x, y: y.y, r0: 10, r1: dm ? 230 : 150, life: 0.35, max: 0.35, c: '251, 146, 60', w: 6 }); }
@@ -9794,7 +10137,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           y.last = main; y.stackT = 1.6;
           touched.forEach((e, i) => {
             const cm = coinM(); if (i === 0 && cm !== 1 && state.texts.length < 70) state.texts.push({ x: e.x, y: e.y - 20, v: cm > 1 ? '¡Cara!' : 'Cruz', c: cm > 1 ? '#fde047' : '#94a3b8', life: 0.7 });
-            const { amount, isCrit } = rollDamage(p.damage * 1.3 * cm * (1 + 0.25 * (i === 0 ? y.stack : 0)), p);
+            const { amount, isCrit } = rollDamage(p.damage * 1.3 * pk * cm * (1 + 0.25 * (i === 0 ? y.stack : 0)), p);
             SRC = 'yoyo'; damageEnemy(e, amount); applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('yoyo', e, amount);
           });
           const R2 = 75 * wsize('yoyo');
@@ -9847,6 +10190,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           return;
         }
         let t = b.tgt;
+        const kg = !b.ally && hasU('bat', 'royal') ? royalPrey(p) : null; if (kg) t = b.tgt = kg;   // v371: Presa real
         if (!t || !t.active) { t = findClosestEnemy(b.x, b.y, 440); b.tgt = t; }
         if (b.oa === undefined) b.oa = Math.random() * 6.283;
         const oa = b.oa + b.t * 2.6, tx = t ? t.x : p.x + Math.cos(oa) * 78, ty = t ? t.y : p.y + Math.sin(oa) * 56, d = Math.hypot(tx - b.x, ty - b.y) || 1, k = Math.min(1, dt * 5);   // sin objetivo: giran alrededor del Conde
@@ -9854,7 +10198,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         b.vx += ((tx - b.x) / d * spd - b.vx) * k; b.vy += ((ty - b.y) / d * spd - b.vy) * k;
         b.x += b.vx * dt; b.y += b.vy * dt;
         if (t && b.lock <= 0 && d < t.radius + 12 * wsize('bat')) {
-          const { amount, isCrit } = rollDamage(p.damage * (b.ally ? b.dm : 1), p);
+          const { amount, isCrit } = rollDamage(p.damage * (b.ally ? b.dm : kg ? royalK(t) : 1), p);
           SRC = b.ally ? 'ally' : 'bat'; const wasUp = t.active; damageEnemy(t, amount); if (!b.ally) { applyElementsOnHit(t, amount, p, isCrit); SRC = null; weaponHit('bat', t, amount); } SRC = null;
           if (!b.ally) { batOnKill(t, wasUp, p); if (t.active) batCharm(t); }
           b.hits -= night && !b.ally ? 0.5 : 1; b.lock = night && !b.ally ? 0.15 : 0.3; b.vx *= -1; b.vy *= -1; b.tgt = null;
@@ -9898,6 +10242,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           s.cd.set(e, tick); if (s.ghost && !s.again && (e.type === 'miniboss' || e.type === 'finalboss')) s.boss = e;
           let { amount, isCrit } = rollDamage(p.damage * s.dmg * (flying ? 1 : 0.8), p);
           if (!s.ally && hasU('scythe', 'harvest') && e.hp < e.maxHp * 0.25 && !['miniboss', 'finalboss', 'champion', 'hunter', 'nest'].includes(e.type)) { amount = Math.max(amount, e.hp + 1); if (!s.sweep && (s.ext || 0) < 3) { s.ext = (s.ext || 0) + 0.5; s.spin += 0.5; } if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - 18, v: '¡Siega!', c: '#c4b5fd', life: 0.6 }); }
+          if (!s.ally && !s.sweep && hasU('scythe', 'grind')) { const G = s.gr || (s.gr = new Map()), n = G.get(e) || 0; G.set(e, n + 1); amount *= 1.15 + Math.min(1.35, n * 0.35); if (n > 2) burst(e.x, e.y - 12, 1, '#c4b5fd', 120); }   // v371: Molienda
           SRC = s.ally ? 'ally' : 'scythe'; damageEnemy(e, amount);
           if (!s.ally && !s.sweep && !e.active && hasU('scythe', 'reapcall') && (state.reapN = (state.reapN || 0) + 1) % 12 === 0) wantSweep = true; if (!s.ally) { applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('scythe', e, amount); } SRC = null;
         });
@@ -9932,7 +10277,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function updateHeroMods(dt) {
       const p = state.player;
       state.nitroBooms = 0;
-      updateJuggles(dt);
+      updateJuggles(dt); updateMods2(dt, p);
       if (hasU('sword', 'whirl')) {
         if (state.whirlT > 0) state.whirlT -= dt;
         if ((state.whirlCd -= dt) <= 0) { state.whirlCd = 6; state.whirlT = 3; state.rings.push({ x: p.x, y: p.y, r0: 20, r1: 150, life: 0.4, max: 0.4, c: '251, 146, 60', w: 6 }); sfx(260, 0.3, 'sawtooth', 0.06); }
@@ -11715,6 +12060,32 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       'tr:curse': K => { K.glow('232,121,249', 46, .5); K.g.globalAlpha = .75; K.g.drawImage(MBS.mark(), -46, -46, 92, 92); K.g.globalAlpha = 1; K.g.drawImage(MBS.doll(), -25, -35, 52, 69); [[-34, -26, .7], [34, -20, 2.500], [30, 30, -2.500]].forEach(([x, y, a]) => K.at(x, y, .42, a, () => K.g.drawImage(MBS.pin(), 0, -12, 128, 24))); }
     });
     // medallón con el dibujo adentro
+    Object.assign(cdArt, {   // v371: cartas de los 24 mods nuevos
+      'u:scissor': K => { K.arc(39, -2.3, -.84, 'rgba(226,232,240,.45)', 7); K.sword(-10, -1, .66, -1.95); K.sword(10, -1, .66, -1.19); K.at(0, 21, 1, 0, () => { K.g.fillStyle = K.L(-6, -6, 6, 6, ...GOLD); K.g.beginPath(); K.g.arc(0, 0, 5.500, 0, 6.3); K.g.fill(); K.g.strokeStyle = MAP_OUT; K.g.lineWidth = 1.6; K.g.stroke(); }); K.star(0, -22, 11); },
+      'u:planted': K => { K.g.save(); K.g.translate(0, 24); K.g.scale(1, .42); K.rings('186,230,253', 40, 27); K.arc(34, -2.4, -.3, 'rgba(226,232,240,.8)', 9); K.arc(34, .7, 2.8, 'rgba(226,232,240,.8)', 9); K.g.restore(); K.sword(0, -6, .62, 1.5708); K.S('M-20 27 L-9 19 L-3 25 L4 25 L10 19 L20 27 L8 33 L-10 33 Z', K.L(-20, 18, 20, 33, '#7d6852', '#241910'), 1.6); },
+      'u:igneo': K => { K.rings('249,115,22', 35); K.glow('249,115,22', 30, .5); K.shield(0, -2, .86, '154,52,18'); K.meteor(26, 22, .38, 2.3); K.meteor(-26, -22, .38, -.84); },
+      'u:volcano': K => { K.glow('249,115,22', 46, .5, 0, -8); K.g.drawImage(MDS.volc(), -47, -22, 94, 65); [[-24, -26, -2.3], [22, -30, -.8], [2, -38, -1.6]].forEach(([x, y, r]) => K.meteor(x, y, .24, r)); },
+      'u:tense': K => { K.glow('74,222,128', 46, .4); K.at(-8, 0, 1.55, 0, () => K.g.drawImage(MDS.bow(), -12, -28, 34, 56)); K.line('#dfe6ea', 1.8, [-14, -37], [-32, 0]); K.line('#dfe6ea', 1.8, [-32, 0], [-14, 37]); K.arrow(4, 0, 1.05, 0); K.arc(42, -.7, .7, 'rgba(253,224,71,.85)', 3.500); },
+      'u:snare': K => { for (let i = 0; i < 6; i++) K.at(0, 6, 1, Math.PI + .26 + i * .524, () => K.arrow(30, 0, .5, 0)); K.g.drawImage(MDS.trap(0), -40, -14, 80, 57); },
+      'u:pendulum': K => { K.arc(38, .55, 2.6, 'rgba(253,224,71,.35)', 11); K.line('#e9e2cf', 2, [0, -44], [-24, 14]); K.line('rgba(233,226,207,.35)', 2, [0, -44], [24, 14]); K.g.globalAlpha = .4; K.yoyo(25, 18, .52); K.g.globalAlpha = 1; K.glow('253,224,71', 25, .8, -24, 18); K.yoyo(-24, 18, .74); K.chev(6, 34, 3.1416, '251,191,36', 2); },
+      'u:jackbox': K => { K.burst('232,80,200', 14, 46); K.g.drawImage(MDS.clown(), -25, -46, 50, 72); K.g.drawImage(MDS.box(), -27, -6, 54, 54); },
+      'u:cloak': K => { K.S('M-6 -36 Q8 -42 16 -30 Q30 -8 38 32 Q26 26 20 36 Q10 28 2 37 Q-6 28 -16 36 Q-22 26 -36 32 Q-26 -8 -6 -36 Z', K.L(-30, -36, 30, 36, '#a3163a', '#4a0a1e', '#14040a'), 2.2, () => { [[-2, -30, -14, 34], [6, -30, 4, 34], [12, -28, 24, 32]].forEach(([a, b, c, d]) => K.line('rgba(0,0,0,.5)', 2, [a, b], [c, d])); }); K.bat(-14, 6, .72, -.15); K.bat(17, -10, .6, .2); K.bat(12, 24, .5); K.burst('255,250,235', 0, 0); K.star(-34, -18, 9, '#fecaca'); K.arrow(-40, -24, .55, .5); },
+      'u:royal': K => { K.target('225,29,72'); K.skull(0, 4, 16); K.S('M-15 -8 L-19 -25 L-8 -16 L0 -29 L8 -16 L19 -25 L15 -8 Z', K.L(-15, -28, 15, -8, ...GOLD), 1.6); K.bat(-26, 18, .5, .4); K.bat(27, 16, .5, -.4); K.bat(24, -26, .42, -.2); },
+      'u:pack': K => { K.moon(18, -24, 14, '147,197,253'); K.g.globalAlpha = .55; K.g.drawImage(MDS.wolf(2), -46, -34, 76, 50); K.g.globalAlpha = 1; K.g.drawImage(MDS.wolf(4), -46, -14, 92, 60); },
+      'u:scent': K => { [[-26, 28, 1], [-10, 15, .8], [4, 2, .65]].forEach(([x, y, s]) => K.at(x, y, s, .6, () => { K.S('M-9 5 Q-9 -4 0 -4 Q9 -4 9 5 Q6 11 0 9 Q-6 11 -9 5 Z', K.L(-8, -4, 8, 10, '#c81e2a', '#4a060d'), 1.4); [[-9, -9], [-3, -13], [4, -13], [10, -9]].forEach(([a, b]) => K.S(`M${a - 2.500} ${b} Q${a} ${b - 6} ${a + 2.500} ${b} Q${a} ${b + 5} ${a - 2.500} ${b} Z`, '#a3131f', 1.1)); })); K.drop(24, -17, 11, '220,38,38'); K.arc(40, -1.2, -.1, 'rgba(239,68,68,.5)', 3); },
+      'u:oath': K => { K.burst('253,224,71', 20, 45); K.g.save(); K.g.translate(0, 27); K.g.scale(1, .38); K.rings('253,224,71', 41, 27); K.g.restore(); K.sword(0, 0, .68, -1.5708); [-1, 1].forEach(s => K.at(s * 4, 6, .8, 0, () => { K.g.scale(s, 1); K.S('M4 8 Q18 6 34 -18 Q22 -12 16 -12 Q22 -18 26 -26 Q10 -16 4 -4 Z', K.L(4, -20, 30, 8, '#ffffff', '#cdd8e2', '#6d7c8a'), 1.5); })); },
+      'u:lumen': K => { K.orb('253,224,71', -26, 16, .75); [[-26, 16, -4, -10], [-4, -10, 18, 8], [18, 8, 32, -24]].forEach(([a, b, c, d]) => { const mx = (a + c) / 2 + 5, my = (b + d) / 2 - 6; [['rgba(253,224,71,.45)', 9], ['#fde047', 4.500], ['#fffbe6', 1.8]].forEach(([k, w]) => K.line(k, w, [a, b], [mx, my], [mx - 6, my + 5], [c, d])); }); [[-4, -10], [18, 8], [32, -24]].forEach(([x, y]) => { K.glow('253,224,71', 15, .8, x, y); K.star(x, y, 10); }); },
+      'u:moonline': K => { K.moon(-24, -24, 10, '196,181,253'); K.scythe(-13, 15, .44, -.35); K.scythe(20, -9, .44, .1); [['rgba(167,139,250,.45)', 10], ['#a78bfa', 4], ['#f5f3ff', 1.6]].forEach(([c, w]) => { K.g.strokeStyle = c; K.g.lineWidth = w; K.g.beginPath(); K.g.moveTo(-44, 38); K.g.quadraticCurveTo(-16, 32, -14, 16); K.g.quadraticCurveTo(-4, 18, 18, -8); K.g.stroke(); }); K.star(-14, 16, 8); K.star(18, -8, 8); },
+      'u:grind': K => { for (let i = 0; i < 3; i++) K.at(0, 0, 1, i * 2.094, () => K.arc(40, 0, 1.4, 'rgba(167,139,250,.7)', 6)); K.at(0, 0, .8, 0, () => { for (let i = 0; i < 3; i++) K.at(0, 0, 1, i * 2.094, () => K.scythe(12, -12, .36, -.2)); }); K.skull(0, 0, 12); K.drop(-20, 33, 4, '200,30,34'); K.drop(22, 31, 3, '200,30,34'); },
+      'u:bowbone': K => { K.glow('74,222,128', 46, .4); K.skull(-14, -4, 19); K.g.fillStyle = '#4ade80'; [-20, -7].forEach(x => { K.g.beginPath(); K.g.arc(x, -3, 2.300, 0, 6.3); K.g.fill(); }); K.at(16, 4, 1.25, 0, () => K.g.drawImage(MDS.bow(), -12, -28, 34, 56)); K.arrow(18, 4, .82, 0, 1); },
+      'u:sacrif': K => { K.burst('74,222,128', 16, 47); [[-24, -16, .7], [25, -14, -.6], [-20, 25, -.5], [23, 24, .6]].forEach(([x, y, a]) => K.bone(x, y, 9, a)); K.skull(0, 0, 18); mapCrack(K.g, K.R, 3, -19, 4, 5); K.S('M-6 34 L0 24 L6 34 Z', '#4ade80', 1.2); },
+      'u:plantx': K => { K.g.save(); K.g.translate(0, 27); K.g.scale(1, .4); K.rings('253,224,71', 42, 29); K.g.restore(); K.flame(-27, 18, .62); K.flame(27, 18, .62); K.S('M-17 28 L-7 19 L3 21 L15 18 L20 28 L6 33 L-8 33 Z', K.L(-16, 18, 16, 33, '#6d5a48', '#241910'), 1.5); K.cross(0, 0, .98); },
+      'u:process': K => { [[-34, 28, .34], [-22, 17, .42], [-8, 6, .52]].forEach(([x, y, s]) => { K.glow('253,224,71', 17 * s * 2, .7, x, y); K.at(x, y, s, 0, () => K.cross(0, 0, .72)); }); K.g.save(); K.g.globalAlpha = .5; K.g.strokeStyle = 'rgba(253,224,71,.7)'; K.g.lineWidth = 9; K.g.beginPath(); K.g.moveTo(-40, 33); K.g.quadraticCurveTo(-10, 12, 14, -10); K.g.stroke(); K.g.restore(); K.cross(17, -12, .84, .5); },
+      'u:vacuum': K => { K.g.drawImage(MDS.swirl(), -47, -47, 94, 94); K.flask(0, 0, 1.2, .2, '139,92,246'); [[-36, 0, 0], [34, 8, 3.1], [2, 38, -1.57]].forEach(([x, y, a]) => K.chev(x, y, a, '196,181,253', 1)); },
+      'u:distill': K => { K.puddle('132,204,22', -24, 30, 19); K.puddle('132,204,22', 24, 30, 19); K.puddle('132,204,22', 0, 38, 20); K.cloud('101,163,13', -13, -4, .95); K.cloud('63,98,18', 14, -2, .95); K.cloud('132,204,22', 0, -15, .85); K.g.fillStyle = '#f7ffd6'; [[-9, .35], [9, -.35]].forEach(([x, r]) => { K.g.save(); K.g.translate(x, -8); K.g.rotate(r); K.g.beginPath(); K.g.ellipse(0, 0, 7, 3.200, 0, 0, 6.3); K.g.fill(); K.g.restore(); }); },
+      'u:wire': K => { const P = [[-30, 18], [-4, -22], [30, 2], [2, 32]]; for (let i = 0; i < 3; i++) { K.line('rgba(8,10,14,.8)', 5, P[i], P[i + 1]); K.line('#cbd5e1', 2.200, P[i], P[i + 1]); K.line('#ffffff', .8, P[i], P[i + 1]); } P.forEach(([x, y], i) => { K.dagger(x + 2, y - 8, .85, 1.25 + (i % 2) * .5); }); K.star(-17, -2, 9); K.star(15, -11, 7); },
+      'u:contract': K => { K.S('M-22 -34 Q0 -30 24 -34 L22 34 Q0 30 -24 34 Z', K.L(-22, -34, 22, 34, '#efe1bd', '#c9b182', '#7d6538'), 2.2, () => { mapGrain(K.g, K.R, -24, -34, 48, 70, 60); [15, 21, 27].forEach(y => K.line('rgba(60,36,12,.6)', 1.6, [-13, y], [13 - (y - 15), y])); }); K.at(0, -8, .72, 0, () => K.g.drawImage(MDS.prey(), -36, -36, 72, 72)); K.dagger(17, 16, 1.25, -2.250); K.drop(-16, 31, 3.500, '200,30,34'); }
+    });
     const cdMedal = (key, pal, w) => cdUrl('m' + key + pal + (w || ''), 112, 112, g => {
       const [a, b, c, ac] = cdPal(pal); g.translate(56, 56); g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.arc(1, 3, 53, 0, 6.3); g.fill();
       g.beginPath(); g.arc(0, 0, 53, 0, 6.3); g.fillStyle = mapLin(g, -40, -44, 40, 44, a, b, c); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 2; g.stroke();
@@ -12774,6 +13145,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const baseAngle = target
         ? Math.atan2(target.y - player.y, target.x - player.x)
         : Math.atan2(player.lastAimY, player.lastAimX);
+      const tn = hasU('arrow', 'tense') && state.mdx ? state.mdx.tn : 0;   // v371: Arco tenso
       const mk = (ang, dmg) => {
         const arrow = arrowPool.acquire();
         arrow.w = 'arrow'; arrow.x = player.x; arrow.y = player.y;
@@ -12786,6 +13158,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         arrow.bounces = hasU('arrow', 'bounce') ? 2 : 0;
         arrow.hitIds.clear();
         arrow.x0 = player.x; arrow.y0 = player.y; arrow.snipe = false;
+        if (tn > 0) { arrow.damage *= 1 + 0.6 * tn; if (tn >= 1) { arrow.pierceLeft += 3; arrow.vx *= 1.4; arrow.vy *= 1.4; arrow.tens = 1; } }
         return arrow;
       };
       const spread = 0.14;
@@ -14235,7 +14608,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           p.stepT = 0.3;
           if (state.parts.length < 150) state.parts.push({ x: p.x - normX * 8, y: p.y - normY * 6 + 4, z: 2, vx: -normX * 20 + (Math.random() - 0.5) * 20, vy: -normY * 10, vz: 25, life: 0.35, max: 0.35, c: 'rgba(214, 200, 170, 0.9)', r: 2.2 });
         }
-        const spdK = (p.slowT > 0 ? 0.6 : 1) * (p.terrK || 1);
+        const spdK = (p.slowT > 0 ? 0.6 : 1) * (p.terrK || 1) * scentSpeed(normX, normY, p);
         p.x = Math.max(36, Math.min(WORLD_WIDTH - 36, p.x + normX * p.moveSpeed * spdK * WORLD_SPEED_PX * dt));
         p.y = Math.max(36, Math.min(WORLD_HEIGHT - 36, p.y + normY * p.moveSpeed * spdK * WORLD_SPEED_PX * dt));
       } else {
@@ -14324,7 +14697,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         });
 
         for (let i = 0; i < totalSwords; i++) {
-          const ang = state.swordAngle + (Math.PI * 2 / totalSwords) * i;
+          const ang = state.swordAngle + (Math.PI * 2 / totalSwords) * i + swordOff(i, totalSwords);
           const cos = Math.cos(ang), sin = Math.sin(ang);
 
           enemyPool.forEachActive(e => {
@@ -14392,10 +14765,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         a.y += a.vy * dt;
         a.life -= dt / ((state.player && state.player.range) || 1);   // Alcance: los proyectiles viajan más
         if (a.life <= 0 || a.x < 0 || a.x > WORLD_WIDTH || a.y < 0 || a.y > WORLD_HEIGHT) {
-          a.active = false;
+          pinDagger(a); a.active = false;
           return;
         }
-        if (blockedAt(a.x, a.y, 2)) { a.active = false; return; }
+        if (blockedAt(a.x, a.y, 2)) { a.x -= a.vx * dt; a.y -= a.vy * dt; pinDagger(a); a.active = false; return; }
         enemyPool.forEachActive(e => {
           if (!a.active || a.hitIds.has(e)) return;
           if (Math.hypot(e.x - a.x, e.y - a.y) <= e.radius + a.radius) {
@@ -14403,6 +14776,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
             const isA = (a.w || 'arrow') === 'arrow' && !a.shard;
             let dm = a.damage;
             if (a.w === 'dagger') { if (hasU('dagger', 'ambush') && (a.amb || e.hp >= e.maxHp * 0.999)) { dm *= 2.5; if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - 18, v: '¡Emboscada!', c: '#fca5a5', life: 0.6 }); } if (hasU('dagger', 'opport') && (hasStatus(e) || (state.backT > 0 && e.backK === state.dashN) || (e.facing || 1) * a.vx > 200 && (e.x - p.x) * a.vx > 0)) { dm *= 2; if (state.texts.length < 60 && Math.random() < 0.15) state.texts.push({ x: e.x, y: e.y - 18, v: '¡Por la espalda!', c: '#fcd34d', life: 0.6 }); } }
+            if (a.w === 'knife') dm *= scentHit(e); if (a.w === 'dagger') dm *= daggerK(e);   // v371
             if (isA && hasU('arrow', 'mark') && e.markT > 0) dm *= 1.3;
             if (isA && a.hitIds.size > 1 && hasU('arrow', 'pierce')) dm *= 1 + 0.25 * Math.min(4, a.hitIds.size - 1);
             const { amount, isCrit } = rollDamage(dm, p);
@@ -14425,7 +14799,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
               enemyPool.forEachActive(o => { if (a.hitIds.has(o)) return; const d = Math.hypot(o.x - a.x, o.y - a.y); if (d < best) { best = d; nt = o; } });
               if (nt) { const sp = Math.hypot(a.vx, a.vy), d = Math.hypot(nt.x - a.x, nt.y - a.y) || 1; a.vx = (nt.x - a.x) / d * sp; a.vy = (nt.y - a.y) / d * sp; a.bounces -= 1; a.pierceLeft = 1; a.life = Math.max(a.life, 0.7); burst(a.x, a.y, 4, '#fde047', 120); }
             }
-            if (a.pierceLeft <= 0) a.active = false;
+            if (a.pierceLeft <= 0) { pinDagger(a); a.active = false; }
           }
         });
       });
@@ -14660,6 +15034,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           const a = Math.atan2(m.y - p.y, m.x - p.x);   // v337: sigue rodando, alejándose del Mago
           if (state.rolls.length < 14) state.rolls.push({ x: m.x, y: m.y, vx: Math.cos(a) * 430, vy: Math.sin(a) * 430, r: m.radius * 0.55, life: 0.75, max: 0.75, k: m.giant ? 1.5 : 0.7, rot: 0, tr: 0, hit: new Set() });
         }
+        if (!m.small && !m.ally) modMeteor(m);
         if (hasU('meteor', 'embers') && !m.small && !m.ally) fireZone(m.x, m.y, m.radius * (m.giant ? 1.0 : 0.85), m.giant ? 5 : 3, p.damage * 0.4);
         if (m.giant && state.combos.has('apocalipsis')) state.novaCd = 0;
         if (state.evolved && !m.small && !m.ally) {
@@ -14685,6 +15060,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           return;
         }
         const bz = b.life > 0 && pzAt(b.x, b.y); if (bz) { b.refl = 1; b.rk = bz.k || 1; b.c = '#fde047'; b.vx *= -1; b.vy *= -1; b.life = 1.4; burst(b.x, b.y, 4, '#fde047', 90); return; }
+        if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + 26 + (b.r || 7) && cloakStop(b)) return;   // v371: Capa viva
         if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + (b.r || 7)) { b.life = 0; (b.poi ? venomHit : hurtPlayer)(b.dmg || dmgFor('shooter')); if (b.slow) p.slowT = 2; }
       });
       state.shots = state.shots.filter(b => b.life > 0);
@@ -16034,7 +16410,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       drawAllies();
 
       drawBreaks(); drawScars(); drawBanner();
-      drawNWGround();
+      drawNWGround(); drawMdGround();
       state.zones.forEach(drawZone);
       state.decals.forEach(d => { const q = worldToScreen(d.x, d.y); fxG(fxTex.scorch(), q.x, q.y, d.r * 1.1, d.x % 6, d.life / 1.2); });
       drawTroGround(); drawTrail(); drawFxGround(); drawHazards(); drawMboGround();
@@ -16121,7 +16497,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           // estela: arco detrás del yoyó
           ctx.save(); ctx.translate(hp.x, hp.y - 16); ctx.scale(1, ISO_TILT_Y); ctx.lineCap = 'round';
           for (let k = 0; k < 4; k++) {
-            ctx.strokeStyle = `rgba(239, 68, 68, ${0.08 * (4 - k)})`; ctx.lineWidth = (14 - k * 2.5) * wsize('yoyo');
+            ctx.strokeStyle = hasU('yoyo', 'pendulum') && y.dir < 0 ? `rgba(253, 224, 71, ${0.12 * (4 - k)})` : `rgba(239, 68, 68, ${0.08 * (4 - k)})`; ctx.lineWidth = (14 - k * 2.5) * wsize('yoyo');
             const a0 = y.ang - y.dir * 0.2 * (k + 1), a1 = y.ang - y.dir * 0.2 * k;
             ctx.beginPath(); ctx.arc(0, 0, R0, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
           }
@@ -16142,7 +16518,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const len = swordL(p);
         ctx.save(); ctx.translate(hp2.x, hp2.y - 16); ctx.scale(1, ISO_TILT_Y); ctx.lineCap = 'round';
         for (let i = 0; i < totalSwords; i++) {
-          const ang = state.swordAngle + (Math.PI * 2 / totalSwords) * i, rm = 46 + len * 0.55;
+          const ang = state.swordAngle + (Math.PI * 2 / totalSwords) * i + swordOff(i, totalSwords), rm = 46 + len * 0.55;
           for (let k = 0; k < 4; k++) {
             ctx.strokeStyle = `rgba(${tint ? rgbOf(tint) : '226, 232, 240'}, ${0.1 * (4 - k)})`;
             ctx.lineWidth = Math.max(5, len * 0.45) * (1 - k * 0.2);
@@ -16151,7 +16527,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         }
         ctx.restore();
         for (let i = 0; i < totalSwords; i++) {
-          const ang = state.swordAngle + (Math.PI * 2 / totalSwords) * i;
+          const ang = state.swordAngle + (Math.PI * 2 / totalSwords) * i + swordOff(i, totalSwords);
           const a = worldToScreen(p.x + Math.cos(ang) * 46, p.y + Math.sin(ang) * 46);
           const b = worldToScreen(p.x + Math.cos(ang) * (46 + len), p.y + Math.sin(ang) * (46 + len));
           const size = Math.hypot(b.x - a.x, b.y - a.y), w = 4 * swordArea(p);
@@ -16169,7 +16545,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
 
       drawJunk();
-      drawNWAir();
+      drawNWAir(); drawMdAir();
       drawGiantArrows(); drawWaves();
       const acols = elemColors();
       let ai = 0;
@@ -16177,9 +16553,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const pos = worldToScreen(a.x, a.y);
         if (pos.x < -40 || pos.x > canvas.width + 40 || pos.y < -40 || pos.y > canvas.height + 40) return;
         const ang = Math.atan2(a.vy * ISO_TILT_Y, a.vx), ux = Math.cos(ang), uy = Math.sin(ang), py = pos.y - 16;
-        if (a.w === 'bone') { fxA(WPN.bone(), pos.x, py, 34, 17, performance.now() / 70); return; }
+        if (a.w === 'bone' && !a.bowA) { fxA(WPN.bone(), pos.x, py, 34, 17, performance.now() / 70); return; }
         if (a.w === 'knife') { fxA(WPN.dagger(), pos.x, py, 38, 17, performance.now() / 45); return; }
         if (a.w === 'dagger') { ctx.strokeStyle = 'rgba(203,213,225,0.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(pos.x - ux * 34, py - uy * 34); ctx.lineTo(pos.x - ux * 12, py - uy * 12); ctx.stroke(); fxA(WPN.dagger(), pos.x, py, 44, 19, ang); return; }
+        if (a.w === 'card') { fxA(MDS.card(), pos.x, py, 22, 29, performance.now() / 55); return; }
+        if (a.bowA) { ctx.strokeStyle = 'rgba(74,222,128,.35)'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(pos.x - ux * 34, py - uy * 34); ctx.lineTo(pos.x, py); ctx.stroke(); fxA(WPN.arrow('s'), pos.x, py, 62, 18, ang); return; }
+        if (a.tens) { ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(253,224,71,.3)'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(pos.x - ux * 58, py - uy * 58); ctx.lineTo(pos.x, py); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(pos.x - ux * 46, py - uy * 46); ctx.lineTo(pos.x, py); ctx.stroke(); }
         if (a.snipe && a.w === 'arrow' && !a.shard && !a.homing) { ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(253,224,71,0.35)'; ctx.lineWidth = 18; ctx.beginPath(); ctx.moveTo(pos.x - ux * 70, py - uy * 70); ctx.lineTo(pos.x, py); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(pos.x - ux * 40, py - uy * 40); ctx.lineTo(pos.x + ux * 20, py + uy * 20); ctx.stroke(); ctx.restore(); }
         const base = a.shard ? '#f8fafc' : a.homing ? '#4ade80' : '#fde047', glow = acols.length ? acols[ai++ % acols.length] : base;
         ctx.lineCap = 'round';
@@ -16677,7 +17056,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // v268: guardar la partida en curso. Se guarda sola cada 8 s y al pasar a segundo plano; al volver se ofrece "Continuar partida".
     // Se guarda lo del héroe y el progreso de la partida; los enemigos y efectos en pantalla no (vuelven a aparecer). Un jefe vivo reaparece.
     const RUN_KEY = 'horde-run';
-    const RUN_SKIP = new Set(['trail', 'trT', 'vault', 'vDoor', 'vBlack', 'vaultCoins', 'roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'brk', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'draftTr', 'tfx', 'mbo', 'pull', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
+    const RUN_SKIP = new Set(['trail', 'trT', 'vault', 'vDoor', 'vBlack', 'vaultCoins', 'roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'brk', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'draftTr', 'tfx', 'mbo', 'pull', 'bossDraftQ', 'juggles', 'mdx', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
     const runRep = (k, v) => v instanceof Set ? { __set: [...v] } : (v instanceof Map || typeof v === 'function' || (v && typeof v === 'object' && v.active !== undefined && v.hp !== undefined)) ? undefined : v;
     const runRev = (k, v) => v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
     let runBad = new Set();
