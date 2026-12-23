@@ -1028,7 +1028,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v356</div>
+    <div id="titleVer">v357</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1048,7 +1048,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v356</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v357</div>
     </div>
   </div>
 
@@ -2704,6 +2704,7 @@
       return null;
     }
     function projectOpen(x, y, r = 0) {
+      if (state.vault) return vaultClamp(x, y, r);
       if (!REGION) return { x: Math.max(r, Math.min(WORLD_WIDTH - r, x)), y: Math.max(r, Math.min(WORLD_HEIGHT - r, y)) };
       { const HC = state.court; if (HC && HC.gy) { const o = hallClamp(HC, x, y, r); if (o) return o; if (o === false) y = HC.gy + 50 + r; } }
       if (REGION.sq) return { x: Math.max(REGION.cx - REGION.a + r, Math.min(REGION.cx + REGION.a - r, x)), y: Math.max(REGION.cy - REGION.b + r, Math.min(REGION.cy + REGION.b - r, y)) };
@@ -4442,7 +4443,7 @@
       const T = state.vThrone; if (!T || !state.vPath) return;
       const now = performance.now() / 1000, W0 = canvas.width, H0 = canvas.height, C = state.court;
       ctx.save(); ctx.lineJoin = 'round';
-      if (C) { const a = worldToScreen(C.x0, C.y0); blit(hallBake(C, T, state.vDark).floor, a.x - HB.l, a.y - HB.t); }   // v332: piso, alfombra, muros, pilares, trono y altar ya pintados
+      if (C) { const a = worldToScreen(C.x0, C.y0); blit(hallBake(C, T, state.vDark).floor, a.x - HB.l, a.y - HB.t); } drawSecretDoor();   // v332: piso, alfombra, muros, pilares, trono y altar ya pintados
       state.vPath.forEach(q => {   // lajas
         const s = worldToScreen(q.x, q.y); if (s.x < -120 || s.x > W0 + 120 || s.y < -80 || s.y > H0 + 80) return;
         ctx.drawImage(hallArt().slab[Math.floor(q.cr * 4) % 4], s.x - 74 * q.w, s.y - 23, 148 * q.w, 48);
@@ -5299,7 +5300,7 @@
       state.scars = []; state.brk = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
       state.pact = null; state.swapFx = null; state.flag = null; state.bannerIn = false; state.almaW = null; state.noHealT = 0; state.alientoUsed = false; state.infRoll = 0; state.legNext = 0; state.swapTo = null;
       state.mission = null; state.missionIdx = 0; state.missionsDone = 0; state.mpre = null; shoutClear(); state.ann = new Set(); state.pickTot = 0;
-      state.silence = false; state.realT = 0; state.ending = null; state.heroCrown = 0; state.duelCut = null; state.duelLim = false; state.redK = 0; state.endT = 0; state.endWhite = false; state.bossDefeated = false; state.bossPlan = shuffleArch(); state.finalArch = ['orc', 'bone', 'troll', 'mage'][Math.floor(Math.random() * 4)]; state.hazards = []; state.hatch = null; state.horse = null; state.bigOpened = false; state.hatchIn = 0; state.altar = null; state.altarCd = 0;
+      state.silence = false; state.realT = 0; state.ending = null; state.heroCrown = 0; state.vault = null; state.vDoor = 0; state.vBlack = 0; state.vaultCoins = 0; state.duelCut = null; state.duelLim = false; state.redK = 0; state.endT = 0; state.endWhite = false; state.bossDefeated = false; state.bossPlan = shuffleArch(); state.finalArch = ['orc', 'bone', 'troll', 'mage'][Math.floor(Math.random() * 4)]; state.hazards = []; state.hatch = null; state.horse = null; state.bigOpened = false; state.hatchIn = 0; state.altar = null; state.altarCd = 0;
       state.missionOrder = ['armor', 'gold', 'hunter', 'zone', 'escort', 'nests', 'shrink'].sort(() => Math.random() - 0.5).slice(0, 4);
       document.getElementById('missionBar').style.display = 'none';
       state.rolls = []; state.dashN = 0; state.backT = 0; state.ambN = 0; state.bondCd = 0; state.meteors = []; state.thrown = []; state.juggles = []; state.reapN = 0; state.ghostN = 0; state.flaskN = 0; state.smokes = []; state.stuck = []; state.shadeT = 0; state.fogs = []; state.batN = 0; state.nightCd = 8; state.nightT = 0; state.fogN = 0; state.manaN = 0; state.snipN = 0; state.fury = 0; state.stormT = 0; state.stormCd = 0; state.stormTick = 0; state.whirlT = 0; state.whirlCd = 3; state.novaCd = 4; state.throwCd = 1.5; state.metN = 0; state.yoN = 0; state.modCap = MOD_CAP;
@@ -6903,7 +6904,7 @@
 
     function bankCoins(win = false) {
       const pl = state.player || {}, mult = (pl.coinMult || 1) * D().coin * (pl.id && pl.id === goldHeroOfDay() ? 1.1 : 1);   // v264: héroe del día +10% de oro
-      const coins = Math.floor((Math.floor(state.kills / 60) + (state.endless ? Math.floor((state.time - state.endless.t0) / 60) * 8 : 0) + state.bossKills * 5 + state.missionsDone * (5 + (pl.missionCoin || 0)) + (win ? 25 : 0)) * mult);
+      const coins = Math.floor((Math.floor(state.kills / 60) + (state.endless ? Math.floor((state.time - state.endless.t0) / 60) * 8 : 0) + state.bossKills * 5 + state.missionsDone * (5 + (pl.missionCoin || 0)) + (win ? 25 : 0)) * mult) + (win ? state.vaultCoins || 0 : 0);
       save.coins += coins;
       persist();
       return coins;
@@ -7621,7 +7622,7 @@
       });
     }
 
-    const cineLock = () => inScene() || state.endT > 0 || !!state.swapFx;   // v356: en las cinemáticas no se puede usar la habilidad, el estandarte ni el esquive
+    const cineLock = () => inScene() || state.endT > 0 || !!state.swapFx || !!state.vault;   // v356: en las cinemáticas no se puede usar la habilidad, el estandarte ni el esquive
     function useDash() {
       const p = state.player;
       if (state.mode !== 'playing' || p.dashCd > 0 || cineLock()) return;
@@ -8130,10 +8131,107 @@
       for (const ch of txt) { out.push(t); t += ch === ' ' ? 0.025 : 0.038; if (',.!?'.includes(ch)) t += ch === ',' ? 0.18 : 0.32; }
       return out;
     }
+    // ===== v357: la sala del tesoro de Vorgath. Al vencerlo, el monje revela una puerta secreta junto al trono; el héroe entra y la partida termina cuando abre el cofre grande =====
+    const VLT = { W: 1040, H: 800, wall: 310, dx: 470, txt: 'Detrás de ese muro, Vorgath escondió todo lo que robó en sus conquistas. Ahora es tuyo.' };
+    let _vault = null, _vDoor = null, _vCoin = null;
+    const VLT_COIN = [['#fff0b0', '#e2a72e', '#7a4c0e'], ['#ffe184', '#c98b1e', '#5e380a'], ['#ffd45e', '#a86f16', '#472806']];
+    function vaultCoin(g, x, y, r, a, c) {   // moneda tirada, vista de costado
+      g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#2a1604'; g.beginPath(); g.ellipse(0, r * .22, r * 1.12, r * .66, 0, 0, 6.3); g.fill(); g.fillStyle = c[1]; g.beginPath(); g.ellipse(0, 0, r, r * .54, 0, 0, 6.3); g.fill(); g.strokeStyle = c[0]; g.lineWidth = r * .16; g.beginPath(); g.ellipse(0, -r * .04, r * .74, r * .36, 0, 2.6, 5.6); g.stroke(); g.restore();
+    }
+    function vaultHeap(g, R, cx, base, w, h) {   // montaña de oro
+      const top = x => { const u = (x - cx) / (w / 2); return base - h * Math.pow(Math.max(0, 1 - u * u), 1.15) * (1 + .07 * Math.sin(x * .09 + cx)); }, P = new Path2D(); P.moveTo(cx - w / 2, base); for (let x = cx - w / 2; x <= cx + w / 2; x += 8) P.lineTo(x, top(x)); P.quadraticCurveTo(cx, base + h * .16, cx - w / 2, base);
+      g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.ellipse(cx, base + 3, w * .54, h * .15 + 6, 0, 0, 6.3); g.fill(); g.fillStyle = mapLin(g, cx - w * .35, base - h, cx + w * .3, base, '#d99b2a', '#8a5412', '#371d05'); g.fill(P);
+      const L = []; for (let i = 0; i < w * h / 62; i++) { const x = cx + R(-.5, .5) * w, t = top(x); L.push([x, t + Math.pow(R(0, 1), .8) * (base + h * .05 - t)]); } L.sort((a, b) => a[1] - b[1]).forEach(([x, y]) => { const lit = (x - cx) / w * .9 + (y - base + h) / h * .8; vaultCoin(g, x, y, R(5, 7.5), R(-.5, .5), VLT_COIN[lit < .25 ? 0 : lit < .75 ? 1 : 2]); });
+      return top;
+    }
+    function vaultBake() {   // toda la sala pintada una sola vez; (W/2, wall) = pie de la pared del fondo
+      if (_vault) return _vault; const W = VLT.W, H = VLT.H, T = VLT.wall, c = document.createElement('canvas'), HA = hallArt(); c.width = W + 80; c.height = H + T + 40; const g = c.getContext('2d'), R = mapRnd(3571), L = (...a) => mapLin(g, ...a), cx = W / 2 + 40; g.lineCap = g.lineJoin = 'round'; g.imageSmoothingQuality = 'high'; const GO = ['#fff0b4', '#d9a43c', '#5a370c'];
+      const S = (d, f, w, i) => mapShape(g, R, d, f, w || 2, i), put = (k, x, y, s, r) => { g.save(); g.translate(x, y); g.rotate(r || 0); itD(g, k === 'chest' ? chestSp(0) : lootSp(k), 0, 0, s); g.restore(); }, gear = (sl, r, x, y, s, a, set) => { g.save(); g.translate(x, y); g.rotate(a || 0); drawGear(g, sl, 0, 0, s, r, set); g.restore(); };
+      g.fillStyle = '#060507'; g.fillRect(0, 0, c.width, c.height);
+      // piso de losas y mosaico de oro
+      g.save(); g.beginPath(); g.rect(40, T, W, H); g.clip(); g.save(); g.scale(1, ISO_TILT_Y); g.fillStyle = g.createPattern(groundTile, 'repeat'); g.fillRect(0, 0, W + 80, (H + T) / ISO_TILT_Y); g.restore(); g.fillStyle = 'rgba(90,58,18,.24)'; g.fillRect(40, T, W, H);
+      g.fillStyle = g.createPattern(HA.carpet, 'repeat'); g.save(); g.translate(cx - 80, T + 200); g.fillStyle = g.createPattern(HA.carpet, 'repeat'); g.fillRect(0, 0, 160, H); g.restore();
+      [[330, 3], [306, 1.5], [214, 2.5]].forEach(([r, w]) => { g.strokeStyle = 'rgba(224,168,66,.6)'; g.lineWidth = w; g.beginPath(); g.ellipse(cx, T + 430, r, r * .62, 0, 0, 6.3); g.stroke(); }); for (let i = 0; i < 24; i++) { const a = i * .2618; g.strokeStyle = 'rgba(224,168,66,.45)'; g.lineWidth = i % 2 ? 1.5 : 4; g.beginPath(); g.moveTo(cx + Math.cos(a) * 222, T + 430 + Math.sin(a) * 138); g.lineTo(cx + Math.cos(a) * 298, T + 430 + Math.sin(a) * 185); g.stroke(); }
+      g.restore();
+      // pared del fondo: muro, arcos con estandartes y el emblema gigante
+      g.save(); g.beginPath(); g.rect(40, 12, W, T - 10); g.clip(); g.fillStyle = g.createPattern(HA.back, 'repeat'); g.fillRect(40, 0, W, T); g.fillStyle = L(0, 0, 0, T, 'rgba(0,0,0,.5)', 'rgba(120,72,14,.12)', 'rgba(210,140,40,.3)'); g.fillRect(40, 0, W, T); g.restore();
+      [-360, 0, 360].forEach((dx, i) => { const x = cx + dx, w = i === 1 ? 118 : 88, y0 = i === 1 ? 44 : 78; S(`M${x - w - 14} ${T + 2} V${y0 + 74} Q${x - w} ${y0 - 14} ${x} ${y0 - 26} Q${x + w} ${y0 - 14} ${x + w + 14} ${y0 + 74} V${T + 2} Z`, L(x - w, 0, x + w, 0, '#6e6672', '#403a47', '#1b1820'), 2.6); S(`M${x - w} ${T + 2} V${y0 + 76} Q${x - w + 8} ${y0} ${x} ${y0 - 10} Q${x + w - 8} ${y0} ${x + w} ${y0 + 76} V${T + 2} Z`, L(0, y0, 0, T, '#120e14', '#2b1c12', '#5e3a12'), 2.2); g.strokeStyle = 'rgba(226,172,70,.75)'; g.lineWidth = 2; g.stroke(new Path2D(`M${x - w - 7} ${T} V${y0 + 75} Q${x - w + 2} ${y0 - 8} ${x} ${y0 - 18} Q${x + w - 2} ${y0 - 8} ${x + w + 7} ${y0 + 75} V${T}`)); });
+      if (!_sigil) { const q = document.createElement('canvas'); q.width = q.height = 104; paintOrcSigil(q.getContext('2d'), 52, 52, 48); _sigil = q; }
+      mapGlow(g, cx, 150, 150, '251,191,36', .5); { const q = document.createElement('canvas'); q.width = q.height = 320; paintOrcSigil(q.getContext('2d'), 160, 160, 148); g.drawImage(q, cx - 82, 66, 164, 164); }
+      [-180, 180].forEach(dx => { g.drawImage(HA.banner, cx + dx - 40, 62, 80, 180); g.drawImage(_sigil, cx + dx - 24, 108, 48, 48); });
+      [-360, 360].forEach((dx, i) => { mapGlow(g, cx + dx, 190, 120, '251,170,50', .45); });
+      // armaduras del botín en los nichos de los costados
+      const stand = (x, y, r, set) => { S(`M${x - 5} ${y} V${y - 92} H${x + 5} V${y} Z`, L(x - 5, 0, x + 5, 0, '#a8794c', '#4a2f18'), 1.8); S(`M${x - 26} ${y + 4} Q${x} ${y - 10} ${x + 26} ${y + 4} Q${x} ${y + 12} ${x - 26} ${y + 4} Z`, L(x - 26, 0, x + 26, 0, '#8a9099', '#2b2f35'), 1.8); gear(1, r, x, y - 62, 1.25, 0, set); gear(0, r, x, y - 116, .95, 0, set); }; [[-398, 2], [-322, 3], [322, 3], [398, 1]].forEach(([dx, r]) => stand(cx + dx, T - 6, r));
+      // tarima del cofre
+      const E = (y, rx, ry, h) => { g.fillStyle = '#08070a'; g.beginPath(); g.ellipse(cx, y + h + 2, rx + 2, ry + 2, 0, 0, 6.3); g.fill(); g.fillStyle = L(cx - rx, 0, cx + rx, 0, '#7a7078', '#443c46', '#1b171e'); g.beginPath(); g.ellipse(cx, y + h, rx, ry, 0, 0, 3.1416); g.lineTo(cx - rx, y); g.ellipse(cx, y, rx, ry, 0, 3.1416, 0, true); g.lineTo(cx + rx, y + h); g.fill(); g.fillStyle = L(cx - rx, y - ry, cx + rx, y + ry, '#655b64', '#3d3640', '#221d26'); g.beginPath(); g.ellipse(cx, y, rx, ry, 0, 0, 6.3); g.fill(); g.strokeStyle = '#d9a43c'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(cx, y, rx - 7, ry - 4, 0, 0, 6.3); g.stroke(); };
+      // montañas de oro con el botín de cada mapa clavado encima
+      const heap = (dx, y, w, h, items) => { const top = vaultHeap(g, R, cx + dx, T + y, w, h); items.forEach(([k, ox, dy, s, a, r]) => { const x = cx + dx + ox, yy = top(x) + dy; if (typeof k === 'number') gear(k, r, x, yy, s, a); else put(k, x, yy, s, a); }); for (let i = 0; i < w / 9; i++) { const x = cx + dx + R(-.44, .44) * w, t = top(x); vaultCoin(g, x, t + R(.35, 1) * (T + y - t), R(5, 7.5), R(-.5, .5), VLT_COIN[i % 2]); } };
+      const sword = (x, y, a, s) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); S('M-5 4 L-4 -52 H4 L5 4 Z', L(-5, 0, 5, 0, '#eef2f6', '#8d97a3', '#3c434d'), 1.8); S('M-17 -52 H17 V-60 H-17 Z', L(-17, 0, 17, 0, ...GO), 1.8); S('M-4 -60 H4 V-78 H-4 Z', '#4a2413', 1.6); g.fillStyle = '#c8252c'; g.beginPath(); g.arc(0, -82, 5, 0, 6.3); g.fill(); g.strokeStyle = '#2a1604'; g.stroke(); g.restore(); };
+      g.save(); g.beginPath(); g.rect(40, 0, W, H + T); g.clip();
+      heap(-210, 70, 330, 122, [['urn', -96, 30, 1.2, -.15], ['goblet', -30, 14, 1.15, .1], ['crown', 40, 12, 1.2, .12], ['gem', 104, 26, 1, .3]]); heap(210, 70, 330, 122, [['goblet', 100, 30, 1.1, .2], ['skull', 30, 14, 1.1, -.1], ['crown', -36, 12, 1.15, -.15], ['gem', -100, 26, 1, -.2]]);
+      heap(-410, 210, 280, 190, [['chest', -50, 34, 1.25, -.12], ['urn', 36, 28, 1.15, .15], [0, 80, 44, 1.05, .3, 3]]); heap(410, 210, 280, 190, [['chest', 46, 34, 1.25, .12], ['candles', -30, 24, 1.05, 0], [3, -84, 44, 1.05, -.3, 3]]);
+      sword(cx - 352, T + 88, -.22, 1.1); sword(cx + 356, T + 92, .2, 1.1); sword(cx - 150, T + 6, .16, .95); sword(cx + 168, T + 8, -.14, .95);
+      E(T + 186, 176, 58, 18); E(T + 170, 132, 42, 16);
+      heap(-455, 440, 210, 130, [['book', -20, 22, 1.15, -.1], ['goblet', 44, 26, 1.1, .2]]); heap(455, 440, 210, 130, [['crown', 14, 18, 1.2, .1], ['gem', -46, 30, 1.1, -.2]]);
+      heap(-430, 700, 270, 150, [['chest', -10, 28, 1.3, .06], [1, -84, 48, 1, -.3, 2], ['gem', 70, 34, 1.1, .2]]); heap(430, 700, 270, 150, [['urn', -40, 24, 1.2, -.1], ['cross', 34, 26, 1.1, .12], [2, 88, 48, 1, .3, 3]]);
+      // provisiones del convoy (mapa 1), cajas y barriles
+      put('crate', cx - 300, T + 590, 1.2); put('barrel', cx - 346, T + 572, 1.2); put('sack', cx - 262, T + 604, 1.15); put('barrel', cx + 300, T + 580, 1.25); put('crate', cx + 344, T + 566, 1.2); put('coins', cx + 262, T + 602, 1.15); put('coins', cx - 318, T + 330, 1.15); put('sack', cx + 322, T + 332, 1.15);
+      for (let i = 0; i < 150; i++) { const s = i % 2 ? 1 : -1, x = cx + s * R(180, 480), y = T + R(110, 770); vaultCoin(g, x, y, R(5, 7), R(-.5, .5), VLT_COIN[i % 3]); }
+      g.restore(); [-505, 505].forEach(dx => { g.fillStyle = dx < 0 ? L(40, 0, 130, 0, 'rgba(0,0,0,.75)', 'rgba(0,0,0,0)') : L(W - 50, 0, W + 40, 0, 'rgba(0,0,0,0)', 'rgba(0,0,0,.75)'); g.fillRect(dx < 0 ? 40 : W - 50, 12, 90, H + T); });
+      g.fillStyle = L(0, T + H - 90, 0, T + H + 2, 'rgba(6,5,7,0)', 'rgba(6,5,7,1)'); g.fillRect(40, T + H - 90, W, 100);
+      return (_vault = c);
+    }
+    function vaultPile() { return _vCoin || (_vCoin = mapSprite(90, 60, g => { g.translate(45, 44); const R = mapRnd(77); vaultHeap(g, R, 0, 4, 62, 24); LOOTS.gem && 0; })); }
+    const VLT_TWK = Array.from({ length: 34 }, (_, i) => { const a = Math.sin(i * 91.7) * 43758.5, b = Math.sin(i * 47.3) * 12543.1, s = i % 2 ? 1 : -1; return [s * (120 + (a - Math.floor(a)) * 370), (b - Math.floor(b)) * 720 - 60, i * 1.7]; });
+    function vaultCam(k) {   // la cámara no se va de la sala; si la pantalla es más grande que la sala, queda centrada
+      const V = state.vault, p = state.player, W = canvas.width, H = canvas.height, lim = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)), x = lim(p.x, V.x - VLT.W / 2 + W / 2, V.x + VLT.W / 2 - W / 2), y = lim(p.y, V.y - 430 + (H * .54 - 130) / ISO_TILT_Y, V.y + 1110 - H * .46 / ISO_TILT_Y);
+      camera.x += (x - camera.x) * k; camera.y += (y - camera.y) * k;
+    }
+    function drawVaultRoom() {
+      if (!state.ending) vaultCam(1);
+      const V = state.vault, o = worldToScreen(V.x, V.y), now = performance.now() / 1000; ctx.fillStyle = '#060507'; ctx.fillRect(-20, -20, canvas.width + 40, canvas.height + 40); blit(vaultBake(), o.x - VLT.W / 2 - 40, o.y - VLT.wall);
+      ctx.save(); [[-262, -30], [262, -30], [-118, 214], [118, 214]].forEach(([x, y], i) => { const f = 1 + Math.sin(now * 8 + i * 2) * .1; ctx.drawImage(flameArt(0), o.x + x - 46, o.y + y - 44 - 78 * f, 92, 92 * f); ctx.drawImage(hallArt().brazier, o.x + x - 35, o.y + y - 56, 70, 62); });
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 + .12 * Math.sin(now * 1.6); ctx.drawImage(glowSpr('#b8791c'), o.x - 520, o.y - 200, 1040, 620); ctx.globalAlpha = .13; ctx.fillStyle = '#ffd98a'; [-150, 0, 150].forEach((x, i) => { const w = Math.sin(now * .4 + i) * 12; ctx.beginPath(); ctx.moveTo(o.x + x - 18, o.y - 300); ctx.lineTo(o.x + x + 18, o.y - 300); ctx.lineTo(o.x + x * 1.5 + 74 + w, o.y + 250); ctx.lineTo(o.x + x * 1.5 - 74 + w, o.y + 250); ctx.fill(); });
+      ctx.globalAlpha = 1; VLT_TWK.forEach(([x, y, p]) => { const u = Math.sin(now * 2.1 + p); if (u < .55) return; const q = (u - .55) * 24, X = o.x + x, Y = o.y + y; ctx.fillStyle = '#fff6cf'; ctx.beginPath(); ctx.moveTo(X, Y - q); ctx.lineTo(X + q * .18, Y - q * .18); ctx.lineTo(X + q, Y); ctx.lineTo(X + q * .18, Y + q * .18); ctx.lineTo(X, Y + q); ctx.lineTo(X - q * .18, Y + q * .18); ctx.lineTo(X - q, Y); ctx.lineTo(X - q * .18, Y - q * .18); ctx.fill(); }); ctx.restore();
+      V.piles.forEach((c, i) => { if (c.got) return; const q = worldToScreen(c.x, c.y); ctx.drawImage(vaultPile(), q.x - 45, q.y - 44, 90, 60); const u = Math.sin(now * 3 + i * 2); if (u > .4) { const s = (u - .4) * 14; ctx.fillStyle = '#fff'; ctx.fillRect(q.x - s, q.y - 24, s * 2, 1.4); ctx.fillRect(q.x - .7, q.y - 24 - s, 1.4, s * 2); } });
+    }
+    const vaultClamp = (x, y, r) => { const V = state.vault; return { x: Math.max(V.x - 285 + r, Math.min(V.x + 285 - r, x)), y: Math.max(V.y + 272, Math.min(V.y + 1010, y)) }; };
+    function drawSecretDoor() {   // el muro se corre y sale luz dorada
+      const E = state.ending, C = state.court; if (!(state.vDoor > 0)) return; const q = worldToScreen(C.cx + VLT.dx, C.y0), u = easeIO(state.vDoor), w = 58, h = 172; if (q.x < -400 || q.x > canvas.width + 400 || q.y < -300 || q.y > canvas.height + 300) return;
+      if (!_vDoor) _vDoor = mapSprite(150, 200, g => { g.translate(75, 190); const R = mapRnd(41); mapBlock(g, R, -60, -176, 120, 178, ['#5d5661', '#39343e', '#19161c'], { rows: 30, cr: 4 }); g.drawImage(_sigil, -34, -128, 68, 68); });
+      ctx.save(); ctx.translate(q.x, q.y); const arc = new Path2D(`M${-w} 4 V${-h + 40} Q${-w} ${-h} 0 ${-h - 6} Q${w} ${-h} ${w} ${-h + 40} V4 Z`); ctx.save(); ctx.clip(arc); ctx.fillStyle = mapLin(ctx, 0, -h, 0, 0, '#5a3208', '#e59a26', '#fff2c0'); ctx.fillRect(-w, -h - 8, w * 2, h + 14); ctx.drawImage(_vDoor, -75 + u * 122, -190, 150, 200); ctx.restore();
+      ctx.strokeStyle = '#0a080c'; ctx.lineWidth = 13; ctx.globalAlpha = Math.min(1, u * 4); ctx.stroke(arc); ctx.strokeStyle = '#c08c2e'; ctx.lineWidth = 4; ctx.stroke(arc);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = u * .55; ctx.drawImage(glowSpr('#fbbf24'), -190, -230, 380, 330); ctx.globalAlpha = u * .3; ctx.fillStyle = mapLin(ctx, 0, 0, 0, 230, 'rgba(255,214,120,1)', 'rgba(255,190,80,0)'); ctx.beginPath(); ctx.moveTo(-w * u, 2); ctx.lineTo(w, 2); ctx.lineTo(w + 90, 230); ctx.lineTo(-w * u - 90, 230); ctx.fill(); ctx.restore();
+    }
+    function enterVault() {
+      const p = state.player, V = state.vault = { x: Math.round(WORLD_WIDTH / 2), y: Math.round(WORLD_HEIGHT / 2) - 500, piles: [], t: 0 }; endClear(true); vaultBake();
+      ['obstacles', 'trees', 'decorations', 'forest', 'terrain', 'grates', 'graves', 'scars', 'stains', 'decals', 'gdecals', 'parts', 'rings', 'brk', 'chests', 'allies', 'magnets', 'pots', 'btraps'].forEach(k => { if (Array.isArray(state[k])) state[k] = []; }); state.obsGrid = new Map(); xpPool.forEachActive(o => { o.active = false; }); if (state.arena) state.arena.crowd = []; state.banner = null; state.altar = null; state.shake = 0;
+      state.chests.push({ x: V.x, y: V.y + 238, bob: 0, isFinal: true, big: true, grounded: true }); V.piles = [[-215, 480], [225, 560], [-190, 800], [205, 850]].map(([x, y]) => ({ x: V.x + x, y: V.y + y }));
+      p.x = V.x; p.y = V.y + 1090; { const y = p.y; p.y = V.y; vaultCam(1); p.y = y; }
+    }
+    function updateVaultCine(E, dt) {   // fases de la escena: el monje habla, se abre el muro, camino hasta la puerta, oscuro, entrada a la sala
+      const p = state.player, C = state.court, dx = C.cx + VLT.dx, cam = (x, y, k) => { camera.x += (x - camera.x) * Math.min(1, dt * k); camera.y += (y - camera.y) * Math.min(1, dt * k); }, t0 = E.vt; E.vt += dt; const t = E.vt, hit = s => t0 < s && t >= s, go = ph => { E.ph = ph; E.vt = 0; };
+      if (E.ph === 'vtalk') { cam(p.x, p.y, 8.5); E.h.kneel = Math.max(0, 1 - t / 0.6); if (t > 0.6 && btTalk(E.vb = E.vb || {}, 'Monje de la Corona', VLT.txt, dt)) go('vdoor'); }
+      else if (E.ph === 'vdoor') {
+        cam(dx - 120, C.y0 + 250, 2.4); if (hit(1.1)) { sfx(62, 1.8, 'sawtooth', 0.08); shout({ t: 'UNA PUERTA SECRETA', s: 'El tesoro del Warlord te espera', secs: 3 }); }
+        if (t > 1.1) { state.vDoor = Math.min(1, (t - 1.1) / 1.7); if (t < 2.8) { state.shake = Math.max(state.shake, 4); if (Math.random() < dt * 26) burst(dx + (Math.random() - 0.5) * 120, C.y0 + 12, 2, '#a8a29e', 80); } } if (hit(2.8)) { sfx(523, 0.5, 'triangle', 0.06); sfx(784, 0.7, 'triangle', 0.05); }
+        if (t > 3.5) { const T = state.vThrone, R = E.vr = []; if (p.y < T.y + 300 && Math.abs(p.x - T.x) < 620) { const s = p.x < T.x ? -1 : 1; R.push({ x: s < 0 ? Math.min(p.x, T.x - 60) : p.x, y: T.y + 320 }); } R.push({ x: C.cx + 640, y: T.y + 260 }, { x: C.cx + 640, y: C.y0 + 230 }, { x: dx, y: C.y0 + 120 }, { x: dx, y: C.y0 + 24 }); let L = 0, a = p; R.forEach(q => { L += Math.hypot(q.x - a.x, q.y - a.y); a = q; }); E.vs = Math.max(340, L / 3.8); E.vi = 0; go('vwalk'); }
+      } else if (E.ph === 'vwalk') {
+        const q = E.vr[E.vi]; if (q) { const a = q.x - p.x, b = q.y - p.y, d = Math.hypot(a, b), s = E.vs * dt; if (d <= s) { p.x = q.x; p.y = q.y; E.vi++; } else { p.x += a / d * s; p.y += b / d * s; if (Math.abs(a) > 2) p.facing = a > 0 ? 1 : -1; } p.walkPhase += dt * 11; p.isMoving = true; } cam(p.x, p.y, 5); if (E.vi >= E.vr.length - 1) state.vBlack = Math.min(1, (state.vBlack || 0) + dt * 3.2); if (!q) go('vdark');
+      } else if (E.ph === 'vdark') { state.vBlack = 1; if (hit(0.3)) enterVault(); if (t > 0.9) { go('venter'); shout({ t: 'EL TESORO DEL WARLORD', s: 'Todo lo que robó ahora es tuyo. Abre el gran cofre', secs: 4 }); sfx(392, 0.6, 'triangle', 0.05); sfx(587, 0.8, 'triangle', 0.05); } }
+      else if (E.ph === 'venter') {   // primero se ve el botín y después baja la cámara hasta el héroe que entra
+        const V = state.vault; state.vBlack = Math.max(0, 1 - t / 0.9); if (t > 1.1) vaultCam(Math.min(1, dt * (t > 2.4 ? 9 : 3))); if (t > 0.9 && p.y > V.y + 900) { p.y -= 165 * dt; p.walkPhase += dt * 11; p.isMoving = true; }
+        if (t > 3) { state.vBlack = 0; state.elder = E.h; state.ending = null; }
+      }
+    }
+    function tickVault() {   // montoncitos de oro sueltos: +5 monedas cada uno
+      const p = state.player; state.vault.piles.forEach(c => { if (c.got || Math.hypot(p.x - c.x, p.y - c.y) > p.radius + 34) return; c.got = 1; state.vaultCoins = (state.vaultCoins || 0) + 5; burst(c.x, c.y, 26, '#fbbf24', 240); state.texts.push({ x: c.x, y: c.y - 30, v: '+5 monedas', c: '#fde047', life: 1.2 }); [880, 1175, 1568].forEach((f, i) => setTimeout(() => sfx(f, 0.16, 'triangle', 0.05), i * 70)); });
+    }
     function updateEnding(dt) {
       const E = state.ending, p = state.player, A = state.arena; E.t += dt;
       if (!E.cl && E.t >= 0.14) { E.cl = true; endClear(true); }   // el destello ya tapa toda la pantalla: ahí se borra lo que quedó flotando (el golpe final puede haber dejado textos o luces nuevos)
       updateFx(dt); p.isMoving = false;
+      if (E.ph[0] === 'v') { state.chests.forEach(c => { c.bob += dt * 4; }); updateVaultCine(E, dt); return; }
       camera.x += (p.x - camera.x) * Math.min(1, dt * 8.5); camera.y += (p.y - camera.y) * Math.min(1, dt * 8.5);
       state.chests.forEach(c => { c.bob += dt * 4; });
       const talk = document.getElementById('endTalk');
@@ -8163,6 +8261,7 @@
         if (E.ct >= 2.6) { E.ph = 'kneel'; E.kt = 0; }
       } else if (E.ph === 'kneel') {
         E.kt += dt; E.h.kneel = Math.min(1, E.kt / 0.7);
+        if (E.kt >= 1.5 && CUR_MAP.id === 'm5' && state.court && state.vThrone) { E.ph = 'vtalk'; E.vt = 0; return; }   // v357: el botín está en la sala del tesoro
         if (E.kt >= 1.9 && A) {
           const a = Math.atan2(E.dir.y, E.dir.x) + 1.15, q = projectOpen(p.x + Math.cos(a) * 175, p.y + Math.sin(a) * 175 * 0.8, 40);
           E.dx = q.x; E.dy = q.y;
@@ -11808,6 +11907,7 @@
         if (m5) {
           note('El Trono de Vorgath:');
           const g = grid();
+          B(g, 'Ir a la sala del tesoro', () => { if (!state.court) return; closeDev(); state.vCine = null; state.custodio = 'done'; state.court.hallOn = true; state.court.phase = 'done'; state.silence = true; state.bossDefeated = true; enterVault(); state.player.y = state.vault.y + 900; }, { full: true });
           B(g, 'Abrir las puertas (minuto 10 completo)', () => { if (state.court && !state.custodio) { closeDev(); devTime(0, MATCH_DURATION_SEC); } else T('Ya empezó la pelea final'); }, { full: true });
           B(g, 'Saltar al despertar de Vorgath', () => { const C = state.court; if (!C || state.finalBossSpawned) return T('Ya despertó'); closeDev(); state.vCine = null; C.hallOn = true; C.doors = 0; C.lock = true; state.custodio = 'done'; state.custT = 0; enemyPool.forEachActive(e => { e.active = false; }); state.player.x = C.cx; state.player.y = C.gy - 330; state.time = Math.max(state.time, MATCH_DURATION_SEC); startCrownCine(); }, { full: true });
           note('Guardianes del trono (minijefes):');
@@ -12249,6 +12349,7 @@
       }
 
       // Cofres Legendarios dropeados por Bosses
+      if (state.vault) tickVault();
       for (let i = state.chests.length - 1; i >= 0; i--) {
         const chest = state.chests[i];
         chest.bob += dt * 4.0;
@@ -13884,7 +13985,7 @@
       ctx.save();
       const sh = save.set.shake ? (hurt ? 14 : state.shake) : 0;
       if (sh > 0.5) ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
-      drawFloor(); if (state.vThrone) { drawThroneHall(); drawVCineFx(); } else drawVorgathThrone();
+      if (state.vault) drawVaultRoom(); else drawFloor(); if (state.vault) { } else if (state.vThrone) { drawThroneHall(); drawVCineFx(); } else drawVorgathThrone();
 
       state.decorations.forEach(d => {
         const pos = worldToScreen(d.x, d.y);
@@ -14260,6 +14361,7 @@
         const a = state.endT > 0 ? Math.min(1, (2 - state.endT) / 0.35) : Math.max(0, 1 - (performance.now() - state.endFade) / 700);
         if (a > 0) { ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(0, 0, canvas.width, canvas.height); } else if (state.endT <= 0) state.endWhite = false;
       }
+      if (state.vBlack > 0) { ctx.fillStyle = `rgba(0,0,0,${state.vBlack})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
       if (state.duelCut) drawDuelCut();
       if (state.ending && state.ending.t < 2.4) { const et = state.ending.t, wa = et < 0.12 ? et / 0.12 : Math.max(0, 1 - (et - 0.12) / 2.2); ctx.fillStyle = `rgba(255,255,255,${wa})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
       if (state.flash > 0) { ctx.fillStyle = `rgba(253, 224, 71, ${state.flash * 0.45})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
@@ -14574,14 +14676,14 @@
     // v268: guardar la partida en curso. Se guarda sola cada 8 s y al pasar a segundo plano; al volver se ofrece "Continuar partida".
     // Se guarda lo del héroe y el progreso de la partida; los enemigos y efectos en pantalla no (vuelven a aparecer). Un jefe vivo reaparece.
     const RUN_KEY = 'horde-run';
-    const RUN_SKIP = new Set(['roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'brk', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'draftTr', 'tfx', 'mbo', 'pull', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
+    const RUN_SKIP = new Set(['vault', 'vDoor', 'vBlack', 'vaultCoins', 'roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'brk', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'draftTr', 'tfx', 'mbo', 'pull', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
     const runRep = (k, v) => v instanceof Set ? { __set: [...v] } : (v instanceof Map || typeof v === 'function' || (v && typeof v === 'object' && v.active !== undefined && v.hp !== undefined)) ? undefined : v;
     const runRev = (k, v) => v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
     let runBad = new Set();
     function saveRun() {
       try {
         if (window.__noSave) return;
-        const m = state.mode; if (!state.player || !(m === 'playing' || m === 'paused' || m === 'levelup') || state.dying || state.ending || state.duelCut || state.player.hp <= 0) return;
+        const m = state.mode; if (!state.player || !(m === 'playing' || m === 'paused' || m === 'levelup') || state.dying || state.ending || state.vault || state.duelCut || state.player.hp <= 0) return;
         const st = {}; for (const k in state) { if (RUN_SKIP.has(k) || runBad.has(k)) continue; const v = state[k]; if (typeof v === 'function') continue;
           try { const j = JSON.stringify(v, runRep); if (j !== undefined && j.length < 60000) st[k] = JSON.parse(j); } catch (e) { runBad.add(k); } }
         const pl = {}; for (const k in state.player) { const v = state.player[k]; if (k === 'x' || k === 'y' || typeof v === 'function' || v instanceof Map) continue;
