@@ -1028,7 +1028,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v359</div>
+    <div id="titleVer">v360</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1048,7 +1048,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v359</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v360</div>
     </div>
   </div>
 
@@ -6100,9 +6100,10 @@
         if (t >= 3.6) { state.vCine = null; b.vGap = 1.6; vcArm(); }
       } else if (V.kind === 'crown') {
         cam(T.x, Math.min(T.y + 420, (p.y + T.y) / 2 - 40), 1.8);
-        for (let i = 0; i < 4; i++) if (hit(vcSnap(i))) { burst(T.x + CRP_O[i][0] * 2.3, T.y + 130 + CRP_O[i][1] * 3, 9, '#fbbf24', 150); sfx([392, 494, 587, 784][CRP_ORD[i]], 0.35, 'triangle', 0.06); sfx(150, 0.08, 'square', 0.04); state.shake = Math.max(state.shake, 3); }
-        if (hit(VC.merge1)) { burst(T.x, T.y + 130, 26, '#fbbf24', 200); state.rings.push({ x: T.x, y: T.y + 130, r0: 10, r1: 200, life: 0.8, max: 0.8, c: '251, 191, 36', w: 6 }); sfx(330, 0.6, 'triangle', 0.06); }
-        if (hit(VC.crownOn)) { state.rings.push({ x: T.x, y: T.y - 220, r0: 10, r1: 240, life: 1, max: 1, c: '251, 191, 36', w: 6 }); sfx(110, 1.2, 'sine', 0.08); state.shake = Math.max(state.shake, 5); }
+        for (let i = 0; i < 4; i++) if (hit(vcSnap(i))) { burst(T.x + CRP_O[i][0] * 2.3, T.y + 130 + CRP_O[i][1] * 3, 9, '#fbbf24', 150); CRS.snap(CRP_ORD[i]); state.shake = Math.max(state.shake, 3); }
+        if (hit(VC.fly0)) CRS.fly(); if (hit(VC.rise0)) CRS.rise(); if (hit(VC.eyes0)) CRS.eyes();
+        if (hit(VC.merge1)) { burst(T.x, T.y + 130, 26, '#fbbf24', 200); state.rings.push({ x: T.x, y: T.y + 130, r0: 10, r1: 200, life: 0.8, max: 0.8, c: '251, 191, 36', w: 6 }); CRS.merge(); }
+        if (hit(VC.crownOn)) { state.rings.push({ x: T.x, y: T.y - 220, r0: 10, r1: 240, life: 1, max: 1, c: '251, 191, 36', w: 6 }); CRS.crown(); state.shake = Math.max(state.shake, 5); }
         if (hit(VC.talk)) shout({ w: 'Recorriste todo el reino para traerme lo que es mío... Gracias, tonto.', who: 'VORGATH', secs: 3.6 });
         if (hit(VC.stand0)) { sfx(70, 1.2, 'sawtooth', 0.08); state.shake = Math.max(state.shake, 6); }
         if (hit(VC.stand1)) { state.finalBossSpawned = true; const b = spawnBoss('finalboss', null); burst(T.x, T.y + 120, 40, '#f97316', 320); state.rings.push({ x: T.x, y: T.y + 120, r0: 20, r1: 360, life: 0.9, max: 0.9, c: '249, 115, 22', w: 10 }); state.shake = Math.max(state.shake, 14); shout({ t: '¡VORGATH DESPIERTA!', s: 'El verdadero Warlord se levanta de su trono', secs: 3 }); if (b) b.dormant = true; V.b = b; }
@@ -6292,6 +6293,32 @@
         s2.connect(g2); g2.connect(sfxBus()); s2.start(t); s2.stop(t + 0.4);
       }
     }
+    // ===== v360: sonidos del armado de la Corona de Hierro =====
+    const CRS = (() => {
+      const on = () => { if (muted || hush() || !save.set.vs && save.set.vs !== undefined) return 0; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return 0; audio = audio || new AC({ latencyHint: 'balanced' }); return save.set.vs === undefined ? 1 : save.set.vs; };
+      let nb = null;
+      const env = (g, t, a, v, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0003, t + d); };
+      const tone = (f, t, d, v, o = {}) => {   // o.to = nota a la que se desliza, o.a = ataque, o.lp = filtro
+        const n = audio.createOscillator(), g = audio.createGain(); n.type = o.w || 'sine'; n.frequency.setValueAtTime(f, t); if (o.to) n.frequency.exponentialRampToValueAtTime(o.to, t + d); let q = n;
+        if (o.lp) { const F = audio.createBiquadFilter(); F.type = 'lowpass'; F.frequency.value = o.lp; n.connect(F); q = F; }
+        env(g, t, o.a || 0.005, v, d); q.connect(g); g.connect(sfxBus()); n.start(t); n.stop(t + d + 0.05);
+      };
+      const wind = (t, d, f0, f1, v, a) => {   // soplo: ruido que barre de f0 a f1
+        if (!nb) { nb = audio.createBuffer(1, audio.sampleRate, audio.sampleRate); const D = nb.getChannelData(0); for (let i = 0; i < D.length; i++) D[i] = Math.random() * 2 - 1; }
+        const s = audio.createBufferSource(), F = audio.createBiquadFilter(), g = audio.createGain(); s.buffer = nb; s.loop = true; F.type = 'bandpass'; F.Q.value = 1.6; F.frequency.setValueAtTime(f0, t); F.frequency.exponentialRampToValueAtTime(f1, t + d);
+        env(g, t, a || d * 0.5, v, d); s.connect(F); F.connect(g); g.connect(sfxBus()); s.start(t); s.stop(t + d + 0.05);
+      };
+      const metal = (f, t, d, v) => [[1, 1], [2.32, 0.6], [3.9, 0.42], [5.7, 0.26], [0.5, 0.5]].forEach(([k, a]) => tone(f * k, t, d / Math.sqrt(k + 0.3), v * a));   // hierro que choca y queda vibrando
+      const play = fn => { try { const v = on(); if (v) fn(audio.currentTime + 0.01, v); } catch (e) { /* un sonido nunca frena la escena */ } };
+      return {
+        fly: () => play((t, v) => [0, 1, 2, 3].forEach(i => { const u = t + i * 0.16; wind(u, 1.5, 260, 1500, 0.09 * v); tone([294, 349, 440, 587][i], u, 1.7, 0.035 * v, { a: 0.7, to: [588, 698, 880, 1174][i] }); })),   // los 4 pedazos levantan vuelo
+        snap: i => play((t, v) => { metal([294, 349, 440, 587][i], t, 1.5, 0.085 * v); tone(120, t, 0.3, 0.2 * v, { to: 48 }); wind(t, 0.12, 3200, 1400, 0.12 * v, 0.003); }),   // cada pedazo encaja un tono más arriba
+        merge: () => play((t, v) => { tone(74, t, 1.4, 0.26 * v, { to: 36 }); [147, 220, 294, 349, 440].forEach(f => metal(f, t, 2.6, 0.03 * v)); [587, 698, 880, 1175, 1397, 1760].forEach((f, i) => tone(f, t + 0.12 + i * 0.075, 0.9, 0.035 * v)); }),   // la corona queda entera
+        rise: () => play((t, v) => { wind(t, 2, 300, 2400, 0.1 * v, 1.7); [147, 220, 294].forEach(f => tone(f, t, 2.05, 0.05 * v, { a: 1.8, to: f * 2, w: 'triangle' })); for (let i = 0; i < 10; i++) tone([587, 698, 880, 1175][i % 4] * (i > 5 ? 1.5 : 1), t + i * 0.19, 0.5, 0.02 * v); }),   // sube hacia la cabeza de Vorgath
+        crown: () => play((t, v) => { metal(98, t, 3.2, 0.13 * v); metal(147, t + 0.02, 2.6, 0.06 * v); tone(60, t, 1.8, 0.32 * v, { to: 30 }); [73.4, 110, 146.8, 174.6].forEach(f => [0.994, 1.006].forEach(k => tone(f * k, t + 0.1, 3.4, 0.045 * v, { a: 0.5, w: 'sawtooth', lp: 620 }))); }),   // se posa: golpe y acorde oscuro
+        eyes: () => play((t, v) => { tone(46, t, 2, 0.14 * v, { a: 1.2, to: 92, w: 'sawtooth', lp: 380 }); [622, 659].forEach(f => tone(f, t, 1.8, 0.018 * v, { a: 1.2 })); })   // se encienden los ojos
+      };
+    })();
     // =========================================================================
     // MÚSICA ADAPTATIVA (fantasía medieval, aire a Lineage 2): todo sintetizado con Web Audio
     // Re menor, 8 compases. 8 niveles de intensidad: 0-5 según el minuto, 6 = jefe vivo, 7 = Gran Jefe.
@@ -6730,7 +6757,58 @@
         }
         playEpic(bar, st, r, ch, t, I);
       }
+      // ===== v360: LA PELEA FINAL (Vorgath). Re menor, acción pura: galope de bajo y tambores, cuerdas en semicorcheas y metales. En la furia sube un tono y se acelera.
+      // Un compás de entrada (redoble y golpe) y después 16 compases: A = tema de batalla, B = tema largo con coro.
+      const V_ROOT = [38, 38, 34, 36, 38, 38, 34, 33, 43, 38, 34, 41, 43, 38, 39, 33];
+      const V_CH = [[62, 65, 69], [62, 65, 69], [58, 62, 65], [60, 64, 67], [62, 65, 69], [62, 65, 69], [58, 62, 65], [57, 61, 64], [58, 62, 67], [57, 62, 65], [58, 62, 65], [57, 60, 65], [58, 62, 67], [57, 62, 65], [58, 63, 67], [57, 61, 64]];
+      const V_MEL = [
+        [[0, 74, 3], [3, 74, 1], [4, 77, 2], [6, 76, 2], [8, 74, 4], [12, 69, 4]], [[0, 74, 3], [3, 76, 1], [4, 77, 4], [8, 81, 6], [14, 79, 2]],
+        [[0, 77, 4], [4, 74, 4], [8, 70, 4], [12, 74, 4]], [[0, 76, 6], [6, 79, 2], [8, 76, 8]],
+        [[0, 74, 3], [3, 74, 1], [4, 77, 2], [6, 76, 2], [8, 74, 4], [12, 81, 4]], [[0, 86, 6], [6, 84, 2], [8, 81, 8]],
+        [[0, 82, 4], [4, 81, 4], [8, 77, 4], [12, 74, 4]], [[0, 73, 4], [4, 76, 4], [8, 81, 8]],
+        [[0, 79, 8], [8, 82, 8]], [[0, 81, 12], [12, 77, 4]], [[0, 77, 6], [6, 79, 2], [8, 82, 8]], [[0, 81, 12], [12, 84, 4]],
+        [[0, 86, 8], [8, 82, 8]], [[0, 81, 6], [6, 79, 2], [8, 77, 8]], [[0, 79, 4], [4, 82, 4], [8, 87, 8]], [[0, 85, 8], [8, 81, 4], [12, 76, 4]]
+      ];
+      let finN = -1, finUp = 0;   // finN = paso propio del tema (-1 = no está sonando)
+      const finSong = () => !!(state.court && state.finalBossSpawned && !state.bossDefeated && CUR_MAP && CUR_MAP.id === 'm5' && state.mode !== 'gameover');
+      function playFinal(t) {
+        const n = finN++, st = n & 15;
+        if (st === 0) { finUp = state.vDark ? 2 : 0; SD = 60 / (state.vDark ? 164 : 150) / 4; BAR = SD * 16; }   // la furia entra al empezar un compás
+        const U = finUp, rage = U > 0;
+        if (n < 16) {   // entrada: golpe, nota grave que se tensa y redoble que crece
+          if (st === 0) { taiko(t, 0.8, 52); noise('epic', t, 2, 'bandpass', 1800, 0.12, 0.6); [38, 45, 50].forEach(m => voice('brass', 'sawtooth', mtof(m), t, t + BAR, 0.045, 0.3, 0.2, { lp: 1100 })); }
+          if (st >= 4) { taiko(t, 0.14 + st * 0.026, 58); noise('drums', t, 0.07, 'bandpass', 2100, 0.02 + st * 0.007, 0.8); }
+          return;
+        }
+        const bar = ((n - 16) >> 4) & 15, B = bar >= 8, r = V_ROOT[bar] + U, ch = V_CH[bar].map(m => m + U), last = bar % 8 === 7;
+        if (st === 0) {
+          ch.forEach(m => { voice('choir', 'sawtooth', mtof(m), t, t + BAR + 0.15, B || rage ? 0.03 : 0.016, 0.12, 0.3, { lp: 760, ft: 'bandpass', q: 1.2 }); });
+          voice('pad', 'sawtooth', mtof(r - 12 < 24 ? r : r - 12), t, t + BAR + 0.1, 0.06, 0.05, 0.2, { lp: 300 });
+          if (bar % 4 === 0) noise('drums', t, 1.5, 'highpass', 4800, 0.1);   // platos
+        }
+        // golpes de metal: marcan el riff
+        if (B ? st === 0 : [0, 6, 12].includes(st)) ch.forEach(m => voice('brass', 'sawtooth', mtof(m - 12), t, t + SD * (B ? 6 : 2.4), 0.042, 0.012, 0.12, { lp: 1700 }));
+        // bajo al galope: corchea y dos semicorcheas
+        if (st % 4 !== 1) { const f = mtof(r < 36 ? r + 12 : r), v = st % 4 === 0 ? 1 : 0.7; voice('bass', 'sawtooth', f, t, t + SD * (st % 4 === 0 ? 1.7 : 0.85), 0.13 * v, 0.004, 0.04, { lp: 620 }); if (st % 4 === 0) voice('bass', 'sine', f / 2, t, t + SD * 1.8, 0.12, 0.004, 0.06); }
+        // cuerdas en semicorcheas
+        { const a = [ch[0], ch[1], ch[2], ch[0] + 12, ch[2], ch[1], ch[2], ch[1]][st & 7]; voice('ostin', 'sawtooth', mtof(a + 12), t, t + SD * 0.7, st % 4 === 0 ? 0.055 : 0.036, 0.004, 0.04, { lp: 2800 }); }
+        // melodía: metales y violines; en la furia se suma el coro grave
+        V_MEL[bar].forEach(([ms, note, dur]) => {
+          if (ms !== st) return; const len = dur * SD * 0.95, f = mtof(note + U);
+          [-7, 7].forEach(d => voice('blead', 'sawtooth', f, t, t + len, 0.054, 0.02, 0.1, { det: d, lp: 2600, vib: dur >= 6 ? 6 : 0 }));
+          voice('slead', 'sawtooth', f * (B ? 1 : 0.5), t, t + len, 0.046, 0.04, 0.12, { lp: 2300, vib: 7 });
+          if (rage) voice('choir', 'sawtooth', f / 2, t, t + len, 0.06, 0.05, 0.15, { lp: 900, ft: 'bandpass', q: 1.4 });
+        });
+        // batería: bombo, redoblante en 2 y 4, tambores de guerra
+        const kk = rage ? st % 2 === 0 || st % 4 === 3 : [0, 3, 6, 8, 11, 14].includes(st);
+        if (kk) kick(t, st % 8 === 0 ? 0.42 : 0.26);
+        if (st === 4 || st === 12) { noise('drums', t, 0.18, 'bandpass', 1900, 0.26, 0.7); noise('drums', t, 0.09, 'highpass', 5200, 0.1); }
+        if (st % 2 === 0) noise('drums', t, 0.04, 'highpass', 8200, st % 4 === 2 ? 0.05 : 0.03);
+        if (st === 0 || st === 10) taiko(t, 0.42, mtof(r < 36 ? r + 12 : r) * 0.75);
+        if (last && st >= 8) { taiko(t, 0.2 + (st - 8) * 0.035, 88 - (st - 8) * 4); noise('drums', t, 0.07, 'bandpass', 2300, 0.05 + (st - 8) * 0.014, 0.8); }   // remate antes de cambiar de parte
+      }
       function playStep(s, t) {
+        if (finSong()) { if (finN < 0) finN = 0; return playFinal(t); } finN = -1;
         const inMap = state.mode !== 'select' && !!state.player;   // v273: en el menú siempre suena el tema general (antes, con el mapa 1 elegido, sonaba el del bosque)
         if (!inMap && cur === 0) return playMenu(s, t);   // v274: el menú tiene tema propio
         // v301: la música va de más tranquila a más de guerra según el mapa (Yoel): bosque, duendes, cripta, guerra orca y el trono
