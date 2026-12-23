@@ -319,6 +319,7 @@
     #exitAsk .exBox { background: #111827; border: 2px solid #475569; border-radius: 16px; padding: 18px 22px; text-align: center; color: #e2e8f0; font-size: 19px; }
     #exitAsk .exBox div { display: flex; gap: 12px; margin-top: 14px; justify-content: center; } #exitAsk #exYes { background: #b91c1c; }
     #exitAsk .exBox div button { flex: 1 1 0; min-width: 120px; margin: 0; padding: 12px 10px; box-sizing: border-box; }   /* v276: Salir y Cancelar del mismo tamaño */
+    #levelUpScreen.altarT #rerollBtn { width: max-content; margin: 10px auto 4px; }
     #altarSkip { display: none; margin: 14px auto 4px; padding: 12px 34px; border-radius: 12px; border: 2px solid #fecaca; background: linear-gradient(#dc2626, #991b1b); color: #fff; font-weight: 900; font-size: 17px; letter-spacing: .5px; box-shadow: 0 0 18px rgba(239,68,68,.55); cursor: pointer; }
     #pickCount { display: none; text-align: center; margin: 2px auto 4px; padding: 6px 16px; border-radius: 14px; background: rgba(251,191,36,.16); border: 2px solid #fbbf24; width: fit-content; }
     #pickCount b { display: block; font-size: 20px; color: #fde68a; } #pickCount span { font-size: 13px; color: #e2e8f0; } #pickCount i { display: block; font-style: normal; letter-spacing: 4px; color: #fbbf24; font-size: 15px; } #pickCount u { text-decoration: none; color: #fff; text-shadow: 0 0 8px #fbbf24; }
@@ -1029,7 +1030,7 @@
       <div id="titleHint">Toca para comenzar</div>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.1</div>
+    <div id="titleVer">v1.0.2</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1050,7 +1051,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.1 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.2 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -1141,7 +1142,7 @@
   </div></div>
 
   <div id="histScreen" class="overlay hidden"><div class="card-panel" style="max-height:92vh;overflow-y:auto">
-    <h2>Historial de partidas</h2><p class="sub" id="histSum"></p><div id="histList" style="text-align:left"></div>
+    <h2>Historial de partidas</h2><p class="sub" id="histSum" style="padding:0 46px"></p><div id="histList" style="text-align:left"></div>
     <button class="btn-primary" id="histClear">Borrar historial</button>
     <button class="btn-primary" id="histClose">Volver</button>
   </div></div>
@@ -4674,10 +4675,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         ctx.globalAlpha = 0.6; ctx.drawImage(SHOT.gnd(), pos.x - br * 1.5, pos.y + 5 - br * 0.7, br * 3, br * 1.4);   // sombra en el piso
         const gl = b.refl ? 0 : b.ar ? 36 + 4 * Math.sin(now / 70 + b.x) : Math.max(54, br * 5);   // v363: todos los proyectiles enemigos llevan luz propia
         ctx.globalAlpha = 0.65; const bk = br * (b.hal ? 1.7 : 2.5); if (!b.ar) ctx.drawImage(SHOT.back(), pos.x - bk, y - bk, bk * 2, bk * 2);
-        if (gl && !b.hal && !b.vax) { ctx.globalAlpha = b.ar ? 0.9 : 0.85; ctx.drawImage(glowSpr(b.ar ? '#ff3b4e' : /^#[0-9a-f]{6}$/i.test(sc) ? sc : '#e879f9'), pos.x - gl, y - gl, gl * 2, gl * 2); }
+        if (gl && !b.hal && !b.vax) { ctx.globalAlpha = b.ar ? 0.9 : 0.85; ctx.drawImage(glowSpr(b.arG ? '#4ade80' : b.ar ? '#ff3b4e' : /^#[0-9a-f]{6}$/i.test(sc) ? sc : '#e879f9'), pos.x - gl, y - gl, gl * 2, gl * 2); }
         ctx.globalAlpha = 1;
         const cc = ax ? '167,139,250' : c, L = br * (b.arc ? 4 : 5);
-        if (!b.hal && !b.bone && !b.vax) { ctx.save(); ctx.translate(pos.x, y); ctx.rotate(an); ctx.globalAlpha = 0.8; const w = br * (b.ar ? 1.2 : 1.7), l = b.ar ? 54 : L; ctx.drawImage(SHOT.tail(b.ar ? '255,96,84' : cc), -l, -w / 2, l, w); ctx.restore(); }
+        if (!b.hal && !b.bone && !b.vax) { ctx.save(); ctx.translate(pos.x, y); ctx.rotate(an); ctx.globalAlpha = 0.8; const w = br * (b.ar ? 1.2 : 1.7), l = b.ar ? 54 : L; ctx.drawImage(SHOT.tail(b.arG ? '74,222,128' : b.ar ? '255,96,84' : cc), -l, -w / 2, l, w); ctx.restore(); }
         if (b.vax) { ctx.globalAlpha = 0.55; ctx.drawImage(glowSpr('#4ade80'), pos.x - 66, y - 66, 132, 132); ctx.globalAlpha = 1; ctx.save(); ctx.translate(pos.x, y); ctx.rotate(now / 65 * (b.vx < 0 ? -1 : 1)); ctx.drawImage(vAxe(false), -38, -58, 76, 117); ctx.restore(); }
         else if (b.hal) { ctx.globalAlpha = 0.35; ctx.drawImage(glowSpr('#dc2626'), pos.x - 62, y - 62, 124, 124); ctx.globalAlpha = 1; fxA(WPN.halberd(), pos.x, y, 134, 45, now / 55); }
         else if (ax) fxA(SHOT.axe(), pos.x, y, 50, 74, now / 60);
@@ -4686,7 +4687,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         else if (b.ice) fxA(SHOT.ice(), pos.x, y, br * 4.2, br * 2.1, an);
         else if (b.web) fxA(SHOT.web(), pos.x, y, br * 2.7, br * 2.7, b.life * 5);
         else if (b.bone) fxA(WPN.bone(), pos.x, y, 60, 28, now / 70);
-        else if (b.ar && !b.refl) fxA(SHOT.bolt('255,214,120'), pos.x, y, 50, 20, an);
+        else if (b.ar && !b.refl) fxA(SHOT.bolt(b.arG ? '134,239,172' : '255,214,120'), pos.x, y, 50, 20, an);
         else { const os = Math.max(38, br * 4.1); ctx.drawImage(SHOT.orb(c), pos.x - os / 2, y - os / 2, os, os); }
       });
       ctx.globalAlpha = 1;
@@ -6460,7 +6461,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.blasts = []; state.shots = []; state.texts = [];
       state.evolved = false; state.waveTimer = 0;
       state.zaps = [];
-      state.magLast = undefined; state.magnets = []; state.pots = [];  state.endless = null; state.endSavedW = null; state.storyDone = false; state.storyWin = null; state.newThrone = false; state.healFx = []; state.stats = { dmg: {}, kills: {}, hurt: 0, pots: 0, miss: [] }; state.recorded = false; state.ach = achRun0(); state.trail = []; state.allies = [];
+      state.magLast = undefined; state.magnets = []; state.pots = [];  state.endless = null; state.endSavedW = null; state.storyDone = false; state.storyWin = null; state.newThrone = false; state.healFx = []; state.stats = { dmg: {}, kills: {}, hurt: 0, pots: 0, miss: [], dodN: 0, dod: 0, mit: 0, hits: 0, bosses: [] }; state.recorded = false; state.ach = achRun0(); state.trail = []; state.allies = [];
       state.chests = []; state.tower = null; state.bossDraftQ = []; state.draftTr = null; state.trophies = {}; state.tfx = null; state.mbo = []; state.pull = null; state.cardHold = null;
       state.elements = ALL_ELS();
       state.spawnedBossMinutes.clear();
@@ -6844,7 +6845,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         }
 
         if (enemy.type === 'miniboss' || enemy.type === 'finalboss') {
-          state.bossKills += 1;
+          state.bossKills += 1; { const B = ((state.stats || {}).bosses || []).filter(q => q.n === enemy.pname && !q.k).pop(); if (B) B.k = 1; }
           if (enemy.type === 'finalboss') recordThrone(enemy);
           if (enemy.type === 'finalboss') { addScar(enemy); if (state.bossFight && !state.bossFight.dmg) state.noHitFinal = 1; if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; state.bossFight = null; state.bossDefeated = true; if (state.lab) { labFinalDown(enemy); return; } if (HORSE_ON && !isBetray()) state.hatchIn = 5; startEnding(enemy); return; }
           if (enemy.custodio) state.custodio = 'done';   // v308: cayó el Custodio: después de las cartas aparece Vorgath
@@ -6998,7 +6999,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (kind === 'finalboss') {
         b.pname = takeBossName(); b.bossLabel = `GRAN JEFE · ${b.pname}${labelOverride ? ' (DEV)' : ''}`;
         if (CUR_MAP.id === 'm5' && !state.corrupt) { b.pname = 'Vorgath el Inmortal'; b.bossLabel = `WARLORD · ${b.pname}${labelOverride ? ' (DEV)' : ''}`; b.vorgath = 1; b.elems = []; b.th = null; b.seat = 0; b.descend = 0; b.vAt = 3; b.vCyc = 0; b.lpT = 7; b.lp = null; b.awake = 1; b.rage = 0; b.axT = 4; b.vGap = 2.5; b.vq = null; b.vLast = ''; }
-        if (state.corrupt) { b.corrupt = state.corrupt; b.pname = heroFull(state.corrupt); b.bossLabel = `GRAN JEFE · ${b.pname}${labelOverride ? ' (DEV)' : ''}`; b.hcCd = 3; }
+        if (state.corrupt) { b.corrupt = state.corrupt; b.cGap = 2; b.cWt = 0; b.cBag = null; b.cLast = ''; b.sigN = 0; b.pname = heroFull(state.corrupt); b.bossLabel = `GRAN JEFE · ${b.pname}${labelOverride ? ' (DEV)' : ''}`; b.hcCd = 3; }
         b.speedMult = A.spd + 0.04;
         b.radius = b.vorgath ? 112 : 88;
         b.maxHp = Math.round(40000 * (A.hp > 1 ? 1.1 : A.hp < 1 ? 0.95 : 1) * D().hp * (b.vorgath ? 1.3 : 1));
@@ -7058,6 +7059,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       // minijefe: aparece en el mapa, sin arena (solo el Gran Jefe tiene arena)
       if (!labelOverride && !(kind === 'miniboss' && finFight())) state.bossFight = { hits: 0 };
       if (kind === 'miniboss' && !labelOverride && state.custodio !== 'on') shout({ t: '¡APARECIÓ ' + b.pname.toUpperCase() + '!', s: capF(bossNm(b.arch)[0]), secs: 4 });
+      if (state.stats && labelOverride !== 'summon') (state.stats.bosses = state.stats.bosses || []).push({ a: b.corrupt ? 'c:' + b.corrupt : b.vorgath ? 'v' : b.arch, n: b.pname, f: kind === 'finalboss' ? 1 : 0, k: 0 });
       showToast(`¡Apareció ${b.bossLabel}!${state.pendArena && state.pendArena.boss === b ? ' · Sigue la flecha' : ''}`);   // v262: sin nombres de elementos (la barra muestra los íconos)
       return b;
     }
@@ -7294,7 +7296,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.custodio = 'on'; state.custT = 2.5; state.bossPlan = state.bossPlan || []; state.bossPlan.unshift('orc');
       state.nextBossName = 'El Custodio del Trono';
       const c = spawnBoss('miniboss', null, true); if (!c) return;
-      c.custodio = 1; c.elite = 1; c.elems = []; c.radius = 58; c.speedMult *= 0.95; c.maxHp = c.hp = Math.round(c.maxHp * 2.6); c.bossLabel = 'EL CUSTODIO DEL TRONO'; c.pname = 'El Custodio del Trono';
+      c.custodio = 1; c.elite = 1; c.elems = []; c.radius = 58; c.speedMult *= 0.95; c.maxHp = c.hp = Math.round(c.maxHp * 2.6); c.bossLabel = 'EL CUSTODIO DEL TRONO'; { const B = ((state.stats || {}).bosses || []).filter(q => q.n === c.pname && !q.k).pop(); if (B) { B.a = 'k'; B.n = 'El Custodio del Trono'; } } c.pname = 'El Custodio del Trono';
       c.x = x; c.y = y; c.dormant = true; c.facing = 1; if (state.court) state.court.keeper = c;
     }
     function updateCourt(dt) {   // v315: el Salón del Trono
@@ -9180,7 +9182,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const pactFits = o => { const p = state.player, w = p.weapons[0], id = o.id; if (o.h) return o.h === p.id; return id === 'furia' ? !['sword', 'yoyo', 'aura', 'bat', 'minion'].includes(w) : id === 'vacio' ? !['aura', 'minion', 'dagger'].includes(w) : id === 'sinretorno' ? p.id !== 'cleric' : id === 'veloz' ? p.id !== 'rogue' : true; };
     const pact = id => state.pact === id;
     const pactNow = () => ALTAR_OFFERS.find(o => o.id === state.pact);
-    function pactOffers() { const L = ALTAR_OFFERS.filter(pactFits), own = L.filter(o => o.h), r = L.filter(o => !o.h).sort(() => Math.random() - 0.5).slice(0, own.length ? 2 : 3); return own.length ? [r[0], own[0], r[1]] : r; }
+    function pactOffers(ex) { const L = ALTAR_OFFERS.filter(pactFits), own = L.filter(o => o.h), r = L.filter(o => !o.h && !(ex || []).includes(o.id)).sort(() => Math.random() - 0.5).slice(0, own.length ? 2 : 3); return own.length ? [r[0], own[0], r[1]] : r; }
     function pactSeal(o) { const p = state.player; aM('pact', o.id); state.pact = o.id; state.pk = { n: 0, t: 0, k0: state.kills }; p._nh = undefined; o.f(p); p.hp = Math.min(p.hp, p.maxHp); }
     const pkN = () => state.pk || (state.pk = { n: 0, t: 0, k0: state.kills });
     // cuánto pega de más o de menos cada golpe según el pacto
@@ -9355,24 +9357,30 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (Math.hypot(a.x - p.x, a.y - p.y) < 62) { a.dwell += dt; if (a.dwell >= 1) { a.dwell = 0; openAltar(); } }
       else a.dwell = Math.max(0, a.dwell - dt * 2);
     }
+    function altarReroll() {   // v1.0.2 (Yoel): cerrar y abrir no cambia los pactos; renovarlos cuesta vida
+      const p = state.player, a = state.altar, cost = rerollCostNow(); if (!a || a.used) return;
+      if (cost < 0) state.freeRerollUsed = true; else if (!state.dev.godMode) { if (p.hp <= cost) return; p.hp -= cost; state.hpTrack = p.hp; p.hurtT = 0.25; sfx(110, 0.15, 'sawtooth', 0.08); }
+      a.off = pactOffers(a.off).map(o => o.id); openAltar();
+    }
     function openAltar() {
       const p = state.player;
       if (!state.altar) state.altar = { x: p.x + 300, y: p.y, used: false, dwell: 0, cd: 0 };
       const a = state.altar; document.getElementById('levelUpScreen').classList.add('altarT');
-      const offers = pactOffers();
+      a.off = a.off || pactOffers().map(o => o.id); const offers = a.off.map(id => ALTAR_OFFERS.find(o => o.id === id)).filter(Boolean);
       const opts = offers.map(o => ({ r: 'legendary', tag: 'Pacto', t: o.t, d: o.d, o }));
       showCards('Elige tu sacrificio', 'Un solo pacto por partida. Después el altar se cierra para siempre.', opts, o => {
         document.getElementById('levelUpScreen').classList.remove('altarT');
         const ig = document.getElementById('altarSkip'); if (ig) ig.style.display = 'none';
         if (o.reject) { a.cd = 4; afterCards(); return; }
-        pactSeal(o.o); a.used = true;
+        pactSeal(o.o); a.used = true; a.off = null;
         burst(a.x, a.y, 30, '#ef4444', 220); state.rings.push({ x: a.x, y: a.y, r0: 10, r1: 180, life: 0.7, max: 0.7, c: '239, 68, 68', w: 8 }); state.shake = Math.max(state.shake, 6);
         showToast(`Pacto sellado: ${o.o.t}`); sfx(150, 0.5, 'sawtooth', 0.1); afterCards();
-      });
+      }, rerollCostNow());
+      { const rb = document.getElementById('rerollBtn'), c = rerollCostNow(); rb.textContent = c < 0 ? 'Renovar pactos (¡gratis, 1 vez!)' : `Renovar pactos (-${c} de vida)`; }
       let ig = document.getElementById('altarSkip');
       if (!ig) { ig = document.createElement('button'); ig.id = 'altarSkip'; ig.textContent = 'Ignorar sacrificio'; document.getElementById('cardsGrid').insertAdjacentElement('afterend', ig); }
       ig.style.display = 'block';
-      ig.onclick = () => { ig.style.display = 'none'; document.getElementById('levelUpScreen').classList.remove('altarT'); a.cd = 4; afterCards(); };
+      ig.onclick = () => { ig.style.display = 'none'; document.getElementById('rerollBtn').style.display = 'none'; document.getElementById('levelUpScreen').classList.remove('altarT'); a.cd = 4; afterCards(); };
     }
     // ---- Escena final: destello, silencio, un orco te nombra líder, se arrodilla y dos más traen el cofre ----
     function endClear(all) {   // limpia luces, proyectiles y textos sueltos (se llama al empezar y otra vez cuando la pantalla ya está toda blanca)
@@ -12923,7 +12931,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!Number.isFinite(pl.hp)) pl.hp = pl.maxHp;
       if ((soft ? pl.inv > 1 : pl.inv > 0) || state.dev.godMode || state.mode === 'gameover' || state.dying) return;
       if (!soft && Math.random() * 100 < Math.min(finLim() ? FIN_LIM.dodge : 90, pl.dodge)) {
-        pl.inv = 0.2; pl.counterT = 3;
+        pl.inv = 0.2; pl.counterT = 3; if (state.stats) { state.stats.dod = (state.stats.dod || 0) + amount; state.stats.dodN = (state.stats.dodN || 0) + 1; }
         state.texts.push({ x: pl.x, y: pl.y, v: 'Esquivado +daño', c: '#7dd3fc', life: 0.6 });
         return;
       }
@@ -12934,7 +12942,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       let taken = soft ? amount : Math.max(1, amount - Math.min(Math.min(pl.armour, finLim() || vorgOn() ? FIN_LIM.armour : CAP.armour), amount * 0.75));
       { const ea = state.elements.earth; if (ea) taken = Math.max(1, taken * (ea >= 4 ? 0.84 : ea >= 2 ? 0.89 : 0.94)); }
       if (vorgOn() && !soft) taken = Math.max(taken, pl.maxHp * 0.2 * Math.min(1, amount / (dmgFor('boss') * 1.25 * (state.wlDmg || 1) * 0.6)));   // v341: Vorgath mata en unos 5 golpes por más vida y armadura que tengas (Yoel); los proyectiles chicos, un poco menos
-      if (pl.faith > 0) { const ab = Math.min(pl.faith, taken); pl.faith -= ab; taken -= ab; if (taken < 0.5) { state.texts.push({ x: pl.x, y: pl.y, dx: 22, v: 'Escudo', c: '#fde047', life: 0.6 }); return; } }
+      if (pl.faith > 0) { const ab = Math.min(pl.faith, taken); pl.faith -= ab; taken -= ab; if (state.stats && taken < 0.5) state.stats.mit = (state.stats.mit || 0) + amount; if (taken < 0.5) { state.texts.push({ x: pl.x, y: pl.y, dx: 22, v: 'Escudo', c: '#fde047', life: 0.6 }); return; } }
       if (pact('cristal') && !soft) taken = Math.max(taken, pl.maxHp * 0.2);
       if (taken >= pl.hp && hasU('minion', 'bond') && !(state.bondCd > 0)) {   // v337: un esqueleto muere en tu lugar
         let bi = -1, bd = 1e9; state.minions.forEach((m, i) => { const d = Math.hypot(m.x - pl.x, m.y - pl.y); if (!m.own && d < bd) { bd = d; bi = i; } });
@@ -12944,7 +12952,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           state.texts.push({ x: pl.x, y: pl.y - 40, v: '¡Murió en tu lugar!', c: '#86efac', life: 1.3 }); sfx(330, 0.35, 'triangle', 0.08); return;
         }
       }
-      pl.hp -= taken; if (state.stats) state.stats.hurt += taken; if (state.bossFight) { if (!soft) state.bossFight.hits++; if (taken > 0) state.bossFight.dmg = (state.bossFight.dmg || 0) + taken; }
+      pl.hp -= taken; if (state.stats) { const T = state.stats; T.hurt += taken; if (!soft) { T.hits = (T.hits || 0) + 1; T.mit = (T.mit || 0) + Math.max(0, amount - taken); } } if (state.bossFight) { if (!soft) state.bossFight.hits++; if (taken > 0) state.bossFight.dmg = (state.bossFight.dmg || 0) + taken; }
       state.hpTrack = pl.hp;
       if (save.set.vib && !soft) { try { navigator.vibrate && navigator.vibrate(taken > pl.maxHp * 0.2 ? 90 : 35); } catch (e) {} }
       if (!soft) pl.inv = Math.max(pl.inv, IFRAMES);
@@ -13443,6 +13451,39 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       });
     }
     // v277: la habilidad de cada héroe, versión del Warlord corrompido: apunta al jugador, más lenta y con aviso
+    // v1.0.2 (Yoel: la arquera corrompida era "bullet hell", casi nada se podía esquivar): el héroe corrompido hace UN ataque por vez.
+    // Espera a que se despejen los proyectiles antes del siguiente. Ya no suma espiral, anillo ni ataques encima de su habilidad.
+    function corruptAI(e, dt, dx, dy, dist) {
+      const p = state.player, R = e.p2, D = bossDmg(e) * (finDuel(e) ? 0.8 : 1), S = dmgFor('shooter'), col = '#4ade80', rgb = '74, 222, 128';
+      const hz = (x, y, r, w) => { const q = projectOpen(x, y, 20); state.hazards.push({ x: q.x, y: q.y, r, t: w, max: w, slow: false, rgb, bcol: col, col, dmg: D }); };
+      const shot = (x, y, a, v) => state.shots.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 3.2, dmg: S, c: col });
+      const later = (t, f) => e.hq.push({ t, f });
+      e.atk = 9;
+      if (e.hq.length) for (let i = e.hq.length - 1; i >= 0; i--) { const q = e.hq[i]; if ((q.t -= dt) <= 0) { e.hq.splice(i, 1); try { q.f(); } catch (er) { } } }
+      if (state.duelCut) { e.hq = []; return false; }
+      if (e.dash > 0 || e.wind > 0) return undefined;   // embestida o golpe de cerca en curso: lo termina la parte común de los jefes
+      if (e.hq.length) return !['wolf', 'rogue'].includes(e.corrupt);   // quieto mientras lanza
+      if ((e.cGap -= dt) > 0) return false;
+      if ((e.cWt += dt) < 2.4 && (state.hazards.some(z => !z.done && z.dmg > 0 && z.t > 0.25) || state.shots.filter(b => { if (b.refl) return false; const x = p.x - b.x, y = p.y - b.y; return x * b.vx + y * b.vy > 0 && x * x + y * y < 122500; }).length > 2)) return false;
+      e.cWt = 0; e.cGap = R ? 1 : 1.5;
+      if (dist < 150 && e.cLast !== 'slam' && Math.random() < 0.6) { e.cLast = 'slam'; e.atkType = 'slam'; e.wind = 0.95; e.dirX = dx / dist; e.dirY = dy / dist; return true; }
+      if (!e.cBag || !e.cBag.length) { e.cBag = (state.duelLim ? ['sig', 'leap', 'sig', 'charge', 'rain', 'sig', 'cross'] : ['leap', 'charge', 'rain', 'cross']).map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]); }
+      let i = e.cBag.findIndex(k => k !== e.cLast); if (i < 0) i = 0; const k = e.cLast = e.cBag.splice(i, 1)[0];
+      if (k === 'sig') { corruptCast(e); return true; }
+      state.rings.push({ x: e.x, y: e.y, r0: 90, r1: 20, life: 0.5, max: 0.5, c: '250, 204, 21', w: 5 }); sfx(300, 0.3, 'sawtooth', 0.06);
+      if (k === 'charge') { const d = dist || 1; e.atkType = 'charge'; e.wind = 0.95; e.dirX = dx / d; e.dirY = dy / d; e.dashLen = Math.min(800, d + 150); return true; }
+      if (k === 'leap') {
+        const q = projectOpen(p.x, p.y, 60); hz(q.x, q.y, 125, 1.05);
+        later(1.05, () => { e.x = q.x; e.y = q.y; state.shake = Math.max(state.shake, 8); sfx(70, 0.25, 'sawtooth', 0.08); const n = R ? 9 : 7, a0 = Math.random() * 6.2832; for (let j = 0; j < n; j++) shot(e.x, e.y, a0 + j * 6.2832 / n, 180); });
+      } else if (k === 'rain') {   // la primera cae donde estás; las demás, alrededor y separadas
+        const n = R ? 8 : 6, a0 = Math.random() * 6.2832; hz(p.x, p.y, 72, 1.2); for (let j = 1; j < n; j++) { const a = a0 + j * 2.4, d = 125 + (j % 3) * 60; hz(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 62, 1.25 + j * 0.14); }
+        later(0.7, () => { });
+      } else {   // cruz
+        const a0 = Math.atan2(dy, dx) + 0.6283 * (Math.random() < 0.5 ? 1 : -1);
+        later(0.75, () => { for (let a = 0; a < 5; a++) for (let j = 0; j < (R ? 3 : 2); j++) shot(e.x, e.y, a0 + a * 1.25664, 165 + j * 45); sfx(330, 0.2, 'sawtooth', 0.06); });
+      }
+      return true;
+    }
     function corruptCast(e) {
       const p = state.player, id = e.corrupt, col = '#4ade80', rgb = '74, 222, 128', D = bossDmg(e) * 0.9, S = dmgFor('shooter');
       const hz = (x, y, r, w, o) => { const q = projectOpen(x, y, 20); state.hazards.push(Object.assign({ x: q.x, y: q.y, r, t: w, max: w, slow: false, rgb, bcol: col, dmg: D }, o || {})); };
@@ -13451,32 +13492,35 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.rings.push({ x: e.x, y: e.y, r0: 120, r1: 20, life: 0.6, max: 0.6, c: rgb, w: 6 }); sfx(140, 0.35, 'sawtooth', 0.07);
       if (id === 'warrior') {   // golpe sísmico: zona enorme alrededor del jefe, y al estallar, ondas
         hz(e.x, e.y, 290, 1.4); const x0 = e.x, y0 = e.y;
-        later(1.4, () => { for (let i = 0; i < 14; i++) shot(x0, y0, i * 6.2832 / 14, 210); state.shake = Math.max(state.shake, 10); });
+        later(1.4, () => { for (let i = 0; i < 10; i++) shot(x0, y0, i * 6.2832 / 10, 200); state.shake = Math.max(state.shake, 10); });
       } else if (id === 'mage') {   // lluvia de meteoros sobre el jugador
-        hz(p.x, p.y, 85, 1.1); for (let i = 1; i < 9; i++) { const a = rr(0, 6.2832), d = rr(70, 280); hz(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 85, 1.1 + i * 0.16); }
-      } else if (id === 'archer') {   // tres abanicos de flechas
-        for (let k = 0; k < 3; k++) later(0.5 + k * 0.55, () => { const a0 = aim(); for (let i = -3; i <= 3; i++) shot(e.x, e.y, a0 + i * 0.17, 330, { r: 6 }); sfx(520, 0.08, 'triangle', 0.05); });
+        hz(p.x, p.y, 85, 1.1); const b0 = rr(0, 6.2832); for (let i = 1; i < 8; i++) { const a = b0 + i * 2.4, d = 150 + (i % 3) * 65; hz(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 76, 1.15 + i * 0.16); }
+      } else if (id === 'archer') {   // v1.0.2: una vez, líneas marcadas en el piso por donde pasan las flechas; la otra, abanicos de 3 bien separados
+        if ((e.sigN = (e.sigN || 0) + 1) % 2) {
+          for (let k = 0; k < 2; k++) later(0.15 + k * 1.5, () => { const a0 = aim(), x = e.x, y = e.y, n = k % 2 ? 4 : 3, A = []; for (let i = 0; i < n; i++) A.push(a0 + (i - (n - 1) / 2) * 0.56);
+            A.forEach(a => state.hazards.push({ x, y, r: 20, a, L: 640, w: 20, t: 1.05, max: 1.05, rgb, bcol: col, col, dmg: S * 1.3, mute: 1 })); later(1.0, () => { A.forEach(a => shot(x, y, a, 1050, { r: 5, dmg: 0, life: 0.6, ar: 1, arG: 1 })); sfx(620, 0.1, 'triangle', 0.06); }); });
+        } else for (let k = 0; k < (e.p2 ? 3 : 2); k++) later(0.5 + k * 1.25, () => { const a0 = aim(); for (let i = -1; i <= 1; i++) shot(e.x, e.y, a0 + i * 0.65, 250, { r: 6, ar: 1, arG: 1 }); sfx(520, 0.08, 'triangle', 0.05); });
       } else if (id === 'jester') {   // frenesí: espiral de yoyós
-        const a0 = rr(0, 6.2832); for (let k = 0; k < 22; k++) later(0.4 + k * 0.11, () => { const a = a0 + k * 0.32; shot(e.x, e.y, a, 200); shot(e.x, e.y, a + Math.PI, 200); });
+        const a0 = rr(0, 6.2832); for (let k = 0; k < 15; k++) later(0.4 + k * 0.17, () => { const a = a0 + k * 0.45; shot(e.x, e.y, a, 200); shot(e.x, e.y, a + Math.PI, 200); });
       } else if (id === 'cleric') {   // cruz sagrada: primero en +, después en x
         [0, 0.7854].forEach((r0, k) => later(0.5 + k * 0.9, () => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) shot(e.x, e.y, r0 + i * 1.5708, 150 + j * 45, { c: '#fde047' }); sfx(700, 0.1, 'triangle', 0.05); }));
       } else if (id === 'count') {   // nube de murciélagos: aparecen alrededor y se cierran sobre vos
-        [0, 1.3].forEach(t => later(t, () => { const n = 12, a0 = rr(0, 6.2832); for (let i = 0; i < n; i++) { const a = a0 + i * 6.2832 / n, x = p.x + Math.cos(a) * 440, y = p.y + Math.sin(a) * 440 * 0.8; shot(x, y, a + Math.PI, 135, { c: '#a78bfa', life: 4.4 }); } }));
+        [0, 1.9].forEach(t => later(t, () => { const n = 12, a0 = rr(0, 6.2832); for (let i = 0; i < n - 3; i++) { const a = a0 + i * 6.2832 / n, x = p.x + Math.cos(a) * 440, y = p.y + Math.sin(a) * 440 * 0.8; shot(x, y, a + Math.PI, 135, { c: '#a78bfa', life: 4.4 }); } }));
       } else if (id === 'wolf') {   // tres zarpazos en salto
-        for (let k = 0; k < 3; k++) later(k * 1.05, () => { const tx = p.x, ty = p.y; hz(tx, ty, 115, 0.8); later(0.8, () => { const q = projectOpen(tx, ty, 60); e.x = q.x; e.y = q.y; burst(e.x, e.y, 14, '#86efac', 220); state.shake = Math.max(state.shake, 7); sfx(90, 0.2, 'sawtooth', 0.08); }); });
+        for (let k = 0; k < 3; k++) later(k * 1.4, () => { const tx = p.x, ty = p.y; hz(tx, ty, 105, 1.05, { dmg: D * 0.75 }); later(1.05, () => { const q = projectOpen(tx, ty, 60); e.x = q.x; e.y = q.y; burst(e.x, e.y, 14, '#86efac', 220); state.shake = Math.max(state.shake, 7); sfx(90, 0.2, 'sawtooth', 0.08); }); });
       } else if (id === 'paladin') {   // bastión: pilares que caen en cruz y después en diagonal
-        [[0, 1.5708, 3.1416, 4.7124], [0.7854, 2.3562, 3.927, 5.4978]].forEach((set, k) => later(k * 1.1, () => { const cx = p.x, cy = p.y; hz(cx, cy, 90, 1.2); set.forEach(a => hz(cx + Math.cos(a) * 170, cy + Math.sin(a) * 170, 90, 1.2)); }));
+        [[0, 1.5708, 3.1416, 4.7124], [0.7854, 2.3562, 3.927, 5.4978]].forEach((set, k) => later(k * 1.7, () => { const cx = p.x, cy = p.y; hz(cx, cy, 80, 1.3, { dmg: D * 0.8 }); set.forEach(a => hz(cx + Math.cos(a) * 190, cy + Math.sin(a) * 190, 72, 1.3, { dmg: D * 0.8 })); }));
       } else if (id === 'reaper') {   // guadañas gigantes, lentas
-        for (let k = 0; k < 2; k++) later(0.5 + k * 0.9, () => { const a0 = aim(); [-0.35, 0, 0.35].forEach(d => shot(e.x, e.y, a0 + d, 230, { r: 22, c: '#a3e635', life: 3.6 })); sfx(200, 0.25, 'sawtooth', 0.06); });
+        for (let k = 0; k < 2; k++) later(0.5 + k * 1.25, () => { const a0 = aim(); [-0.55, 0, 0.55].forEach(d => shot(e.x, e.y, a0 + d, 230, { r: 22, c: '#a3e635', life: 3.6 })); sfx(200, 0.25, 'sawtooth', 0.06); });
       } else if (id === 'necro') {   // levanta muertos alrededor del jugador
         later(0.7, () => { for (let i = 0; i < 6; i++) { const a = i * 1.0472, q = projectOpen(p.x + Math.cos(a) * 260, p.y + Math.sin(a) * 210, 30); burst(q.x, q.y, 10, '#86efac', 160); spawnEnemy(q); } });
         for (let i = 0; i < 6; i++) { const a = i * 1.0472; state.rings.push({ x: p.x + Math.cos(a) * 260, y: p.y + Math.sin(a) * 210, r0: 10, r1: 50, life: 0.7, max: 0.7, c: rgb, w: 4 }); }
       } else if (id === 'alchemist') {   // lluvia de frascos: charcos que frenan
-        for (let i = 0; i < 7; i++) { const a = rr(0, 6.2832), d = i ? rr(60, 260) : 0; hz(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 90, 1.0 + i * 0.14, { slow: true }); }
+        const b0 = rr(0, 6.2832); for (let i = 0; i < 7; i++) { const a = b0 + i * 2.4, d = i ? 150 + (i % 3) * 55 : 0; hz(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 78, 1.1 + i * 0.15, { slow: true }); }
       } else if (id === 'rogue') {   // paso sombra: desaparece, aparece al lado tuyo y tira dagas
         burst(e.x, e.y, 18, '#334155', 200); const a = rr(0, 6.2832), q = projectOpen(p.x + Math.cos(a) * 190, p.y + Math.sin(a) * 160, 60);
         hz(q.x, q.y, 80, 0.7);
-        later(0.7, () => { e.x = q.x; e.y = q.y; burst(e.x, e.y, 18, '#334155', 200); later(0.4, () => { const a0 = aim(); for (let i = -2; i <= 2; i++) shot(e.x, e.y, a0 + i * 0.2, 380, { c: '#cbd5e1' }); sfx(600, 0.06, 'square', 0.05); }); });
+        later(0.7, () => { e.x = q.x; e.y = q.y; burst(e.x, e.y, 18, '#334155', 200); later(0.65, () => { const a0 = aim(); for (let i = -1; i <= 1; i++) shot(e.x, e.y, a0 + i * 0.55, 300, { c: '#cbd5e1' }); sfx(600, 0.06, 'square', 0.05); }); });
       } else {
         hz(p.x, p.y, 120, 1.1);
       }
@@ -13703,11 +13747,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           sfx(90, 0.6, 'sawtooth', 0.08); shout({ t: '¡' + heroFull('necro').split(' ')[0].toUpperCase() + ' LEVANTA A UN GUARDIÁN!', s: 'Un minijefe se une a la pelea', secs: 3 });   // v292: cartel (Yoel)
           e.hq.push({ t: 1.1, f: () => { const mb = spawnBoss('miniboss', 'summon', true); if (!mb) return; mb.x = q.x; mb.y = q.y; mb.summoned = 1; mb.dormant = false; burst(q.x, q.y, 30, '#22c55e', 260); state.shake = Math.max(state.shake, 10); } });
         }
-        if (e.hq && e.hq.length) for (let i = e.hq.length - 1; i >= 0; i--) { const q = e.hq[i]; if ((q.t -= dt) <= 0) { e.hq.splice(i, 1); try { q.f(); } catch (er) { } } }
-        if (state.duelLim && !state.duelCut && !(e.dash > 0) && !(e.wind > 0) && !(e.xT > 0) && !(e.hq && e.hq.length)) {
-          e.hcCd -= dt;
-          if (e.hcCd <= 0) { e.hcCd = e.p2 ? 6.5 : 7.5; e.gcd = Math.max(e.gcd || 0, 1.6); e.xCd = Math.max(e.xCd || 0, 3.5); e.atk = Math.max(e.atk || 0, 2); corruptCast(e); }
-        }
+        const cr = corruptAI(e, dt, dx, dy, dist); if (cr !== undefined) return cr;
       }
       if (e.type === 'finalboss' && !e.dormant && !(e.dash > 0) && !(e.wind > 0) && !(e.cast > 0) && !(e.spiral > 0) && !(e.spW > 0)) {   // habilidades extra del Gran Jefe: lluvia de zonas, salto y rayos cruzados (siempre avisadas)
         const colX = (BOSS_ARCH[e.arch] || {}).col, hzX = (x, y, r, w) => state.hazards.push({ x, y, r, t: w, max: w, slow: false, col: colX, dmg: bossDmg(e) * (finDuel(e) ? 0.8 : 1) });
@@ -16147,7 +16187,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
 
     const SRC_NAMES = { dagger: 'Dagas', knife: 'Cuchillos', claw: 'Zarpazos', minion: 'Esqueletos', orb: 'Cruz sagrada', aura: 'Aura de luz', flask: 'Frascos', junk: 'Cosas tiradas', sword: 'Espadas', meteor: 'Meteoros', arrow: 'Flechas', yoyo: 'Yoyó', bat: 'Murciélagos', scythe: 'Guadañas', skill: 'Habilidad / esquive', 'el:nitro': 'Nitro', bone: 'Huesos', nitro: 'Nitro', tower: 'Torre', burn: 'Quemadura', poison: 'Veneno', bleed: 'Hemorragia', ally: 'Aliado', otros: 'Otros (mods)' };
-    const KILL_NAMES = { grunt: 'Comunes', runner: 'Corredores', brute: 'Brutos', shooter: 'Tiradores', splitter: 'Splitters', shaman: 'Chamanes', ember: 'Brasas', frost: 'Gélidos', bomber: 'Bombarderos', champion: 'Campeones', miniboss: 'Minijefes', finalboss: 'Gran Jefe', gold: 'Dorado', nest: 'Guaridas', normal: 'Comunes', mini: 'Pequeños' };
+    const KILL_NAMES = { grunt: 'Comunes', runner: 'Corredores', brute: 'Brutos', shooter: 'Tiradores', splitter: 'Divisores', hunter: 'Cazadores', charger: 'Embestidores', hatch: 'Escotillas', stat: 'Estatuas', shaman: 'Chamanes', ember: 'Brasas', frost: 'Gélidos', bomber: 'Bombarderos', champion: 'Campeones', miniboss: 'Minijefes', finalboss: 'Gran Jefe', gold: 'Dorado', nest: 'Guaridas', normal: 'Comunes', mini: 'Pequeños' };
     const MIS_SHORT = { armor: 'Recolección', gold: 'Dorado', get hunter() { return { m1: 'Berserker', m2: 'Duende cazador', m3: 'Espectro' }[lootTheme()]; }, get zone() { return lootTheme() === 'm3' ? 'Cripta' : 'Torre'; }, escort: 'Escolta', nests: 'Guaridas', shrink: 'Niebla maldita' };
     function srcLabel(k) {   // nombre de la fuente de daño, con el ícono del elemento (o de los dos, si es una fusión)
       const im = e => ELEMENTS[e] ? `<img src="${elemIconUrl(e)}" alt="" style="width:16px;height:16px;vertical-align:-3px;margin-right:2px">` : '';
@@ -16163,16 +16203,27 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       return Object.entries(st.dmg || {}).filter(e => e[1] > 0).map(([k, v]) => [k, v, v / Math.max(8, end - (T0[k] === undefined ? 0 : T0[k]))]).sort((a, b) => b[2] - a[2]);
     }
     const fmtDps = v => v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + ' mil/s' : Math.round(v) + '/s';
+    // v1.0.2 (Yoel): jefes enfrentados y qué pasó con cada golpe que te tiraron
+    function bossHtml(st) {
+      if (!(st.bosses || []).length) return '';
+      return '<b>Jefes enfrentados</b>' + st.bosses.map(b => { const t = b.a === 'v' ? 'Warlord' : b.a === 'k' ? 'Guardián del trono' : b.a[1] === ':' ? 'Gran Jefe corrompido' : capF(bossNm(b.a)[b.f ? 1 : 0]); return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:2px 0"><span>${b.f ? uiI('crown') + ' ' : ''}${b.n}<br><small style="color:#6b4a1c">${t}</small></span><strong class="${b.k ? 'wn' : 'ls'}">${b.k ? 'Vencido' : 'No vencido'}</strong></div>`; }).join('') + '<br>';
+    }
+    function defHtml(st) {
+      const f = v => Math.round(v || 0).toLocaleString('es-AR'), h = st.hurt || 0;
+      if (st.mit === undefined) return `<br><b>Daño recibido</b>: ${f(h)}`;   // partidas viejas
+      const L = [['Recibido', h, '#b91c1c', st.hits ? st.hits + (st.hits === 1 ? ' golpe' : ' golpes') : ''], ['Mitigado', st.mit, '#64748b', 'armadura y escudos'], ['Esquivado', st.dod, '#2563eb', st.dodN ? st.dodN + (st.dodN === 1 ? ' golpe' : ' golpes') : '']], T = L.reduce((a, q) => a + (q[1] || 0), 0) || 1;
+      return '<br><b>Defensa</b>' + L.map(([n, v, c, x]) => `<div style="margin:3px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>${n}${x ? ' <small style="color:#6b4a1c">· ' + x + '</small>' : ''}</span><span><b>${f(v)}</b> · ${Math.round((v || 0) / T * 100)}%</span></div><div style="height:7px;background:#1e293b;border-radius:4px"><div style="height:7px;width:${Math.max(v > 0 ? 2 : 0, (v || 0) / T * 100)}%;background:${c};border-radius:4px"></div></div></div>`).join('');
+    }
     function statsHtml(st, win) {
       const dm = st.t0 ? dpsList(st).map(e => [e[0], e[1], e[2]]) : Object.entries(st.dmg || {}).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]), tot = dm.reduce((a, e) => a + e[1], 0) || 1, top = dm.length ? (dm[0][2] || dm[0][1]) : 1;
       const bars = dm.map(([k, v, ps]) => `<div style="margin:3px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>${srcLabel(k)}</span><span>${ps ? '<b>' + fmtDps(ps) + '</b> · ' : ''}${Math.round(v).toLocaleString('es-AR')} · ${Math.round(v / tot * 100)}%</span></div><div style="height:7px;background:#1e293b;border-radius:4px"><div style="height:7px;width:${Math.max(2, (ps || v) / top * 100)}%;background:${srcCol(k)};border-radius:4px"></div></div></div>`).join('') || '<small>Sin datos</small>';
       const ks = Object.entries(st.kills || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${KILL_NAMES[k] || k} <b>${v}</b>`).join(' · ') || '—';
       const ms = (st.miss || []).map(m => `${m.ok ? '✅' : '❌'} ${CM_TXT[m.t] ? CM_TXT[m.t][3] : MIS_SHORT[m.t] || m.t}`).join(' · ') || '—';
-      return `<b>Daño por fuente</b> <small style="color:#94a3b8">(ordenado por daño por segundo desde que empezó a pegar)</small> (total ${Math.round(tot).toLocaleString('es-AR')})${bars}<br><b>Bajas por tipo</b><br>${ks}<br><br><b>Misiones</b>: ${ms}<br>Daño recibido: <b>${Math.round(st.hurt || 0).toLocaleString('es-AR')}</b> · Pociones: <b>${st.pots || 0}</b>`;
+      return `<b>Daño por fuente</b> <small style="color:#6b4a1c">(por segundo, desde que empezó a pegar · total ${Math.round(tot).toLocaleString('es-AR')})</small>${bars}<br>${bossHtml(st)}<b>Bajas por tipo</b><br>${ks}<br><br><b>Misiones</b>: ${ms}<br>${defHtml(st)}<br>Pociones: <b>${st.pots || 0}</b>`;
     }
     function runDetail(coins) {
       const p = state.player;
-      const ws = p.weapons.map(w => WEAPONS[w][0] + ((state.wu[w] || []).length ? ` (${state.wu[w].map(u => UPS[u][0]).join(', ')})` : '')).join('; ');
+      const ws = (p.weapons.length ? p.weapons : state.endSavedW || []).map(w => WEAPONS[w][0] + ((state.wu[w] || []).length ? ` (${state.wu[w].map(u => UPS[u][0]).join(', ')})` : '')).join('; ');
       const rows = [['Vida máx.', 'maxHp'], ['Daño', 'damage'], ['Vel. ataque', 'attackSpeed'], ['Vel. movimiento', 'moveSpeed'], ['Tamaño', 'area'], ['Rango', 'range'], ['Proyectiles', 'extraProjectiles'],
         ['Crítico', 'critChance'], ['Daño crítico', 'critDamage'], ['Armadura', 'armour'], ['Regeneración', 'regen'], ['Suerte', 'luck'], ['Esquiva', 'dodge']]
         .map(([n, k]) => `${n}: <b>${statText(k, p)}</b>`).join(' · ');
@@ -16182,7 +16233,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!state.stats || state.recorded || !state.player) return;
       if (state.lab) { state.recorded = true; if (state.ach) state.ach.done = 1; return; }
       if (result === 'quit' && state.time < 15) { if (state.ach) state.ach.done = 1; return; }
-      achCommit(result);
+      achCommit(result); if (state.stats) state.stats.end = state.time;   // v1.0.2: sin esto el historial calculaba el daño por segundo con el reloj del menú
       state.recorded = true;
       save.history = save.history || [];
       save.history.unshift({ ts: Date.now(), hero: state.player.id, name: state.player.name, res: result, map: state.mapId, time: Math.round(state.time), lvl: state.level, kills: state.kills, boss: state.bossKills, diff: state.diff | 0, mis: state.missionsDone, det: runDetail(coins), st: JSON.parse(JSON.stringify(state.stats)) });
@@ -18060,6 +18111,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       devMapPick = mid; startGame(hid);
     };
     document.getElementById('rerollBtn').onclick = () => {
+      if (document.getElementById('levelUpScreen').classList.contains('altarT')) { altarReroll(); return; }
       if (state.infRoll > 0) { openUpgradeCards(state.rollKind || 'level'); return; }   // Ofrenda de vida: gratis sin límite
       const p = state.player, cost = rerollCostNow();
       if (cost < 0) state.freeRerollUsed = true;
@@ -18581,12 +18633,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function renderHist() {
       const h = save.history || [], box = $('histList'); box.innerHTML = '';
       const w = h.filter(x => x.res === 'win').length, best = h.filter(x => x.res === 'win').reduce((a, x) => Math.min(a, x.time), 1e9), kills = h.reduce((a, x) => a + x.kills, 0);
-      $('histSum').textContent = h.length ? `${h.length} partidas · ${w} victorias · ${kills.toLocaleString('es-AR')} bajas` + (w ? ` · mejor victoria ${formatTime(best)}` : '') : 'Todavía no jugaste ninguna partida.';
+      $('histSum').textContent = h.length ? `${h.length} ${h.length === 1 ? "partida" : "partidas"} · ${w} ${w === 1 ? "victoria" : "victorias"} · ${kills.toLocaleString('es-AR')} bajas` + (w ? ` · mejor victoria ${formatTime(best)}` : '') : 'Todavía no jugaste ninguna partida.';
       const RES = { win: ['Victoria', 'wn'], loss: ['Derrota', 'ls'], quit: ['Abandonó', 'qt'] };
       h.forEach((x, i) => {
         const d = document.createElement('div'), r = RES[x.res] || RES.loss;
         d.className = 'pch hs';
-        d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>${x.name}</b><strong class="${r[1]}">${r[0]}</strong></div><div style="font-size:12px;color:#6b4a1c">${new Date(x.ts).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${formatTime(x.time)} · Nv. ${x.lvl} · ${x.kills} bajas · ${x.mis}/4 misiones</div>` + (histOpen === i ? `<div style="margin-top:8px;font-size:13px;line-height:1.5">${x.det ? x.det + '<br><br>' : ''}${statsHtml(x.st || {}, x.res === 'win')}</div>` : '');
+        d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>${x.name}</b><strong class="${r[1]}">${r[0]}</strong></div><div style="font-size:12px;color:#6b4a1c">${new Date(x.ts).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${formatTime(x.time)} · Nv. ${x.lvl} · ${x.kills} bajas · ${x.mis}/4 misiones</div>` + (histOpen === i ? `<div style="margin-top:8px;font-size:13px;line-height:1.5">${x.det ? x.det + '<br><br>' : ''}${statsHtml(Object.assign({}, x.st, { end: (x.st || {}).end || x.time }), x.res === 'win')}</div>` : '');
         d.onclick = () => { histOpen = histOpen === i ? -1 : i; renderHist(); };
         box.appendChild(d);
       });
