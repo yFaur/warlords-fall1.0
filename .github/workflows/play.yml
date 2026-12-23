@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 14
     strategy:
       fail-fast: false
-      matrix: { include: [ { api: 34, gpu: swiftshader_indirect }, { api: 36, gpu: swangle_indirect } ] }
+      matrix: { include: [ { api: 34, gpu: swangle_indirect }, { api: 36, gpu: swangle_indirect } ] }
     env: { GH_TOKEN: '${{ github.token }}' }
     steps:
       - uses: actions/checkout@v4
@@ -60,7 +60,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim
-          script: mkdir -p fotos; timeout 420 bash play/probar.sh > fotos/registro.txt 2>&1 || true
+          script: mkdir -p fotos; timeout 560 bash play/probar.sh > fotos/registro.txt 2>&1 || true
       - if: always()
         run: |
           mkdir -p fotos; mv fotos fotos-${{ matrix.api }}; tar czf fotos-${{ matrix.api }}.tgz fotos-${{ matrix.api }}

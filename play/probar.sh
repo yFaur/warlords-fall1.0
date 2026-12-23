@@ -11,11 +11,15 @@ errores() { adb logcat -d -b crash,main,system | grep -iE "FATAL|AndroidRuntime|
 pagina() { node play/pagina.js "$1"; }
 LEER='JSON.stringify({version: document.getElementById("titleVer").textContent, moneda: save.coins, mapa1: (save.mapWins||{}).m1, musica: (save.set||{}).prueba, copias: await caches.keys(), sw: (await navigator.serviceWorker.getRegistrations()).length, red: await fetch("https://example.com/").then(r => r.status).catch(e => "sin red"), modo: state.mode, salir: !!document.getElementById("exitAsk")})'
 sleep 20; adb shell input keyevent HOME; adb install amigos.apk; abrir 40; foco; foto 1-apk; errores
-pagina "(async () => { save.coins = 4321; save.mapWins = Object.assign(save.mapWins || {}, { m1: 7 }); save.set = Object.assign(save.set || {}, { prueba: 'ok' }); persist(); await new Promise(z => setTimeout(z, 1500)); return $LEER; })()"
+adb logcat -d -b crash | tail -40; adb logcat -d | grep -B3 -A3 -iE 'app died|has died|signal [0-9]+|lowmemory|Killing' | grep -i -A2 -B2 'warlords\|webview' | tail -30
+foco | grep -q warlords || { abrir 30; foco; }
+for i in 1 2 3 4 5 6 7 8; do pagina 'typeof save + document.getElementById("titleVer").textContent' | tee /tmp/v | grep -q v1 && break; sleep 8; done; cat /tmp/v
+echo 'PROGRESO ANTES:'; pagina "(async () => { save.coins = 4321; save.mapWins = Object.assign(save.mapWins || {}, { m1: 7 }); save.set = Object.assign(save.set || {}, { prueba: 'ok' }); persist(); await new Promise(z => setTimeout(z, 1500)); return $LEER; })()"
 sleep 8; adb shell input keyevent HOME; sleep 6; adb shell am force-stop $P
 adb shell cmd connectivity airplane-mode enable; adb shell svc wifi disable; adb shell svc data disable; sleep 4; adb shell ping -c1 -W2 8.8.8.8
 adb install -r play.apk || exit 1
 adb logcat -c; abrir 30; foco; foto 2-play
+for i in 1 2 3 4 5 6; do pagina 'typeof save + document.getElementById("titleVer").textContent' | grep -q v1 && break; sleep 8; done
 echo "PROGRESO DESPUES:"; pagina "(async () => $LEER)()"
 pagina 'document.getElementById("playBtn").click(), 1'; sleep 12; adb shell input keyevent BACK; sleep 4
 echo "ATRAS EN EL MENU (salir debe ser true):"; pagina "(async () => $LEER)()"; adb shell input keyevent BACK; sleep 3; echo "ATRAS OTRA VEZ (false):"; pagina "(async () => $LEER)()"; foto 3-play-menu
