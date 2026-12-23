@@ -3,7 +3,7 @@ plugins { id 'com.android.application' }
 def web = file('../../web')
 def juego = layout.buildDirectory.dir('juego')
 def copiar = tasks.register('copiarJuego', Copy) {
-    from(web) { include 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png' }
+    from(web) { include 'index.html' }
     into juego.map { it.dir('juego') }
 }
 android {
