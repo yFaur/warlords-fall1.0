@@ -723,15 +723,16 @@
     }
       #skills button { width: 84px; height: 84px; font-size: 11px; line-height: 1.1; padding: 4px; white-space: normal; overflow: hidden; word-break: break-word; }
 
+    #titleCp{position:absolute;left:10px;bottom:8px;z-index:5;font:600 12px system-ui,sans-serif;color:rgba(253,230,138,.7);text-shadow:0 1px 3px #000;letter-spacing:.5px;pointer-events:none}
     #titleVer{position:absolute;right:10px;bottom:8px;z-index:5;font:600 12px system-ui,sans-serif;color:rgba(253,230,138,.7);text-shadow:0 1px 3px #000;letter-spacing:.5px;pointer-events:none}
     .ui{width:1.35em;height:1.35em;vertical-align:-.36em;object-fit:contain}
     .menu-btn .mi .ui{width:32px;height:32px;margin:-3px 0;display:block} .side-btn .ui{width:25px;height:25px;display:block;margin:auto} .side-btn{opacity:.85} .df-btn .ui{width:21px;height:21px} .tn2-ic .ui{width:32px;height:32px;display:block} #lockBtn .ui{width:21px;height:21px;display:block;margin:auto}
     #titleScreen{position:fixed;inset:0;z-index:60;background:#0a0604;overflow:hidden;transition:opacity .55s ease;display:flex;flex-direction:column;align-items:center}
     #titleScreen.out{opacity:0;pointer-events:none}
-    #titleName,#titleBottom,#titleVer{transition:opacity .45s ease,transform .9s cubic-bezier(.5,0,.8,.5)}
+    #titleName,#titleBottom,#titleVer,#titleCp{transition:opacity .45s ease,transform .9s cubic-bezier(.5,0,.8,.5)}
     #titleScreen.zoom #titleName{opacity:0;transform:translateY(-60px) scale(1.25)}
     #titleScreen.zoom #titleBottom{opacity:0;transform:translateY(70px) scale(1.2);pointer-events:none}
-    #titleScreen.zoom #titleVer{opacity:0}
+    #titleScreen.zoom #titleVer,#titleScreen.zoom #titleCp{opacity:0}
     #wvTip{position:absolute;left:10px;right:10px;top:10px;z-index:5;display:none;padding:9px 34px 9px 11px;border-radius:10px;background:rgba(30,22,10,.94);border:1px solid #d6a23a;color:#fde9b0;font-size:12.5px;line-height:1.35;text-align:left}
     #wvTip b{color:#fff}
     #wvTip button{position:absolute;right:4px;top:4px;width:28px;height:28px;border:0;background:none;color:#fde9b0;font-size:16px}
@@ -1027,7 +1028,8 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v1.0</div>
+    <div id="titleCp">© 2026 Yolak Games</div>
+    <div id="titleVer">v1.0.1</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1048,7 +1050,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.1 · © 2026 Yolak Games</div>
     </div>
   </div>
 
