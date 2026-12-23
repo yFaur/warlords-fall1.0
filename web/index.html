@@ -1023,7 +1023,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v368</div>
+    <div id="titleVer">v369</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1042,8 +1042,9 @@
         <button class="menu-btn" id="equipBtn"><span class="mi">🛡️</span><span>Equipo</span><b class="mbadge" id="equipBadge" style="display:none"></b></button>
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
+        <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v368</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v369</div>
     </div>
   </div>
 
@@ -5276,15 +5277,347 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const dt = $('heroDetail'); dt.style.setProperty('--hc', sel.color);
       const isGold = sel.id === goldHeroOfDay(), isChest = sel.id === heroOfDay();
       const chestDone = !save.daily.pend && save.daily.done === todayKey();
-      dt.innerHTML = `<span class="hd-imgw${isChest ? ' chest-hero' + (chestDone ? ' done' : '') : ''}"><img class="hd-img" src="${SPRITE_SOURCES[sel.id]}" alt="">${isGold ? '<i class="hod-coins">' + COINS_SVG + '</i>' : ''}</span><div class="hd-main"><div class="hd-name">${HERO_NM[sel.id] ? HERO_NM[sel.id][0] : sel.name}</div>${HERO_NM[sel.id] ? `<div class="hd-cls">${sel.name}</div>` : ''}<div class="hd-ev">${isGold ? '<div class="hd-gold">Héroe del día: +10% de oro</div>' : ''}${isChest && !save.daily.pend && save.daily.done !== todayKey() ? '<div class="hd-chestq">Juega con este héroe para ganar el cofre de hoy</div>' : ''}</div><div class="hd-st"><div class="hd-hp">${stI('maxHp')} ${sel.maxHp} de vida</div><div>${uiI('swords')} ${sel.attackLabel}</div><div class="hd-pass">${uiI('shield')} ${sel.passiveLabel}</div>${sk ? `<div class="hd-skill">${uiI('bolt')} ${sk.name}</div>` : ''}</div></div>`;
+      dt.innerHTML = `<span class="hd-imgw${isChest ? ' chest-hero' + (chestDone ? ' done' : '') : ''}"><img class="hd-img" src="${SPRITE_SOURCES[sel.id]}" alt="">${isGold ? '<i class="hod-coins">' + COINS_SVG + '</i>' : ''}</span><div class="hd-main"><div class="hd-name">${HERO_NM[sel.id] ? HERO_NM[sel.id][0] : sel.name}</div>${HERO_NM[sel.id] ? `<div class="hd-cls">${sel.name}</div>` : ''}${save.ach && save.ach.ti ? `<div class="hd-ti">${save.ach.ti}</div>` : ''}<div class="hd-ev">${isGold ? '<div class="hd-gold">Héroe del día: +10% de oro</div>' : ''}${isChest && !save.daily.pend && save.daily.done !== todayKey() ? '<div class="hd-chestq">Juega con este héroe para ganar el cofre de hoy</div>' : ''}</div><div class="hd-st"><div class="hd-hp">${stI('maxHp')} ${sel.maxHp} de vida</div><div>${uiI('swords')} ${sel.attackLabel}</div><div class="hd-pass">${uiI('shield')} ${sel.passiveLabel}</div>${sk ? `<div class="hd-skill">${uiI('bolt')} ${sk.name}</div>` : ''}</div></div>`;
       dt.onclick = () => { heroPick = save.heroSel; renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
       const pb = $('selPlay'), ok = mapPlayable(); pb.classList.toggle('locked', !ok); pb.innerHTML = ok ? 'JUGAR' : uiI('lock') + ' Mapa bloqueado';
+      if (ACH.length) rankBtnUpd();
       requestAnimationFrame(() => { fitMenu(); paintNiche(); });
     }
     setTimeout(uiBoot, 0);
     function updMenuCoins() { const e = document.getElementById('menuCoins'); if (e) e.textContent = '🪙 ' + save.coins; }
     setInterval(updMenuCoins, 400);
 
+    // ===== v369: LOGROS (pedido de Yoel: sistema complejo, que lleve de 20 días a un mes jugando mucho) =====
+    // save.ach = { n: sumas, x: récords, m: conjuntos, v: valores sueltos, c: niveles reclamados, ti: título, tr: estela }
+    const ACH_T = ['Bronce', 'Plata', 'Oro', 'Platino', 'Diamante'], ACH_PTS = [5, 10, 20, 40, 80], ACH_COIN = [15, 30, 60, 120, 250], ACH_COL = ['#c98b5a', '#cfd8e3', '#fbbf24', '#7dd3fc', '#e879f9'];
+    const ACH = [], ACH_BY = {}, ACH_CAT = [['conq', 'Conquista', 'crown'], ['caza', 'Cacería', 'skull'], ['jefe', 'Jefes', 'm5'], ['hero', 'Héroes', 'shield'], ['mis', 'Misiones', 'scroll'], ['des', 'Desafíos', 'swords'], ['col', 'Colección', 'bag'], ['con', 'Constancia', 'm3'], ['sec', 'Secretos', 'lock']];
+    const achRun0 = () => ({ n: {}, x: {}, m: {}, t: 0, hit: 0, dash: 0, sk: 0, nh: 0, lo: 1, kq: [], sT: 99, sb: 0, ft: 0, still: 0, mk: 0, wf: false, chk: 0, done: 0 });
+    const achS = () => save.ach || achSeed();
+    const achLive = () => state && state.ach && !state.ach.done && !devRun() ? state.ach : null;
+    const V = {   // lee el total guardado más lo de la partida en curso
+      n: k => { const L = achLive(); return (achS().n[k] || 0) + (L ? L.n[k] || 0 : 0); },
+      x: k => { const L = achLive(); return Math.max(achS().x[k] || 0, L ? L.x[k] || 0 : 0); },
+      m: k => { const A = achS().m[k] || {}, L = achLive(), B = L && L.m[k]; let c = Object.keys(A).length; if (B) for (const q in B) if (!A[q]) c++; return c; }
+    };
+    const aIn = (o, k, v) => { o[k] = (o[k] || 0) + (v === undefined ? 1 : v); };
+    const aCur = () => state && state.ach && !state.ach.done && state.mode !== 'select' ? state.ach : null;   // partida en curso (si no hay, se anota directo en lo guardado)
+    function aN(k, v) { const L = aCur(); if (L) aIn(L.n, k, v); else { aIn(achS().n, k, v); persist(); } }
+    function aM(k, id) { const L = aCur(), o = L ? L.m : achS().m; (o[k] = o[k] || {})[id] = 1; }
+    const aX = (k, v) => { const L = state.ach; if (L && v > (L.x[k] || 0)) L.x[k] = v; };
+    const nf = n => Math.round(n).toLocaleString('es-AR');
+    function A(cat, id, name, desc, lv, get, o) {
+      const g = typeof get === 'function' ? get : (([t, ...r]) => { const k = r.join(':'); return () => V[t](k); })(get.split(':'));
+      const a = Object.assign({ cat, id, name, desc, lv, get: g, sp: typeof get === 'string' ? get : '', tier: lv.length === 1 ? [2] : lv.length === 2 ? [1, 3] : lv.length === 3 ? [0, 1, 2] : lv.length === 4 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4] }, o || {}); ACH.push(a); ACH_BY[id] = a;
+    }
+    const HRS = () => ['warrior', 'mage', 'archer', 'jester', 'cleric', 'count', 'wolf', 'paladin', 'reaper', 'necro', 'alchemist', 'rogue'];
+    const ACH_HERO = {   // [nombre de la prueba, descripción, niveles, medida, título al llegar a 25 victorias]
+      warrior: ['Terremoto', 'Derrota a {n} enemigos al usar un solo Golpe sísmico', [40, 65, 90], 'x:sb:warrior', 'Señor de la Espada'],
+      mage: ['Fin del mundo', 'Derrota a {n} enemigos al usar una sola Lluvia de meteoros', [50, 75, 100], 'x:sb:mage', 'Archimago'],
+      archer: ['Intocable', 'Gana {n} con la Arquera sin recibir más de 25 golpes', [1, 5, 15], 'n:hu:archer', 'Ojo Infalible'],
+      jester: ['Función perfecta', 'Pasa {n} segundos seguidos sin que te golpeen con el Bufón', [75, 150, 240], 'x:nh:jester', 'Rey del Circo'],
+      cleric: ['Milagro', 'Cúrate {n} de vida en una sola partida con el Clérigo', [4000, 8000, 12000], 'x:heal:cleric', 'Voz de la Luz'],
+      count: ['Nube negra', 'Ten {n} murciélagos volando a la vez', [20, 30, 40], 'x:bats', 'Príncipe de la Noche'],
+      wolf: ['Noche de caza', 'Derrota a {n} enemigos en una sola transformación', [120, 220, 320], 'x:moon', 'Alfa de la Manada'],
+      paladin: ['Fortaleza andante', 'Gana {n} con el Paladín y 100 de armadura', [1, 5, 15], 'n:hu:paladin', 'Escudo del Reino'],
+      reaper: ['Cosecha', 'Derrota a {n} enemigos en 5 segundos con el Segador', [80, 120, 160], 'x:b5:reaper', 'La Última Guadaña'],
+      necro: ['Legión sin fin', 'Ten {n} esqueletos a la vez', [8, 14, 20], 'x:bones', 'Amo de los Muertos'],
+      alchemist: ['Reacción perfecta', 'Derrota a {n} enemigos al usar una sola Lluvia de frascos', [45, 70, 95], 'x:sb:alchemist', 'Gran Destilador'],
+      rogue: ['Sin dejar rastro', 'Derrota a {n} jefes sin que te golpeen con el Pícaro', [3, 15, 40], 'n:nhb:rogue', 'Sombra sin Nombre']
+    };
+    const ACH_MIS = { armor: ['Todo en su lugar', 'chest'], gold: ['Devuelve lo robado', 'coin'], hunter: ['La presa que cazó', 'hunter'], zone: ['De aquí no pasan', 'tower'], escort: ['Hasta la bandera', 'flag'], nests: ['Sin guaridas', 'camp'], fire: ['Agua a tiempo', ''], rescue: ['Nadie queda atrás', ''], sacks: ['Oro de la aldea', ''], kick: ['Devolución inmediata', ''], spores: ['Aire limpio', ''], shrink: ['La niebla se rinde', ''], lanterns: ['Luz en el cementerio', ''], soul: ['El último viaje', ''], sabot: ['Leña para el fuego', ''], powder: ['Mecha corta', ''], forge: ['Hierro frío', ''], wagons: ['Fin del camino', ''], cannon: ['Buena puntería', ''], pit: ['Rey del foso', ''], jail: ['Libertad', ''], smith: ['Yunque y honor', ''], hatch: ['Bajo llave', ''], bells: ['Silencio en palacio', ''], statues: ['Caen los ídolos', ''], mirrors: ['Siete años de mala suerte', ''], seals: ['Ritual interrumpido', ''], bearer: ['El estandarte toca el suelo', ''], drapes: ['Historia en llamas', ''], assassins: ['Cuatro sombras menos', ''] };
+    const MB_ACH = { mage: 'Báculo partido', troll: 'Deshielo', spider: 'Tela rota', bone: 'Polvo de huesos', boar: 'Cacería mayor', golem: 'Montaña caída', hang: 'Verdugo ejecutado', harpy: 'Alas cortadas', wail: 'Descansa en paz', gob: 'Mecha apagada', hydra: 'Todas las cabezas', hag: 'Fin del hechizo' };
+    function achBuild() {
+      const W5 = [1, 5, 15, 30, 50];
+      // Conquista
+      A('conq', 'w', 'Caudillos caídos', 'Gana {n}', [1, 10, 50, 150, 300], 'n:w', { ic: 'ui:crown', u: 'partidas', ti: 'Leyenda Viva' });
+      [['m1', 'Guardián del camino'], ['m2', 'Azote de los duendes'], ['m3', 'Descanso eterno'], ['m4', 'Rompemurallas'], ['m5', 'La caída del Warlord']].forEach(([m, n]) => A('conq', 'w' + m, n, 'Gana {n} en ' + MAPS[m].name, W5, 'n:w:' + m, { ic: 'ui:' + m, u: 'partidas', ti: m === 'm5' ? 'El que venció a Vorgath' : undefined }));
+      A('conq', 'wd1', 'Sin piedad', 'Gana {n} en Difícil o Pesadilla', [1, 10, 40, 90], 'n:wd1', { ic: 'ui:swords', u: 'partidas' });
+      A('conq', 'wd2', 'Dueño de la noche', 'Gana {n} en Pesadilla', [1, 10, 30, 60, 100], 'n:wd2', { ic: 'ui:skull', u: 'partidas', ti: 'Soberano de la Pesadilla' });
+      A('conq', 'wpm', 'Cinco pesadillas', 'Gana en Pesadilla en {n}', [1, 3, 5], 'm:wpm', { ic: 'ui:m4', u: 'mapas distintos', un: 'mapa' });
+      A('conq', 'whs', 'Todos a la guerra', 'Gana con {n}', [3, 6, 9, 12], 'm:whs', { ic: 'ui:shield', u: 'héroes distintos' });
+      A('conq', 'whm', 'Mil caminos', 'Gana con cada héroe en cada mapa: {n}', [5, 15, 30, 45, 60], 'm:whm', { ic: 'ui:book', u: 'combinaciones', ti: 'Maestro de Todos' });
+      A('conq', 'ws', 'Invicto', 'Gana {n} seguidas, sin perder ni abandonar', [3, 5, 10, 15, 25], 'x:ws', { ic: 'ui:bolt', u: 'partidas', ti: 'El Invicto' });
+      A('conq', 'lvl', 'Más allá del límite', 'Llega al nivel {n} en una partida', [35, 48, 56, 64], 'x:lvl', { ic: 'cd:s:xpMult' });
+      // Cacería
+      A('caza', 'k', 'Segador de hordas', 'Derrota a {n}', [10000, 75000, 250000, 600000, 1000000], 'n:k', { ic: 'ui:skull', u: 'enemigos', ti: 'Un Millón de Tumbas' });
+      A('caza', 'km', 'Partida memorable', 'Derrota a {n} en una sola partida', [3000, 4000, 4800, 5600], 'x:km', { ic: 'cd:u:exec', u: 'enemigos' });
+      A('caza', 'b5', 'Tormenta de acero', 'Derrota a {n} en 5 segundos', [60, 90, 130, 180], 'x:b5', { ic: 'cd:u:whirl', u: 'enemigos' });
+      [['shooter', 'Cazaarqueros', 'arqueros y ballesteros', 'orcShoot', [1000, 8000, 25000, 60000]], ['brute', 'Rompearmaduras', 'brutos y acorazados', 'orcBrute', [1000, 10000, 30000, 70000]], ['bomber', 'Desactivador', 'explosivos', 'orcBomb', [400, 4000, 12000, 27000]], ['runner', 'Más rápido que ellos', 'corredores', 'orcRun', [1000, 12000, 40000, 90000]], ['ember', 'Apagafuegos', 'enemigos de fuego', 'orcFire', [500, 5000, 16000, 36000]], ['frost', 'Rompehielos', 'enemigos de hielo', 'orcIce', [500, 5000, 16000, 36000]]].forEach(([k, n, d, sp, lv]) => A('caza', 'k' + k, n, 'Derrota a {n} ' + d, lv, 'n:k:' + k, { ic: 'en:' + k }));
+      A('caza', 'kchampion', 'Campeón de campeones', 'Derrota a {n}', [50, 500, 2000, 5000], 'n:k:champion', { ic: 'en:champion', u: 'campeones', un: 'campeón' });
+      A('caza', 'far', 'Kilómetros de guerra', 'Camina {n}', [5, 100, 350, 800], () => Math.floor(V.n('km')), { ic: 'cd:s:moveSpeed', u: 'kilómetros' });
+      // Jefes
+      A('jefe', 'mb', 'Cazador de monstruos', 'Derrota a {n}', [10, 75, 250, 600, 1200], 'n:mb', { ic: 'ui:skull', u: 'minijefes', ti: 'Matamonstruos' });
+      A('jefe', 'fb', 'Cazador de reyes', 'Derrota a {n}', [1, 25, 75, 150, 300], 'n:fb', { ic: 'ui:crown', u: 'Grandes Jefes', un: 'Gran Jefe', ti: 'Matarreyes' });
+      MB_ARCH.forEach(k => A('jefe', 'mb' + k, MB_ACH[k] || MB_TXT[k][0], `${MB_TXT[k][0]}: véncelo {n}`, [1, 10, 35, 75], 'n:mb:' + k, { ic: 'sp:' + mbSprite(k), u: 'veces', un: 'vez' }));
+      [['orc', 'Gran Señor Orco', 'orcLord', 'El trono queda vacío'], ['mage', 'Gran Mago', 'orcShaman', 'Última palabra'], ['troll', 'Gran Orco de Hielo', 'orcChamp', 'Corazón helado'], ['bone', 'Rey de los Huesos', 'skKing', 'Rey sin reino']].forEach(([k, d, sp, n]) => A('jefe', 'fb' + k, n, `${d}: véncelo {n}`, [1, 8, 20, 40], 'n:fb:' + k, { ic: 'sp:' + sp, u: 'veces', un: 'vez' }));
+      A('jefe', 'fbcorr', 'Lo que la corona te hace', 'Derrota a {n} corrompidos por la corona', [1, 8, 20, 40], 'n:fb:corr', { ic: 'co', u: 'héroes', un: 'héroe' });
+      A('jefe', 'cust', 'La última guardia', 'Vence {n} al Custodio del Trono', [1, 8, 25, 50], 'n:cust', { ic: 'sp:ryGuard', u: 'veces', un: 'vez' });
+      A('jefe', 'fbvorg', 'Vorgath el Mortal', 'Vence {n} a Vorgath el Inmortal', [1, 8, 25, 50], 'n:fb:vorg', { ic: 'sp:vorgathB', u: 'veces', un: 'vez', ti: 'Pesadilla de Vorgath' });
+      A('jefe', 'nhm', 'Ni un rasguño', 'Derrota a {n} sin que te golpeen', [1, 25, 100, 250], 'n:nhm', { ic: 'cd:s:dodge', u: 'minijefes', un: 'minijefe' });
+      A('jefe', 'nhf', 'Danza mortal', 'Derrota a {n} sin recibir daño', [1, 5, 20], 'n:nhf', { ic: 'cd:u:shade', u: 'Grandes Jefes', un: 'Gran Jefe', tier: [1, 2, 4], ti: 'El Intocable' });
+      A('jefe', 'fast', 'Sin discursos', 'Derrota a {n} en menos de 60 segundos', [1, 15, 50], 'n:fast', { ic: 'cd:s:attackSpeed', u: 'Grandes Jefes', un: 'Gran Jefe' });
+      // Héroes: 5 logros por cada uno
+      HRS().forEach(h => {
+        const H = HERO_DEFS[h], P = ACH_HERO[h], o = { h, ic: 'h:' + h };
+        A('hero', 'h1' + h, 'Maestría', `Gana {n} con ${heroArt(h)}`, [1, 5, 12, 25], 'n:wh:' + h, { ...o, u: 'partidas', ti: P[4] });
+        A('hero', 'h2' + h, 'Exterminio', `Derrota a {n} con ${heroArt(h)}`, [2000, 15000, 45000, 90000], 'n:kh:' + h, { ...o, u: 'enemigos', ic: 'ui:skull' });
+        A('hero', 'h3' + h, 'Viajero', `Gana en {n} con ${heroArt(h)}`, [1, 3, 5], 'm:wm:' + h, { ...o, u: 'mapas distintos', un: 'mapa', ic: 'ui:m1' });
+        A('hero', 'h4' + h, 'Sangre fría', `Gana {n} en Pesadilla con ${heroArt(h)}`, [1, 4, 8], 'n:wp:' + h, { ...o, u: 'partidas', tier: [1, 2, 3], ic: 'ui:m3' });
+        A('hero', 'h5' + h, P[0], P[1], P[2], P[3], { ...o, u: /^n:hu/.test(P[3]) ? 'partidas' : '', tier: [1, 2, 3], ic: 'w:' + h });
+      });
+      // Misiones
+      A('mis', 'mi', 'Mano del pueblo', 'Cumple {n}', [10, 75, 250, 550, 1000], 'n:mi', { ic: 'ui:scroll', u: 'misiones', ti: 'Mano del Pueblo' });
+      A('mis', 'mi4', 'Trabajo completo', 'Cumple las 4 misiones en {n}', [1, 15, 60, 150], 'n:mi4', { ic: 'ui:crown', u: 'partidas' });
+      A('mis', 'mit', 'De todo un poco', 'Cumple {n}', [5, 12, 20, 30], 'm:mi', { ic: 'ui:book', u: 'misiones distintas' });
+      Object.keys(ACH_MIS).forEach(k => { const g = MIS_MAP.m4.includes(k) ? 'm4' : MIS_MAP.m5.includes(k) ? 'm5' : 'm1'; A('mis', 'mi' + k, ACH_MIS[k][0], achMisName(k) + ': {n}', g === 'm1' ? [1, 10, 30] : [1, 8, 20], 'n:mi:' + k, { ic: 'mi:' + k, u: 'veces', un: 'vez', g }); });
+      // Desafíos
+      A('des', 'c_dash', 'Pies de plomo', 'Gana {n} sin usar el esquive', [1, 5, 15], 'n:c_dash', { ic: 'cd:p:hierro', u: 'partidas' });
+      A('des', 'c_sk', 'Solo mi arma', 'Gana {n} sin usar la habilidad', [1, 5, 15], 'n:c_sk', { ic: 'ui:swords', u: 'partidas' });
+      A('des', 'c_pot', 'Sobrio', 'Gana {n} sin tomar pociones', [1, 5, 15], 'n:c_pot', { ic: 'cd:u:potion', u: 'partidas' });
+      A('des', 'c_pact', 'Mi alma no se vende', 'Gana {n} sin sellar ningún pacto (mapas 1 a 4)', [1, 10, 30], 'n:c_pact', { ic: 'cd:p:alma', u: 'partidas' });
+      A('des', 'c_own', 'Pacto de sangre', 'Gana con el pacto propio de {n}', [1, 4, 8, 12], 'm:own', { ic: 'cd:p:xwarrior', u: 'héroes', un: 'héroe' });
+      A('des', 'c_risk', 'Al borde del abismo', 'Gana {n} con Cristal, Sin retorno o Marca del Warlord', [1, 8, 25], 'n:c_risk', { ic: 'cd:p:cristal', u: 'partidas' });
+      A('des', 'c_hit', 'Fantasma', 'Gana {n} recibiendo 15 golpes o menos', [1, 5, 15, 30], 'n:c_hit', { ic: 'cd:s:dodge', u: 'partidas' });
+      A('des', 'c_half', 'Nunca en peligro', 'Gana {n} sin bajar de la mitad de la vida', [1, 10, 30], 'n:c_half', { ic: 'cd:s:maxHp', u: 'partidas' });
+      A('des', 'c_gear', 'Con lo puesto', 'Gana {n} sin nada de equipo', [1, 5, 15], 'n:c_gear', { ic: 'cd:s:armour', u: 'partidas' });
+      A('des', 'c_mods', 'Menos es más', 'Gana {n} con 2 mods de arma o menos', [1, 5, 15], 'n:c_mods', { ic: 'cd:u:sniper', u: 'partidas' });
+      A('des', 'c_combo', 'Alquimia de batalla', 'Gana {n} con 3 combos activos o más', [1, 10, 35], 'n:c_combo', { ic: 'cd:u:chain', u: 'partidas' });
+      A('des', 'c_day', 'Héroe del día', 'Gana {n} con el héroe del cofre diario', [1, 10, 25], 'n:c_day', { ic: 'ui:coins', u: 'partidas' });
+      A('des', 'c_perf', 'Partida perfecta', 'Gana {n} con las 4 misiones cumplidas, sin bajar de media vida y con el Gran Jefe sin tocarte', [1, 3, 10], 'n:c_perf', { ic: 'cd:u:holymark', u: 'partidas', tier: [2, 3, 4], ti: 'Perfecto' });
+      A('des', 'c_pn', 'Pesadilla desnuda', 'Gana {n} en Pesadilla sin nada de equipo', [1, 3, 8], 'n:c_pn', { ic: 'cd:u:fury', u: 'partidas', tier: [2, 3, 4], ti: 'Sin Miedo' });
+      // Colección
+      A('col', 'cmb', 'Libro de combos', 'Descubre {n}', [5, 15, COMBOS.length - 12, COMBOS.length], () => Object.keys(save.combos || {}).filter(k => COMBOS.some(c => c.id === k)).length, { ic: 'cd:u:elemix', u: 'combos' });
+      A('col', 'mod', 'Maestro armero', 'Juega con {n}', [15, 40, 60, achMods().length], 'm:mod', { ic: 'ui:gear', u: 'mods distintos' });
+      A('col', 'pact', 'Firma en sangre', 'Sella {n}', [3, 10, 18, ALTAR_OFFERS.length], 'm:pact', { ic: 'cd:p:poder', u: 'pactos distintos' });
+      A('col', 'tro', 'Pared de trofeos', 'Gana {n}', [4, 8, 12], 'm:tro', { ic: 'cd:p:elemental', u: 'trofeos distintos' });
+      A('col', 'tro4', 'Trofeo supremo', 'Lleva a nivel IV {n}', [1, 4, 8, 12], 'm:tro4', { ic: 'cd:p:elemental', u: 'trofeos distintos', un: 'trofeo' });
+      A('col', 'heroes', 'Reclutador', 'Desbloquea a {n}', [5, 7, 10, 12], () => HRS().filter(heroUnlocked).length, { ic: 'ui:shield', u: 'héroes' });
+      A('col', 'best', 'Naturalista', 'Descubre {n} del Bestiario', [15, 40, 70, 90], () => Object.keys(BEST_N).reduce((s, m) => s + Object.keys(BEST_N[m]).filter(k => (save.best[m] || {})[k]).length, 0) + MB_ARCH.filter(k => (save.mbk || {})[k]).length, { ic: 'ui:book', u: 'entradas' });
+      A('col', 'thr', 'Salón lleno', 'Llena {n}', [1, 3, 5], () => Object.keys(save.thrones || {}).length, { ic: 'ui:crown', u: 'tronos', un: 'trono' });
+      A('col', 'ch', 'Abrecofres', 'Abre {n}', [5, 50, 175, 350], 'n:ch', { ic: 'mk:chest', u: 'cofres' });
+      A('col', 'g3', 'Fuego de dragón', 'Consigue {n} de equipo legendarias', [1, 6, 14, 25], 'n:g3', { ic: 'cd:u:embers', u: 'piezas', un: 'pieza' });
+      A('col', 'g4', 'Excelencia', 'Consigue {n} de equipo Excelentes', [1, 5, 12, 22], 'n:g4', { ic: 'cd:s:luck', u: 'piezas', un: 'pieza' });
+      A('col', 'set', 'De pies a cabeza', 'Completa {n}', [1, 2, 3, 4], 'm:set', { ic: 'cd:s:armour', u: 'sets Excelentes', un: 'set Excelente', ti: 'Coleccionista' });
+      A('col', 'fu', 'Manos de herrero', 'Haz {n}', [3, 25, 75, 150], 'n:fu', { ic: 'ui:gear', u: 'fusiones' });
+      A('col', 'co', 'Bolsillos llenos', 'Gana {n} en total', [500, 6000, 20000, 45000], 'n:co', { ic: 'ui:coins', u: 'monedas' });
+      A('col', 'tree', 'Raíces profundas', 'Aprende {n}', [4, 10, 17, 24], () => (save.tree2 || []).reduce((a, b) => a + b, 0), { ic: 'cd:u:mana', u: 'habilidades pasivas' });
+      // Constancia
+      A('con', 'day', 'Fiel a la guerra', 'Juega {n}', [2, 7, 14, 21, 30], 'n:day', { ic: 'ui:m3', u: 'días distintos', ti: 'Fiel a la Guerra' });
+      A('con', 'str', 'Sin faltar a la cita', 'Juega {n} seguidos', [3, 7, 14, 21], 'x:str', { ic: 'ui:bolt', u: 'días' });
+      A('con', 'dc', 'El cofre de cada día', 'Gana {n}', [1, 7, 15, 25], 'n:dc', { ic: 'mk:chest', u: 'cofres diarios', un: 'cofre diario' });
+      A('con', 'd5', 'Día de gloria', 'Gana 5 partidas en un mismo día, {n}', [1, 5, 12, 20], 'n:d5', { ic: 'ui:crown', u: 'días', un: 'día' });
+      A('con', 't', 'Horas de guerra', 'Pasa {n} en combate', [2, 15, 40, 75], () => Math.floor(V.n('t') / 3600), { ic: 'ui:swords', u: 'horas' });
+      A('con', 'runs', 'Siempre de pie', 'Termina {n}', [10, 75, 200, 400], 'n:runs', { ic: 'ui:shield', u: 'partidas' });
+      // Secretos: se ven como ??? hasta conseguirlos
+      A('sec', 's_all', 'Guardasecretos', 'Descubre {n}', [3, 6, 9, 12], 'm:sec', { ic: 'ui:lock', u: 'secretos', ti: 'Guardasecretos' });
+      [['noche', 'Desvelado', 'Gana una partida entre las 3 y las 5 de la mañana'], ['casi', 'Tan cerca', 'Pierde con el Gran Jefe a menos del 5% de vida'], ['rapido', 'Mala idea', 'Pierde en el primer minuto'], ['tesoro', 'Manos largas', 'Llévate los 4 montones de oro de la sala secreta de Vorgath'], ['filo', 'Al filo', 'Vence al Gran Jefe con menos del 5% de tu vida'], ['estatua', 'Estatua', 'Quédate un minuto quieto en plena batalla y sigue con vida'],
+        ['vorg10', 'Rey sin corona', 'Pierde 10 veces contra Vorgath'], ['vuelta', 'Todavía no', 'Vuelve de la muerte y gana la partida'], ['golpes', 'Saco de boxeo', 'Gana después de recibir 150 golpes'], ['apaso', 'A un paso', 'Pierde después de las 9:30, antes de ver al Gran Jefe'], ['trece', 'Trece', 'Pierde justo en el nivel 13'], ['espejo', 'Cara a cara', 'Vence a tu propio héroe corrompido por la corona']
+      ].forEach(([k, n, d]) => A('sec', 's_' + k, n, d, [1], () => (achS().m.sec || {})[k] || (achLive() && (state.ach.m.sec || {})[k]) ? 1 : 0, { ic: 'cd:u:mark', hid: 1 }));
+      ACH_TOT = ACH.reduce((s, a) => s + a.tier.reduce((q, t) => q + ACH_PTS[t], 0), 0);
+    }
+    let ACH_TOT = 0;
+    const heroArt = h => (h === 'archer' ? 'la ' : 'el ') + HERO_DEFS[h].name;
+    const achMods = () => Object.keys(UPS).filter(u => UPS[u][2] !== 'fabi' && (UPS[u][2] || (UP_HEROES[u] || []).length));
+    const achMisName = k => CM_TXT[k] ? Object.getOwnPropertyDescriptor(CM_TXT, k).value ? CM_TXT[k][4] : { rescue: 'Rescatar a los aldeanos', sacks: 'Devolver los sacos' }[k] || CM_TXT[k][4] : { armor: 'Recolectar las 5 piezas', gold: 'Atrapar al recaudador', hunter: 'Sobrevivir al cazador', zone: 'Defender la torre o la cripta', escort: 'Escoltar al aliado', nests: 'Destruir las guaridas', shrink: 'Resistir la niebla maldita' }[k] || k;
+    const achLv = a => { const v = a.get(); let n = 0; while (n < a.lv.length && v >= a.lv[n]) n++; return n; };
+    const achTxt = (a, i) => { const n = a.lv[Math.min(i, a.lv.length - 1)], u = n === 1 && a.u ? a.un || { partidas: 'partida', misiones: 'misión', cofres: 'cofre', fusiones: 'fusión', pactos: 'pacto' }[a.u] || a.u : a.u; let s = a.desc.replace('{n}', '<b>' + nf(n) + (u ? ' ' + u : '') + '</b>'); if (n === 1 && a.u === 'partidas') s = s.replace('<b>1 partida</b>', '<b>una partida</b>'); if (n === 1 && u === 'vez') s = s.replace('<b>1 vez</b>', '<b>una vez</b>'); return s; };
+    // ---- puntos y rango ----
+    const RK_N = ['Recluta', 'Escudero', 'Soldado', 'Veterano', 'Capitán', 'Campeón', 'Héroe', 'Leyenda', 'Inmortal', 'Portador de la Corona'], RK_MAX = 28;   // 9 rangos de 3 pasos + el último
+    const rkName = r => r >= 27 ? RK_N[9] : RK_N[Math.floor(r / 3)] + ' ' + ['I', 'II', 'III'][r % 3];
+    const rkNeed = r => r <= 0 ? 0 : Math.round(ACH_TOT * 0.9 * Math.pow(r / 27, 1.5) / 5) * 5;
+    const achPts = () => { const C = achS().c; return ACH.reduce((s, a) => { for (let i = 0, n = Math.min(C[a.id] || 0, a.lv.length); i < n; i++) s += ACH_PTS[a.tier[i]]; return s; }, 0); };
+    const achRank = (p = achPts()) => { let r = 0; while (r < 27 && p >= rkNeed(r + 1)) r++; return r; };
+    const achPend = () => { const C = achS().c; return ACH.reduce((s, a) => s + Math.max(0, achLv(a) - (C[a.id] || 0)), 0); };
+    function achSeed() {   // la primera vez: se cuenta todo lo que ya jugaste
+      const S = save.ach = { n: {}, x: {}, m: {}, v: {}, c: {} }, P = save.prog || {}, H = (save.history || []).filter(h => h.res !== 'quit' && HERO_DEFS[h.hero]), B = save.best || {}, n = S.n;
+      n.k = P.kills || 0; n.w = P.wins || 0; n.mi = P.misOk || 0; n.runs = Math.max(H.length, P.wins || 0); n.day = Math.min(30, (save.daily && save.daily.days) || 0); if (P.nohitFinal) n.nhf = 1;
+      Object.keys(save.mapWins || {}).forEach(m => { n['w:' + m] = save.mapWins[m]; });
+      Object.keys(B).forEach(m => Object.keys(B[m]).forEach(t => { const v = B[m][t]; if (t === 'corrupt') { aIn(n, 'fb:corr', v); aIn(n, 'fb', v); } else if (t === 'finalboss') { aIn(n, 'fb', v); if (m === 'm5') aIn(n, 'fb:vorg', v); } else aIn(n, 'k:' + t, v); }));
+      Object.keys(save.mbk || {}).forEach(k => { n['mb:' + k] = save.mbk[k]; aIn(n, 'mb', save.mbk[k]); });
+      if (Object.keys(P.winHeroes || {}).length) S.m.whs = Object.assign({}, P.winHeroes);
+      H.forEach(h => {
+        const d = h.diff | 0; aIn(n, 't', h.time || 0); aIn(n, 'kh:' + h.hero, h.kills || 0); S.x.km = Math.max(S.x.km || 0, h.kills || 0); S.x.lvl = Math.max(S.x.lvl || 0, h.lvl || 0);
+        ((h.st && h.st.miss) || []).forEach(q => { if (q.ok) { aIn(n, 'mi:' + q.t); (S.m.mi = S.m.mi || {})[q.t] = 1; } });
+        if (h.res === 'win') { aIn(n, 'wh:' + h.hero); if (d >= 1) aIn(n, 'wd1'); if (d >= 2) { aIn(n, 'wd2'); aIn(n, 'wp:' + h.hero); (S.m.wpm = S.m.wpm || {})[h.map] = 1; } if (h.map) { (S.m['wm:' + h.hero] = S.m['wm:' + h.hero] || {})[h.map] = 1; (S.m.whm = S.m.whm || {})[h.hero + h.map] = 1; } if ((h.mis | 0) >= 4) aIn(n, 'mi4'); }
+      });
+      (save.inv || []).forEach(i => { if (i.r === 3) aIn(n, 'g3'); if (i.r === 4) aIn(n, 'g4'); }); achSets();
+      persist(); return S;
+    }
+    function achSets() { const S = save.ach; if (!S) return; Object.keys(EXC_SETS).forEach(k => { const E = EXC_SETS[k], sl = new Set((save.inv || []).filter(i => i.set === k).map(i => i.slot)); if (sl.size >= Math.min(E.max || 5, (E.slots || []).length || 5)) (S.m.set = S.m.set || {})[k] = 1; }); }
+    // ---- lo que se cuenta durante la partida ----
+    function achKill(e) {
+      const R = state.ach; if (!R || e.dummy) return; const h = state.player.id, N = R.n;
+      aIn(N, 'k'); aIn(N, 'k:' + e.type); aIn(N, 'kh:' + h);
+      R.kq.push(R.t); while (R.kq.length && R.t - R.kq[0] > 5) R.kq.shift(); aX('b5', R.kq.length); aX('b5:' + h, R.kq.length);
+      if (R.sT < 3.5) { R.sb++; aX('sb:' + h, R.sb); }
+      if (state.wolfF) { R.mk++; aX('moon', R.mk); }
+      const F = state.bossFight;
+      if (e.type === 'miniboss') { if (e.custodio) aIn(N, 'cust'); else { aIn(N, 'mb'); aIn(N, 'mb:' + e.arch); if (F && !F.hits) { aIn(N, 'nhm'); aIn(N, 'nhb:' + h); } } }
+      if (e.type === 'finalboss') { aIn(N, 'fb'); aIn(N, 'fb:' + (e.vorgath ? 'vorg' : e.corrupt ? 'corr' : e.arch)); if (F && !F.dmg) { aIn(N, 'nhf'); aIn(N, 'nhb:' + h); R.nf = 1; } if (R.ft > 0 && R.ft < 60) aIn(N, 'fast'); R.wh = state.player.hp / state.player.maxHp; if (R.wh < .05) aM('sec', 'filo'); if (e.corrupt === h) aM('sec', 'espejo'); }
+    }
+    function achTick(dt) {
+      const R = state.ach, p = state.player; if (!R || R.done || state.mode !== 'playing' || !p || inScene()) return;
+      R.t += dt; R.sT += dt; R.nh += dt; aX('nh:' + p.id, Math.floor(R.nh)); if (finFight()) R.ft += dt;
+      if (p.hp > 0) R.lo = Math.min(R.lo, p.hp / p.maxHp);
+      if (R.px !== undefined) { const d = Math.hypot(p.x - R.px, p.y - R.py); if (d < 60) aIn(R.n, 'km', d / 50000); if (d < 0.4 && R.near && !noArms()) { R.still += dt; if (R.still >= 60) aM('sec', 'estatua'); } else R.still = 0; } R.px = p.x; R.py = p.y;
+      if (state.wolfF !== R.wf) { R.wf = state.wolfF; R.mk = 0; }
+      if (p.id === 'count') aX('bats', state.bats.filter(b => !b.ally).length); if (p.id === 'necro') aX('bones', state.minions.filter(m => !m.own).length);
+      if ((R.chk -= dt) <= 0) { R.chk = 1.5; R.near = 0; enemyPool.forEachActive(e => { if (!R.near && Math.abs(e.x - p.x) < 420 && Math.abs(e.y - p.y) < 420) R.near = 1; }); achCheck(); }
+    }
+    function achCheck() {   // avisa en el momento cuando se llega a un nivel nuevo
+      const R = state.ach; if (!achLive()) return;
+      const first = !R.lv; if (first) R.lv = {};
+      ACH.forEach(a => { const n = achLv(a), o = R.lv[a.id] || 0; if (n > o) { R.lv[a.id] = n; if (!first) { achPop(a, n); (R.got = R.got || []).push([a.id, n]); } } });
+    }
+    function achDev(f) {   // DEV: llena una parte de cada logro para probar la pantalla
+      const S = achS(); ACH.forEach(a => { const v = Math.ceil(a.lv[Math.max(0, Math.round(a.lv.length * f) - 1)] || 0), [t, ...r] = (a.sp || '').split(':'), k = r.join(':'); if (t === 'n' || t === 'x') S[t][k] = Math.max(S[t][k] || 0, v); else if (t === 'm') { const o = S.m[k] = S.m[k] || {}; for (let i = Object.keys(o).length; i < v; i++) o['dev' + i] = 1; } }); persist();
+    }
+    const achHit = () => { const R = state.ach; if (R) { R.hit++; R.nh = 0; } };
+    function achCommit(res) {   // al terminar la partida se suma todo (con DEV no cuenta)
+      const R = state.ach, p = state.player; if (!R || R.done || !p || HERO_DEFS[p.id].devOnly) return; if (devRun()) { R.done = 1; return; }
+      achCheck();
+      const S = achS(), N = R.n, h = p.id, m = state.mapId || 'm1', d = state.diff | 0, win = res === 'win', mis = state.stats ? state.stats.miss : [], sec = k => aM('sec', k), mods = Object.values(state.wu || {}).reduce((q, L) => q.length > L.length ? q : L, []);
+      aIn(N, 't', R.t); aX('km', state.kills); aX('lvl', state.level); aX('heal:' + h, Math.round(state.healRun || 0));
+      Object.values(state.wu || {}).forEach(L => L.forEach(u => aM('mod', u))); Object.keys(state.trophies || {}).forEach(k => { if (troLv(k)) aM('tro', k); if (troLv(k) >= 4) aM('tro4', k); });
+      if (res !== 'quit') {
+        aIn(N, 'runs'); const day = dayStart7(), Z = S.v;
+        if (Z.day !== day) { const gap = Z.day ? Math.round((day - Z.day) / DAY_MS) : 0; Z.st = gap === 1 ? (Z.st || 1) + 1 : 1; Z.day = day; Z.dw = 0; aIn(N, 'day'); aX('str', Z.st); }
+        if (win && ++Z.dw === 5) aIn(N, 'd5');
+      }
+      if (win) {
+        S.v.ws = (S.v.ws || 0) + 1; aX('ws', S.v.ws); aIn(N, 'w'); aIn(N, 'w:' + m); aIn(N, 'wh:' + h); aM('whs', h); aM('wm:' + h, m); aM('whm', h + m); if (d >= 1) aIn(N, 'wd1'); if (d >= 2) { aIn(N, 'wd2'); aIn(N, 'wp:' + h); aM('wpm', m); }
+        const gear = Object.values(save.equip || {}).some(x => x), all4 = mis.filter(q => q.ok).length >= 4, own = pactNow() && pactNow().h;
+        if (all4) aIn(N, 'mi4'); if (!R.dash) aIn(N, 'c_dash'); if (!R.sk) aIn(N, 'c_sk'); if (!(state.stats && state.stats.pots)) aIn(N, 'c_pot'); if (!state.pact && m !== 'm5') aIn(N, 'c_pact'); if (own) aM('own', h);
+        if (['cristal', 'sinretorno', 'marca'].includes(state.pact)) aIn(N, 'c_risk'); if (R.hit <= 15) aIn(N, 'c_hit'); if (R.lo >= .5) aIn(N, 'c_half'); if (!gear) { aIn(N, 'c_gear'); if (d >= 2) aIn(N, 'c_pn'); } if (mods.length <= 2) aIn(N, 'c_mods'); if (state.combos && state.combos.size >= 3) aIn(N, 'c_combo'); if (h === heroOfDay()) aIn(N, 'c_day');
+        if (all4 && R.lo >= .5 && R.nf) aIn(N, 'c_perf'); if (h === 'archer' && R.hit <= 25 || h === 'paladin' && p.armour >= 100) aIn(N, 'hu:' + h);
+        const hr = new Date().getHours(); if (hr >= 3 && hr < 5) sec('noche'); if ((state.vaultCoins || 0) >= 20) sec('tesoro'); if (state.alientoUsed || p.revived) sec('vuelta'); if (R.hit >= 150) sec('golpes');
+      } else {
+        S.v.ws = 0;
+        if (res === 'loss') { let fb = null; enemyPool.forEachActive(e => { if (e.type === 'finalboss') fb = e; }); if (fb && fb.hp < fb.maxHp * .05) sec('casi'); if (fb && fb.vorgath && !fb.dormant) { aIn(N, 'vl'); if ((S.n.vl || 0) + N.vl >= 10) sec('vorg10'); } if (R.t < 60) sec('rapido'); if (!fb && state.time >= 570 && !state.finalBossSpawned) sec('apaso'); if (state.level === 13) sec('trece'); }
+      }
+      const c0 = {}; ACH.forEach(a => { c0[a.id] = (R.lv || {})[a.id] || 0; });
+      R.done = 1; for (const k in N) aIn(S.n, k, N[k]); for (const k in R.x) S.x[k] = Math.max(S.x[k] || 0, R.x[k]); for (const k in R.m) Object.assign(S.m[k] = S.m[k] || {}, R.m[k]);
+      ACH.forEach(a => { const n = achLv(a); if (n > c0[a.id]) (R.got = R.got || []).push([a.id, n]); });
+      persist();
+    }
+    // ---- logros: insignias, estelas, avisos y pantalla ----
+    const RK_PAL = [['#b98a5a', '#6f4a29', '#24140a', '146,95,52'], ['#e0a878', '#9a5a30', '#33180a', '190,110,60'], ['#c9d1d9', '#76818c', '#20262c', '120,132,145'], ['#a9cdf0', '#3f6f9e', '#0d2036', '70,130,190'], ['#ff9a8a', '#a8231f', '#3a0807', '200,50,44'], ['#fff0a8', '#d79a17', '#573405', '245,180,30'], ['#a7f3c8', '#1b8a56', '#052e1b', '40,190,120'], ['#e2c4ff', '#7a3fc4', '#220a46', '160,90,240'], ['#ff7b8e', '#8b0f2a', '#25030a', '235,30,70'], ['#fff6c8', '#e0a81e', '#3a1f04', '255,205,70']];
+    const rkUrl = r => cdUrl('rk' + r, 120, 120, g => {
+      const t = r >= 27 ? 9 : Math.floor(r / 3), st = r >= 27 ? 3 : r % 3 + 1, [a, b, c, rg] = RK_PAL[t], K = cdKit(g); g.translate(60, 58);
+      K.glow(rg, 60, .28 + t * .05); if (t >= 7) K.burst(rg, 18, 58);
+      if (t >= 5) [-1, 1].forEach(s => K.at(0, 0, 1, 0, () => { g.scale(s, 1); [0, 1, 2, 3].forEach(i => K.S(`M14 ${-20 + i * 9} Q36 ${-46 + i * 13} 56 ${-38 + i * 15} Q48 ${-20 + i * 12} 16 ${-6 + i * 8} Z`, K.L(14, -30, 56, 10, '#fff', a, b), 1.6)); }));
+      if (t >= 3) { K.sword(0, -2, .82, -2.3); K.sword(0, -2, .82, -.84); }
+      K.S('M-30 -32 Q0 -22 30 -32 Q36 14 0 42 Q-36 14 -30 -32 Z', K.L(-30, -32, 28, 36, a, b, c), 2.6, () => mapGrain(g, K.R, -34, -34, 68, 78, 60));
+      K.S('M-22 -24 Q0 -16 22 -24 Q26 10 0 31 Q-26 10 -22 -24 Z', K.L(-20, -24, 20, 30, cdMix(rg, '0,0,0', .35), cdMix(rg, '0,0,0', .72)), 1.6);
+      if (t >= 8) K.skull(0, -4, 15); else if (t >= 6) K.star(0, -3, 17, '#fffbe0'); else if (t >= 3) K.at(0, -4, .62, 0, () => K.S('M-24 14 L-28 -14 L-12 0 L0 -20 L12 0 L28 -14 L24 14 Z', K.L(-24, -18, 24, 14, a, b, c), 2.6)); else K.at(0, -4, .5, 0, () => K.S('M-6 -26 H6 V26 H-6 Z M-20 -10 H20 V2 H-20 Z', K.L(-20, -26, 20, 26, a, b), 2.4));
+      if (t === 9) K.S('M-30 -34 L-36 -58 L-18 -46 L0 -64 L18 -46 L36 -58 L30 -34 Z', K.L(-30, -60, 30, -34, '#fff6c8', '#eab308', '#7c4a08'), 2.4, () => { [[-18, -41], [0, -42], [18, -41]].forEach(([x, y]) => { g.fillStyle = '#b91c1c'; g.beginPath(); g.arc(x, y, 3, 0, 6.3); g.fill(); }); });
+      for (let i = 0; i < st; i++) { const y = 20 + i * 9 - (st - 1) * 3; K.S(`M-14 ${y - 4} L0 ${y + 4} L14 ${y - 4} V${y + 1} L0 ${y + 9} L-14 ${y + 1} Z`, K.L(-14, y, 14, y + 6, '#fff7d6', '#fbbf24', '#8a5a06'), 1.3); }
+    });
+    const TRAILS = [   // estelas: [rango, nombre, dibujo]
+      ['Sin estela', 0], ['Brasas', 2, K => K.flame(0, 0, 1.5)], ['Hojas', 5, K => K.S('M-30 20 Q-22 -26 30 -26 Q24 22 -30 20 Z', K.L(-28, -24, 26, 20, '#c8e07a', '#4d7c0f', '#1a2e05'), 4, () => K.line('rgba(20,40,5,.7)', 4, [-26, 18], [24, -22]))], ['Escarcha', 8, K => { for (let i = 0; i < 3; i++) K.at(0, 0, 1, i * 1.047, () => K.S('M-34 -4 H34 V4 H-34 Z', '#e0f7ff', 3)); K.orb('125,211,252', 0, 0, .7); }], ['Huesos', 11, K => K.bone(0, 0, 32, .6)],
+      ['Pétalos', 14, K => K.S('M0 32 Q-34 6 -14 -24 Q-4 -34 0 -18 Q4 -34 14 -24 Q34 6 0 32 Z', K.L(-20, -26, 18, 28, '#ffe4f0', '#ec4899', '#701a45'), 4)], ['Monedas', 17, K => K.coin(0, 0, 28)], ['Runas', 20, K => { K.orb('167,139,250', 0, 0, .9); K.S('M-10 -30 H-2 V-8 L16 -24 L22 -18 L4 0 L22 18 L16 24 L-2 8 V30 H-10 Z', '#ede9fe', 3); }], ['Almas', 23, K => { K.orb('110,231,183', 0, 0, 1.2); K.skull(0, 0, 17); }], ['Estrellas', 25, K => { K.glow('253,224,71', 40, .7); K.star(0, 0, 38, '#fffbe0'); }], ['Coronas', 27, K => { K.glow('251,191,36', 44, .6); K.S('M-28 22 L-34 -18 L-15 0 L0 -28 L15 0 L34 -18 L28 22 Z', K.L(-28, -24, 28, 20, '#fff6c8', '#eab308', '#7c4a08'), 4); }]
+    ];
+    const trSp = i => fxS('trl' + i, 28, 28, g => { g.translate(14, 14); g.scale(.3, .3); TRAILS[i][2](cdKit(g)); });
+    function trailTick(dt) {
+      const i = (save.ach && save.ach.tr) | 0, p = state.player, T = state.trail || (state.trail = []); for (let j = T.length - 1; j >= 0; j--) if ((T[j].t += dt) > 1.4) T.splice(j, 1);
+      if (!i || !p.isMoving || inScene() || (state.trT = (state.trT || 0) - dt) > 0) return; state.trT = GQ >= 2 ? .1 : .2;
+      T.push({ x: p.x + (Math.random() - .5) * 18, y: p.y + (Math.random() - .5) * 10, t: 0, a: Math.random() * 6.283, k: i });
+    }
+    function drawTrail() { const T = state.trail; if (!T) return; T.forEach(q => { const s = worldToScreen(q.x, q.y), k = q.t / 1.4, z = (1 - k * .5) * 30; ctx.globalAlpha = Math.min(1, (1 - k) * 1.3) * .9; ctx.save(); ctx.translate(s.x, s.y - 3 - k * 9); ctx.rotate([2, 3, 4, 5].includes(q.k) ? q.a + k * 1.5 : Math.sin(q.a) * .3); ctx.drawImage(trSp(q.k), -z / 2, -z / 2, z, z); ctx.restore(); }); ctx.globalAlpha = 1; }
+    const MIS_IC = { fire: 'mxfire', rescue: 'folk', sacks: 'sack', kick: 'bombm', spores: 'ui:m2', lanterns: 'lamp', soul: 'soulm', shrink: 'ui:m3', sabot: 'cata', powder: 'mortar', forge: 'forgem', wagons: 'wagonm', cannon: 'cannon', pit: 'pitm', jail: 'cage', smith: 'anvil', hatch: 'hatchm', bells: 'bell', statues: 'statuem', mirrors: 'mirrorm', seals: 'sealm', bearer: 'flagm', drapes: 'drape', assassins: 'hunter' };
+    function achIc(a) {   // dirección del dibujo de cada logro
+      const c = a.ic || 'ui:crown', i = c.indexOf(':'), t = c.slice(0, i < 0 ? 9 : i), k = c.slice(i + 1), mk = q => mkImg(MK_ART[q] ? q : 'flag', '#d9a441').src;
+      if (t === 'ui') return uiU(k); if (t === 'cd') return cdMedal(k, 'legendary'); if (t === 'mk') return mk(k); if (t === 'mi') { const q = ACH_MIS[k][1] || MIS_IC[k]; return q.includes(':') ? achIc({ ic: q }) : mk(q); } if (t === 'h') return SPRITE_SOURCES[k]; if (t === 'w') return cdMedal('w:' + k, 'legendary', HERO_DEFS[k].weapon);
+      if (t === 'en') return SPRITE_SOURCES[ORC_SKIN[k] || ORC_SKIN.def]; if (t === 'co') return SPRITE_SOURCES.warrior; return SPRITE_SOURCES[k] || SPRITE_SOURCES.orc;
+    }
+    const achFlt = a => a.ic === 'co' ? CORR_TINT : /^(sp|en|h):/.test(a.ic) ? 'drop-shadow(0 1px 1px #000)' : '';
+    const achMed = (a, n, sz) => { const t = n > 0 ? a.tier[Math.min(n, a.lv.length) - 1] : -1, hid = a.hid && !n; return `<span class="acM${t < 0 ? ' z' : ''}" style="--mc:${t < 0 ? '#6b5d48' : ACH_COL[t]};--ms:${sz || 50}px">${hid ? '<b>?</b>' : `<img src="${achIc(a)}" alt="" style="filter:${achFlt(a)}">`}</span>`; };
+    const achNm = a => a.h ? `${a.name} · ${heroName(a.h)}` : a.name;
+    function achCss() {
+      if (document.getElementById('achCss')) return; const st = document.createElement('style'); st.id = 'achCss';
+      st.textContent = `.achP{width:min(620px,100%);height:min(94vh,900px);display:flex;flex-direction:column;padding:2px;color:#e9dcc0;font-family:system-ui,sans-serif}
+.acTop{display:flex;gap:10px;align-items:center;padding:8px 8px 9px;margin:0 0 8px;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.24));border:1px solid rgba(217,167,58,.35);border-radius:10px}.acTop>img{width:74px;height:74px;flex:none;margin:-6px 0}
+.acRk{font:900 18px Georgia,serif;color:#fde68a;text-shadow:0 1px 3px #000}.acBar{position:relative;height:15px;border-radius:8px;background:#0c0806;box-shadow:inset 0 0 0 1px #6b4d1c,inset 0 2px 4px #000;overflow:hidden;margin:4px 0 3px}.acBar i{position:absolute;inset:1px auto 1px 1px;border-radius:7px;background:linear-gradient(#ffe08a,#d18a12 60%,#8a5208);max-width:calc(100% - 2px)}.acBar span{position:relative;display:block;text-align:center;font:800 10.5px/15px system-ui;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}
+.acTb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:8px}.acTb button{position:relative;border:1px solid #5b4520;border-radius:8px;background:linear-gradient(#3a2c1c,#1b130c);color:#cdb98a;font:700 10px/1.15 system-ui;padding:4px 1px 5px;cursor:pointer}.acTb button img{width:21px;height:21px;display:block;margin:0 auto 1px}.acTb button.on{border-color:#fbbf24;background:linear-gradient(#7a5418,#3a2509);color:#fff3cf;box-shadow:0 0 8px rgba(251,191,36,.4)}
+.acTb em,.acHr em{position:absolute;top:-5px;right:-3px;min-width:17px;height:17px;border-radius:9px;background:#dc2626;color:#fff;font:800 10.5px/17px system-ui;text-align:center;padding:0 3px;box-sizing:border-box;box-shadow:0 0 0 1.5px #140d06}
+.acL{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px 3px 6px}.acT{font:900 14px Georgia,serif;color:#e0b65a;margin:6px 2px 0;letter-spacing:.03em}
+.acR{display:flex;gap:9px;align-items:center;padding:7px 8px;border-radius:9px;background:linear-gradient(rgba(70,52,34,.55),rgba(20,14,9,.6));border:1px solid rgba(120,92,48,.5)}.acR.cl{border-color:#fbbf24;background:linear-gradient(rgba(130,92,28,.6),rgba(48,30,8,.7));box-shadow:0 0 9px rgba(251,191,36,.28)}.acR.fin{border-color:rgba(232,121,249,.55)}
+.acM{width:var(--ms);height:var(--ms);flex:none;border-radius:50%;box-sizing:border-box;border:3px solid var(--mc);background:radial-gradient(circle at 40% 32%,#4a3a28,#0f0a07 78%);box-shadow:0 0 0 1.5px #0b0705,inset 0 0 8px #000,0 0 7px color-mix(in srgb,var(--mc) 45%,transparent);display:flex;align-items:center;justify-content:center;overflow:hidden}.acM img{width:84%;height:84%;object-fit:contain}.acM.z{box-shadow:0 0 0 1.5px #0b0705,inset 0 0 8px #000}.acM.z img{opacity:.45;filter:grayscale(.9)!important}.acM b{font:900 22px Georgia,serif;color:#6b5d48}
+.acB{flex:1;min-width:0}.acN{font:800 14px/1.2 system-ui;color:#fbe7b8;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.acD{font-size:12px;line-height:1.3;color:#cbb78e;margin-top:1px}.acD b{color:#f3dfae}.acPi{display:inline-flex;gap:3px}.acPi i{width:8px;height:8px;border-radius:50%;background:#1a120b;box-shadow:inset 0 0 0 1.3px #6b5d48}.acPi i.g{background:var(--c);box-shadow:0 0 4px var(--c)}
+.acC{flex:none;border:0;border-radius:9px;background:linear-gradient(#ffe08a,#d18a12);color:#2b1703;font:900 12px/1.15 system-ui;padding:8px 9px;box-shadow:0 2px 0 #6b3f06,0 0 9px rgba(251,191,36,.5);cursor:pointer}.acC small{display:block;font:700 10px system-ui;opacity:.85}.acC:active{transform:translateY(1px)}.acOk{flex:none;font:900 18px system-ui;color:#4ade80;padding:0 6px}
+.acHr{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.acHr button{position:relative;border:2px solid #4a3a24;border-radius:10px;background:radial-gradient(circle at 50% 30%,#4a3a28,#130d08);padding:2px;cursor:pointer}.acHr button img{width:100%;display:block}.acHr button.on{border-color:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.5)}.acHr button.lk img{filter:brightness(0) opacity(.6)}
+.acG{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.acG button{border:1.5px solid #5b4520;border-radius:9px;background:linear-gradient(#33271a,#17100a);color:#e9dcc0;font:700 11.5px/1.2 system-ui;padding:7px 4px;cursor:pointer;min-height:40px}.acG button.on{border-color:#fbbf24;background:linear-gradient(#7a5418,#3a2509);color:#fff3cf}.acG button.lk{color:#a8977a;background:linear-gradient(#221a12,#0f0a07);border-color:#3d2f1a}.acG button.lk img{filter:grayscale(.8) brightness(.6)}.acG button.lk small{color:#8d7d60}.acG small{display:block;font:600 10px system-ui;color:#b9a67c}.acG img{width:34px;height:34px;display:block;margin:0 auto 2px}
+#achPop{position:fixed;left:8px;bottom:44px;z-index:40;width:min(214px,54vw);pointer-events:none;display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:10px;background:linear-gradient(rgba(60,42,22,.95),rgba(18,12,7,.95));border:1.5px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent),0 4px 12px #000;transform:translateX(-115%);transition:transform .35s cubic-bezier(.2,1.2,.4,1);color:#fbe7b8}#achPop.in{transform:none}#achPop small{display:block;font:800 10px system-ui;letter-spacing:.08em;color:var(--c)}#achPop b{font:800 13px/1.2 system-ui}
+#rankBtn{position:absolute;top:6px;right:6px;z-index:7;width:72px;height:72px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}#rankBtn img{width:100%;height:100%;filter:drop-shadow(0 3px 4px #000)}#rankBtn:active{transform:scale(.94)}#rankBtn em{position:absolute;top:0;right:0;min-width:20px;height:20px;border-radius:10px;background:#e63946;color:#fff;font:800 12px/20px system-ui;border:2px solid #140d06;box-sizing:content-box;padding:0 2px}
+.hd-ti{font:italic 700 12.5px Georgia,serif;color:#f5cf72;text-align:center;margin:-1px 0 2px;text-shadow:0 1px 2px #000}.sel-bar{grid-template-columns:repeat(5,1fr)!important;gap:6px!important}.sel-bar .menu-btn{min-width:0;font-size:9.8px!important;padding-left:1px!important;padding-right:1px!important}
+.acUp{position:fixed;inset:0;z-index:140;background:rgba(4,2,1,.86);display:flex;align-items:center;justify-content:center;text-align:center;animation:acF .25s}.acUp .bx{color:#fbe7b8;padding:16px}.acUp img.rk{width:190px;height:190px;animation:acZ .6s cubic-bezier(.2,1.5,.4,1)}@keyframes acF{0%{opacity:0}}@keyframes acZ{0%{transform:scale(.2) rotate(-25deg);opacity:0}}@media(max-width:380px){.acTb button{font-size:8.8px}.acTop>img{width:58px;height:58px}.acC{padding:7px 7px;font-size:11px}}@media(min-width:720px){.achP{width:min(980px,100%)}.acL{display:grid;grid-template-columns:1fr 1fr;align-content:start}.acL .acT,.acL .acG,.acL .acHr,.acL .acW{grid-column:1/-1}.acTb{grid-template-columns:repeat(11,minmax(0,1fr))}.acHr{grid-template-columns:repeat(12,1fr);max-width:760px}}@media(min-width:900px){.sel-bar .menu-btn{font-size:12px!important}}@media(max-height:520px){.achP{height:98vh;padding:0}.achP .bk-h{margin-bottom:3px;padding-bottom:2px}.acTop{padding:3px 8px;margin-bottom:6px}.acTop>img{width:46px;height:46px}.acTb{margin-bottom:5px}.acTb button{padding:2px 1px 3px;font-size:9px}.acTb button img{width:17px;height:17px}}`;
+      document.head.appendChild(st);
+    }
+    // aviso durante la partida (abajo a la izquierda, lejos de los botones)
+    const achQ = []; let achBusy = false;
+    function achPop(a, n) { achQ.push([a, n]); if (!achBusy) achNext(); }
+    function achNext() {
+      if (!achQ.length || state.mode === 'select' || state.mode === 'gameover') { achQ.length = 0; achBusy = false; return; }
+      achBusy = true; if (state.mode !== 'playing' || inScene()) return void setTimeout(achNext, 500);
+      achCss(); const [a, n] = achQ.shift(), t = a.tier[n - 1]; let el = document.getElementById('achPop'); if (el) el.remove(); el = document.createElement('div'); el.id = 'achPop'; el.style.setProperty('--c', ACH_COL[t]);
+      el.innerHTML = achMed(a, n, 40) + `<div style="min-width:0"><small>LOGRO · ${ACH_T[t].toUpperCase()}</small><b>${achNm(a)}</b></div>`; document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in'))); sfx(660, 0.14, 'triangle', 0.05); setTimeout(() => sfx(990, 0.22, 'triangle', 0.05), 110);
+      setTimeout(() => { el.classList.remove('in'); setTimeout(() => { el.remove(); achNext(); }, 380); }, 2700);
+    }
+    function achEndHtml() {   // resumen al terminar la partida
+      const R = state.ach; if (!R || devRun()) return ''; achCss(); const M = {}; (R.got || []).forEach(([id, n]) => { M[id] = Math.max(M[id] || 0, n); }); const L = Object.keys(M).filter(k => ACH_BY[k]), row = (a, n, s) => `<div style="display:flex;gap:8px;align-items:center;margin:5px 0;text-align:left">${achMed(a, n, 34)}<div style="min-width:0;flex:1"><b style="color:#fbe7b8;font-size:13px">${achNm(a)}</b><div style="font-size:11.5px;color:#cbb78e">${s}</div></div></div>`;
+      const near = achNear(3).filter(q => !M[q.a.id]).slice(0, 2);
+      return `<div style="margin-top:10px;padding:9px 10px;border:1px solid ${L.length ? '#d9a441' : '#5b4520'};border-radius:12px;background:rgba(70,48,18,.35)"><div style="font:900 14px Georgia,serif;color:#fde68a;margin-bottom:3px">${L.length ? 'Logros de esta partida' : 'Tus logros más cerca'}</div>${L.slice(0, 4).map(k => { const a = ACH_BY[k], n = M[k]; return row(a, n, `<b style="color:${ACH_COL[a.tier[n - 1]]}">${ACH_T[a.tier[n - 1]]}</b> · ${achTxt(a, n - 1)}`); }).join('')}${L.length > 4 ? `<div style="font-size:12px;color:#cbb78e">y ${L.length - 4} más</div>` : ''}${near.length ? (L.length ? '<div style="font:800 12px system-ui;color:#b9a67c;margin-top:6px;text-align:left">Más cerca</div>' : '') + near.map(q => row(q.a, q.n, `${achTxt(q.a, q.n)} · ${nf(q.v)} / ${nf(q.a.lv[q.n])}`)).join('') : ''}${L.length ? '<div style="font-size:11.5px;color:#94a3b8;margin-top:4px">Reclámalos en Logros, en el menú</div>' : ''}</div>`;
+    }
+    function achNear(k) { return ACH.filter(a => !a.hid && !(a.h && !heroUnlocked(a.h))).map(a => { const n = achLv(a), v = a.get(), lo = n ? a.lv[n - 1] : 0; return n >= a.lv.length ? null : { a, n, v, f: v / a.lv[n], g: (v - lo) / (a.lv[n] - lo) }; }).filter(q => q && q.v > 0 && q.g > 0.02).sort((x, y) => y.f - x.f).slice(0, k); }
+    const n99 = n => n > 99 ? '99+' : n;
+    function rankBtnUpd() {
+      const w = document.getElementById('heroWrap'); if (!w || !save.ach) return; let b = document.getElementById('rankBtn'); if (!b) { achCss(); b = document.createElement('button'); b.id = 'rankBtn'; b.setAttribute('aria-label', 'Tu rango y tus logros'); w.appendChild(b); b.onclick = () => openAch(); }
+      const n = achPend(), r = achRank(), k = r + ':' + n; if (b.dataset.k === k) return; b.dataset.k = k; b.innerHTML = `<img src="${rkUrl(r)}" alt="">${n ? `<em>${n99(n)}</em>` : ''}`;
+      const bd = document.getElementById('achBadge'); if (bd) { bd.textContent = n99(n); bd.style.display = n ? '' : 'none'; }
+    }
+    const achTitles = () => { const C = achS().c, r = achRank(), out = []; for (let i = 0; i <= Math.min(8, Math.floor(r / 3)); i++) out.push([RK_N[i], 1]); if (r >= 27) out.push([RK_N[9], 1]); ACH.forEach(a => { if (a.ti) out.push([a.ti, (C[a.id] || 0) >= a.lv.length, a]); }); return out; };
+    const achTitle = () => (save.ach && save.ach.ti) || '';
+    function achClaim(L) {   // L: lista de logros; cobra todos los niveles listos de cada uno
+      const S = achS(), r0 = achRank(); let co = 0, pt = 0; L.forEach(a => { const n = achLv(a); for (let i = S.c[a.id] || 0; i < n; i++) { co += ACH_COIN[a.tier[i]]; pt += ACH_PTS[a.tier[i]]; } if (n > (S.c[a.id] || 0)) S.c[a.id] = n; });
+      if (!pt) return; save.coins += co; const r1 = achRank(), gift = []; for (let r = Math.max(r0, S.v.rk || 0) + 1; r <= r1; r++) { save.chests.push({ w: 1, n: 1, exc: r % 9 === 0 ? 1 : 0 }); gift.push(r); } S.v.rk = Math.max(S.v.rk || 0, r1);
+      persist(); updMenuCoins(); updEquipBadge(); sfx(660, 0.12, 'triangle', 0.06); setTimeout(() => sfx(880, 0.2, 'triangle', 0.06), 90); return { co, pt, gift, r1 };
+    }
+    function achRankUp(o) {
+      const ov = document.createElement('div'), tr = TRAILS.filter(t => t[1] && o.gift.includes(t[1])).map(t => t[0]), ex = o.gift.some(r => r % 9 === 0); ov.className = 'acUp';
+      ov.innerHTML = `<div class="bx"><div style="font:800 13px system-ui;letter-spacing:.2em;color:#f5cf72">¡SUBISTE DE RANGO!</div><img class="rk" src="${rkUrl(o.r1)}" alt=""><div style="font:900 28px Georgia,serif;color:#fde68a;text-shadow:0 2px 6px #000">${rkName(o.r1)}</div><div style="margin:10px 0 16px;font-size:14.5px;line-height:1.6">${o.gift.length} ${o.gift.length === 1 ? 'cofre de equipo' : 'cofres de equipo'}${ex ? ', con una pieza Excelente segura' : ''}${tr.length ? `<br>Estela nueva: <b>${tr.join(', ')}</b>` : ''}</div><button class="btn-primary" style="padding:12px 34px">Seguir</button></div>`;
+      document.body.appendChild(ov); [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => sfx(f, 0.3, 'triangle', 0.07), i * 120)); ov.querySelector('button').onclick = () => ov.remove();
+    }
+    function openAch(tab0) {
+      achCss(); achSets(); const S = achS(); let tab = tab0 || 'res', hs = save.heroSel; const ov = document.createElement('div'); ov.id = 'achOv'; ov.style.cssText = 'position:fixed;inset:0;z-index:120;background:rgba(4,2,1,.92);display:flex;align-items:center;justify-content:center;padding:8px';
+      const bx = document.createElement('div'); bx.className = 'ironPan achP'; ov.appendChild(bx); document.body.appendChild(ov); const close = () => { ov.remove(); rankBtnUpd(); renderHeroSel(); }; ov.onclick = e => { if (e.target === ov) close(); };
+      const pend = a => Math.max(0, achLv(a) - (S.c[a.id] || 0)), sumP = L => L.reduce((s, a) => s + pend(a), 0), byCat = c => ACH.filter(a => a.cat === c);
+      const row = a => {
+        const got = S.c[a.id] || 0, n = achLv(a), pd = n - got, v = a.get(), fin = n >= a.lv.length, i = pd > 0 ? got : Math.min(n, a.lv.length - 1), need = a.lv[i], hid = a.hid && !n;
+        const pips = a.lv.length > 1 ? `<span class="acPi">${a.lv.map((_, j) => `<i class="${j < n ? 'g' : ''}" style="--c:${ACH_COL[a.tier[j]]}"></i>`).join('')}</span>` : '';
+        return `<div class="acR${pd > 0 ? ' cl' : fin ? ' fin' : ''}">${achMed(a, n)}<div class="acB"><div class="acN">${hid ? '???' : a.h ? a.name : achNm(a)}${pips}</div><div class="acD">${hid ? 'Un secreto. Se revela cuando lo consigas.' : achTxt(a, i)}${a.ti && !hid ? ` · <span style="color:#f5cf72">Título: ${a.ti}</span>` : ''}</div>${hid ? '' : `<div class="acBar"><i style="width:${Math.min(100, v / need * 100)}%"></i><span>${nf(Math.min(v, need))} / ${nf(need)}</span></div>`}</div>${pd > 0 ? `<button class="acC" data-c="${a.id}">Reclamar<small>+${ACH_PTS[a.tier[got]]} pts · ${ACH_COIN[a.tier[got]]} oro</small></button>` : fin ? '<span class="acOk">✓</span>' : ''}</div>`;
+      };
+      const draw = keep => {
+        const old = bx.querySelector('.acL'), sc = keep && old ? old.scrollTop : 0, pts = achPts(), r = achRank(pts), a0 = rkNeed(r), a1 = rkNeed(r + 1), all = sumP(ACH), tot = ACH.reduce((s, a) => s + a.lv.length, 0), done = ACH.reduce((s, a) => s + Math.min(S.c[a.id] || 0, a.lv.length), 0);
+        const tabs = [['res', 'Resumen', 'crown', sumP(ACH)]].concat(ACH_CAT.map(c => [...c, sumP(byCat(c[0]))]), [['pre', 'Premios', 'coins', 0]]);
+        let L = '';
+        if (tab === 'res') {
+          const P = ACH.filter(a => pend(a) > 0), N = achNear(8).filter(q => !pend(q.a)).slice(0, 6);
+          L = (P.length ? `<div class="acT">Para reclamar</div>` + P.slice(0, 12).map(row).join('') + (P.length > 12 ? `<div class="acW" style="text-align:center;font-size:12px;color:#b9a67c">y ${P.length - 12} más</div>` : '') : '') + (N.length ? '<div class="acT">Los que tienes más cerca</div>' + N.map(q => row(q.a)).join('') : '') + '<div class="acT">Tu avance</div>' + ACH_CAT.map(([c, n, ic]) => { const Q = byCat(c), t = Q.reduce((s, a) => s + a.lv.length, 0), d = Q.reduce((s, a) => s + Math.min(S.c[a.id] || 0, a.lv.length), 0); return `<div class="acR" style="padding:5px 9px"><img src="${uiU(ic)}" style="width:26px;height:26px" alt=""><div class="acB"><div class="acN" style="font-size:13px">${n}</div><div class="acBar" style="margin:2px 0"><i style="width:${d / t * 100}%"></i><span>${d} / ${t}</span></div></div></div>`; }).join('');
+        } else if (tab === 'pre') {
+          const T = achTitles(), cur = achTitle();
+          L = `<div class="acT">Título (se ve en el menú)</div><div class="acG"><button data-t="" class="${cur ? '' : 'on'}">Ninguno</button>${T.map(([n, ok, a], i) => `<button data-t="${i}" class="${ok ? (n === cur ? 'on' : '') : 'lk'}">${n}${ok || !a ? '' : `<small>${achNm(a)}</small>`}</button>`).join('')}</div><div class="acT">Estela (deja un rastro al caminar)</div><div class="acG">${TRAILS.map((t, i) => `<button data-r="${i}" class="${r >= t[1] ? ((S.tr | 0) === i ? 'on' : '') : 'lk'}">${i ? `<img src="${trSp(i).toDataURL()}" alt="">` : ''}${t[0]}${r >= t[1] ? '' : `<small>${rkName(t[1])}</small>`}</button>`).join('')}</div><div class="acT">Rangos</div><div class="acG">${Array.from({ length: 10 }, (_, i) => `<button class="${r >= i * 3 ? '' : 'lk'}" style="cursor:default"><img src="${rkUrl(i * 3)}" alt="" style="width:54px;height:54px">${RK_N[i]}<small>${nf(rkNeed(i * 3))} puntos</small></button>`).join('')}</div><div class="acW" style="font-size:12px;color:#b9a67c;text-align:center">Cada rango da un cofre de equipo. Cada tres cambia la insignia.</div>`;
+        } else if (tab === 'hero') {
+          L = `<div class="acHr">${HRS().map(h => { const q = sumP(byCat('hero').filter(a => a.h === h)); return `<button data-h="${h}" class="${h === hs ? 'on' : ''}${heroUnlocked(h) ? '' : ' lk'}"><img src="${SPRITE_SOURCES[h]}" alt="${heroName(h)}">${q ? `<em>${n99(q)}</em>` : ''}</button>`; }).join('')}</div><div class="acT" style="color:${HERO_DEFS[hs] ? HERO_DEFS[hs].color : ''}">${heroFull(hs)}</div>` + byCat('hero').filter(a => a.h === hs).map(row).join('');
+        } else if (tab === 'mis') { const Q = byCat('mis'), G = { m1: 'Mapas 1 a 3', m4: MAPS.m4.name, m5: MAPS.m5.name }; L = Q.filter(a => !a.g).map(row).join('') + Object.keys(G).map(g => `<div class="acT">${G[g]}</div>` + Q.filter(a => a.g === g).map(row).join('')).join(''); }
+        else L = byCat(tab).map(row).join('');
+        bx.innerHTML = `<div class="bk-h"><b>${uiI('crown')} Logros</b><span>${done}/${tot}</span><button class="muX" id="acX" aria-label="Cerrar">✕</button></div><div class="acTop"><img src="${rkUrl(r)}" alt=""><div class="acB"><div class="acRk">${rkName(r)}</div><div class="acBar"><i style="width:${r >= 27 ? 100 : (pts - a0) / (a1 - a0) * 100}%"></i><span>${r >= 27 ? nf(pts) + ' puntos' : nf(pts) + ' / ' + nf(a1) + ' puntos'}</span></div><div style="font-size:11.5px;color:#cbb78e">${r >= 27 ? 'Llegaste al rango más alto.' : 'Sigue: ' + rkName(r + 1) + (TRAILS.some(t => t[1] === r + 1) ? ' · cofre y estela' : ' · cofre')}</div></div>${all ? `<button class="acC" id="acAll">Reclamar todo<small>${all} ${all === 1 ? 'nivel' : 'niveles'}</small></button>` : ''}</div><div class="acTb">${tabs.map(([k, n, ic, q]) => `<button data-k="${k}" class="${k === tab ? 'on' : ''}"><img src="${uiU(ic)}" alt="">${n}${q ? `<em>${n99(q)}</em>` : ''}</button>`).join('')}</div><div class="acL">${L}</div>`;
+        const lst = bx.querySelector('.acL'); lst.scrollTop = sc; bx.querySelector('#acX').onclick = close;
+        const claim = X => { const o = achClaim(X); draw(true); if (o && o.gift.length) achRankUp(o); }; const al = bx.querySelector('#acAll'); if (al) al.onclick = () => claim(ACH);
+        bx.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { tab = b.dataset.k; draw(); }); bx.querySelectorAll('[data-c]').forEach(b => b.onclick = () => claim([ACH_BY[b.dataset.c]])); bx.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { hs = b.dataset.h; draw(true); });
+        bx.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (b.classList.contains('lk')) return; S.ti = b.dataset.t === '' ? '' : achTitles()[+b.dataset.t][0]; persist(); draw(true); }); bx.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (b.classList.contains('lk')) return; S.tr = +b.dataset.r; persist(); draw(true); });
+      };
+      draw();
+    }
     function startGame(heroId) {
       clearRun();
       canvas.style.filter = ''; state.dying = null; state.diff = save.diff | 0;
@@ -5324,7 +5657,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.blasts = []; state.shots = []; state.texts = [];
       state.evolved = false; state.waveTimer = 0;
       state.zaps = [];
-      state.magLast = undefined; state.magnets = []; state.pots = [];  state.endless = null; state.endSavedW = null; state.storyDone = false; state.storyWin = null; state.newThrone = false; state.healFx = []; state.stats = { dmg: {}, kills: {}, hurt: 0, pots: 0, miss: [] }; state.recorded = false; state.allies = [];
+      state.magLast = undefined; state.magnets = []; state.pots = [];  state.endless = null; state.endSavedW = null; state.storyDone = false; state.storyWin = null; state.newThrone = false; state.healFx = []; state.stats = { dmg: {}, kills: {}, hurt: 0, pots: 0, miss: [] }; state.recorded = false; state.ach = achRun0(); state.trail = []; state.allies = [];
       state.chests = []; state.tower = null; state.bossDraftQ = []; state.draftTr = null; state.trophies = {}; state.tfx = null; state.mbo = []; state.pull = null; state.cardHold = null;
       state.elements = ALL_ELS();
       state.spawnedBossMinutes.clear();
@@ -5668,6 +6001,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (SRC === 'yoyo' && hasU('yoyo', 'juggle')) spawnJuggle(enemy);
         if (SRC === 'sword' && (hasU('sword', 'fury') || hasU('sword', 'storm'))) state.fury = Math.min(30, (state.fury || 0) + 1);
         if (state.stats) state.stats.kills[enemy.type] = (state.stats.kills[enemy.type] || 0) + 1;
+        achKill(enemy);
         if (!enemy.dummy && !devRun()) { const bm = save.best[CUR_MAP.id] || (save.best[CUR_MAP.id] = {}), bk = enemy.type === 'finalboss' && enemy.corrupt ? 'corrupt' : enemy.type; bm[bk] = (bm[bk] || 0) + 1; if (enemy.type === 'miniboss' && !enemy.custodio && enemy.arch) { const mk = save.mbk || (save.mbk = {}); mk[enemy.arch] = (mk[enemy.arch] || 0) + 1; } }   // v289: bestiario
         burst(enemy.x, enemy.y, enemy.type === 'miniboss' || enemy.type === 'finalboss' ? 24 : enemy.type === 'champion' ? 16 : 7, DEATH_COL[enemy.type] || '#84cc16', enemy.type === 'finalboss' ? 260 : 170);
         if (enemy.type === 'champion' || enemy.type === 'miniboss' || enemy.type === 'finalboss') state.shake = Math.max(state.shake, 12);
@@ -6990,7 +7324,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const COINS_SVG = '<svg viewBox="0 0 32 30" width="100%" height="100%" aria-hidden="true"><g stroke="#6b3f0a" stroke-width="1.3"><ellipse cx="13" cy="24" rx="10" ry="4" fill="#ca8a04"/><rect x="3" y="18" width="20" height="6" fill="#eab308"/><ellipse cx="13" cy="18" rx="10" ry="4" fill="#fde047"/><ellipse cx="15" cy="14" rx="10" ry="4" fill="#ca8a04"/><rect x="5" y="8" width="20" height="6" fill="#eab308"/><ellipse cx="15" cy="8" rx="10" ry="4" fill="#fde68a"/><ellipse cx="24" cy="25" rx="6" ry="2.6" fill="#facc15"/></g><text x="15" y="10.5" font-size="6" text-anchor="middle" fill="#92400e" font-weight="900">$</text></svg>';
     function dailyAfterRun() {
       if (!state.player || state.player.id !== heroOfDay() || save.daily.done === todayKey()) return;
-      save.daily.done = todayKey(); save.daily.cyc = (save.daily.cyc % 7) + 1;
+      save.daily.done = todayKey(); save.daily.cyc = (save.daily.cyc % 7) + 1; aN('dc');
       save.daily.pend = { w: 1, n: 1, daily: save.daily.cyc, exc: save.daily.cyc === 7 ? 1 : 0 };   // v262: queda para reclamar en el menú (el cofre brilla fuerte)
       state.dailyMsg = `¡Cofre diario listo (día ${save.daily.cyc} de 7)! Reclámalo en el menú.`;
     }
@@ -7004,7 +7338,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function bankCoins(win = false) {
       const pl = state.player || {}, mult = (pl.coinMult || 1) * D().coin * (pl.id && pl.id === goldHeroOfDay() ? 1.1 : 1);   // v264: héroe del día +10% de oro
       const coins = Math.floor((Math.floor(state.kills / 60) + (state.endless ? Math.floor((state.time - state.endless.t0) / 60) * 8 : 0) + state.bossKills * 5 + state.missionsDone * (5 + (pl.missionCoin || 0)) + (win ? 25 : 0)) * mult) + (win ? state.vaultCoins || 0 : 0);
-      save.coins += coins;
+      save.coins += coins; if (!devRun()) aN('co', coins);
       persist();
       return coins;
     }
@@ -7045,7 +7379,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const KEY_TXT = { elemUp: 'tus trofeos pegan 15% más' };
     function randExc() {   // v287: pieza Excelente de cualquier parte (armadura, joyas o espalda) y de un set que vaya en esa parte
       const slot = Math.floor(Math.random() * 9), ks = Object.keys(EXC_SETS).filter(k => EXC_SETS[k].slots.includes(slot));
-      return makeExc(ks[Math.floor(Math.random() * ks.length)], slot);
+      const it = makeExc(ks[Math.floor(Math.random() * ks.length)], slot); aN('g4'); achSets(); return it;
     }
     function addStat(p, k, v) {
       if (k === 'dmg') p.damage *= 1 + v / 100; else if (k === 'hp') p.maxHp = Math.round(p.maxHp * (1 + v / 100)); else if (k === 'atk') p.attackSpeed *= 1 + v / 100;
@@ -7095,7 +7429,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (it.set) { const [sk, sv] = EXC_SETS[it.set].sec; addStat(p, sk, sv); }
       });
     }
-    function makeItem(slot, r) { const it = { id: save.nid++, slot, r, name: GEAR_NAMES[slot][r] }; save.inv.push(it); if (save.equip[slot] === undefined) save.equip[slot] = it.id; else if (slot === 5 && save.equip[9] === undefined) save.equip[9] = it.id; return it; }
+    function makeItem(slot, r) { const it = { id: save.nid++, slot, r, name: GEAR_NAMES[slot][r] }; save.inv.push(it); if (save.equip[slot] === undefined) save.equip[slot] = it.id; else if (slot === 5 && save.equip[9] === undefined) save.equip[9] = it.id; if (r === 3) aN('g3'); return it; }
     const isOn = it => save.equip[it.slot] === it.id || (it.slot === 5 && save.equip[9] === it.id);
     function rollReward(win, p) {
       if (win && !state.bigOpened) return [];   // ganaste pero dejaste el cofre del jefe
@@ -7305,7 +7639,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const doFuse = used => {
           if (used.length !== FUSE_N) return;
           const ids = new Set(used.map(i => i.id));
-          save.inv = save.inv.filter(i => !ids.has(i.id));
+          save.inv = save.inv.filter(i => !ids.has(i.id)); aN('fu');
           const up = Math.random() < FUSE_UP[fr], nr = up ? fr + 1 : fr;
           let it;
           if (nr === 4) it = randExc();
@@ -7726,7 +8060,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const p = state.player;
       if (state.mode !== 'playing' || p.dashCd > 0 || cineLock()) return;
       p.dashCd = 4 * p.cdMult * (p.dashMult || 1); p.dashT = 0.18; p.inv = p.key && p.key.longDash ? 0.6 : 0.4;
-      sfx(440, 0.15, 'sine', 0.06);
+      sfx(440, 0.15, 'sine', 0.06); if (state.ach) state.ach.dash++;
       if (p.id === 'rogue') rogueDash(p);
       troDash(p); if (state.pact) pactDash(p);
       if (p.key && p.key.shadow) { p.inv = Math.max(p.inv, 1); state.shadowNext = true; if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 40, v: '¡Sombra!', c: '#cbd5e1', life: 0.8 }); }   // v287: Manto de Sombra
@@ -7748,7 +8082,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const p = state.player;
       if (state.mode !== 'playing' || p.skillCd > 0 || cineLock()) return;
       const sk = SKILLS[skKey(p)] || SKILLS[p.id];
-      p.skillCd = sk.cd * p.cdMult;
+      p.skillCd = sk.cd * p.cdMult; if (state.ach) { state.ach.sk++; state.ach.sT = 0; state.ach.sb = 0; }
       sk.use(p);
       if (SKILL_FX[skKey(p)]) SKILL_FX[skKey(p)](p);
       sfx(330, 0.3, 'sawtooth', 0.07);
@@ -8020,7 +8354,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const pact = id => state.pact === id;
     const pactNow = () => ALTAR_OFFERS.find(o => o.id === state.pact);
     function pactOffers() { const L = ALTAR_OFFERS.filter(pactFits), own = L.filter(o => o.h), r = L.filter(o => !o.h).sort(() => Math.random() - 0.5).slice(0, own.length ? 2 : 3); return own.length ? [r[0], own[0], r[1]] : r; }
-    function pactSeal(o) { const p = state.player; state.pact = o.id; state.pk = { n: 0, t: 0, k0: state.kills }; p._nh = undefined; o.f(p); p.hp = Math.min(p.hp, p.maxHp); }
+    function pactSeal(o) { const p = state.player; aM('pact', o.id); state.pact = o.id; state.pk = { n: 0, t: 0, k0: state.kills }; p._nh = undefined; o.f(p); p.hp = Math.min(p.hp, p.maxHp); }
     const pkN = () => state.pk || (state.pk = { n: 0, t: 0, k0: state.kills });
     // cuánto pega de más o de menos cada golpe según el pacto
     function pactOut(e) {
@@ -10794,6 +11128,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (m.tower && ok) { m.tower.freed = true; spawnAlly(m.tower.hero, m.tower.x, m.tower.y + 50); }
       if (m.tower) { m.tower.active = false; if (!ok) { m.tower.alive = false; m.tower.hp = 0; } enemyPool.forEachActive(e => { e.tw = false; }); }
       if (state.stats) state.stats.miss.push({ t: m.type, ok: !!ok });
+      if (ok) { aN('mi'); aN('mi:' + m.type); aM('mi', m.type); }
       if (ok && !state.wlQuiet) holdCards([{ t: 'MISIÓN CUMPLIDA', secs: 3 }, { w: pickOf(wlL('win')), secs: 3 }]);
       if (!state.wlQuiet) { if (ok) { } else { shout({ t: 'MISIÓN FALLIDA', s: 'El ' + wlN() + ' se hace más fuerte', secs: 3 }); shout({ w: pickOf(wlL('lose')), secs: 3 }); } }
       { const mh = document.getElementById('missionHint'); if (mh) mh.style.display = 'none'; }
@@ -11405,7 +11740,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.hpTrack = pl.hp;
       if (save.set.vib && !soft) { try { navigator.vibrate && navigator.vibrate(taken > pl.maxHp * 0.2 ? 90 : 35); } catch (e) {} }
       if (!soft) pl.inv = Math.max(pl.inv, IFRAMES);
-      if (!soft && state.pact) pactHurt();
+      if (!soft) { achHit(); if (state.pact) pactHurt(); }
       state.texts.push({ x: pl.x, y: pl.y, dx: 22, v: '-' + Math.round(taken), c: '#f87171', life: 0.8 });
       sfx(110, 0.15, 'sawtooth', 0.08);
       if (pl.hp <= 0) {
@@ -13159,6 +13494,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         B(g2, 'Desbloquear personajes', () => { save.unlocked = save.unlocked || {}; HEROES.forEach(h => { save.unlocked[h.id] = 1; }); persist(); renderHeroSel(); T('Personajes desbloqueados'); }, { re: true });
         B(g2, 'Bloquear jefes y mapas', () => { devBakUp(); save.mapWins = { m1: 0 }; save.mapOwned = { m1: 1 }; save.thrones = {}; save.mapSel = 'm1'; persist(); renderMapBar(); T('Jefes y mapas bloqueados'); }, { re: true });
         B(g2, 'Desbloquear jefes y mapas', () => { devBakUp(); MAP_ORDER.forEach(id => { save.mapOwned[id] = 1; save.mapWins[id] = Math.max(1, save.mapWins[id] || 0); }); persist(); renderMapBar(); T('Jefes y mapas desbloqueados'); }, { re: true });
+        B(g2, 'Logros: la mitad', () => { devBakUp(); achDev(.5); rankBtnUpd(); T('Logros a la mitad: ábrelos en el menú'); }, { re: true }); B(g2, 'Logros: todos', () => { devBakUp(); achDev(1); rankBtnUpd(); T('Todos listos para reclamar'); }, { re: true });
+        B(g2, 'Logros: empezar de cero', () => { devBakUp(); save.ach = { n: {}, x: {}, m: {}, v: {}, c: {} }; persist(); rankBtnUpd(); T('Logros en cero'); }, { re: true, full: true });
         B(g2, 'Ver la portada ahora', () => { saveRun(); devReload(); }, { full: true, keep: true });
         B(g2, 'Reiniciar el juego desde cero', () => ask('¿Empezar el juego desde cero?<br><small style="color:#b9a67c">Se borran personajes, mapas, monedas, equipo, habilidades e historial. Antes se guarda una copia y después la recuperas desde este mismo menú.</small>', 'Empezar de cero', () => { devBakUp(); try { localStorage.setItem('horde-save', JSON.stringify({ set: save.set, ctl: save.ctl, devFab: 1 })); } catch (e) {} devReload(true); }), { full: true, keep: true });
         if (bak) B(g2, 'Recuperar mi progreso', () => ask(`¿Volver a tu progreso guardado?<br><small style="color:#b9a67c">Monedas: ${bak.save.coins || 0} · Piezas: ${(bak.save.inv || []).length} · Copia del ${new Date(bak.at).toLocaleString('es-AR')}<br>Reemplaza lo que hiciste después.</small>`, 'Recuperar', () => { try { localStorage.setItem('horde-save', JSON.stringify(bak.save)); localStorage.removeItem('horde-bak'); } catch (e) { return; } devReload(true); }), { full: true, keep: true });
@@ -13385,7 +13722,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       return mb;
     }
     function update(dt) {
-      pactTick(dt); shoutTick(dt);
+      pactTick(dt); achTick(dt); trailTick(dt); shoutTick(dt);
       const p = state.player;
       if (state.ending) { updateEnding(dt); return; }   // escena final: el mundo está congelado
       if (state.betrayal) { updateBetrayal(dt); return; }   // v277: traición del orco
@@ -13998,7 +14335,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     function recordRun(result, coins) {
       if (!state.stats || state.recorded || !state.player) return;
-      if (result === 'quit' && state.time < 15) return;
+      if (result === 'quit' && state.time < 15) { if (state.ach) state.ach.done = 1; return; }
+      achCommit(result);
       state.recorded = true;
       save.history = save.history || [];
       save.history.unshift({ ts: Date.now(), hero: state.player.id, name: state.player.name, res: result, map: state.mapId, time: Math.round(state.time), lvl: state.level, kills: state.kills, boss: state.bossKills, diff: state.diff | 0, mis: state.missionsDone, det: runDetail(coins), st: JSON.parse(JSON.stringify(state.stats)) });
@@ -14039,7 +14377,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         (dmgE.length ? `<div style="text-align:left;margin:4px 0 2px;font-size:12.5px"><b>Qué pegó más</b> <small style="color:#94a3b8">(daño por segundo)</small>${dmgE.slice(0, 6).map(([k, v, ps]) => `<div style="margin:3px 0"><div style="display:flex;justify-content:space-between"><span>${srcLabel(k)}</span><span><b>${fmtDps(ps)}</b> · ${Math.round(v / dtot * 100)}%</span></div><div style="height:6px;background:#1e293b;border-radius:4px"><div style="height:6px;width:${Math.max(2, ps / dmgE[0][2] * 100)}%;background:${srcCol(k)};border-radius:4px"></div></div></div>`).join('')}</div>` : '') +
         endTxt + (state.newThrone ? `<div style="margin:8px 0;padding:8px;border:1px solid #b45309;border-radius:10px;background:rgba(127,29,29,.2);color:#fde68a;font-size:13px">👑 Su cabeza ya está en el Salón de los Tronos (menú principal).</div>` : '') + (victory && state.storyWin ? `<div style="margin:8px 0;padding:8px;border:1px solid #b45309;border-radius:10px;background:rgba(180,83,9,.15);color:#fde68a;font-size:13px;font-style:italic">📜 ${state.storyWin}</div>` : '') + (victory && state.betrayed ? `<div style="margin:8px 0;padding:8px;border:1px solid #7f1d1d;border-radius:10px;background:rgba(127,29,29,.25);color:#fecaca;font-size:13px">🗡️ Te traicionaron por la espalda.</div>` : '')   /* v315: sin aviso del próximo Warlord (Yoel) */ +
         `<div style="font-size:11.5px;color:#64748b;margin-top:6px">Más detalle en Historial</div>` +
-        ((state.newUnlocks || []).length ? `<div style="margin-top:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.12);color:#fde68a;font-weight:800">🔓 ¡Desbloqueaste a ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0])(state.newUnlocks.map(heroName))}!<br><small style="font-weight:400">Lo encuentras en el menú Héroes</small></div>` : '');
+        ((state.newUnlocks || []).length ? `<div style="margin-top:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.12);color:#fde68a;font-weight:800">🔓 ¡Desbloqueaste a ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0])(state.newUnlocks.map(heroName))}!<br><small style="font-weight:400">Lo encuentras en el menú Héroes</small></div>` : '') + achEndHtml();
       document.getElementById('gameOverScreen').classList.remove('hidden');
       if (victory && state.storyWin) { const nx = MAPS[MAP_ORDER[MAP_ORDER.indexOf(CUR_MAP.id) + 1]]; setTimeout(() => showLore(nx ? 'Lo que viene: ' + uiI(nx.id) + ' ' + nx.name : uiI('crown') + ' El fin del Warlord', state.storyWin), 600); }   // v301: el gancho al siguiente mapa, una sola vez
     }
@@ -14051,7 +14389,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     function openSavedChest(parent) {
       if (!save.chests.length) return;
-      const c = save.chests.shift(), items = rollItems(!!c.w, c.n);
+      const c = save.chests.shift(), items = rollItems(!!c.w, c.n); aN('ch');
       if (c.exc && !items.some(i => i.r === 4)) { items.unshift(randExc()); }   // v259: cofre del día 7
       persist(); updEquipBadge();
       const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(5,3,10,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow-y:auto';
@@ -14817,6 +15155,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function paintThroneI(K) { const D = ['#6d6472', '#37303d', '#120f16'];   // trono oscuro con terciopelo (100 x 120)
       K.S('M16 78 L18 14 L28 26 L36 4 L44 20 L50 -2 L56 20 L64 4 L72 26 L82 14 L84 78 Z', K.L(16, 0, 84, 78, ...D), 2.800, () => mapGrain(K.g, K.R, 14, 0, 72, 80, 120)); K.S('M29 34 Q50 20 71 34 L70 74 H30 Z', K.L(30, 26, 70, 74, '#a3262a', '#5c0f13', '#1f0406'), 2.200, () => [[40, 40], [50, 36], [60, 40], [45, 52], [55, 52], [40, 64], [60, 64], [50, 64]].forEach(([x, y]) => itRivet(K.g, x, y, 1.400)));
       K.S('M20 74 H80 L84 86 H16 Z', K.L(20, 74, 80, 86, '#a3262a', '#4d0c10'), 2.200); K.S('M12 84 H88 V96 H12 Z', K.L(0, 84, 0, 96, ...D), 2.400); [[8, 1], [80, 1]].forEach(([x]) => { K.S(`M${x} 56 h12 v46 h-12 Z`, K.L(x, 0, x + 12, 0, ...D), 2.400); K.skull(x + 6, 53, 8); }); K.S('M14 96 L10 118 H26 L28 96 Z M86 96 L90 118 H74 L72 96 Z', K.L(10, 96, 90, 118, ...D), 2.400); [[18, 13], [36, 3], [50, -3], [64, 3], [82, 13]].forEach(([x, y]) => { K.g.beginPath(); K.g.arc(x, y + 1, 3.600, 0, 6.3); K.g.fillStyle = '#e0a93a'; K.g.fill(); K.g.strokeStyle = MAP_OUT; K.g.lineWidth = 1.600; K.g.stroke(); }); }
+    cdUi.cup = K => { K.S('M-18 -34 H18 Q18 2 0 8 Q-18 2 -18 -34 Z', K.L(-18, -34, 16, 8, '#fff3c4', '#e0a21c', '#6b3f0a'), 3); [-1, 1].forEach(s => K.S(`M${s * 18} -28 Q${s * 38} -30 ${s * 33} -12 Q${s * 28} 0 ${s * 12} 0 L${s * 14} -7 Q${s * 25} -8 ${s * 27} -18 Q${s * 28} -23 ${s * 18} -21 Z`, K.L(-30, -28, 30, 0, '#ffe9a6', '#c98a14', '#5a3408'), 2.6)); K.S('M-5 8 H5 V20 H16 V31 H-16 V20 H-5 Z', K.L(-16, 8, 14, 31, '#ffe9a6', '#b87a10', '#4a2a06'), 3); K.star(0, -16, 10, '#fff'); };
     const uiU = k => cdUrl('u' + k, 64, 64, g => { g.translate(32, 32); g.scale(.7, .7); cdUi[k](cdKit(g)); }), uiI = k => `<img class="ui" src="${uiU(k)}" alt="">`;
     // ===== v351: todos los menús con la misma temática: hierro forjado, oro gastado, piedra y pergamino =====
     const muRgb = c => { const n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, muMix = (a, b, t) => { const A = muRgb(a), B = muRgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -15031,7 +15370,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       mapShape(g, R, 'M40 292 Q100 272 160 292 L166 308 Q100 324 34 308 Z', mapLin(g, 0, 278, 0, 318, '#8a7f76', '#453d38', '#161210'), 2.4, () => mapGrain(g, R, 34, 274, 132, 48, 160)); g.strokeStyle = '#c9983f'; g.lineWidth = 2; g.beginPath(); g.ellipse(100, 288, 46, 8, 0, 0, 6.3); g.stroke(); });
     function uiBoot() {   // pone los dibujos en los botones fijos del menú
       const set = (q, k) => { const e = document.querySelector(q); if (e) e.innerHTML = uiI(k); };
-      [['#equipBtn .mi', 'shield'], ['#menuBestBtn .mi', 'book'], ['#menuThroneBtn .mi', 'crown'], ['#menuSaveBtn', 'save'], ['#comboBtn', 'swords'], ['#histBtn', 'scroll'], ['#menuMusBtn', 'note'], ['#menuVolBtn', 'sound'], ['#menuCtlBtn', 'pad'], ['#menuCfgBtn', 'gear'], ['#lockBtn', 'lock']].forEach(a => set(...a));
+      [['#equipBtn .mi', 'shield'], ['#menuBestBtn .mi', 'book'], ['#menuThroneBtn .mi', 'crown'], ['#achBtn .mi', 'cup'], ['#menuSaveBtn', 'save'], ['#comboBtn', 'swords'], ['#histBtn', 'scroll'], ['#menuMusBtn', 'note'], ['#menuVolBtn', 'sound'], ['#menuCtlBtn', 'pad'], ['#menuCfgBtn', 'gear'], ['#lockBtn', 'lock']].forEach(a => set(...a));
       document.documentElement.style.setProperty('--lockImg', `url(${uiU('lock')})`); const d = document.getElementById('menuDailyBtn'); if (d) d.innerHTML = dailyHtml();
     }
     // ---- altar de pactos (idea de Yoel): estela con el emblema orco dentro de un pentagrama rojo ----
@@ -15292,7 +15631,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       drawNWGround();
       state.zones.forEach(drawZone);
       state.decals.forEach(d => { const q = worldToScreen(d.x, d.y); fxG(fxTex.scorch(), q.x, q.y, d.r * 1.1, d.x % 6, d.life / 1.2); });
-      drawTroGround(); drawFxGround(); drawHazards(); drawMboGround();
+      drawTroGround(); drawTrail(); drawFxGround(); drawHazards(); drawMboGround();
       if (state.hatch) drawPortal(worldToScreen(state.hatch.x, state.hatch.y));
       if (state.altar) drawAltar(state.altar);
       const ms = state.mission;
@@ -15932,7 +16271,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // v268: guardar la partida en curso. Se guarda sola cada 8 s y al pasar a segundo plano; al volver se ofrece "Continuar partida".
     // Se guarda lo del héroe y el progreso de la partida; los enemigos y efectos en pantalla no (vuelven a aparecer). Un jefe vivo reaparece.
     const RUN_KEY = 'horde-run';
-    const RUN_SKIP = new Set(['vault', 'vDoor', 'vBlack', 'vaultCoins', 'roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'brk', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'draftTr', 'tfx', 'mbo', 'pull', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
+    const RUN_SKIP = new Set(['trail', 'trT', 'vault', 'vDoor', 'vBlack', 'vaultCoins', 'roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'brk', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'draftTr', 'tfx', 'mbo', 'pull', 'bossDraftQ', 'juggles', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
     const runRep = (k, v) => v instanceof Set ? { __set: [...v] } : (v instanceof Map || typeof v === 'function' || (v && typeof v === 'object' && v.active !== undefined && v.hp !== undefined)) ? undefined : v;
     const runRev = (k, v) => v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
     let runBad = new Set();
@@ -15997,6 +16336,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const saveMsg = (t, bad) => { $('saveMsg').textContent = t; $('saveMsg').style.color = bad ? '#f87171' : '#4ade80'; };
     $('menuBestBtn').onclick = () => openBestiary();
     $('menuThroneBtn').onclick = () => openThrones();
+    achBuild(); $('achBtn').onclick = () => openAch(); rankBtnUpd();
     $('menuSaveBtn').onclick = () => { $('saveOut').value = saveCode(); $('saveIn').value = ''; saveMsg(''); $('saveScreen').classList.remove('hidden'); };
     $('saveClose').onclick = () => $('saveScreen').classList.add('hidden');
     $('saveCopy').onclick = () => {
