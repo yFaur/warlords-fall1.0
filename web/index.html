@@ -486,6 +486,7 @@
     #treeCoins .trc-ic{display:inline-block;width:26px;height:24px}
     #treeView{position:relative;height:min(58vh,560px);border-radius:14px;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 50%,#2a1f10,#120c06 70%);border:2px solid #8a6420;box-shadow:inset 0 0 30px rgba(0,0,0,.8)}
     .tr-slab{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+    #skills #dashBtn,#skills #skillBtn{transition:opacity .25s}#skills.cine #dashBtn,#skills.cine #skillBtn{opacity:.25!important;pointer-events:none}
     #treeStage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
     .tr-lines{position:absolute;left:0;top:0;pointer-events:none}
     .tr-core{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:5px solid #d9a73a;background:radial-gradient(circle,#4a3517,#1b1209 70%);box-shadow:0 0 30px rgba(217,167,58,.55),inset 0 0 20px rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fde68a;font:900 22px Georgia,serif}
@@ -1027,7 +1028,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v355</div>
+    <div id="titleVer">v356</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1047,7 +1048,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v355</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v356</div>
     </div>
   </div>
 
@@ -4397,6 +4398,23 @@
     }
     function flameArt(dark) { const i = dark ? 1 : 0; if (_flame[i]) return _flame[i]; const c = document.createElement('canvas'); c.width = c.height = 184; const g = c.getContext('2d'); g.scale(2, 2); mapFire(g, 46, 80, 1.15, dark ? ['#2e1065', '#6d28d9', '#a78bfa', '#ede9fe'] : null, dark ? '124,58,237' : null); return (_flame[i] = c); }
     // v332: lo que no se mueve del salón se pinta una sola vez. Antes se rearmaba entero en cada cuadro y se llevaba la mitad del tiempo de la pelea final.
+    // v356: altar de la Corona frente al trono: tarima redonda de piedra negra con runas de oro, pedestal tallado con el emblema orco, garras de hierro y almohadón de terciopelo. (0,0) = piso; la corona apoya en y = -44
+    let _crAlt = null; const crownAltar = () => _crAlt || (_crAlt = mapSprite(300, 170, g => {
+      g.translate(150, 112); const R = mapRnd(356), L = (...a) => mapLin(g, ...a), S = (d, f, w, i) => mapShape(g, R, d, f, w || 2, i), E = (y, rx, ry, f, s, w) => { g.beginPath(); g.ellipse(0, y, rx, ry, 0, 0, 6.3); if (f) { g.fillStyle = f; g.fill(); } if (s) { g.strokeStyle = s; g.lineWidth = w; g.stroke(); } }, ST = ['#6d6672', '#3f3a46', '#17141b'], GO = ['#ffe9a3', '#d09a34', '#5c390e'], FE = ['#b4b8bf', '#565b66', '#17181e'];
+      E(16, 140, 40, 'rgba(0,0,0,.5)');
+      const step = (y, rx, ry, h) => { E(y + h, rx + 1.5, ry + 1.5, '#08070a'); g.fillStyle = L(-rx, 0, rx, 0, ...ST); g.beginPath(); g.ellipse(0, y + h, rx, ry, 0, 0, 3.1416); g.lineTo(-rx, y); g.ellipse(0, y, rx, ry, 0, 3.1416, 0, true); g.lineTo(rx, y + h); g.fill(); g.strokeStyle = 'rgba(5,4,8,.6)'; g.lineWidth = 1.6; for (let i = 1; i < 14; i++) { const a = i * Math.PI / 14, x = Math.cos(a) * rx, yy = y + Math.sin(a) * ry; g.beginPath(); g.moveTo(x, yy); g.lineTo(x, yy + h); g.stroke(); } E(y, rx, ry, L(-rx, y - ry, rx, y + ry, '#59525f', '#38333f', '#1f1b25'), '#0a080c', 2); };
+      step(8, 132, 36, 13); step(-4, 104, 28, 12);
+      E(8, 121, 32, null, 'rgba(233,180,76,.55)', 1.6); E(-4, 95, 25, null, '#c08c2e', 2.2); E(-4, 78, 20, null, 'rgba(233,180,76,.55)', 1.3);
+      for (let i = 0; i < 16; i++) { const a = i * 6.283 / 16 + .2; g.save(); g.translate(Math.cos(a) * 86.5, -4 + Math.sin(a) * 22.5); g.scale(1, .45); g.rotate(a + 1.57); g.strokeStyle = '#ffcf6a'; g.lineWidth = 2; g.lineCap = 'round'; g.stroke(new Path2D(['M-4 6 L0 -6 L4 6 M-2 1 H2', 'M-3 6 V-6 L4 -1 L-3 3', 'M0 -6 V6 M-4 -3 L4 2', 'M-4 -6 L4 0 L-4 6'][i % 4])); g.restore(); }
+      for (let i = 0; i < 5; i++) mapCrack(g, R, R(-110, 110), R(-2, 24), 4, 11);
+      // pedestal: base, cuerpo y losa de arriba
+      S('M-52 -2 Q0 13 52 -2 L46 -12 Q0 0 -46 -12 Z', L(-52, 0, 52, 0, ...GO), 2);
+      S('M-42 -10 Q0 1 42 -10 L36 -34 H-36 Z', L(-42, -34, 42, 0, '#5a5262', '#332d3a', '#121016'), 2.2, () => { mapGrain(g, R, -44, -36, 88, 40, 130); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(14, -40, 32, 44); });
+      if (!_sigil) { const q = document.createElement('canvas'); q.width = q.height = 104; paintOrcSigil(q.getContext('2d'), 52, 52, 48); _sigil = q; } g.drawImage(_sigil, -15, -33, 30, 30);
+      [-1, 1].forEach(s => { g.save(); g.scale(s, 1); S('M34 -8 Q58 -14 56 -36 Q55 -50 44 -58 Q48 -44 44 -36 Q42 -26 30 -26 Z', L(32, -56, 58, -8, ...FE), 2); S('M22 -4 Q34 2 40 -8 L38 -20 Q30 -14 22 -18 Z', L(22, -18, 40, 0, ...FE), 1.8); g.restore(); mapSkull(g, s * 72, 4, 9); });   // garras que sostienen la losa y calaveras
+      S('M-48 -34 Q0 -24 48 -34 L46 -42 Q0 -50 -46 -42 Z', L(-48, 0, 48, 0, '#8a8192', '#4d4656', '#1d1a22'), 2.2); g.strokeStyle = '#d9a43c'; g.lineWidth = 1.8; g.stroke(new Path2D('M-46 -35.500 Q0 -25.500 46 -35.500'));
+      S('M-34 -42 Q-40 -50 -30 -51 Q0 -56 30 -51 Q40 -50 34 -42 Q0 -34 -34 -42 Z', L(-34, -54, 34, -36, '#d8323a', '#8c1620', '#3a060c'), 2, () => { g.fillStyle = 'rgba(255,200,190,.28)'; g.beginPath(); g.ellipse(-10, -50, 18, 3, 0, 0, 6.3); g.fill(); }); [-35, 35].forEach(x => { g.fillStyle = '#0a080c'; g.beginPath(); g.arc(x, -45, 4.200, 0, 6.3); g.fill(); g.fillStyle = L(x - 3, -48, x + 3, -42, ...GO); g.beginPath(); g.arc(x, -45, 3, 0, 6.3); g.fill(); });
+    }));
     function hallBake(C, T, dark) {
       dark = !!dark; if (_hallBake && _hallBake.C === C && _hallBake.dark === dark) return _hallBake;
       const HA = hallArt(), old = _hallBake && _hallBake.C === C ? _hallBake : null, W = C.x1 - C.x0, h = Math.round((C.gy - C.y0) * ISO_TILT_Y), c = old ? old.floor : document.createElement('canvas'); c.width = W + HB.l * 2; c.height = h + HB.t; const g = c.getContext('2d', { alpha: false }); g.lineJoin = 'round'; g.translate(HB.l, HB.t);
@@ -4407,7 +4425,7 @@
       tile(HA.back, -40, -262, 1, -40, -262, W + 80, 264); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 2, W, 14); g.fillStyle = '#a5752a'; g.fillRect(-40, -4, W + 80, 5); g.fillStyle = '#120f14'; g.fillRect(-40, -270, W + 80, 10);
       if (!_sigil) { const q = document.createElement('canvas'); q.width = q.height = 104; paintOrcSigil(q.getContext('2d'), 52, 52, 48); _sigil = q; }
       [-900, -600, -300, 300, 600, 900].forEach(dx => { const x = mx + dx; g.drawImage(HA.banner, x - 44, -238, 88, 198); if (dark) mapGlow(g, x, -160, 46, '139,92,246', .7); g.drawImage(_sigil, x - 28, -188, 56, 56); });
-      const p = at(T.x, T.y); g.drawImage(throneGlow(dark), p[0] - 580, p[1] - 720, 1160, 1140); g.drawImage(HA.throne, p[0] - 400, p[1] - 666, 800, 820); g.drawImage(HA.altar, p[0] - 70, p[1] + 190 * ISO_TILT_Y - 46, 140, 52);
+      const p = at(T.x, T.y); g.drawImage(throneGlow(dark), p[0] - 580, p[1] - 720, 1160, 1140); g.drawImage(HA.throne, p[0] - 400, p[1] - 666, 800, 820); g.drawImage(crownAltar(), p[0] - 150, p[1] + 190 * ISO_TILT_Y - 112, 300, 170);
       let wall = old && old.wall;   // muralla y torres, con el hueco del portón
       if (!wall) { wall = document.createElement('canvas'); wall.width = W + 520; wall.height = 292; const k = wall.getContext('2d'), P = k.createPattern(HA.wall, 'repeat'), gl = C.cx - C.gw - C.x0 + 260, gr = gl + C.gw * 2; k.translate(0, 280);
         [[0, gl - 40], [gr + 40, W + 520]].forEach(([x0, x1]) => { k.save(); k.translate(x0, -150); k.fillStyle = P; k.fillRect(0, 0, x1 - x0, 150); for (let x = 0; x < x1 - x0 - 10; x += 44) { k.fillStyle = '#0a090b'; k.fillRect(x - 2, -24, 30, 24); k.fillStyle = P; k.fillRect(x, -22, 26, 22); k.fillStyle = 'rgba(255,250,240,.16)'; k.fillRect(x, -22, 26, 2.5); } k.fillStyle = '#0a090b'; k.fillRect(0, -2, x1 - x0, 3); k.fillStyle = 'rgba(0,0,0,.45)'; k.fillRect(0, 138, x1 - x0, 12); k.restore(); }); [gl - 40, gr + 40].forEach(x => k.drawImage(HA.tower, x - 54, -271, 108, 278)); }
@@ -4466,7 +4484,7 @@
       }
       if (C && C.phase === 'altar') {   // v341: el altar brilla y muestra dónde va cada fragmento
         const ax = p.x, ay = p.y + 190 * ISO_TILT_Y, pu = 0.5 + 0.5 * Math.sin(now * 3);
-        ctx.save(); ctx.strokeStyle = `rgba(251,191,36,${0.35 + 0.4 * pu})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(ax, ay + 4, 122, 122 * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.35 * pu; ctx.drawImage(glowSpr('#fbbf24'), ax - 130, ay - 130, 260, 200); ctx.globalAlpha = 0.2 + 0.12 * pu; ctx.fillStyle = '#fbbf24'; ctx.fillRect(ax - 34, ay - 175, 68, 145); ctx.fillStyle = '#fef3c7'; ctx.fillRect(ax - 12, ay - 175, 24, 145); ctx.restore();
+        ctx.save(); ctx.strokeStyle = `rgba(251,191,36,${0.35 + 0.4 * pu})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(ax, ay + 8, 121, 32, 0, 0, 6.3); ctx.stroke(); ctx.beginPath(); ctx.ellipse(ax, ay - 4, 86, 22.5, 0, 0, 6.3); ctx.lineWidth = 9; ctx.globalAlpha = 0.35 * pu; ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.35 * pu; ctx.drawImage(glowSpr('#fbbf24'), ax - 130, ay - 130, 260, 200); ctx.globalAlpha = 0.2 + 0.12 * pu; ctx.fillStyle = '#fbbf24'; ctx.fillRect(ax - 34, ay - 175, 68, 145); ctx.fillStyle = '#fef3c7'; ctx.fillRect(ax - 12, ay - 175, 24, 145); ctx.restore();
         for (let i = 0; i < 4; i++) { const [ox, oy] = CRP_O[i], z = 30 * CRP_K / 26, sp = 1.25 + 0.12 * Math.sin(now * 1.6); drawCrownPiece(i, ax + ox * z * sp, ay - 60 + oy * z * sp + Math.sin(now * 2 + i * 1.3) * 4, (i - 1.5) * 0.09, z, 0.3 + 0.18 * pu, 0.5); }   // silueta de la corona: el lugar de cada pedazo
       }
       if (C) drawCourtEdges(C, now, candle);
@@ -6615,8 +6633,8 @@
         [1250, 2790, 3930].forEach((f, i) => voice('blead', 'sine', f, t, t + 0.45 - i * 0.1, vol / (i + 1), 0.002, 0.3));
         noise('blead', t, 0.06, 'highpass', 3500, vol * 0.8);
       }
-      function playWar(s, t, boost = 0) {   // v301: boost sube la intensidad (El Trono de Vorgath)
-        const bar = (s >> 4) & 7, st = s & 15, r = W_ROOT[bar], I = Math.min(7, cur + boost);
+      function playWar(s, t) {
+        const bar = (s >> 4) & 7, st = s & 15, r = W_ROOT[bar], I = cur;
         if (st === 0) { SD = 60 / W_BPM[I] / 4; BAR = SD * 16; }
         const pw = [r + 12, r + 19, r + 24];
         if (st === 0) {
@@ -6642,7 +6660,7 @@
           if (I >= 4 && bar % 2 === 1 && st >= 12) taiko(t, 0.3 + (st - 12) * 0.08, 95);                // repique de toms
           if (I >= 4 && st % 2 === 1) noise('drums', t, 0.05, 'bandpass', 5000, 0.04, 1);                // sonajero de huesos
         }
-        if (I >= 4 && (boost ? (st === 12 && bar % 4 === 3) : (st === 4 || st === 12))) anvil(t, boost ? 0.028 : 0.05);   // v321: en el mapa 5 el yunque suena 1 vez cada 4 compases y más suave (Yoel: molestaba)
+        if (I >= 4 && (st === 4 || st === 12)) anvil(t, 0.05);
         if (I >= 3) {   // gritos de la horda
           if (st === 12 && bar % 2 === 1) grunt(t, 0.5);
           if (I >= 5 && st === 4) grunt(t, 0.45, 100);
@@ -6650,13 +6668,60 @@
         }
         playEpic(bar, st, r, pw, t, I);
       }
+      // ===== v356: EL TRONO DE VORGATH (mapa 5): Sol menor armónico, marcha solemne. Coro grave que canta la melodía, campanas, cuerdas rápidas, timbales y redoblante =====
+      const T_BPM = [70, 78, 86, 96, 106, 114, 122, 132];
+      const T_ROOT = [43, 41, 39, 38, 36, 43, 45, 38];   // bajo que desciende
+      const T_CH = [[55, 58, 62], [53, 57, 60], [55, 58, 63], [54, 57, 62], [55, 60, 63], [55, 58, 62], [57, 60, 63], [54, 57, 62]];
+      const T_MEL = [
+        [[0, 67, 8], [8, 70, 4], [12, 69, 4]],
+        [[0, 69, 6], [6, 67, 2], [8, 65, 8]],
+        [[0, 67, 4], [4, 70, 4], [8, 75, 8]],
+        [[0, 74, 12], [12, 72, 4]],
+        [[0, 72, 6], [6, 74, 2], [8, 75, 4], [12, 79, 4]],
+        [[0, 79, 8], [8, 74, 8]],
+        [[0, 75, 4], [4, 72, 4], [8, 69, 8]],
+        [[0, 74, 8], [8, 78, 8]]
+      ];
+      function chant(f, t, len, vol) {   // coro de monjes: dos formantes de "oh" sobre voces desafinadas
+        [-9, 7].forEach(d => voice('lead', 'sawtooth', f, t, t + len + 0.2, vol, 0.14, 0.3, { det: d, lp: 520, ft: 'bandpass', q: 1.1, vib: 7 }));
+        voice('lead', 'sawtooth', f, t, t + len + 0.2, vol * 0.5, 0.14, 0.3, { lp: 1050, ft: 'bandpass', q: 3, vib: 7 });
+      }
+      function playThrone(s, t) {
+        const bar = (s >> 4) & 7, st = s & 15, ch = T_CH[bar], r = T_ROOT[bar], I = cur;
+        if (st === 0) { SD = 60 / T_BPM[I] / 4; BAR = SD * 16; }
+        if (st === 0) {
+          ch.forEach(m => {   // cuerdas sostenidas y, más adelante, metales en coral
+            voice('pad', 'sawtooth', mtof(m), t, t + BAR + 0.4, 0.024, 0.5, 0.7, { det: 6, lp: 900 });
+            if (I >= 3) voice('choir', 'sine', mtof(m), t, t + BAR + 0.4, 0.05, 0.7, 0.8, { lp: 650, ft: 'bandpass', q: 1.3 });
+            if (I >= 4) voice('brass', 'sawtooth', mtof(m), t, t + SD * 7, 0.03, 0.06, 0.4, { lp: 1300 });
+          });
+          voice('pad', 'sawtooth', mtof(r - 12), t, t + BAR + 0.4, 0.05, 0.4, 0.6, { lp: 260 });
+          if (bar % 2 === 0) bell(mtof(r + 12), t, bar ? 0.045 : 0.075);   // campana del salón
+        }
+        if (I <= 2 && st % 4 === 0) pluck('harp', mtof([ch[0], ch[2], ch[1] + 12, ch[2]][st / 4]), t, 0.06, 0.9, 1800);
+        if (I >= 1) T_MEL[bar].forEach(([ms, note, dur]) => {
+          if (ms !== st) return; const len = dur * SD;
+          chant(mtof(note - 12), t, len, 0.075); if (I >= 2) chant(mtof(note - 19), t, len, 0.045);   // en quintas, como un canto antiguo
+          if (I >= 3) [-8, 8].forEach(d => voice('slead', 'sawtooth', mtof(note), t, t + len + 0.1, 0.018, 0.08, 0.2, { det: d, lp: 2100, vib: 8 }));   // violines
+          if (I >= 5) [-7, 7].forEach(d => voice('blead', 'sawtooth', mtof(note), t, t + len, 0.02, 0.03, 0.14, { det: d, lp: 1700 }));                // trompetas
+        });
+        if (I >= 1 && (I >= 3 ? st % 4 !== 1 && st % 2 === 0 : st % 8 === 0)) pluck('bass', mtof(r), t, 0.17, I >= 3 ? 0.4 : 1.1, 520);
+        if (I >= 3) { const a = [ch[0], ch[1], ch[2], ch[1], ch[0] + 12, ch[2], ch[1], ch[2]][st % 8]; voice('ostin', 'sawtooth', mtof(a + (I >= 6 ? 12 : 0)), t, t + SD * 0.75, st % 4 === 0 ? 0.034 : 0.022, 0.004, 0.05, { lp: 2200 }); }   // cuerdas en semicorcheas
+        if (I >= 2) {   // timbales de coronación y redoblante de marcha
+          const hits = I >= 5 ? [0, 4, 6, 8, 12, 14] : I >= 3 ? [0, 6, 8, 12] : [0, 8]; if (hits.includes(st)) taiko(t, st === 0 ? 0.62 : 0.42, mtof(r - 12) * (st === 6 || st === 14 ? 1.5 : 1));
+          if (I >= 3 && (st === 4 || st === 12 || (I >= 4 && (st === 7 || st === 15)))) noise('drums', t, 0.13, 'bandpass', 2300, st % 4 ? 0.09 : 0.17, 0.8);
+          if (I >= 4 && bar % 4 === 3 && st >= 8) noise('drums', t, 0.07, 'bandpass', 2300, 0.04 + (st - 8) * 0.014, 0.8);   // redoble que crece
+          if (I >= 4 && st === 0 && bar % 4 === 0) noise('drums', t, 1.6, 'highpass', 4500, 0.09);                          // platos
+        }
+        playEpic(bar, st, r, ch, t, I);
+      }
       function playStep(s, t) {
         const inMap = state.mode !== 'select' && !!state.player;   // v273: en el menú siempre suena el tema general (antes, con el mapa 1 elegido, sonaba el del bosque)
         if (!inMap && cur === 0) return playMenu(s, t);   // v274: el menú tiene tema propio
         // v301: la música va de más tranquila a más de guerra según el mapa (Yoel): bosque, duendes, cripta, guerra orca y el trono
         if (inMap && isForest()) return playForest(s, t);
         if (inMap && CUR_MAP && CUR_MAP.id === 'm4') return playWar(s, t);
-        if (inMap && CUR_MAP && CUR_MAP.id === 'm5') return playWar(s, t, 2);
+        if (inMap && CUR_MAP && CUR_MAP.id === 'm5') return playThrone(s, t);
         if (inMap && CUR_MAP && CUR_MAP.id === 'm2') return playGoblin(s, t);
         if (inMap && CUR_MAP && CUR_MAP.id === 'm3') return playCrypt(s, t);
         s = s & 127;
@@ -6735,7 +6800,7 @@
         if (w !== cur) setLevels(w, tc);
         const vict = state.mode === 'gameover' && state.silence;   // victoria final: vuelve la música del menú de a poco
         const duck = hush() ? 0 : state.mode === 'playing' ? 1 : (state.mode === 'select' || vict) ? 0.85 : 0.45;
-        out.gain.setTargetAtTime(M.enabled && !muted ? 0.62 * (cur >= 7 ? 1.15 : cur >= 6 ? 1.08 : 1) * duck * save.set.vm : 0, ac.currentTime, vict ? 2.2 : 0.25);
+        out.gain.setTargetAtTime(M.enabled && !muted ? 0.62 * (state.mode !== 'select' && state.player && CUR_MAP.id === 'm5' ? 1.15 : 1) * (cur >= 7 ? 1.15 : cur >= 6 ? 1.08 : 1) * duck * save.set.vm : 0, ac.currentTime, vict ? 2.2 : 0.25);
       }
       function schedule(until) { while (nextT < until) { playStep(step % 256, nextT); nextT += SD; step++; } }
       function tick() {
@@ -7556,9 +7621,10 @@
       });
     }
 
+    const cineLock = () => inScene() || state.endT > 0 || !!state.swapFx;   // v356: en las cinemáticas no se puede usar la habilidad, el estandarte ni el esquive
     function useDash() {
       const p = state.player;
-      if (state.mode !== 'playing' || p.dashCd > 0 || state.duelCut) return;
+      if (state.mode !== 'playing' || p.dashCd > 0 || cineLock()) return;
       p.dashCd = 4 * p.cdMult * (p.dashMult || 1); p.dashT = 0.18; p.inv = p.key && p.key.longDash ? 0.6 : 0.4;
       sfx(440, 0.15, 'sine', 0.06);
       if (p.id === 'rogue') rogueDash(p);
@@ -7580,7 +7646,7 @@
     };
     function useSkill() {
       const p = state.player;
-      if (state.mode !== 'playing' || p.skillCd > 0 || state.duelCut) return;
+      if (state.mode !== 'playing' || p.skillCd > 0 || cineLock()) return;
       const sk = SKILLS[skKey(p)] || SKILLS[p.id];
       p.skillCd = sk.cd * p.cdMult;
       sk.use(p);
@@ -12018,6 +12084,7 @@
       if (state.mode === 'select' && !selScr.classList.contains('hidden')) { /* v269: el menú tapa el mapa: no se dibuja */ }
       else if (state.mode !== 'levelup' || (state._stillN = (state._stillN || 0) + 1) <= 3) try { render(); } catch (e) { reportErr('render', e); try { canvas.width = canvas.width; } catch (e2) {} }   // si falla un cuadro, se limpia el lienzo y el juego sigue (antes se congelaba con la pantalla verde)
       updMoonHud();
+      { const sk = document.getElementById('skills'), lk = cineLock() && state.mode === 'playing'; if (sk && !!sk._lk !== lk) { sk._lk = lk; sk.classList.toggle('cine', lk); } }
       requestAnimationFrame(loop);
     }
     // v262: barra de luna del Lobo, vertical al costado izquierdo. Se llena con las bajas y, como lobo, se va vaciando hasta volver a humano.
