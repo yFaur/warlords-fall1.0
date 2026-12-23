@@ -29,22 +29,37 @@ jobs:
           cp play/app/build/outputs/bundle/release/app-release.aab WarlordsFall-play.aab
           cp play/app/build/outputs/apk/release/app-release.apk play.apk
           rm "$RUNNER_TEMP/warlords.jks"
-      - name: Celular simulado
-        run: |
+      - name: Guardar el archivo para Play Console (versión previa, no toca el link de los amigos)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "play-${{ github.run_number }}" WarlordsFall-play.aab play.apk --prerelease --latest=false --title "Versión para Play Store ${{ github.run_number }}" --notes "Archivo .aab para subir a Play Console. El .apk es solo para la prueba automática."
+  probar:
+    needs: play
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix: { api: [34, 36] }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-          curl -sSL -o amigos.apk https://github.com/yFaur/warlords-fall1.0/releases/latest/download/WarlordsFall.apk
+          curl -sSfL -o amigos.apk https://github.com/yFaur/warlords-fall1.0/releases/latest/download/WarlordsFall.apk
+          gh release download "play-${{ github.run_number }}" -p play.apk
       - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 11
         with:
-          api-level: 36
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash play/probar.sh 2>&1 | tee fotos.txt; mkdir -p fotos; mv fotos.txt fotos/registro.txt
-      - name: Guardar el archivo para Play Console (versión previa, no toca el link de los amigos)
-        if: always()
-        env: { GH_TOKEN: '${{ github.token }}' }
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: mkdir -p fotos; timeout 420 bash play/probar.sh > fotos/registro.txt 2>&1 || true
+      - if: always()
         run: |
-          tar czf fotos.tgz fotos
-          gh release create "play-${{ github.run_number }}" WarlordsFall-play.aab fotos.tgz --prerelease --latest=false --title "Versión para Play Store ${{ github.run_number }}" --notes "Archivo para subir a Play Console. No sirve para instalar a mano."
+          mkdir -p fotos; mv fotos fotos-${{ matrix.api }}; tar czf fotos-${{ matrix.api }}.tgz fotos-${{ matrix.api }}
+          gh release upload "play-${{ github.run_number }}" fotos-${{ matrix.api }}.tgz
