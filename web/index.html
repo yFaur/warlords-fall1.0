@@ -781,7 +781,7 @@
     .eq-top{display:flex;gap:14px;align-items:stretch;justify-content:center;margin:0 auto 12px}
     .eq-doll{position:relative;display:flex;justify-content:space-between;flex:1;max-width:440px;padding:10px;border-radius:8px;border:2px solid #8a6a2b;background:#0d0907 center/cover no-repeat;box-shadow:inset 0 0 34px #000,0 0 14px rgba(138,106,43,.3)}
     .eq-col{display:flex;flex-direction:column;gap:7px;position:relative;z-index:1}
-    .eq-hero{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:min(250px,58%);pointer-events:none}
+    .eq-hero{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(290px,64%);pointer-events:none}
     .eq-hero canvas{width:100%!important;height:auto!important;display:block}
     .eq-hnm{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);font:900 14px Georgia,serif;color:#f6d77a;text-shadow:0 2px 4px #000,0 0 6px #000;white-space:nowrap}
     .eq-slot{position:relative;display:grid;place-items:center;padding:0;border:0;background:none center/100% 100% no-repeat;cursor:pointer;font-family:inherit;border-radius:8px;-webkit-tap-highlight-color:transparent}
@@ -1026,7 +1026,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v351</div>
+    <div id="titleVer">v352</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1046,7 +1046,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v351</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v352</div>
     </div>
   </div>
 
@@ -7149,7 +7149,28 @@
         d.firstChild.onclick = () => { if (eqOpen.has(k)) eqOpen.delete(k); else eqOpen.add(k); eqSel = null; renderEquip(); }; w.appendChild(d); });
       return w;
     }
-    const eqOpen = new Set(), eqHeroC = {};
+    // v352: maniquí de armería: el equipo es de todos los héroes, así que en vez de uno se ve la armadura puesta en un maniquí
+    function eqDummy() {
+      const W = 220, H = 290, c = document.createElement('canvas'), k = 2; c.width = W * k; c.height = H * k; const g = c.getContext('2d'); g.scale(k, k); g.lineJoin = g.lineCap = 'round';
+      const R = mapRnd(83), cx = W / 2, L = (...a) => mapLin(g, ...a), S = (d, f, w, i) => mapShape(g, R, d, f, w || 2, i), it = s => save.inv.find(i => i.id === save.equip[s]);
+      const put = (s, x, y, z, flip) => { const q = it(s); if (!q) return false; g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); drawGear(g, q.slot, 0, 0, z, q.r, q.set); g.restore(); return true; };
+      const both = f => [1, -1].forEach(s => { g.save(); g.translate(cx, 0); g.scale(s, 1); f(s); g.restore(); });
+      const W1 = ['#a8794c', '#6b4527', '#2a180b'], LE = ['#7a5b45', '#46311f', '#1b110a'], FE = ['#c6cbd0', '#666d74', '#23282d'], grain = (x, y, w, h) => { g.strokeStyle = 'rgba(20,10,4,.35)'; g.lineWidth = .9; for (let i = 0; i < w / 4; i++) { const q = x + i * 4 + R(-1, 1); g.beginPath(); g.moveTo(q, y); g.quadraticCurveTo(q + R(-3, 3), y + h / 2, q + R(-1, 1), y + h); g.stroke(); } };
+      put(8, cx, 96, 3.35); put(7, cx, 146, 2.75);
+      // pie de hierro
+      S(`M${cx - 3.500} 200 h7 v68 h-7 Z`, L(cx - 4, 0, cx + 4, 0, ...FE), 1.8); S(`M${cx - 40} 276 Q${cx} 256 ${cx + 40} 276 L${cx + 44} 283 Q${cx} 290 ${cx - 44} 283 Z`, L(0, 262, 0, 288, ...FE), 2, () => mapGrain(g, R, cx - 44, 258, 88, 32, 60));
+      // piernas y brazos de madera con articulaciones
+      both(() => { S('M4 170 L23 170 Q25 196 19 212 L9 212 Q4 194 4 170 Z', L(3, 0, 24, 0, ...W1), 2, () => grain(4, 170, 20, 42)); S('M9 217 L19 217 Q20 240 17 254 L23 262 H8 Q9 238 9 217 Z', L(8, 0, 21, 0, ...W1), 2, () => grain(8, 217, 14, 44)); S('M34 92 Q46 93 46 106 L45 130 L37 130 Q33 110 32 100 Z', L(32, 0, 47, 0, ...W1), 2, () => grain(32, 92, 14, 38)); S('M38 136 L45 136 L47 160 L40 161 Z', L(37, 0, 48, 0, ...W1), 2, () => grain(38, 136, 9, 25)); S('M39 163 Q50 160 50 170 Q49 181 43 180 Q38 176 39 163 Z', L(38, 160, 50, 181, ...W1), 1.8); [[14, 214, 5], [41, 133, 4.600], [37, 96, 6]].forEach(([x, y, r]) => { g.fillStyle = '#08090b'; g.beginPath(); g.arc(x, y, r + 1.4, 0, 6.3); g.fill(); g.fillStyle = L(x - r, y - r, x + r, y + r, ...FE); g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); }); });
+      // torso de cuero cosido
+      S(`M${cx - 33} 90 Q${cx} 76 ${cx + 33} 90 L${cx + 27} 130 L${cx + 25} 172 Q${cx} 182 ${cx - 25} 172 L${cx - 27} 130 Z`, L(cx - 32, 84, cx + 30, 176, ...LE), 2.4, () => { mapGrain(g, R, cx - 34, 78, 68, 104, 220); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(cx + 8, 78, 30, 110); });
+      g.setLineDash([4, 3]); g.strokeStyle = '#d8c08e'; g.lineWidth = 1.3; g.stroke(new Path2D(`M${cx} 86 V176 M${cx - 24} 94 Q${cx - 14} 130 ${cx - 19} 170 M${cx + 24} 94 Q${cx + 14} 130 ${cx + 19} 170`)); g.setLineDash([]);
+      // cuello y cabeza lisa de madera
+      S(`M${cx - 8} 66 h16 l2 20 h-20 Z`, L(cx - 9, 0, cx + 9, 0, ...FE), 2); S(`M${cx - 21} 40 Q${cx - 21} 14 ${cx} 14 Q${cx + 21} 14 ${cx + 21} 40 Q${cx + 20} 62 ${cx} 72 Q${cx - 20} 62 ${cx - 21} 40 Z`, L(cx - 20, 16, cx + 20, 70, ...W1), 2.4, () => { grain(cx - 22, 12, 44, 60); g.fillStyle = 'rgba(255,230,190,.16)'; g.beginPath(); g.ellipse(cx - 8, 30, 6, 11, .3, 0, 6.3); g.fill(); }); g.strokeStyle = 'rgba(20,10,4,.55)'; g.lineWidth = 1.3; g.stroke(new Path2D(`M${cx} 15 V71 M${cx - 20} 42 Q${cx} 50 ${cx + 20} 42`));
+      // piezas puestas, de abajo hacia arriba
+      put(3, cx, 192, 1.42); put(4, cx + 15, 243, .95); put(4, cx - 15, 243, .95, 1); put(1, cx, 122, 1.72); put(2, cx + 46, 160, .92); put(2, cx - 46, 160, .92, 1); put(6, cx, 101, .72); put(0, cx, 44, 1.32); put(5, cx - 47, 184, .4); put(9, cx + 47, 184, .4);
+      return c;
+    }
+    const eqOpen = new Set();
     function renderEquip() {
       eqPopClose();
       const box = document.getElementById('equipBody'); box.innerHTML = '';
@@ -7164,7 +7185,7 @@
         L.forEach(s => { const ty = s === 9 ? 5 : s, it = save.inv.find(i => i.id === save.equip[s]), b = slotBtn(it, ty, GEAR_SLOTS[ty] + (s === 5 ? ' 1' : s === 9 ? ' 2' : ''), SZ);
           b.onclick = () => { eqAnc(b); if (!it) return; eqSel = eqSel === it.id ? null : it.id; eqSlotFilter = null; renderEquip(); }; col.appendChild(b); });   // v273: un casillero vacío no filtra la mochila
         doll.appendChild(col); });
-      { const id = HERO_ART[save.heroSel] ? save.heroSel : 'warrior', h = document.createElement('div'); h.className = 'eq-hero'; h.appendChild(eqHeroC[id] || (eqHeroC[id] = heroCanvas(id, 360, null))); doll.appendChild(h); doll.insertAdjacentHTML('beforeend', `<div class="eq-hnm">${(HERO_NM[id] || [''])[0]}</div>`); }
+      { const h = document.createElement('div'); h.className = 'eq-hero'; h.appendChild(eqDummy()); doll.appendChild(h); doll.insertAdjacentHTML('beforeend', '<div class="eq-hnm">Para todos tus héroes</div>'); }
       top.appendChild(doll); top.appendChild(gearStatsPanel(narrow)); box.appendChild(top);
       const sd = setCards(si, sel && sel.set); if (sd) box.appendChild(sd);
       // detalle de la pieza seleccionada
@@ -13557,6 +13578,8 @@
       .book{width:min(860px,100%);max-height:94vh;display:flex;flex-direction:column;box-sizing:border-box;border:14px solid transparent;border-image:${cover} 60 fill/28px stretch;filter:drop-shadow(0 14px 22px #000);padding:2px}
       .bk-h{display:flex;align-items:center;margin:0 4px 8px;color:#f3d58a;font:900 20px Georgia,serif;text-shadow:0 2px 0 #1d0604,0 2px 6px #000}.bk-h b{flex:1}.bk-h span{font:700 13px system-ui,sans-serif;color:#e0c48c;margin-right:10px}
       .muX{width:38px;height:38px;border:0;background:var(--discB) center/100% 100% no-repeat;color:#f0dfb8;font:900 16px/38px system-ui,sans-serif;padding:0;flex:none}
+      #histList .pch,#comboList .pch,#comboList .slt{padding-right:46px}
+      .pX{position:sticky;top:0;float:right;margin:-4px -2px -40px 0;width:42px;height:42px;line-height:42px;text-align:center;z-index:6;cursor:pointer;filter:drop-shadow(0 2px 4px #000)}
       .bk-tabs{display:flex;gap:3px;padding:0 6px;align-items:flex-end}.bk-tabs button{flex:1 1 0;min-width:0;border:0;padding:8px 0 5px;font:700 9.2px/1.15 system-ui,sans-serif;letter-spacing:-.3px;color:#e6cfa0;background:${tab('#6a3322', '#3a150e', 'rgba(217,167,58,.5)')} center top/100% 100% no-repeat;overflow-wrap:anywhere}.bk-tabs button.on{color:#3b1c0a;background-image:${tab('#ead7a8', '#dcc694', 'rgba(120,74,28,.6)')};padding-bottom:11px}.bk-tabs .ui{width:22px;height:22px}
       .bk-pg{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-content:start;gap:2px 18px;padding:12px 12px 14px;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(96,56,20,.45)),linear-gradient(#e4d0a0,#d3bb86);box-shadow:inset 0 0 22px rgba(90,50,16,.6),0 0 0 1px #4a2a10;border-radius:3px;color:#2b1a0b}
       .bk-r{display:flex;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid rgba(91,58,24,.38);font-size:12.5px;line-height:1.3;min-width:0}.bk-r .im{width:72px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(74,42,16,.5),rgba(74,42,16,.12) 62%,transparent 72%)}.bk-r .im img{width:68px;height:68px}.bk-r b{color:#5b160c;font:900 15.5px Georgia,serif}.bk-r.big b{color:#8c1010}.bk-r .kl{color:#1d5a28;font-weight:700}.bk-r.off,.bk-r.off b{color:#7d6338}.bk-r .tx{min-width:0}
@@ -13572,6 +13595,7 @@
       window.addEventListener('resize', () => requestAnimationFrame(paintNiche));
     }
     ironUi(); menuUi();
+    ['hist', 'combo', 'equip', 'hero', 'save', 'cfg', 'vol', 'ctl'].forEach(k => { const x = document.createElement('span'), p = document.querySelector('#' + k + 'Screen .card-panel'); x.className = 'muX pX'; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Cerrar'); x.textContent = '✕'; x.onclick = () => document.getElementById(k + 'Close').click(); p.insertBefore(x, p.firstChild); });
     const throneI = () => `<img src="${cdUrl('thr', 100, 126, g => { g.translate(0, 5); paintThroneI(cdKit(g)); })}" alt="" style="width:100%;height:100%;display:block">`;
     const chestU = () => cdUrl('uchest', 60, 52, g => { const o = chestSp(1); g.drawImage(o.im, -2, -3, o.w, o.h); });
     // v336: cofre diario propio: laca carmesí, herrajes de oro pulido y esmeraldas; abierto (con luz) cuando hay uno para reclamar
