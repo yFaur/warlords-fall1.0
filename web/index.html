@@ -1023,7 +1023,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v367</div>
+    <div id="titleVer">v368</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1043,7 +1043,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v367</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v368</div>
     </div>
   </div>
 
@@ -5634,6 +5634,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (enemy.webT > 0 && state.combos && state.combos.has('presa')) amount *= 1.6;
       if (enemy.acidT > 0) amount *= 1.25;
       if (enemy.holyT > 0) amount *= 1.25;
+      if (state.pact) amount *= pactOut(enemy);
       { const PK = state.player && state.player.key; if (PK && PK.elemUp && ((SRC && /^(el:|rx:|tr:)/.test(SRC)) || show === 'burn' || show === 'poison')) amount *= 1.15; }   // v287: Sello Elemental
       // Jefes: tope de daño por segundo (un % de su vida), así una build muy fuerte no los derrite en segundos
       if ((enemy.type === 'finalboss' || enemy.type === 'miniboss') && !enemy.dummy) {
@@ -7727,7 +7728,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       p.dashCd = 4 * p.cdMult * (p.dashMult || 1); p.dashT = 0.18; p.inv = p.key && p.key.longDash ? 0.6 : 0.4;
       sfx(440, 0.15, 'sine', 0.06);
       if (p.id === 'rogue') rogueDash(p);
-      troDash(p);
+      troDash(p); if (state.pact) pactDash(p);
       if (p.key && p.key.shadow) { p.inv = Math.max(p.inv, 1); state.shadowNext = true; if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 40, v: '¡Sombra!', c: '#cbd5e1', life: 0.8 }); }   // v287: Manto de Sombra
       if (p.key && p.key.dashBlast) { areaHit(p.x, p.y, fitR(150 * p.area, 300), p.damage * 2); state.rings.push({ x: p.x, y: p.y, r0: 10, r1: fitR(150 * p.area, 300) * 1.1, life: 0.35, max: 0.35, c: '74, 222, 128', w: 7 }); }
       state.rings.push({ x: p.x, y: p.y, r0: 10, r1: 70, life: 0.3, max: 0.3, c: '125, 211, 252', w: 4 }); burst(p.x, p.y, 8, '#e2e8f0', 140);
@@ -7767,7 +7768,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const STORY = {
       m1: { in: ['LA CAÍDA DEL WARLORD', 'La avanzada del Warlord saquea las aldeas del bosque. Dicen que su jefe lleva un trozo de la Corona de Hierro.'], win: 'Del cuerpo del Gran Jefe cae un fragmento de hierro negro... No era el Warlord: era uno de sus generales. Los orcos que sobrevivieron huyen hacia el Bosque de los Duendes, solo unos pocos quedan aquí.' },
       m2: { in: ['EL BOSQUE DE LOS DUENDES', 'Los orcos esclavizaron a los duendes. Pelean por miedo, y su rey obedece al Warlord.'], win: 'Otro fragmento de la Corona de Hierro. Los duendes liberados hablan de un cementerio donde los orcos vuelven a la vida...' },
-      m3: { in: ['EL CEMENTERIO MALDITO', 'Los chamanes orcos levantan a sus guerreros caídos. Acá, ningún orco descansa.'], win: 'El tercer fragmento. Los huesos señalan el camino a la Fortaleza de Hierro, donde espera el último general...' },
+      m3: { in: ['EL CEMENTERIO MALDITO', 'Los chamanes orcos levantan a sus guerreros caídos. Aquí, ningún orco descansa.'], win: 'El tercer fragmento. Los huesos señalan el camino a la Fortaleza de Hierro, donde espera el último general...' },
       m4: { in: ['LA FORTALEZA DE HIERRO', 'Las murallas de Vorgath el Inmortal. Su general más fiel custodia la entrada... y el último fragmento.'], win: 'El cuarto fragmento. La corona puede volver a estar entera. Las puertas se abren: Vorgath el Inmortal duerme en su trono desde que partieron su corona.' },
       m5: { in: ['EL TRONO DE VORGATH', 'El salón del verdadero Warlord. Vorgath el Inmortal duerme en su trono: dicen que solo la corona entera puede despertarlo.'], win: 'Vorgath cayó, se terminó el reinado de sufrimiento y esclavitud.' }
     };
@@ -7982,37 +7983,94 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     // v230: pactos fuertes con riesgo fuerte. Siempre la mejora primero y la desventaja después. state.pact guarda el elegido.
     const hpCut = (p, k) => { p.maxHp = Math.max(1, Math.round(p.maxHp * (1 - k))); p.hp = Math.min(p.hp, p.maxHp); };
+    // ===== v368: pactos revisados (pedido de Yoel) y uno propio por héroe (h: héroe). El propio siempre está entre las 3 ofertas =====
+    const PK_HIT = { poder: 1.2, elemental: 1.3, xwarrior: 1.3, xjester: 1.25 };   // cuánto más daño recibes
     const ALTAR_OFFERS = [
-      { id: 'poder', t: 'Sangre por poder', d: '+50% de daño. −50% de vida máxima.', f: p => { p.damage *= 1.5; hpCut(p, 0.5); } },
-      { id: 'veloz', t: 'Sangre por velocidad', d: '+40% de velocidad de ataque. −35% de vida máxima.', f: p => { p.attackSpeed *= 1.4; hpCut(p, 0.35); } },
-      { id: 'fortuna', t: 'Sangre por fortuna', d: '+8 de suerte y tu próxima carta de nivel sale legendaria. −35% de vida máxima.', f: p => { p.luck = Math.min(20, p.luck + 8); state.legNext = 1; hpCut(p, 0.35); } },
+      { id: 'poder', t: 'Sangre por poder', d: 'Cuanta menos vida te queda, más fuerte pegas: hasta el doble. Recibes +20% de daño.', f: p => { } },
+      { id: 'veloz', t: 'Sangre por velocidad', d: '+40% de velocidad de ataque y +10% de movimiento. Tu esquive tarda el doble en volver.', f: p => { p.attackSpeed *= 1.4; p.moveSpeed *= 1.1; p.dashMult = (p.dashMult || 1) * 2; } },
+      { id: 'fortuna', t: 'Sangre por fortuna', d: '+8 de suerte y tu próxima carta de nivel sale legendaria. Ganas 25% menos de experiencia.', f: p => { p.luck = Math.min(20, p.luck + 8); state.legNext = 1; p.xpMult = (p.xpMult || 0) - 25; } },
       { id: 'hierro', t: 'Pacto de hierro', d: '+60 de armadura. −30% de velocidad de movimiento.', f: p => { p.armour += 60; p.moveSpeed *= 0.7; } },
       { id: 'vacio', t: 'Pacto del vacío', d: '+2 proyectiles. −30% de daño.', f: p => { p.extraProjectiles += 2; p.damage *= 0.7; } },
       { id: 'ofrenda', t: 'Ofrenda de vida', d: '+1 modificador de arma, con cambios gratis sin límite. −40% de vida máxima.', f: p => { state.modCap = (state.modCap || MOD_CAP) + 1; state.pendingMod += 1; state.infRoll = 1; hpCut(p, 0.4); } },
       { id: 'cristal', t: 'Cristal', d: '+60% de daño. Cualquier golpe te saca como mínimo el 20% de la vida máxima.', f: p => { p.damage *= 1.6; } },
       { id: 'furia', t: 'Furia ciega', d: '+50% de velocidad de ataque. Tus armas apuntan a cualquier enemigo, no al más cercano.', f: p => { p.attackSpeed *= 1.5; } },
       { id: 'avaricia', t: 'Avaricia', d: 'Doble de monedas y de experiencia. Los enemigos tienen +40% de vida.', f: p => { p.coinMult = (p.coinMult || 1) * 2; p.xpMult = (p.xpMult || 0) + 100; } },
-      { id: 'aliento', t: 'Último aliento', d: 'La primera vez que ibas a morir quedas con 1 de vida y 3 s de invulnerabilidad. No te curas con nada durante 60 s.', f: p => { state.noHealT = 60; } },
+      { id: 'aliento', t: 'Último aliento', d: 'La primera vez que ibas a morir vuelves con la mitad de la vida y 3 s sin recibir daño. Hasta ese momento, todo te cura la mitad.', f: p => { } },
       { id: 'marca', t: 'Marca del Warlord', d: 'Una carta más para elegir en cada subida de nivel. Los jefes tienen +50% de vida y de daño.', f: p => { } },
-      { id: 'elemental', t: 'Pacto de los trofeos', d: 'Tus trofeos suben un nivel (hasta IV). Recibes +30% de daño.', f: p => { Object.keys(state.trophies || {}).forEach(k => { if (troLv(k)) state.trophies[k] = Math.min(4, troLv(k) + 1); }); refreshCombos(); } },
-      { id: 'horda', t: 'Horda', d: 'Doble de experiencia y +30% de daño. Aparecen el doble de enemigos.', f: p => { p.xpMult = (p.xpMult || 0) + 100; p.damage *= 1.3; } },
+      { id: 'elemental', t: 'Pacto de los trofeos', d: 'Tus trofeos suben un nivel y los nuevos llegan en nivel II. Recibes +30% de daño.', f: p => { Object.keys(state.trophies || {}).forEach(k => { if (troLv(k)) state.trophies[k] = Math.min(4, troLv(k) + 1); }); refreshCombos(); } },
+      { id: 'horda', t: 'Horda', d: 'Doble de experiencia. Aparecen el doble de enemigos.', f: p => { p.xpMult = (p.xpMult || 0) + 100; } },
       { id: 'alma', t: 'Arma prestada', d: 'Tu arma pasa a ser la de otro héroe al azar y eliges de nuevo la misma cantidad de mods. Tu habilidad pasa a ser Estandarte: mientras estés en su zona pegas más fuerte y más rápido. −20% de vida máxima.', f: p => { swapWeapon(); hpCut(p, 0.2); } },
-      { id: 'sinretorno', t: 'Sin retorno', d: '+40% de daño, velocidad de ataque y tamaño. No te curas nunca más con nada.', f: p => { p.damage *= 1.4; p.attackSpeed *= 1.4; p.area *= 1.4; } }
+      { id: 'sinretorno', t: 'Sin retorno', d: '+30% de daño, velocidad de ataque y tamaño. No te curas nunca más con nada.', f: p => { p.damage *= 1.3; p.attackSpeed *= 1.3; p.area *= 1.3; } },
+      // propios de cada héroe
+      { id: 'xwarrior', h: 'warrior', t: 'Represalia', d: 'Cuando te golpean, sueltas un Golpe sísmico gratis (uno cada 2,5 s). Recibes +30% de daño.', f: p => { } },
+      { id: 'xmage', h: 'mage', t: 'Paso arcano', d: 'Tu esquive te teletransporta y deja un meteoro gigante donde estabas. −15% de velocidad de movimiento.', f: p => { p.moveSpeed *= 0.85; } },
+      { id: 'xarcher', h: 'archer', t: 'Ojo de águila', d: 'Pegas hasta el doble a los enemigos que están lejos, y 30% menos a los que tienes encima.', f: p => { } },
+      { id: 'xjester', h: 'jester', t: 'El show sigue', d: 'Cada 2 s sin que te golpeen, +8% de daño, hasta +120%. Un golpe lo vuelve a cero. Recibes +25% de daño.', f: p => { } },
+      { id: 'xcount', h: 'count', t: 'Sed eterna', d: '+60% de daño. Cada oleada de murciélagos te cuesta un poco de sangre, hasta dejarte con un cuarto de tu vida.', f: p => { p.damage *= 1.6; } },
+      { id: 'xreaper', h: 'reaper', t: 'Libro de almas', d: '+1% de daño cada 14 bajas, hasta +100%. −20% de vida máxima.', f: p => { hpCut(p, 0.2); } },
+      { id: 'xrogue', h: 'rogue', t: 'Danza de dagas', d: 'Cada esquive lanza 16 dagas a tu alrededor, y el esquive vuelve 40% más rápido. −20% de vida máxima.', f: p => { hpCut(p, 0.2); p.dashMult = (p.dashMult || 1) * 0.6; } },
+      { id: 'xwolf', h: 'wolf', t: 'Luna maldita', d: 'La luna se llena el doble de rápido, y también sola. El lobo pega 50% más. En forma humana pegas 30% menos.', f: p => { } },
+      { id: 'xnecro', h: 'necro', t: 'Coloso de hueso', d: 'En vez de tu tropa tienes un solo Coloso, que pega por todos juntos a los que tiene alrededor. −15% de vida máxima.', f: p => { hpCut(p, 0.15); (state.minions || []).forEach(m => { if (!m.own) burst(m.x, m.y, 8, '#4ade80', 140); }); state.minions = (state.minions || []).filter(m => m.own); state.minT = 0.3; } },
+      { id: 'xcleric', h: 'cleric', t: 'Luz ardiente', d: '+4 de regeneración. Cada segundo tu luz quema a los que te rodean: con más regeneración, quema más. Tus cruces pegan 20% menos.', f: p => { p.regen += 4; } },
+      { id: 'xpaladin', h: 'paladin', t: 'Muro sagrado', d: '+20 de armadura, y +1% de daño por cada punto de armadura que tengas. −25% de velocidad de movimiento.', f: p => { p.armour += 20; p.moveSpeed *= 0.75; } },
+      { id: 'xalchemist', h: 'alchemist', t: 'Frasco prohibido', d: 'Uno de cada 5 frascos es gigante: pega el triple en una zona enorme. Si te alcanza a ti, también te lastima.', f: p => { } }
     ];
-    // v337: Furia ciega no castiga a las armas que no apuntan; Pacto del vacío no le suma nada al aura; Pacto elemental sin elementos solo castiga
-    const pactFits = id => { const w = state.player.weapons[0]; return id === 'furia' ? !['sword', 'yoyo', 'aura', 'bat'].includes(w) : id === 'vacio' ? w !== 'aura' : id === 'elemental' ? Object.values(state.trophies || {}).some(v => v > 0 && v < 4) : true; };
+    // qué pactos le sirven a cada arma (v337, v368)
+    const pactFits = o => { const p = state.player, w = p.weapons[0], id = o.id; if (o.h) return o.h === p.id; return id === 'furia' ? !['sword', 'yoyo', 'aura', 'bat', 'minion'].includes(w) : id === 'vacio' ? !['aura', 'minion', 'dagger'].includes(w) : id === 'sinretorno' ? p.id !== 'cleric' : id === 'veloz' ? p.id !== 'rogue' : true; };
     const pact = id => state.pact === id;
+    const pactNow = () => ALTAR_OFFERS.find(o => o.id === state.pact);
+    function pactOffers() { const L = ALTAR_OFFERS.filter(pactFits), own = L.filter(o => o.h), r = L.filter(o => !o.h).sort(() => Math.random() - 0.5).slice(0, own.length ? 2 : 3); return own.length ? [r[0], own[0], r[1]] : r; }
+    function pactSeal(o) { const p = state.player; state.pact = o.id; state.pk = { n: 0, t: 0, k0: state.kills }; p._nh = undefined; o.f(p); p.hp = Math.min(p.hp, p.maxHp); }
+    const pkN = () => state.pk || (state.pk = { n: 0, t: 0, k0: state.kills });
+    // cuánto pega de más o de menos cada golpe según el pacto
+    function pactOut(e) {
+      if (SRC === 'ally' || SRC === 'charmhurt') return 1;
+      const p = state.player;
+      switch (state.pact) {
+        case 'poder': return 1 + Math.min(1, (1 - p.hp / p.maxHp) * 1.25);
+        case 'xarcher': return Math.max(0.7, Math.min(2, 0.7 + (Math.hypot(e.x - p.x, e.y - p.y) - e.radius - 45) / 175 * 1.3));
+        case 'xjester': return 1 + 0.08 * pkN().n;
+        case 'xreaper': return 1 + soulsN() / 100;
+        case 'xwolf': return state.wolfF ? 1.5 : SRC === 'knife' ? 0.7 : 1;
+        case 'xcleric': return SRC === 'orb' ? 0.8 : 1;
+        case 'xpaladin': return 1 + Math.min(CAP.armour, p.armour) / 100;
+      }
+      return 1;
+    }
+    const soulsN = () => Math.min(100, Math.floor(Math.max(0, state.kills - (pkN().k0 || 0)) / 14));
+    const moonK = () => { const b = hasU('claw', 'bloodmoon') ? 1.3 : 1; return pact('xwolf') ? b * 2 : b; };
+    function pactHurt() {   // se llama cuando un golpe te llega de verdad
+      const p = state.player, K = pkN();
+      if (pact('xwarrior') && !(K.t > 0) && !noArms()) { K.t = 2.5; SKILLS.warrior.use(p); if (SKILL_FX.warrior) SKILL_FX.warrior(p); sfx(120, 0.3, 'sawtooth', 0.08); }
+      if (pact('xjester') && K.n > 0) { if (K.n >= 5 && state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 44, v: '¡Se cortó el show!', c: '#fca5a5', life: 1 }); K.n = 0; K.t = 0; }
+    }
+    function pactDash(p) {
+      if (pact('xmage')) {
+        const l = Math.hypot(p.lastAimX || 0, p.lastAimY || 0) || 1, ux = (p.lastAimX || 0) / l, uy = l === 1 && !p.lastAimX && !p.lastAimY ? 1 : (p.lastAimY || 0) / l, x0 = p.x, y0 = p.y;
+        let q = null; for (let d = 250; d > 60 && !q; d -= 30) { const c = projectOpen(x0 + ux * d, y0 + uy * d, 24); if (!blockedAt(c.x, c.y, 14) && Math.hypot(c.x - x0 - ux * d, c.y - y0 - uy * d) < 70) q = c; }
+        if (q) { p.x = q.x; p.y = q.y; p.dashT = 0; state.zaps.push({ x1: x0, y1: y0 - 20, x2: q.x, y2: q.y - 20, life: 0.3 }); }
+        state.meteors.push({ x: x0, y: y0, radius: fitR(120 * p.area, 210), t: 0.45, small: false, giant: true });
+        [[x0, y0], [p.x, p.y]].forEach(([x, y]) => { burst(x, y, 16, '#a78bfa', 220); state.rings.push({ x, y, r0: 10, r1: 90, life: 0.4, max: 0.4, c: '167, 139, 250', w: 6 }); }); sfx(720, 0.25, 'sine', 0.07);
+      }
+      if (pact('xrogue')) {
+        for (let i = 0; i < 16; i++) { const a = i * 6.2832 / 16, w = arrowPool.acquire(); Object.assign(w, { w: 'dagger', x: p.x, y: p.y, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620, radius: 6 * Math.sqrt(p.area), damage: p.damage * 1.2, amb: false, pierceLeft: 3, life: 0.75, homing: false, shard: false, bounces: 0, target: null }); w.hitIds.clear(); }
+        sfx(860, 0.12, 'triangle', 0.06);
+      }
+    }
+    function pactBats(p) { if (pact('xcount') && p.hp > p.maxHp * 0.25) { p.hp = Math.max(p.maxHp * 0.25, p.hp - p.maxHp * 0.006); state.hpTrack = p.hp; } }
     const noHealNow = () => pact('sinretorno') || (state.noHealT || 0) > 0;
     // Alma prestada: cambia el arma principal por la de otro héroe al azar (desbloqueado); el héroe y sus estadísticas quedan igual
     function swapWeapon() {
       const p = state.player, oldW = p.weapons[0];
-      const pool = Object.keys(HERO_DEFS).filter(k => k !== p.id && heroUnlocked(k) && HERO_DEFS[k].weapon && WEAPONS[HERO_DEFS[k].weapon] && !p.weapons.includes(HERO_DEFS[k].weapon));
+      const pool = Object.keys(HERO_DEFS).filter(k => k !== p.id && k !== 'fabi' && HERO_DEFS[k].weapon && WEAPONS[HERO_DEFS[k].weapon] && !p.weapons.includes(HERO_DEFS[k].weapon));
       if (!pool.length) return;
       const owner = pool[Math.floor(Math.random() * pool.length)], nw = HERO_DEFS[owner].weapon;
       const mods = state.wu[oldW] || [], nMods = mods.length;
       if (mods.includes('guard')) p.armour -= 15; if (mods.includes('ward')) p.armour -= 20;
       delete state.wu[oldW];
       p.weapons[0] = nw; state.almaW = nw; state.almaOwner = owner;
+      { const A = HERO_DEFS[p.id], B = HERO_DEFS[owner]; p.damage *= B.damage / A.damage * Math.pow((TRO_K[p.id] || 1) / (TRO_K[owner] || 1), 0.55); if (!['scythe', 'bat'].includes(nw) && !['scythe', 'bat'].includes(oldW)) p.attackSpeed *= B.attackSpeed / A.attackSpeed; }   // v368: el arma rinde como en manos de su dueño
+      if (state.wolfF) { state.wolfF = false; state.moon = 0; p.moveSpeed /= WOLF_MS; } if (state.hungerOn) { state.hungerOn = 0; state.hungerT = 0; p.moveSpeed /= 1.15; }
       if (oldW === 'minion') state.minions = []; if (oldW === 'bat') state.bats = []; if (oldW === 'yoyo') state.yoyos = [];
       state.pendingMod += nMods; if (nMods) state.infRoll = 0;
       p.skillCd = 0; state.flag = null;
@@ -8099,9 +8157,27 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const p = state.player; if (p && (state.flag || state.bannerIn)) bannerTick(dt);
       if (!p || !state.pact && !(state.noHealT > 0)) return;
       if (state.noHealT > 0) state.noHealT -= dt;
-      if (pact('sed') && state.mode === 'playing' && !state.dying && !state.dev.godMode) { p.hp -= 2 * dt; if (p.hp <= 0) { p.hp = 0; beginDeath(); } }
-      if (noHealNow() && p._nh !== undefined && p.hp > p._nh) p.hp = p._nh;   // sin curación: la vida nunca sube
+      if (p._nh !== undefined && p.hp > p._nh) {
+        if (noHealNow()) p.hp = p._nh;   // sin curación: la vida nunca sube
+        else if (pact('aliento') && !state.alientoUsed) p.hp = p._nh + (p.hp - p._nh) * 0.5;   // hasta usarlo, todo cura la mitad
+      }
       p._nh = p.hp;
+      if (state.mode !== 'playing' || inScene() || noArms()) return;
+      const K = pkN(); if (state.pact === 'xwarrior') { if (K.t > 0) K.t -= dt; }
+      else if (state.pact === 'xjester') { if (K.n < 15 && (K.t += dt) >= 2) { K.t = 0; K.n++; if (K.n === 15 && state.texts.length < 60) { state.texts.push({ x: p.x, y: p.y - 44, v: '¡Ovación!', c: '#fde047', life: 1.2 }); sfx(880, 0.25, 'triangle', 0.06); } } }
+      else if (state.pact === 'xcleric' && (K.t += dt) >= 1) {
+        K.t = 0; const R = fitR(165 * Math.sqrt(p.area), 270), rg = Math.min(CAP.regen, p.regen || 0); let hit = 0;
+        enemyPool.forEachActive(e => { if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.radius) return; hit++; const r = rollDamage(p.damage * (1 + 0.3 * rg), p); SRC = 'holy'; damageEnemy(e, r.amount); SRC = null; });
+        state.rings.push({ x: p.x, y: p.y, r0: 30, r1: R, life: 0.5, max: 0.5, c: '253, 224, 71', w: hit ? 7 : 3 });
+      }
+    }
+    function drawPactHud(p) {   // arco en el piso alrededor del héroe: cuánto lleva cargado su pacto (ya trasladado a sus pies)
+      const K = state.pk; if (!K) return; let f = -1, c = '253,224,71';
+      if (state.pact === 'xjester') f = K.n / 15; else if (state.pact === 'xreaper') { f = soulsN() / 100; c = '167,139,250'; } else if (state.pact === 'xwarrior') { f = 1 - Math.max(0, K.t) / 2.5; c = '249,115,22'; } else if (state.pact === 'poder') { f = Math.min(1, (1 - p.hp / p.maxHp) * 1.25); c = '239,68,68'; }
+      if (f < 0) return;
+      ctx.save(); ctx.scale(1, ISO_TILT_Y); ctx.lineCap = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(0, 0, 33, 0, 6.2832); ctx.stroke();
+      if (f > 0.01) { ctx.lineWidth = 3; ctx.strokeStyle = `rgba(${c},${f >= 1 ? 0.75 + 0.25 * Math.sin(performance.now() / 160) : 0.85})`; ctx.beginPath(); ctx.arc(0, 0, 33, -1.5708, -1.5708 + 6.2832 * Math.min(1, f)); ctx.stroke(); }
+      ctx.restore();
     }
     function updateAltar(dt) {
       const p = state.player; if (CUR_MAP.id === 'm5') return;   // v311: en El Trono de Vorgath no hay altar de pactos
@@ -8122,13 +8198,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const p = state.player;
       if (!state.altar) state.altar = { x: p.x + 300, y: p.y, used: false, dwell: 0, cd: 0 };
       const a = state.altar; document.getElementById('levelUpScreen').classList.add('altarT');
-      const offers = ALTAR_OFFERS.filter(o => pactFits(o.id)).sort(() => Math.random() - 0.5).slice(0, 3);
+      const offers = pactOffers();
       const opts = offers.map(o => ({ r: 'legendary', tag: 'Pacto', t: o.t, d: o.d, o }));
       showCards('Elige tu sacrificio', 'Un solo pacto por partida. Después el altar se cierra para siempre.', opts, o => {
         document.getElementById('levelUpScreen').classList.remove('altarT');
         const ig = document.getElementById('altarSkip'); if (ig) ig.style.display = 'none';
         if (o.reject) { a.cd = 4; afterCards(); return; }
-        state.pact = o.o.id; o.o.f(p); state.player.hp = Math.min(state.player.hp, state.player.maxHp); a.used = true;
+        pactSeal(o.o); a.used = true;
         burst(a.x, a.y, 30, '#ef4444', 220); state.rings.push({ x: a.x, y: a.y, r0: 10, r1: 180, life: 0.7, max: 0.7, c: '239, 68, 68', w: 8 }); state.shake = Math.max(state.shake, 6);
         showToast(`Pacto sellado: ${o.o.t}`); sfx(150, 0.5, 'sawtooth', 0.1); afterCards();
       });
@@ -8628,6 +8704,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const f = { x0: p.x, y0: p.y, x1: to.x, y1: to.y, t: 0, T: T || 0.5, col: 4, m: mult || 1 };   // común: vidrio gris, sin elemento
       state.flasks.push(f);
       if (count && hasU('flask', 'potion') && (state.flaskN = (state.flaskN || 0) + 1) % 6 === 0) state.flasks.push({ x0: p.x, y0: p.y, x1: p.x + (Math.random() - 0.5) * 30, y1: p.y + (Math.random() - 0.5) * 20, t: 0, T: 0.4, col: 3, m: 1, heal: true });   // v337: la pócima sale aparte, sin gastar frasco
+      if (count && pact('xalchemist') && (pkN().n = pkN().n + 1) % 5 === 0) { f.big = 1; f.m *= 3; f.T *= 1.35; const dx = to.x - p.x, dy = to.y - p.y, d = Math.hypot(dx, dy) || 1; if (d < 200) { const q = projectOpen(p.x + dx / d * 200, p.y + dy / d * 200, 10); f.x1 = q.x; f.y1 = q.y; } }
       if (sameEl) { f.el = sameEl; f.T *= 1.1; }
       else if (count && !f.heal && (state.flaskE = (state.flaskE || 0) + 1) % (hasU('flask', 'elemix') ? 3 : 5) === 0) { f.el = FLASK_EL[Math.floor(Math.random() * FLASK_EL.length)]; f.T *= 1.1; }   // 4 comunes y la 5ª con UN elemento al azar
       if (state.flasks.length > 30) state.flasks.shift();
@@ -8644,7 +8721,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.texts.length < 60) state.texts.push({ x: f.x1, y: f.y1 - 26, v: ELEMENTS[f.el].name + '!', c: col, life: 0.8 });
     }
     function flaskBoom(f) {
-      const p = state.player, R = 72 * Math.sqrt(p.area) * (hasU('flask', 'volatile') ? 1.5 : 1) * (state.evolved ? 1.2 : 1);
+      const p = state.player, R = 72 * Math.sqrt(p.area) * (hasU('flask', 'volatile') ? 1.5 : 1) * (state.evolved ? 1.2 : 1) * (f.big ? 1.8 : 1);
+      if (f.big) { state.shake = Math.max(state.shake || 0, 8); state.rings.push({ x: f.x1, y: f.y1, r0: 20, r1: R * 1.1, life: 0.5, max: 0.5, c: '163, 230, 53', w: 9 }); burst(f.x1, f.y1, 22, '#a3e635', 280); if (Math.hypot(p.x - f.x1, p.y - f.y1) < R * 0.92) hurtPlayer(p.maxHp * 0.12); }
       const eRGB = f.el && ELEMENTS[f.el] ? [1, 3, 5].map(i => parseInt(ELEMENTS[f.el].color.slice(i, i + 2), 16)).join(', ') : null;
       state.blasts.push({ x: f.x1, y: f.y1, radius: R, life: 0.25, c: eRGB || ['74, 222, 128', '251, 146, 60', '96, 165, 250', '74, 222, 128', '203, 213, 225'][f.col] });
       enemyPool.forEachActive(e => { if (Math.hypot(e.x - f.x1, e.y - f.y1) <= R + e.radius) nwHit('flask', e, 1.3 * f.m); });
@@ -8727,8 +8805,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         }
         return;
       }
-      if (dk > 0) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dk * (hasU('claw', 'bloodmoon') ? 1.3 : 1));
-      if (state.duel && !state.duelCut) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dt * MOON_NEED / 16 * (hasU('claw', 'bloodmoon') ? 1.3 : 1));   // v262: contra el Gran Jefe la luna se llena sola (16 s)
+      if (pact('xwolf') && !inScene()) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dt * MOON_NEED / 16);
+      if (dk > 0) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dk * moonK());
+      if (state.duel && !state.duelCut) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dt * MOON_NEED / 16 * moonK());   // v262: contra el Gran Jefe la luna se llena sola (16 s)
       if (state.moon >= MOON_NEED && !state.duelCut) {
         state.wolfF = true; state.wolfExt = 0; state.wolfT = state.wolfMax = WOLF_T + (hasU('claw', 'bloodmoon') ? 5 : 0); p.moveSpeed *= WOLF_MS; state.clawT = 0;
         state.rings.push({ x: p.x, y: p.y, r0: 20, r1: 260, life: 0.7, max: 0.7, c: '226, 232, 240', w: 10 }); burst(p.x, p.y, 26, '#e2e8f0', 240); state.shake = Math.max(state.shake, 8);
@@ -8748,6 +8827,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         sfx(760, 0.04, 'triangle', 0.025);
       }
     }
+    function colossusHit(m, t, p) {   // Coloso de hueso: un golpe en área que vale por toda la tropa
+      const n = 2 + p.extraProjectiles + (hasU('minion', 'legion') ? 2 : 0) + (state.evolved ? 1 : 0), R = fitR(COLOSSUS.R * Math.sqrt(p.area), 170);
+      m.hitT = 0.24; m.cd = Math.max(0.3, 0.9 / Math.max(0.5, p.attackSpeed / HERO_DEFS.necro.attackSpeed * wfast('minion')));
+      let k = 0; enemyPool.forEachActive(e => { if (Math.hypot(e.x - t.x, e.y - t.y) <= R + e.radius * 0.6) nwHit('minion', e, COLOSSUS.k * n * (e === t ? 1 : 0.16)); });
+      state.rings.push({ x: t.x, y: t.y, r0: 14, r1: R, life: 0.28, max: 0.28, c: '74, 222, 128', w: 6 }); burst(t.x, t.y, 8, '#e7e2c8', 180); state.shake = Math.max(state.shake || 0, 3); sfx(95, 0.16, 'square', 0.05);
+    }
+    const COLOSSUS = { R: 85, k: 1.5 };
     function updateNewWeapons(dt, p) {
       if (state.bondCd > 0) state.bondCd -= dt;
       rogueUpdate(dt, p);
@@ -8797,9 +8883,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       // ---- Nigromante: esqueletos ----
       if (hasW('minion')) {
         state.minT -= dt;
-        const max = 2 + p.extraProjectiles + (hasU('minion', 'legion') ? 2 : 0) + (state.evolved ? 1 : 0);
+        const tropa = 2 + p.extraProjectiles + (hasU('minion', 'legion') ? 2 : 0) + (state.evolved ? 1 : 0), max = pact('xnecro') ? 1 : tropa;
         if (state.minT <= 0) {
-          if (state.minions.filter(m => !m.tmp).length < max) { spawnMinion(p, false); state.minT = Math.max(0.8, 2.4 / (p.attackSpeed * wfast('minion'))); } else state.minT = 0.5;
+          if (state.minions.filter(m => !m.tmp).length < max) { spawnMinion(p, false); if (pact('xnecro')) { const c = state.minions[state.minions.length - 1]; c.big = 1; state.rings.push({ x: c.x, y: c.y, r0: 12, r1: 120, life: 0.5, max: 0.5, c: '74, 222, 128', w: 7 }); } state.minT = Math.max(0.8, 2.4 / (p.attackSpeed * wfast('minion'))); } else state.minT = 0.5;
         }
       }
       for (let i = state.minions.length - 1; i >= 0; i--) {
@@ -8832,7 +8918,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           m.bcd = 0.9; const an = Math.atan2(t.y - m.y, t.x - m.x), a = arrowPool.acquire();
           Object.assign(a, { w: 'bone', x: m.x, y: m.y, vx: Math.cos(an) * 520, vy: Math.sin(an) * 520, radius: 6, damage: p.damage * 0.6, pierceLeft: 1, life: 0.7, homing: false, shard: false, bounces: 0, target: null }); a.hitIds.clear();
         }
-        if (t && t.active && m.cd <= 0 && d < t.radius + 34) { m.hitT = 0.16; if (m.own) { SRC = 'ally'; damageEnemy(t, Math.max(60, p.damage) * 0.8); SRC = null; } else nwHit('minion', t, 0.8); m.cd = m.own ? 0.45 : Math.max(0.15, 0.45 / Math.max(0.5, p.attackSpeed / ((HERO_DEFS.necro && HERO_DEFS.necro.attackSpeed) || 1) * wfast('minion'))); }   // v279: la velocidad de ataque ahora acelera los golpes de los esqueletos
+        if (m.big) { if (t && t.active && m.cd <= 0 && d < t.radius + 62) colossusHit(m, t, p); }
+        else if (t && t.active && m.cd <= 0 && d < t.radius + 34) { m.hitT = 0.16; if (m.own) { SRC = 'ally'; damageEnemy(t, Math.max(60, p.damage) * 0.8); SRC = null; } else nwHit('minion', t, 0.8); m.cd = m.own ? 0.45 : Math.max(0.15, 0.45 / Math.max(0.5, p.attackSpeed / ((HERO_DEFS.necro && HERO_DEFS.necro.attackSpeed) || 1) * wfast('minion'))); }   // v279: la velocidad de ataque ahora acelera los golpes de los esqueletos
       }
       // ---- Clérigo: orbes ----
       if (hasW('orb')) {   // cruz boomerang: va, vuelve, y deja luz sagrada por donde pasa
@@ -8987,11 +9074,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       // esqueletos
       (state.minions || []).forEach(m => {
         const pos = worldToScreen(m.x, m.y); if (pos.x < -60 || pos.x > canvas.width + 60 || pos.y < -60 || pos.y > canvas.height + 60) return;
-        const sz = 54, bob = m.mv ? Math.abs(Math.sin(m.wp)) * 2.5 : 0, lunge = m.hitT > 0 ? Math.sin(m.hitT / 0.16 * Math.PI) * 6 : 0;
-        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(pos.x, pos.y + 2, 11, 5, 0, 0, 6.2832); ctx.fill();
-        ctx.save(); ctx.translate(pos.x + lunge * m.face, pos.y - bob); ctx.scale(m.face, 1); ctx.globalAlpha = 0.5; ctx.drawImage(glowSpr('#4ade80'), -sz * 0.6, -sz * 1.05, sz * 1.2, sz * 1.2);
+        const sz = m.big ? 138 : 54, bob = m.mv ? Math.abs(Math.sin(m.wp)) * 2.5 : 0, lunge = m.hitT > 0 ? Math.sin(m.hitT / 0.16 * Math.PI) * 6 : 0;
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(pos.x, pos.y + 2, m.big ? 30 : 11, m.big ? 13 : 5, 0, 0, 6.2832); ctx.fill();
+        ctx.save(); ctx.translate(pos.x + lunge * m.face * (m.big ? 2.4 : 1), pos.y - bob); ctx.scale(m.face, 1); ctx.globalAlpha = 0.5; ctx.drawImage(glowSpr('#4ade80'), -sz * 0.6, -sz * 1.05, sz * 1.2, sz * 1.2);
         ctx.globalAlpha = m.tmp && m.life < 1.5 ? 0.5 + 0.5 * Math.sin(t * 20) : 1;
-        const img = enemyFrame('skeleton', m.mv ? ((Math.floor(m.wp / (Math.PI / 4)) % 8) + 8) % 8 : -1); if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -sz / 2, -sz + 4, sz, sz); else { ctx.fillStyle = '#e7e2c8'; ctx.beginPath(); ctx.arc(0, -16, 9, 0, 6.2832); ctx.fill(); }
+        let img = enemyFrame('skeleton', m.mv ? ((Math.floor(m.wp / (Math.PI / 4)) % 8) + 8) % 8 : -1, !!m.big); if (m.big && img) ctx.drawImage(tintedSprite(img, 'hue-rotate(118deg) brightness(1.08)'), -sz / 2, -sz + 4, sz, sz); else if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -sz / 2, -sz + 4, sz, sz); else { ctx.fillStyle = '#e7e2c8'; ctx.beginPath(); ctx.arc(0, -16, 9, 0, 6.2832); ctx.fill(); }
         ctx.restore();
       });
       // cruces sagradas (boomerang)
@@ -9010,7 +9097,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       // frascos en el aire
       (state.flasks || []).forEach(f => {
         const k = f.t / f.T, x = f.x0 + (f.x1 - f.x0) * k, y = f.y0 + (f.y1 - f.y0) * k, pos = worldToScreen(x, y), h = Math.sin(Math.PI * k) * 70;
-        const fc = f.el && ELEMENTS[f.el] ? rgbOf(ELEMENTS[f.el].color) : ['74,222,128', '251,146,60', '96,165,250', '74,222,128', '203,213,225'][f.col], fk = f.el ? 1.25 : 1; fxA(WPN.flask((fc || '203,213,225').replace(/\s/g, '')), pos.x, pos.y - 16 - h, 30 * fk, 39 * fk, t * 9 + f.x1);
+        const fc = f.el && ELEMENTS[f.el] ? rgbOf(ELEMENTS[f.el].color) : ['74,222,128', '251,146,60', '96,165,250', '74,222,128', '203,213,225'][f.col], fk = (f.el ? 1.25 : 1) * (f.big ? 2.1 : 1); if (f.big) { const q = worldToScreen(f.x1, f.y1), BR = 72 * Math.sqrt(p.area) * 1.8 * (hasU('flask', 'volatile') ? 1.5 : 1) * CAMERA_ZOOM; ctx.save(); ctx.strokeStyle = 'rgba(163,230,53,.85)'; ctx.fillStyle = 'rgba(163,230,53,.12)'; ctx.lineWidth = 3; ctx.setLineDash([12, 8]); ctx.lineDashOffset = -t * 40; ctx.beginPath(); ctx.ellipse(q.x, q.y, BR, BR * ISO_TILT_Y, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.restore(); } fxA(WPN.flask((f.big ? '163,230,53' : fc || '203,213,225').replace(/\s/g, '')), pos.x, pos.y - 16 - h, 30 * fk, 39 * fk, t * 9 + f.x1);
       });
       // zarpazos
       (state.claws || []).forEach(c => {   // v258: zarpazo = 3 tajos paralelos en diagonal hacia el enemigo; se dibujan de punta a punta y se desvanecen
@@ -9252,7 +9339,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (state.batTimer <= 0 && !findClosestEnemy(p.x, p.y, 520)) state.batTimer = 0;
         else if (state.batTimer <= 0) {
           state.batTimer = Math.max(0.2, BAT.cd / (p.attackSpeed / HERO_DEFS[p.id].attackSpeed * wfast('bat')) / (state.nightT > 0 ? 1.5 : 1));
-          spawnBats(1 + p.extraProjectiles + (hasU('bat', 'swarm') ? 1 : 0));
+          spawnBats(1 + p.extraProjectiles + (hasU('bat', 'swarm') ? 1 : 0)); pactBats(p);
         }
       }
       if (hasU('bat', 'night')) {
@@ -11106,6 +11193,19 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       // pactos
       'p:fortuna': K => { K.coin(0, 6, 28, () => K.at(0, 6, .5, 0, () => cdArt['s:luck'](K))); K.drop(-24, -16, 7, '200,24,30'); K.drop(20, -24, 5, '200,24,30'); }, 'p:poder': K => { K.burst('239,68,68', 14, 46); K.sword(0, -4, .82, -1.5708); K.drop(-22, 14, 7, '200,24,30'); K.drop(22, 14, 7, '200,24,30'); K.drop(0, 36, 5, '200,24,30'); }, 'p:veloz': K => { cdArt['s:attackSpeed'](K); K.drop(-20, 30, 5, '200,24,30'); K.drop(-32, 20, 4, '200,24,30'); }, 'p:hierro': K => { K.plate(['#8d959c', '#4d545b', '#14161a'], 1.2); K.chain(-40, 10, .15, 11); }, 'p:vacio': K => { K.glow('139,92,246', 46, .6); K.g.fillStyle = '#040208'; K.g.beginPath(); K.g.arc(0, 0, 21, 0, 6.3); K.g.fill(); K.arc(21, 0, 6.3, '#c084fc', 3); K.arrow(-24, 0, .6, 3.14); K.arrow(24, 0, .6, 0); }, 'p:ofrenda': K => { K.at(0, -8, .85, 0, () => K.heart(0, 0, 1)); K.S('M-34 12 Q0 22 34 12 Q30 34 10 36 L14 43 H-14 L-10 36 Q-30 34 -34 12 Z', K.L(-30, 12, 28, 40, ...GOLD), 2.200); K.drop(0, 26, 3.500, '200,24,30'); },
       'p:cristal': K => { K.glow('125,211,252', 46, .5); [[0, 0, 1.250, 0], [-20, 14, .75, -.35], [20, 12, .8, .35]].forEach(([x, y, s, r]) => K.at(x, y, s, r, () => { K.S('M0 -32 L12 -14 L9 24 L-9 24 L-12 -14 Z', K.L(-10, -26, 10, 22, '#f0f9ff', '#7dd3fc', '#1e4a6b'), 1.8, () => { K.line('rgba(255,255,255,.8)', 1.400, [0, -32], [-2, 24]); K.line('rgba(12,50,80,.6)', 1.200, [-12, -14], [12, -14]); }); })); mapCrack(K.g, K.R, 4, -20, 6, 5); }, 'p:furia': K => { K.flame(0, -8, 2); K.skull(0, 8, 19); K.S('M-19 3 L19 1 L19 9 L-19 11 Z', K.L(0, 1, 0, 10, '#b91c1c', '#4a060d'), 1.500); K.S('M17 3 L32 -5 L28 6 L34 14 L18 9 Z', '#8f1518', 1.400); }, 'p:avaricia': K => { [[-20, 26], [0, 28], [20, 26], [-11, 15], [10, 15], [0, 3]].forEach(([x, y]) => K.coin(x, y, 12)); K.at(0, -18, .8, 0, () => { K.S('M-26 14 L-30 -14 L-13 0 L0 -20 L13 0 L30 -14 L26 14 Z', K.L(-26, -18, 24, 14, ...GOLD), 2.200); K.star(0, 4, 8, '#fecaca'); }); }, 'p:aliento': K => { K.glow('186,230,253', 46, .4); K.S('M-22 -40 H22 V-33 H-22 Z M-22 33 H22 V40 H-22 Z', K.L(-22, 0, 22, 0, ...GOLD), 1.900); K.S('M-17 -33 H17 Q17 -10 4 0 Q17 10 17 33 H-17 Q-17 10 -4 0 Q-17 -10 -17 -33 Z', 'rgba(200,225,235,.32)', 2, () => { K.g.fillStyle = '#b91c1c'; K.g.beginPath(); K.g.moveTo(-18, 34); K.g.quadraticCurveTo(0, 12, 18, 34); K.g.fill(); K.g.fillRect(-1, -4, 2, 34); K.g.beginPath(); K.g.moveTo(-10, -14); K.g.lineTo(10, -14); K.g.lineTo(0, 0); K.g.fill(); }); },
+      // pactos propios de cada héroe
+      'p:xwarrior': K => { K.rings('249,115,22', 42, 30); K.burst('249,115,22', 12, 44); K.shield(0, 0, 1.05, '180,60,30'); K.sword(0, 4, .78, -2.2); mapCrack(K.g, K.R, -18, 34, 9, 6); mapCrack(K.g, K.R, 20, 34, 9, 6); },
+      'p:xmage': K => { K.glow('167,139,250', 46, .6); [[-20, 1], [-8, .55]].forEach(([x, a]) => { K.g.globalAlpha = .28 + a * .2; K.arc(18 - x * .3, 0, 6.3, '#c4b5fd', 2); }); K.g.globalAlpha = 1; K.meteor(-14, 14, .5); K.S('M26 -40 L34 -18 L24 -20 L30 4 L10 -24 L20 -22 L14 -40 Z', K.L(10, -40, 32, 4, '#ede9fe', '#8b5cf6', '#2e1065'), 1.9); K.chev(8, 24, -.7, '196,181,253', 3); },
+      'p:xarcher': K => { K.target('250,204,21'); K.S('M-40 0 Q0 -30 40 0 Q0 30 -40 0 Z', K.L(-40, -20, 40, 20, '#fffbe6', '#e7c56a', '#6b4a10'), 2.2); K.g.fillStyle = '#92400e'; K.g.beginPath(); K.g.arc(0, 0, 14, 0, 6.3); K.g.fill(); K.g.fillStyle = '#0c0502'; K.g.beginPath(); K.g.arc(0, 0, 6.5, 0, 6.3); K.g.fill(); K.g.fillStyle = '#fff'; K.g.beginPath(); K.g.arc(-4, -5, 3, 0, 6.3); K.g.fill(); K.arrow(0, 33, .8, 0); },
+      'p:xjester': K => { K.burst('250,204,21', 16, 46); K.at(0, 2, 1.05, 0, () => { K.S('M-26 -20 Q0 -10 26 -20 Q28 14 0 30 Q-28 14 -26 -20 Z', K.L(-26, 0, 26, 0, '#fff7e0', '#f1e2bd', '#7a5a2a'), 2.2); K.g.fillStyle = '#b91c1c'; K.g.beginPath(); K.g.moveTo(0, -15); K.g.quadraticCurveTo(27, -18, 26, -20); K.g.quadraticCurveTo(28, 14, 0, 30); K.g.fill(); K.g.fillStyle = '#120608'; [[-11, -4], [11, -4]].forEach(([x, y]) => { K.g.beginPath(); K.g.moveTo(x - 7, y + 2); K.g.quadraticCurveTo(x, y - 9, x + 7, y + 2); K.g.quadraticCurveTo(x, y - 2, x - 7, y + 2); K.g.fill(); }); K.g.beginPath(); K.g.moveTo(-14, 8); K.g.quadraticCurveTo(0, 26, 14, 8); K.g.quadraticCurveTo(0, 15, -14, 8); K.g.fill(); }); K.yoyo(28, 28, .42); },
+      'p:xcount': K => { K.glow('220,38,38', 46, .55); K.bat(0, -14, 1.05, 0); K.drop(0, 22, 13, '200,24,30'); K.drop(-22, 26, 6, '200,24,30'); K.drop(22, 26, 6, '200,24,30'); },
+      'p:xreaper': K => { K.glow('139,92,246', 46, .5); K.S('M-30 -28 Q-14 -34 0 -26 Q14 -34 30 -28 L32 28 Q15 22 0 30 Q-15 22 -32 28 Z', K.L(-30, -28, 30, 28, '#5b4636', '#2c1d14'), 2.2); K.S('M-26 -23 Q-12 -28 -2 -21 L-2 24 Q-14 18 -27 23 Z M26 -23 Q12 -28 2 -21 L2 24 Q14 18 27 23 Z', K.L(0, -24, 0, 24, '#e8dcc0', '#a08a60'), 1.4); K.skull(0, -2, 13); [-20, -14, 14, 20].forEach((x, i) => K.line('rgba(60,30,90,.7)', 1.6, [x - 4, 12 + (i % 2) * 5], [x + 4, 12 + (i % 2) * 5])); K.scythe(20, -14, .3, .4); },
+      'p:xrogue': K => { for (let i = 0; i < 10; i++) { const a = i * .6283; K.at(Math.cos(a) * 28, Math.sin(a) * 28, .74, a, () => K.dagger(0, 0, 1, 0)); } K.rings('148,163,184', 12); K.orb('148,163,184', 0, 0, .5); },
+      'p:xwolf': K => { K.moon(0, -4, 34, '248,113,113'); K.claws(0, 2, .95, '120,10,20'); K.drop(16, 34, 5, '200,24,30'); K.drop(-4, 38, 4, '200,24,30'); },
+      'p:xnecro': K => { K.glow('74,222,128', 48, .55); K.bone(0, 26, 34, .5); K.bone(0, 26, 34, -.5); K.skull(0, -6, 32); K.g.fillStyle = '#4ade80'; [-12, 12].forEach(x => { K.g.beginPath(); K.g.arc(x, -6, 4.5, 0, 6.3); K.g.fill(); }); K.skull(-34, 28, 9); K.skull(34, 28, 9); },
+      'p:xcleric': K => { K.burst('253,224,71', 18, 46); K.flame(0, 4, 2.05); K.cross(0, 2, .82, 0); },
+      'p:xpaladin': K => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) K.S(`M${-42 + x * 21 + (y % 2) * 8} ${8 + y * 10} h19 v8 h-19 Z`, K.L(0, 8, 0, 48, '#9aa3ad', '#3a4149'), 1.2); K.glow('96,165,250', 40, .5, 0, -8); K.shield(0, -8, 1.25, '59,130,246'); K.cross(0, -8, .5, 0); },
+      'p:xalchemist': K => { K.glow('74,222,128', 46, .5); K.puddle('74,222,128', 0, 32, 38); K.flask(0, -4, 1.75, .12, '163,230,53'); K.skull(1, 8, 12); K.flask(-32, 20, .6, -.3); K.flask(33, 20, .6, .3); },
       'p:marca': K => { K.target('239,68,68'); K.at(0, 2, .62, 0, () => cdArt['u:giant.o'](K)); }, 'p:elemental': K => { K.glow('239,68,68', 46, .45); [['orb', 0, -22], ['bones', 22, 14], ['hook', -22, 14]].forEach(([k, x, y]) => K.at(x, y, .5, 0, () => cdArt['tr:' + k](K))); }, 'p:horda': K => { [[-24, -10, .44], [24, -10, .44], [-15, 16, .6], [15, 16, .6], [0, -4, .74]].forEach(([x, y, s]) => K.at(x, y, s, 0, () => cdArt['u:giant.o'](K))); }, 'p:alma': K => { K.glow('103,232,249', 46, .5); K.at(0, 0, .74, 0, () => cdArt['u:souls'](K)); K.sword(0, 8, .7, -.9); }, 'p:sinretorno': K => { K.at(0, 0, 1.050, 0, () => cdArt['s:maxHp'](K)); K.S('M-34 -34 L-28 -39 L39 30 L33 36 Z', K.L(-30, -36, 36, 34, ...STEEL), 2); K.burst('239,68,68', 0, 0); },
       't:Omitir': K => { K.at(4, 0, .95, 0, () => cdArt['s:moveSpeed'](K)); }, 't:Sacrificio': K => { K.dagger(0, -6, 1.600, 1.5708); K.drop(0, 32, 6, '200,24,30'); },
       // elementos
@@ -11181,7 +11281,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const c = document.createElement('button');
         c.className = `upgrade-card r-${o.r}`;
         const pal = o.tag === 'Pacto' ? 'pact' : o.tag === 'Mod de arma' ? 'mod' : o.r, key = o.tag === 'Pacto' ? 'p:' + ((o.o || {}).id || '') : o.tag === 'Mod de arma' ? 'u:' + o.u : o.tag === 'Arma nueva' ? 'w:' + o.w : 't:' + o.tag;
-        cdVars(c, pal); c.innerHTML = cardHtml(pal, o.tag === 'Pacto' ? 'Pacto' : o.tag === 'Mod de arma' ? 'Mod de arma' : o.tag === 'Omitir' ? 'Omitir' : ({ common: 'Común', rare: 'Rara', epic: 'Épica', legendary: 'Legendaria' })[o.r] + ' · ' + o.tag, key, o.t, o.d, '', o.w);
+        cdVars(c, pal); c.innerHTML = cardHtml(pal, o.tag === 'Pacto' ? (o.o && o.o.h ? 'Pacto · ' + HERO_DEFS[o.o.h].name : 'Pacto') : o.tag === 'Mod de arma' ? 'Mod de arma' : o.tag === 'Omitir' ? 'Omitir' : ({ common: 'Común', rare: 'Rara', epic: 'Épica', legendary: 'Legendaria' })[o.r] + ' · ' + o.tag, key, o.t, o.d, '', o.w);
         c.onclick = () => { rb.style.display = 'none'; sk.style.display = 'none'; pickAnim(c, () => pick(o)); };
         grid.appendChild(c);
       });
@@ -11213,6 +11313,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       return `<div class="bpH" style="color:${D.color || '#fde047'}">${heroFull(p.id)} · Nv. ${state.level}</div>`
         + `<div class="bpS">Arma: ${p.weapons.map(w => WEAPONS[w][0]).join(', ')} · Habilidad: ${state.pact === 'alma' ? 'Estandarte' : p.id === 'archer' && hasU('arrow', 'bigshot') ? 'Flecha colosal' : SKILLS[p.id] ? SKILLS[p.id].name : '—'}${state.evolved ? ' · Evolucionada' : ''}</div>`
         + `<div class="bpT">Mods (${used}/${cap})</div>${mods}`
+        + (pactNow() ? `<div class="bpT">Pacto</div><div class="bpR"><b style="color:#fca5a5">${pactNow().t}</b><span>${pactNow().d}</span></div>` : '')
         + (`<div class="bpT">Trofeos</div>${!troSum() ? '<div class="bpR"><span>Vence a un minijefe para ganar uno</span></div>' : ''}${Object.keys(TROPHY).filter(troLv).map(k => `<div class="bpR"><b style="color:${TROPHY[k].color}"><img src="${troUrl(k)}" alt="" style="width:22px;height:22px;vertical-align:-6px"> ${TROPHY[k].name} ${ROM[troLv(k)]}</b><span>${TROPHY[k].d.slice(0, troLv(k)).join(' ')}</span></div>`).join('')}`)
         + (cmb ? `<div class="bpT">Combos activos</div>${cmb}` : '')
         + `<div class="bpS" style="margin-top:6px">Daño ${Math.round(p.damage)} · Crít ${Math.round(p.critChance * 100)}% · Armadura ${Math.round(p.armour)} · Regeneración ${Math.min(p.regen, CAP.regen).toFixed(1)}/s · Esquiva ${p.dodge}% · Suerte ${p.luck}</div>`;
@@ -11285,7 +11386,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       if (!soft) amount *= troScream();
       if (!soft) { pl.hurtT = 0.25; if (hasU('sword', 'reflect')) { swordReflect(); amount *= 0.8; } state.fury = Math.floor((state.fury || 0) / 2); state.stormT = 0; }
-      if (pact('elemental')) amount *= 1.3;
+      if (PK_HIT[state.pact]) amount *= PK_HIT[state.pact];
       if (state.mission && !state.mission.waiting) amount *= [0.5, 0.75][state.missionIdx] || 1;   // misiones 1 y 2: el héroe todavía es débil, recibe menos daño mientras dura
       let taken = soft ? amount : Math.max(1, amount - Math.min(Math.min(pl.armour, finLim() || vorgOn() ? FIN_LIM.armour : CAP.armour), amount * 0.75));
       { const ea = state.elements.earth; if (ea) taken = Math.max(1, taken * (ea >= 4 ? 0.84 : ea >= 2 ? 0.89 : 0.94)); }
@@ -11304,16 +11405,17 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.hpTrack = pl.hp;
       if (save.set.vib && !soft) { try { navigator.vibrate && navigator.vibrate(taken > pl.maxHp * 0.2 ? 90 : 35); } catch (e) {} }
       if (!soft) pl.inv = Math.max(pl.inv, IFRAMES);
+      if (!soft && state.pact) pactHurt();
       state.texts.push({ x: pl.x, y: pl.y, dx: 22, v: '-' + Math.round(taken), c: '#f87171', life: 0.8 });
       sfx(110, 0.15, 'sawtooth', 0.08);
       if (pl.hp <= 0) {
         if (pact('aliento') && !state.alientoUsed) {
-          state.alientoUsed = true; pl.hp = 1; pl._nh = 1; pl.inv = 3; state.flash = 0.5;
+          state.alientoUsed = true; pl.hp = pl._nh = Math.round(pl.maxHp * 0.5); pl.inv = 3; state.flash = 0.5;
           state.rings.push({ x: pl.x, y: pl.y, r0: 20, r1: 260, life: 0.7, max: 0.7, c: '248, 113, 113', w: 8 }); state.texts.push({ x: pl.x, y: pl.y - 40, v: 'Último aliento', c: '#fca5a5', life: 1.2 });
           return;
         }
         if (pl.key && pl.key.revive && !pl.revived) {
-          pl.revived = true; pl.hp = Math.round(pl.maxHp * 0.5); pl.inv = 2.5; state.flash = 0.6; state.shake = 10;
+          pl.revived = true; pl.hp = pl._nh = Math.round(pl.maxHp * 0.5); pl.inv = 2.5; state.flash = 0.6; state.shake = 10;
           state.rings.push({ x: pl.x, y: pl.y, r0: 20, r1: 320, life: 0.8, max: 0.8, c: '253, 224, 71', w: 10 }); burst(pl.x, pl.y, 30, '#fde047', 260);
           areaHit(pl.x, pl.y, 260, pl.damage * 2); showToast('¡Segundo aliento! Vuelves a la pelea'); sfx(660, 0.5, 'triangle', 0.1);
           return;
@@ -12452,7 +12554,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const TRO_M = [0, 1.9, 2.5, 3.1, 3.8];   // fuerza por nivel
     // cuánto daño por segundo hace el arma de cada héroe por punto de daño: así un trofeo rinde parecido con todos
     const TRO_K = { archer: .18, wolf: .12, rogue: .29, count: .36, necro: .5, cleric: 1.25, jester: 1.1, alchemist: 1.15 };
-    function addTrophy(k) { if (!TROPHY[k] || troLv(k) >= 4) return; state.trophies = state.trophies || {}; state.trophies[k] = troLv(k) + 1; refreshCombos(); showToast(`${TROPHY[k].name} ${ROM[troLv(k)]}`); }
+    function addTrophy(k) { if (!TROPHY[k] || troLv(k) >= 4) return; state.trophies = state.trophies || {}; state.trophies[k] = troLv(k) + (!troLv(k) && pact('elemental') ? 2 : 1); refreshCombos(); showToast(`${TROPHY[k].name} ${ROM[troLv(k)]}`); }
     const troList = () => Object.keys(TROPHY).filter(troLv).map(k => `${TROPHY[k].name} ${ROM[troLv(k)]}`).join(', ') || 'Ninguno';
     const TX = () => state.tfx || (state.tfx = { orbT: 0.5, bolts: [], trail: [], trT: 0, tkT: 0, webT: 1.5, webs: [], bA: 0, tusk: [], qT: 0, qq: [], cr: [], hkT: 1.5, hooks: [], gT: 2, torn: [], dash: 0, waves: [], scT: 0, sc2: 0, kegT: 1.2, kegs: [], vq: [], hxT: 1, hexs: [] });
     const troBase = p => p.damage * (TRO_K[p.id] || 1) * Math.sqrt(Math.max(0.3, p.attackSpeed / (HERO_DEFS[p.id].attackSpeed || 1))) * (1 + 0.1 * (p.extraProjectiles || 0));
@@ -12721,7 +12823,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const wt = state.draftTr; state.draftTr = null;   // v346: su trofeo + subir de nivel los que ya tienes (sin elementos)
         const mix = L => L.sort(() => Math.random() - 0.5), up = Object.keys(TROPHY).filter(k => troLv(k) < 4), troC = wt ? (troLv(wt) < 4 ? [wt] : []) : mix(up.slice()).slice(0, 3);
         if (wt) troC.push(...mix(up.filter(k => k !== wt && troLv(k) > 0)).slice(0, 2));
-        troC.forEach(k => { const lv = troLv(k); options.push({ rarity: 'legendary', value: 1, fromBoss: true, template: { type: 'trophy', trophy: k, desc: TROPHY[k].d[lv], fmt: () => `${TROPHY[k].name} ${ROM[lv + 1]}` } }); });
+        troC.forEach(k => { const lv = !troLv(k) && pact('elemental') ? 1 : troLv(k); options.push({ rarity: 'legendary', value: 1, fromBoss: true, template: { type: 'trophy', trophy: k, desc: TROPHY[k].d[lv], fmt: () => `${TROPHY[k].name} ${ROM[lv + 1]}` } }); });
       }
       const isElementChest = options.length > 0;
       const nOpt = state.pact === 'marca' && !forceLegendary ? 4 : 3, legNow = !forceLegendary && state.legNext > 0; if (legNow) state.legNext = 0;
@@ -13031,7 +13133,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         B(g, 'Abrir ofertas', () => { closeDev(); openAltar(); }, { full: true });
         note('Aplicar un pacto directo:');
         const g2 = grid();
-        ALTAR_OFFERS.forEach(o => B(g2, o.t, () => { state.pact = o.id; o.f(p); state.player.hp = Math.min(state.player.hp, state.player.maxHp); T('Pacto: ' + o.t); checkPendingCardDrafts(); }, { full: true }));
+        ALTAR_OFFERS.filter(o => !o.h || o.h === p.id).forEach(o => B(g2, o.t, () => { pactSeal(o); T('Pacto: ' + o.t); checkPendingCardDrafts(); }, { full: true }));
       } else if (key === '3.ev') {
         const g = grid();
         B(g, 'Cofre final + corcel', () => { state.chests.push({ x: p.x + 140, y: p.y, bob: 0, isFinal: true, big: true }); state.hatchIn = HORSE_ON ? 5 : 0; closeDev(); });
@@ -14502,7 +14604,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.translate(pos.x, pos.y);
       if (p.inv > 0 && !inScene()) ctx.globalAlpha = 0.45 + 0.4 * Math.abs(Math.sin(performance.now() / 70));
 
-      if (p === state.player && !state.dying && !(state.betrayFall > 0)) { drawHeroLight(p); if (!inScene()) drawSkGround(p, 0, 0); }
+      if (p === state.player && !state.dying && !(state.betrayFall > 0)) { drawHeroLight(p); if (!inScene()) { if (state.pact) drawPactHud(p); drawSkGround(p, 0, 0); } }
       p.bobY = bob;
       if (state.dev.godMode) {
         ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
