@@ -1023,7 +1023,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v364</div>
+    <div id="titleVer">v365</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1043,7 +1043,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v364</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v365</div>
     </div>
   </div>
 
@@ -3158,8 +3158,10 @@
     // v359: calma entre la muerte del Custodio y el despertar de Vorgath: sin arma, habilidad ni esquive, y la música al mínimo
     const throneCalm = () => !!(state && state.court && state.custodio === 'done' && !state.finalBossSpawned && !state.vault);
     const throneLock = () => throneCalm() || !!(state && state.court && state.custodio === 'gate');   // v361: también desde que se abre el portón hasta que cae el Custodio
-    const hasW = w => !throneLock() && !!(state.player && state.player.weapons && state.player.weapons.includes(w));
-    const hasU = (w, u) => !!(state.wu[w] && state.wu[w].includes(u));
+    const wonLock = () => !!(state && state.bossDefeated && !state.endless);   // v365 (Yoel): vencido el jefe final de cualquier mapa no queda nada prendido: ni música, ni arma, ni mods, ni trofeos, ni habilidad, ni esquive
+    const noArms = () => throneLock() || wonLock();
+    const hasW = w => !noArms() && !!(state.player && state.player.weapons && state.player.weapons.includes(w));
+    const hasU = (w, u) => !wonLock() && !!(state.wu[w] && state.wu[w].includes(u));
     const furyM = () => hasU('sword', 'fury') ? 1 + Math.min(30, state.fury || 0) / 100 : 1;
     const wsize = w => hasU(w, 'big') ? (w === 'sword' ? 1.9 : 1.35) : 1;
     // v359: hasta 3/4 del máximo crece como siempre; después crece cada vez menos y nunca pasa de max (para que nada quede más grande que la pantalla)
@@ -6243,7 +6245,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
 
     let audio = null, muted = false;
-    const hush = () => !!(state && state.silence && state.mode !== 'select' && state.mode !== 'gameover');   // v237: con el cartel de victoria vuelve la música   // tras caer el Gran Jefe: silencio total hasta volver al menú
+    const hush = () => !!(state && (state.silence || wonLock()) && state.mode !== 'select' && state.mode !== 'gameover');   // v237: con el cartel de victoria vuelve la música   // tras caer el Gran Jefe: silencio total hasta volver al menú
     const lastSfx = {};
     // Eco (reverb) sintetizado: ruido estéreo que se apaga de a poco
     function makeIR(ac, secs, decay) {
@@ -7717,7 +7719,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       });
     }
 
-    const cineLock = () => inScene() || state.endT > 0 || !!state.swapFx || !!state.vault || throneLock();   // v356: en las cinemáticas no se puede usar la habilidad, el estandarte ni el esquive
+    const cineLock = () => inScene() || state.endT > 0 || !!state.swapFx || !!state.vault || noArms();   // v356: en las cinemáticas no se puede usar la habilidad, el estandarte ni el esquive
     function useDash() {
       const p = state.player;
       if (state.mode !== 'playing' || p.dashCd > 0 || cineLock()) return;
@@ -8241,7 +8243,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         C.guards.forEach(g => { if (g.gone) return; g.gone = true; A.crowd.push({ x: g.x, y: g.y, tx: g.x, ty: g.y, a: 0, row: 0, type: 'grunt', walkPhase: 0, facing: g.f, hp: 1, maxHp: 1, flash: 0, radius: 17, delay: 0, k: 1, arrived: true, spec: true, sc: g.kp ? 1.5 : 2.3, tv: 0, monk: g.kp ? null : g.m ? 'monkB' : 'monkA' }); }); hallSolids();
       }
       resetJoystick(); p.isMoving = false;
-      endClear(false);
+      endClear(false); state.tfx = null; (state.allies || []).forEach(a => { a.life = Math.min(a.life, 0); });   // los aliados se despiden: queda el héroe solo con su cofre
       burst(boss.x, boss.y, 40, '#fff7ae', 320); state.rings.push({ x: boss.x, y: boss.y, r0: 20, r1: 420, life: 1.2, max: 1.2, c: '255, 255, 255', w: 12 });
       END_TXT = CUR_MAP.id === 'm5' ? END_TXT5 : END_TXT0; state.endSavedW = p.weapons; state.silence = true; state.ending = { t: 0, ph: 'flash', savedW: p.weapons, herald: null, carriers: [], chest: null };
       p.weapons = [];   // el arma no molesta en la escena
@@ -11904,7 +11906,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function troDash(p) { if (!troLv('tusk')) return; const T = TX(), lv = troLv('tusk'), a = Math.atan2(p.lastAimY || 0, p.lastAimX === undefined ? p.facing : p.lastAimX || (p.lastAimY ? 0 : p.facing)); T.dash++; const n = lv >= 3 ? 3 : 1; for (let i = 0; i < n; i++) T.tusk.push({ x: p.x, y: p.y, a: a + (i - (n - 1) / 2) * 0.42, d: 0, L: 760, id: ++T.dash }); sfx(110, 0.3, 'sawtooth', 0.06); }
     function troOnHit(e) { if (e && troLv('venom')) troVenom(e, 1); const T = state.tfx; if (!troLv('quake') || !T || T.qT > 0 || !e) return; const lv = troLv('quake'), p = state.player; T.qT = lv >= 4 ? 1.7 : 2.4; T.qq.push({ x: e.x, y: e.y, a: Math.atan2(e.y - p.y, e.x - p.x) }); }
     function updateTrophies(dt) {
-      if (!state.trophies || !troSum()) return; const p = state.player, T = TX(), ar = Math.sqrt(p.area || 1), F = f => enemyPool.forEachActive(e => { if (troFree(e)) f(e); }), dur = p.key && p.key.statusLong ? 1.5 : 1;
+      if (!state.trophies || !troSum()) return; if (noArms()) { state.tfx = null; return; } const p = state.player, T = TX(), ar = Math.sqrt(p.area || 1), F = f => enemyPool.forEachActive(e => { if (troFree(e)) f(e); }), dur = p.key && p.key.statusLong ? 1.5 : 1;
       let lv = troLv('orb');
       if (lv) {
         T.orbA = (T.orbA || 0) + dt * 1.6; T.orbT -= dt; const n = lv >= 3 ? 2 : 1;
@@ -11970,13 +11972,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const troWebTex = () => fxRound('trWeb', (g, R) => { mapGlow(g, 0, 0, 120, '250,230,150', .16); g.lineCap = 'round'; const n = 11, A = []; for (let i = 0; i < n; i++) A.push(i * 6.2832 / n + R(-.1, .1)); const L = A.map(() => R(104, 120)); for (const [c, w] of [['rgba(20,16,8,.55)', 5], ['rgba(244,240,226,.92)', 2.2]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); A.forEach((a, i) => { g.moveTo(0, 0); g.lineTo(Math.cos(a) * L[i], Math.sin(a) * L[i]); }); for (let q = 1; q <= 6; q++) A.forEach((a, i) => { const j = (i + 1) % n, b = A[j] + (j ? 0 : 6.2832), r = L[i] * q / 6.6, s = L[j] * q / 6.6, m = (a + b) / 2, k = (r + s) / 2 * .8; g.moveTo(Math.cos(a) * r, Math.sin(a) * r); g.quadraticCurveTo(Math.cos(m) * k, Math.sin(m) * k, Math.cos(b) * s, Math.sin(b) * s); }); g.stroke(); } });
     const troIceTex = () => fxRound('trIce', (g, R) => { fxRad(g, 112, [[0, 'rgba(150,225,250,.5)'], [.7, 'rgba(90,185,225,.34)'], [1, 'rgba(90,185,225,0)']]); g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = i * .698 + R(-.2, .2), r = R(66, 100); g.strokeStyle = 'rgba(235,252,255,.75)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, 0); let x = 0, y = 0; for (let j = 1; j < 5; j++) { x = Math.cos(a + R(-.16, .16)) * r * j / 4; y = Math.sin(a + R(-.16, .16)) * r * j / 4; g.lineTo(x, y); } g.stroke(); g.fillStyle = 'rgba(224,250,255,.9)'; g.strokeStyle = 'rgba(12,74,110,.7)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y - 15); g.lineTo(x + 6, y); g.lineTo(x, y + 7); g.lineTo(x - 6, y); g.closePath(); g.fill(); g.stroke(); } });
     function drawTroGround() {
-      const T = state.tfx; if (!T || !troSum()) return; drawTroGround2(T); T.trail.forEach(z => { const q = worldToScreen(z.x, z.y); fxG(troIceTex(), q.x, q.y, z.r, z.ro, Math.min(0.62, z.t * 0.6, (z.T - z.t) * 4)); });
+      const T = state.tfx; if (!T || !troSum() || noArms()) return; drawTroGround2(T); T.trail.forEach(z => { const q = worldToScreen(z.x, z.y); fxG(troIceTex(), q.x, q.y, z.r, z.ro, Math.min(0.62, z.t * 0.6, (z.T - z.t) * 4)); });
       T.webs.forEach(w => { if (w.t < 0) return; const q = worldToScreen(w.x, w.y); fxG(troWebTex(), q.x, q.y, w.R * Math.min(1, 0.4 + w.t * 5), w.ro, Math.min(0.95, (w.T - w.t) * 2.5)); });
       T.cr.forEach(m => drawCrack(m, Math.min(1, (m.T - m.t) * 2.5), Math.min(1, m.t / 0.12))); if (troLv('bones')) troBones(T, false);
     }
     function troBones(T, front) { const p = state.player, q = worldToScreen(p.x, p.y), now = performance.now() / 90; for (let i = 0; i < T.bN; i++) { const a = T.bA + i * 6.2832 / T.bN, s = Math.sin(a); if (s > 0 !== front) continue; const x = q.x + Math.cos(a) * T.bR, y = q.y + s * T.bR * ISO_TILT_Y; fxA(SHOT.gnd(), x, y + 6, 40, 15, 0, 0.6); fxA(WPN.bone(), x, y - 20, 58, 28, now + i); } }
     function drawTroAir() {
-      const T = state.tfx; if (!T || !troSum()) return; const p = state.player, now = performance.now() / 1000;
+      const T = state.tfx; if (!T || !troSum() || noArms()) return; const p = state.player, now = performance.now() / 1000;
       if (troLv('bones') && T.bN) troBones(T, true);
       drawTroAir2(T, p);
       if (troLv('orb')) { const n = troLv('orb') >= 3 ? 2 : 1; for (let i = 0; i < n; i++) { const o = troOrbPos(p, T, i, n), q = worldToScreen(o.x, o.y), y = q.y - 26 + Math.sin(now * 3 + i) * 4; ctx.globalAlpha = 0.7; ctx.drawImage(glowSpr('#a78bfa'), q.x - 34, y - 34, 68, 68); ctx.globalAlpha = 1; ctx.drawImage(SHOT.orb('167,139,250'), q.x - 21, y - 21, 42, 42); } }
