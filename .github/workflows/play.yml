@@ -5,7 +5,7 @@ on:
     paths: ['play/**', '.github/workflows/play.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   play:
     runs-on: ubuntu-latest
@@ -29,8 +29,6 @@ jobs:
           cp play/app/build/outputs/bundle/release/app-release.aab WarlordsFall-play.aab
           cp play/app/build/outputs/apk/release/app-release.apk play.apk
           rm "$RUNNER_TEMP/warlords.jks"
-      - uses: actions/upload-artifact@v4
-        with: { name: play, path: WarlordsFall-play.aab }
       - name: Celular simulado
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -43,7 +41,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash play/probar.sh
-      - uses: actions/upload-artifact@v4
+          script: bash play/probar.sh 2>&1 | tee fotos.txt; mkdir -p fotos; mv fotos.txt fotos/registro.txt
+      - name: Guardar el archivo para Play Console (versión previa, no toca el link de los amigos)
         if: always()
-        with: { name: fotos, path: fotos }
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          tar czf fotos.tgz fotos
+          gh release create "play-${{ github.run_number }}" WarlordsFall-play.aab fotos.tgz --prerelease --latest=false --title "Versión para Play Store ${{ github.run_number }}" --notes "Archivo para subir a Play Console. No sirve para instalar a mano."
