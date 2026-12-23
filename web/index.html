@@ -1027,7 +1027,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v380</div>
+    <div id="titleVer">v381</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1048,7 +1048,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v380</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v381</div>
     </div>
   </div>
 
@@ -2945,7 +2945,11 @@
       ['def', 'runner', 'brute', 'shooter', 'shaman', 'splitter', 'mini', 'bomber', 'ember', 'frost'].forEach(t => { if (sk[t]) for (let i = 0; i < 8; i++) warmQ.push([sk[t], i]); });
       if (state.player && state.player.id === 'necro') for (let i = 0; i < 8; i++) warmQ.unshift(['skeleton', i]);
     }
-    const warmTick = () => { if (warmQ.length && ++warmN % 3 === 0) { while (warmQ.length) { const [k, i] = warmQ.shift(); if (_enFr[k] && _enFr[k][i]) continue; enemyFrame(k, i, false); break; } } };
+    let warmB = null;
+    const warmBoss = () => {   // v381: los cuadros de los 4 minijefes y del jefe final se preparan de a poco; antes se dibujaban de golpe al aparecer
+      if (warmB !== state.player && state.mode === 'playing' && !state.lab && state.time > 6 && state.time < 480) { warmB = state.player; if (!state.bossPlan || !state.bossPlan.length) state.bossPlan = shuffleArch(); const L = state.bossPlan.slice(0, 4).map(a => ({ type: 'miniboss', arch: a })); if (!state.corrupt && CUR_MAP.id !== 'm5') L.push({ type: 'finalboss', arch: state.finArch0 }); L.forEach(o => { try { const k = enemySpriteKey(o); if (ENEMY_ART[k]) for (let i = -1; i < 8; i++) warmQ.push([k, i, true]); } catch (e) {} }); }
+    };
+    const warmTick = () => { if (!warmQ.length) { warmBoss(); return; } if (warmQ[0][2]) { if (++warmN % 12 === 0) { const [k, i] = warmQ.shift(); enemyFrame(k, i, true); } return; } if (warmQ.length && ++warmN % 3 === 0) { while (warmQ.length) { const [k, i] = warmQ.shift(); if (_enFr[k] && _enFr[k][i]) continue; enemyFrame(k, i, false); break; } } };
     const SPRITE_SOURCES = {
       fabi: makeSprite('fabi'),
     };
@@ -13060,12 +13064,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           z.done = true; z.life = z.keep || 0.35;
           if (!z.mute) state.blasts.push({ x: z.x, y: z.y, radius: z.r, life: 0.35, c: z.rgb || (z.slow ? '103, 232, 249' : '251, 146, 60') });
           if (!z.mute) burst(z.x, z.y, 14, z.bcol || (z.slow ? '#a5f3fc' : '#fb923c'), 200); state.shake = Math.max(state.shake, 5);
-          if (z.dmg > 0 && hazHit(z, p)) { (z.poi ? venomHit : hurtPlayer)(z.dmg); if (z.slow) p.slowT = 2.5; }
+          if (z.dmg > 0 && hazHit(z, p)) { (z.poi ? venomHit : hurtPlayer)(z.dmg); if (z.slow) p.slowT = 1.6; }
         }
         if (z.done) z.life -= dt;
       });
       state.hazards = state.hazards.filter(z => !z.done || z.life > 0);
-      if (p.slowT > 0) p.slowT -= dt; venomTick(dt);
+      if (p.slowT > 0) { if (!p.slowV) state.texts.push({ x: p.x, y: p.y - 34, v: '¡Frenado!', c: '#9cc4e8', life: 0.9 }); p.slowV = Math.min(1, (p.slowV || 0) + dt * 7); p.slowT -= dt; } else if (p.slowV) p.slowV = Math.max(0, p.slowV - dt * 5); venomTick(dt);
     }
     function drawHazards() {
 
@@ -15141,10 +15145,27 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       } catch (x) {}
     }
     const selScr = document.getElementById('selectScreen');
+    // v381: ritmo parejo. FPS promedio alto no alcanza: si los cuadros salen a 8, 16, 8, 16 ms todo se ve a los tirones.
+    const Pace = { d: [], per: 0, half: 0, bad: 0, prev: 0, n: 0, worst: 0, lastDraw: 0 };
+    function paceTick(ts) {   // true = este refresco no se dibuja (pantallas de 120 o 144 Hz que no llegan parejo: se fija en la mitad)
+      const g = ts - Pace.prev; Pace.prev = ts;
+      if (state.mode === 'playing' && g > 2 && g < 200) {
+        Pace.d.push(g); if (Pace.d.length >= 120) {
+          const q = Pace.d.slice().sort((a, b) => a - b), m = q[Math.floor(q.length * (Pace.half ? .5 : .25))]; Pace.d.length = 0; Pace.per = m;
+          if (!Pace.half && m < 9.5) { const late = q.filter(x => x > m * 1.5).length / q.length; Pace.bad = late > .1 ? Pace.bad + 1 : Math.max(0, Pace.bad - 1); if (Pace.bad >= 3) Pace.half = 1; }
+        }
+      }
+      return Pace.half && state.mode === 'playing' && ts - Pace.lastDraw < Pace.per * 1.5;
+    }
+    function paceDt(ms) {   // quita el temblor chico del reloj: lleva el paso al múltiplo justo del refresco
+      const p = Pace.per; if (!p) return ms; const k = Math.round(ms / p); return k >= 1 && k <= 4 && Math.abs(ms - k * p) < p * .3 ? k * p : ms;
+    }
     function loop(ts) {
-      const dt = Math.max(0, Math.min(0.05, (ts - lastTs) / 1000));
+      if (paceTick(ts)) { requestAnimationFrame(loop); return; }
+      const raw = ts - lastTs; Pace.lastDraw = ts; Pace.n++; if (raw < 1000) Pace.worst = Math.max(Pace.worst, raw);
+      const dt = Math.max(0, Math.min(0.05, paceDt(raw) / 1000));
       if (state.mode !== 'select' && state.mode !== 'paused' && !document.hidden) state.realT = (state.realT || 0) + Math.min(1, (ts - lastTs) / 1000);   // tiempo real de la partida (sin pausas)
-      lastTs = ts; warmTick();
+      lastTs = ts; warmTick(); saveRunStep();
       state.flash = Math.max(0, state.flash - dt * 1.2); state.shake = Math.max(0, state.shake - dt * 30);
       if (state.banner && (state.banner.t -= dt) <= 0) state.banner = null;
 
@@ -15291,7 +15312,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           p.stepT = 0.3;
           if (state.parts.length < 150) state.parts.push({ x: p.x - normX * 8, y: p.y - normY * 6 + 4, z: 2, vx: -normX * 20 + (Math.random() - 0.5) * 20, vy: -normY * 10, vz: 25, life: 0.35, max: 0.35, c: 'rgba(214, 200, 170, 0.9)', r: 2.2 });
         }
-        const spdK = (p.slowT > 0 ? 0.6 : 1) * (p.terrK || 1) * scentSpeed(normX, normY, p);
+        const spdK = (p.slowT > 0 ? 0.7 : 1) * (p.terrK || 1) * scentSpeed(normX, normY, p);
         p.x = Math.max(36, Math.min(WORLD_WIDTH - 36, p.x + normX * p.moveSpeed * spdK * WORLD_SPEED_PX * dt));
         p.y = Math.max(36, Math.min(WORLD_HEIGHT - 36, p.y + normY * p.moveSpeed * spdK * WORLD_SPEED_PX * dt));
       } else {
@@ -15750,7 +15771,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         }
         const bz = b.life > 0 && pzAt(b.x, b.y); if (bz) { b.refl = 1; b.rk = bz.k || 1; b.c = '#fde047'; b.vx *= -1; b.vy *= -1; b.life = 1.4; burst(b.x, b.y, 4, '#fde047', 90); return; }
         if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + 26 + (b.r || 7) && cloakStop(b)) return;   // v371: Capa viva
-        if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + (b.r || 7)) { b.life = 0; (b.poi ? venomHit : hurtPlayer)(b.dmg || dmgFor('shooter')); if (b.slow) p.slowT = 2; }
+        if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + (b.r || 7)) { b.life = 0; (b.poi ? venomHit : hurtPlayer)(b.dmg || dmgFor('shooter')); if (b.slow) p.slowT = 1.3; }
       });
       state.shots = state.shots.filter(b => b.life > 0);
       state.zaps.forEach(z => z.life -= dt);
@@ -16426,6 +16447,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function yoyoHand(id, pos, facing, bob) {   // v324: de dónde sale el hilo: el aro en la mano del Bufón; con otros héroes, el centro del cuerpo
       return id === 'jester' ? { x: pos.x + 19.5 * (facing < 0 ? -1 : 1), y: pos.y - 11 - (bob || 0) } : { x: pos.x, y: pos.y - 24 };
     }
+    function drawSlowed(p) {   // v381: antes no había ninguna señal de que un golpe te había frenado
+      const a = p.slowV, t = performance.now() / 1000; ctx.save(); ctx.globalAlpha = a; ctx.scale(1, .5); ctx.lineCap = 'round';
+      [['#0b1420', 9], ['#7fa9cf', 5], ['#e3f1ff', 1.6]].forEach(([c, w]) => { ctx.strokeStyle = c; ctx.lineWidth = w; for (let i = 0; i < 6; i++) { const q = i * 1.0472 + t * .5; ctx.beginPath(); ctx.ellipse(Math.cos(q) * 27, Math.sin(q) * 27, 9.5, 5.5, q + 1.57, 0, 6.3); ctx.stroke(); } }); ctx.restore();
+      ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; for (let i = 0; i < 2; i++) [-1, 1].forEach(s => { const u = (t * 1.1 + i * .5) % 1, x = s * 30, y = -46 + u * 34; ctx.globalAlpha = a * Math.sin(u * Math.PI); [['#0b1420', 6], ['#9cc4e8', 3]].forEach(([c, w]) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - 6, y - 4); ctx.lineTo(x, y + 2); ctx.lineTo(x + 6, y - 4); ctx.stroke(); }); }); ctx.restore();
+    }
     function drawHeroLight(p) {   // v324: luz suave alrededor del héroe, con su color (ya trasladado a sus pies)
       const col = (HERO_DEFS[p.id] && HERO_DEFS[p.id].color) || '#fde68a', q = 0.5 + 0.5 * Math.sin(performance.now() / 650), a0 = ctx.globalAlpha;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -16449,7 +16475,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.translate(pos.x, pos.y);
       if (p.inv > 0 && !inScene()) ctx.globalAlpha = 0.45 + 0.4 * Math.abs(Math.sin(performance.now() / 70));
 
-      if (p === state.player && !state.dying && !(state.betrayFall > 0)) { drawHeroLight(p); if (!inScene()) { if (state.pact) drawPactHud(p); drawSkGround(p, 0, 0); } }
+      if (p === state.player && !state.dying && !(state.betrayFall > 0)) { drawHeroLight(p); if (p.slowV > 0) drawSlowed(p); if (!inScene()) { if (state.pact) drawPactHud(p); drawSkGround(p, 0, 0); } }
       p.bobY = bob;
       if (state.dev.godMode) {
         ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
@@ -17760,7 +17786,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       fpsBox.style.top = top ? `calc(${sa}top, 0px) + ${off})` : 'auto'; fpsBox.style.bottom = top ? 'auto' : `calc(${sa}bottom, 0px) + ${off})`;
       fpsBox.style.left = left ? `calc(${sa}left, 0px) + ${off})` : 'auto'; fpsBox.style.right = left ? 'auto' : `calc(${sa}right, 0px) + ${off})`;
     }
-    { let fN = 0, fT = performance.now(); const tick = now => { fN++; if (now - fT >= 500) { if (save.set.fps) { const f = Math.round(fN * 1000 / (now - fT)); fpsBox.textContent = f + ' FPS'; fpsBox.style.color = f >= 50 ? '#4ade80' : f >= 30 ? '#facc15' : '#f87171'; } fN = 0; fT = now; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+    { let fN = 0, fT = performance.now(); const tick = now => { fN++; if (now - fT >= 500) { if (save.set.fps) { const f = Math.round(Pace.n * 1000 / (now - fT)), wo = Math.round(Pace.worst); fpsBox.textContent = f + ' FPS' + (f > 0 && wo > 1700 / f && wo > 24 ? ' · traba ' + wo + ' ms' : ''); fpsBox.style.color = f >= 50 ? '#4ade80' : f >= 30 ? '#facc15' : '#f87171'; } fN = 0; fT = now; Pace.n = 0; Pace.worst = 0; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
     applyFps();
     const HP_STYLES = ['Clásica', 'Corazones', 'Bloques', 'Porcentaje', 'Orbe', 'Gemas'], BTN_SHAPES = ['Círculo', 'Cuadrado', 'Rombo', 'Gota'];
     function applyBtnShape() { document.body.dataset.btnf = save.set.btnf | 0; }
@@ -17819,12 +17845,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const runRep = (k, v) => v instanceof Set ? { __set: [...v] } : (v instanceof Map || typeof v === 'function' || (v && typeof v === 'object' && v.active !== undefined && v.hp !== undefined)) ? undefined : v;
     const runRev = (k, v) => v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
     let runBad = new Set();
-    function saveRun() {
+    const runOk = () => { const m = state.mode; return !(window.__noSave || state.lab || !state.player || !(m === 'playing' || m === 'paused' || m === 'levelup') || state.dying || state.ending || state.vault || state.duelCut || state.player.hp <= 0); };
+    function* saveRunG() {
       try {
-        if (window.__noSave || state.lab) return;
-        const m = state.mode; if (!state.player || !(m === 'playing' || m === 'paused' || m === 'levelup') || state.dying || state.ending || state.vault || state.duelCut || state.player.hp <= 0) return;
+        if (!runOk()) return; const P0 = state.player;
         const st = {}; for (const k in state) { if (RUN_SKIP.has(k) || runBad.has(k)) continue; const v = state[k]; if (typeof v === 'function') continue;
-          try { const j = JSON.stringify(v, runRep); if (j !== undefined && j.length < 60000) st[k] = JSON.parse(j); } catch (e) { runBad.add(k); } }
+          try { const j = JSON.stringify(v, runRep); if (j !== undefined && j.length < 60000) st[k] = JSON.parse(j); } catch (e) { runBad.add(k); } yield; }
+        if (!runOk() || state.player !== P0) return;
         const pl = {}; for (const k in state.player) { const v = state.player[k]; if (k === 'x' || k === 'y' || typeof v === 'function' || v instanceof Map) continue;
           try { const j = JSON.stringify(v, runRep); if (j !== undefined) pl[k] = JSON.parse(j); } catch (e) {} }
         if (state.wolfF) pl.moveSpeed /= WOLF_MS; if (state.hungerOn) pl.moveSpeed /= 1.15;   // v338: la forma de lobo no se guarda, su velocidad tampoco
@@ -17832,6 +17859,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         localStorage.setItem(RUN_KEY, JSON.stringify({ v: 1, hero: state.player.id, map: CUR_MAP.id, st, pl, bosses, at: Date.now() }, runRep));
       } catch (e) {}
     }
+    function saveRun() { for (const _ of saveRunG()); }
+    let runJob = null; const saveRunStep = () => { if (!runJob) return; const t = performance.now(); try { do { if (runJob.next().done) { runJob = null; break; } } while (performance.now() - t < 1); } catch (e) { runJob = null; } };
     function clearRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) {} }
     function loadRun() { try { const R = JSON.parse(localStorage.getItem(RUN_KEY) || 'null', runRev); return R && R.v === 1 && HERO_DEFS[R.hero] ? R : null; } catch (e) { return null; } }
     function resumeRun() {
@@ -17859,7 +17888,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     $('runGo').onclick = () => { $('runScreen').classList.add('hidden'); resumeRun(); };
     $('runDrop').onclick = () => { if ($('runDrop').dataset.c !== '1') { $('runDrop').dataset.c = '1'; $('runDrop').textContent = 'Toca de nuevo: se pierde la partida'; $('runDrop').style.background = '#dc2626'; $('runDrop').style.color = '#fff'; return; } clearRun(); $('runScreen').classList.add('hidden'); };
-    setInterval(saveRun, 8000);
+    setInterval(() => { if (state.mode === 'playing') runJob = runJob || saveRunG(); else saveRun(); }, 8000);
     window.addEventListener('pagehide', saveRun);
     setTimeout(offerRun, 0);
     $('resumeBtn').onclick = () => { $('pauseScreen').classList.add('hidden'); state.mode = 'playing'; };
