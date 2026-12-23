@@ -1023,7 +1023,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v376</div>
+    <div id="titleVer">v377</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1044,7 +1044,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v376</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v377</div>
     </div>
   </div>
 
@@ -3505,7 +3505,7 @@
     const fitR = (r, max) => { const k = max * 0.75; return r <= k ? r : k + (max - k) * (1 - Math.exp(-(r - k) / (max - k))); };
     const quakeR = p => fitR(230 * p.area, 360), yoyoR = (p, boost) => fitR(105 * p.area * wsize('yoyo') * (boost ? 1.5 : 1), 320), swordL = p => fitR(36 * swordArea(p) * wsize('sword'), 240);
     const swordArea = p => fitR(1 + (p.area - 1) * 2.5, 7); // el área afecta mucho más a las espadas
-    const wfast = w => (hasU(w, 'fast') ? 1.5 : 1) * (state.tfx && state.tfx.stop > 0 && troLv('clock') >= 3 ? 1.5 : 1);   // v372: tsf, con el tiempo detenido atacas más rápido
+    const wfast = w => (hasU(w, 'fast') ? 1.5 : 1) * (state.tfx && state.tfx.stop > 0 && troLv('clock') >= 3 ? 1.5 : 1) * drumFast();   // v372: tsf, con el tiempo detenido atacas más rápido
 
     const ELEMENTS = {
       fire: { name: 'Fuego', color: '#ff5400', levels: [
@@ -5633,7 +5633,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const ACH_T = ['Bronce', 'Plata', 'Oro', 'Platino', 'Diamante'], ACH_PTS = [5, 10, 20, 40, 80], ACH_COIN = [15, 30, 60, 120, 250], ACH_COL = ['#c98b5a', '#cfd8e3', '#fbbf24', '#7dd3fc', '#e879f9'];
     const ACH = [], ACH_BY = {}, ACH_CAT = [['conq', 'Conquista', 'crown'], ['caza', 'Cacería', 'skull'], ['jefe', 'Jefes', 'm5'], ['hero', 'Héroes', 'shield'], ['mis', 'Misiones', 'scroll'], ['des', 'Desafíos', 'swords'], ['col', 'Colección', 'bag'], ['con', 'Constancia', 'm3'], ['sec', 'Secretos', 'lock']];
     const achRun0 = () => ({ n: {}, x: {}, m: {}, t: 0, hit: 0, dash: 0, sk: 0, nh: 0, lo: 1, kq: [], sT: 99, sb: 0, ft: 0, still: 0, mk: 0, wf: false, chk: 0, done: 0 });
-    const achS = () => save.ach || achSeed();
+    const achS = () => { const A = save.ach || achSeed(); if (!A.v377) { A.v377 = 1; ['drums', 'toad', 'digger', 'steam'].forEach(k => { const v = (A.n || {})['fb:' + k] || 0; if (v) { A.n['mb:' + k] = (A.n['mb:' + k] || 0) + v; delete A.n['fb:' + k]; (save.mbk = save.mbk || {})[k] = (save.mbk[k] || 0) + v; } if (A.c && A.c['fb' + k]) { A.c['mb' + k] = A.c['fb' + k]; delete A.c['fb' + k]; } }); } return A; };   // v377: pasaron de Gran Jefe a minijefe
     const achLive = () => state && state.ach && !state.ach.done && !devRun() ? state.ach : null;
     const V = {   // lee el total guardado más lo de la partida en curso
       n: k => { const L = achLive(); return (achS().n[k] || 0) + (L ? L.n[k] || 0 : 0); },
@@ -5666,7 +5666,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       rogue: ['Sin dejar rastro', 'Derrota a {n} jefes sin que te golpeen con el Pícaro', [3, 15, 40], 'n:nhb:rogue', 'Sombra sin Nombre']
     };
     const ACH_MIS = { armor: ['Todo en su lugar', 'chest'], gold: ['Devuelve lo robado', 'coin'], hunter: ['La presa que cazó', 'hunter'], zone: ['De aquí no pasan', 'tower'], escort: ['Hasta la bandera', 'flag'], nests: ['Sin guaridas', 'camp'], fire: ['Agua a tiempo', ''], rescue: ['Nadie queda atrás', ''], sacks: ['Oro de la aldea', ''], kick: ['Devolución inmediata', ''], spores: ['Aire limpio', ''], shrink: ['La niebla se rinde', ''], lanterns: ['Luz en el cementerio', ''], soul: ['El último viaje', ''], sabot: ['Leña para el fuego', ''], powder: ['Mecha corta', ''], forge: ['Hierro frío', ''], wagons: ['Fin del camino', ''], cannon: ['Buena puntería', ''], pit: ['Rey del foso', ''], jail: ['Libertad', ''], smith: ['Yunque y honor', ''], hatch: ['Bajo llave', ''], bells: ['Silencio en palacio', ''], statues: ['Caen los ídolos', ''], mirrors: ['Siete años de mala suerte', ''], seals: ['Ritual interrumpido', ''], bearer: ['El estandarte toca el suelo', ''], drapes: ['Historia en llamas', ''], assassins: ['Cuatro sombras menos', ''] };
-    const MB_ACH = { mage: 'Báculo partido', troll: 'Deshielo', spider: 'Tela rota', bone: 'Polvo de huesos', boar: 'Cacería mayor', golem: 'Montaña caída', hang: 'Verdugo ejecutado', harpy: 'Alas cortadas', wail: 'Descansa en paz', gob: 'Mecha apagada', hydra: 'Todas las cabezas', hag: 'Fin del hechizo', basil: 'Mirada apagada', clock: 'Hora de morir', mimic: 'Espejo roto', ram: 'Después de la tormenta' };
+    const MB_ACH = { mage: 'Báculo partido', troll: 'Deshielo', spider: 'Tela rota', bone: 'Polvo de huesos', boar: 'Cacería mayor', golem: 'Montaña caída', hang: 'Verdugo ejecutado', harpy: 'Alas cortadas', wail: 'Descansa en paz', gob: 'Mecha apagada', hydra: 'Todas las cabezas', hag: 'Fin del hechizo', basil: 'Mirada apagada', clock: 'Hora de morir', mimic: 'Espejo roto', ram: 'Después de la tormenta', drums: 'El bosque en silencio', toad: 'Ni con un beso', digger: 'Cavó su propia tumba', steam: 'Fuera de servicio' };
     function achBuild() {
       const W5 = [1, 5, 15, 30, 50];
       // Conquista
@@ -5690,7 +5690,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       A('jefe', 'mb', 'Cazador de monstruos', 'Derrota a {n}', [10, 75, 250, 600, 1200], 'n:mb', { ic: 'ui:skull', u: 'minijefes', ti: 'Matamonstruos' });
       A('jefe', 'fb', 'Cazador de reyes', 'Derrota a {n}', [1, 25, 75, 150, 300], 'n:fb', { ic: 'ui:crown', u: 'Grandes Jefes', un: 'Gran Jefe', ti: 'Matarreyes' });
       MB_ARCH.forEach(k => A('jefe', 'mb' + k, MB_ACH[k] || MB_TXT[k][0], `${MB_TXT[k][0]}: véncelo {n}`, [1, 10, 35, 75], 'n:mb:' + k, { ic: 'sp:' + mbSprite(k), u: 'veces', un: 'vez' }));
-      [['orc', 'Gran Señor Orco', 'orcLord', 'El trono queda vacío'], ['mage', 'Gran Mago', 'orcShaman', 'Última palabra'], ['troll', 'Gran Orco de Hielo', 'orcChamp', 'Corazón helado'], ['bone', 'Rey de los Huesos', 'skKing', 'Rey sin reino'], ['drums', 'Señor de los Tambores', 'drumLord', 'El bosque en silencio'], ['toad', 'Rey Sapo', 'toadLord', 'Ni con un beso'], ['digger', 'El Sepulturero', 'digLord', 'Cavó su propia tumba'], ['steam', 'Coloso de Vapor', 'stmLord', 'Fuera de servicio']].forEach(([k, d, sp, n]) => A('jefe', 'fb' + k, n, `${d}: véncelo {n}`, [1, 8, 20, 40], 'n:fb:' + k, { ic: 'sp:' + sp, u: 'veces', un: 'vez' }));
+      [['orc', 'Gran Señor Orco', 'orcLord', 'El trono queda vacío'], ['mage', 'Gran Mago', 'orcShaman', 'Última palabra'], ['troll', 'Gran Orco de Hielo', 'orcChamp', 'Corazón helado'], ['bone', 'Rey de los Huesos', 'skKing', 'Rey sin reino']].forEach(([k, d, sp, n]) => A('jefe', 'fb' + k, n, `${d}: véncelo {n}`, [1, 8, 20, 40], 'n:fb:' + k, { ic: 'sp:' + sp, u: 'veces', un: 'vez' }));
       A('jefe', 'fbcorr', 'Lo que la corona te hace', 'Derrota a {n} corrompidos por la corona', [1, 8, 20, 40], 'n:fb:corr', { ic: 'co', u: 'héroes', un: 'héroe' });
       A('jefe', 'cust', 'La última guardia', 'Vence {n} al Custodio del Trono', [1, 8, 25, 50], 'n:cust', { ic: 'sp:ryGuard', u: 'veces', un: 'vez' });
       A('jefe', 'fbvorg', 'Vorgath el Mortal', 'Vence {n} a Vorgath el Inmortal', [1, 8, 25, 50], 'n:fb:vorg', { ic: 'sp:vorgathB', u: 'veces', un: 'vez', ti: 'Pesadilla de Vorgath' });
@@ -5730,8 +5730,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       A('col', 'cmb', 'Libro de combos', 'Descubre {n}', [5, 15, COMBOS.length - 12, COMBOS.length], () => Object.keys(save.combos || {}).filter(k => COMBOS.some(c => c.id === k)).length, { ic: 'cd:u:elemix', u: 'combos' });
       A('col', 'mod', 'Maestro armero', 'Juega con {n}', [15, 40, 60, achMods().length], 'm:mod', { ic: 'ui:gear', u: 'mods distintos' });
       A('col', 'pact', 'Firma en sangre', 'Sella {n}', [3, 10, 18, ALTAR_OFFERS.length], 'm:pact', { ic: 'cd:p:poder', u: 'pactos distintos' });
-      A('col', 'tro', 'Pared de trofeos', 'Gana {n}', [4, 8, 12, 16], 'm:tro', { ic: 'cd:p:elemental', u: 'trofeos distintos' });
-      A('col', 'tro4', 'Trofeo supremo', 'Lleva a nivel IV {n}', [1, 4, 8, 12, 16], 'm:tro4', { ic: 'cd:p:elemental', u: 'trofeos distintos', un: 'trofeo' });
+      A('col', 'tro', 'Pared de trofeos', 'Gana {n}', [4, 8, 14, 20], 'm:tro', { ic: 'cd:p:elemental', u: 'trofeos distintos' });
+      A('col', 'tro4', 'Trofeo supremo', 'Lleva a nivel IV {n}', [1, 4, 8, 14, 20], 'm:tro4', { ic: 'cd:p:elemental', u: 'trofeos distintos', un: 'trofeo' });
       A('col', 'heroes', 'Reclutador', 'Desbloquea a {n}', [5, 7, 10, 12], () => HRS().filter(heroUnlocked).length, { ic: 'ui:shield', u: 'héroes' });
       A('col', 'best', 'Naturalista', 'Descubre {n} del Bestiario', [15, 40, 70, 90], () => Object.keys(BEST_N).reduce((s, m) => s + Object.keys(BEST_N[m]).filter(k => (save.best[m] || {})[k]).length, 0) + MB_ARCH.filter(k => (save.mbk || {})[k]).length, { ic: 'ui:book', u: 'entradas' });
       A('col', 'thr', 'Salón lleno', 'Llena {n}', [1, 3, 5], () => Object.keys(save.thrones || {}).length, { ic: 'ui:crown', u: 'tronos', un: 'trono' });
@@ -6299,7 +6299,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     let SRC = null, NO_NITRO = false;
     function devRun() { return !!(state.dev && (state.dev.godMode || state.devUsed)); }   // v302: partida tocada con DEV: no cuenta para logros, historia, tronos ni el próximo Warlord
-    function bossCapR(e) { const b = btOf(e); if (e.summoned) return e.maxHp * 0.10;   /* v303: minijefe de Zorath: máximo 10% de su vida por segundo */ return e.maxHp * (e.type === 'finalboss' ? (state.duel ? 0.018 : 0.027) * (e.mbs && e.mbs.k === 'oven' ? 2 : 1) * b.capMul   /* v302: tope más alto (antes 1,2%/1,8%): pelea mínima ~50 s en vez de ~80 s */ : b.cap); }
+    function bossCapR(e) { const b = btOf(e); if (e.summoned) return e.maxHp * 0.10;   /* v303: minijefe de Zorath: máximo 10% de su vida por segundo */ return e.maxHp * (e.type === 'finalboss' ? (state.duel ? 0.018 : 0.027) * (e.mbs && e.mbs.k === 'oven' ? 2 : 1) * b.capMul   /* v302: tope más alto (antes 1,2%/1,8%): pelea mínima ~50 s en vez de ~80 s */ : b.cap * (e.mbs && e.mbs.k === 'oven' ? 2 : 1)); }
     function damageEnemy(enemy, amount, show = true) {
       if (enemy.type === 'hunter' && !enemy.weak) return;
       if (!enemy.active || enemy.hp <= 0 || enemy.dormant || enemy.sh) return;   // sh: portaestandarte protegido por su guardia
@@ -6321,8 +6321,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       if (enemy.type === 'nest' && enemy.bell === 'spore') {   // v376 (Yoel): los hongos aguantan 5 golpes como mínimo
         amount = Math.min(amount, enemy.maxHp / 5 + 0.01); if (state.simT - (enemy.cutT || -9) < 0.12) return; enemy.cutT = state.simT;
-      } else if (enemy.type === 'nest' && enemy.bell === 'forge') {   // y las forjas tienen tope de daño por segundo (caen en 6 s como mínimo; un jefe tarda bastante más)
-        const R = enemy.maxHp / 6, t = state.simT; enemy.bk = Math.min(R * 0.6, (enemy.bk === undefined ? R * 0.6 : enemy.bk) + R * Math.max(0, t - (enemy.bkT === undefined ? t : enemy.bkT))); enemy.bkT = t;
+      } else if (enemy.type === 'nest' && (enemy.bell === 'forge' || enemy.bell === 'ram')) {   // y las forjas tienen tope de daño por segundo (caen en 6 s como mínimo; un jefe tarda bastante más)
+        if (enemy.bell === 'ram') amount = Math.max(amount, enemy.maxHp / 9);
+        const R = enemy.maxHp / (enemy.bell === 'ram' ? 3.6 : 6), t = state.simT; enemy.bk = Math.min(R * 0.6, (enemy.bk === undefined ? R * 0.6 : enemy.bk) + R * Math.max(0, t - (enemy.bkT === undefined ? t : enemy.bkT))); enemy.bkT = t;
         amount = Math.min(amount, enemy.bk); enemy.bk -= amount; if (amount <= 0) return;
       }
       if (state.stats) { const k = SRC || (show === 'burn' || show === 'poison' || show === 'bleed' ? show : 'otros'); state.stats.dmg[k] = (state.stats.dmg[k] || 0) + Math.min(amount, Math.max(0, enemy.hp)); const T0 = state.stats.t0 = state.stats.t0 || {}; if (T0[k] === undefined) T0[k] = state.time; }
@@ -6357,7 +6358,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (enemy.type === 'champion' || enemy.type === 'miniboss' || enemy.type === 'finalboss') state.shake = Math.max(state.shake, 12);
         { const M = state.mission, X = M && MX[M.type]; if (X && X.kill) X.kill(M, enemy); }
         if (enemy.type === 'gold' && state.mission) state.mission.won = true;
-        if (enemy.type === 'nest' && state.mission && state.mission.nests) { state.mission.destroyed++; burst(enemy.x, enemy.y, 22, '#a16207', 240); state.shake = Math.max(state.shake, 8); sfx(90, 0.25, 'sawtooth', 0.08); if (enemy.bell) sfx(150, 1.2, 'sine', 0.09); if (NK[enemy.bell]) mxPop(enemy.x, enemy.y, NK[enemy.bell].c, 26); showToast(NK[enemy.bell] ? NK[enemy.bell].dead + (state.mission.nests.length > 1 ? ' ' + state.mission.destroyed + '/' + state.mission.nests.length : '') : enemy.bell ? '¡Campana rota! ' + state.mission.destroyed + '/' + state.mission.nests.length : `${lootTheme() === 'm2' ? '¡Casa destruida!' : lootTheme() === 'm3' ? '¡Tumba destruida!' : '¡Campamento destruido!'} ${state.mission.destroyed}/3`); }
+        if (enemy.type === 'nest' && state.mission && state.mission.nests) { state.mission.destroyed++; burst(enemy.x, enemy.y, 22, '#a16207', 240); state.shake = Math.max(state.shake, 8); sfx(90, 0.25, 'sawtooth', 0.08); if (enemy.bell) sfx(150, 1.2, 'sine', 0.09); if (NK[enemy.bell]) mxPop(enemy.x, enemy.y, NK[enemy.bell].c, 26); showToast(NK[enemy.bell] ? NK[enemy.bell].dead + ((state.mission.tot || state.mission.nests.length) > 1 ? ' ' + state.mission.destroyed + '/' + (state.mission.tot || state.mission.nests.length) : '') : enemy.bell ? '¡Campana rota! ' + state.mission.destroyed + '/' + state.mission.nests.length : `${lootTheme() === 'm2' ? '¡Casa destruida!' : lootTheme() === 'm3' ? '¡Tumba destruida!' : '¡Campamento destruido!'} ${state.mission.destroyed}/3`); }
         if (enemy.type === 'champion') state.champCd = 15;
         if (state.elements.fire >= 2 && enemy.burnTimer > 0) {
           state.zones.push({ kind: 'fire', x: enemy.x, y: enemy.y, r: 70, life: 4, t: 0.3, dps: Math.max(8, enemy.burnDps) });
@@ -11347,6 +11348,44 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     const mxPost = () => IT('mxPos', 44, 80, 22, 68, (g, R, L) => { itSh(g, 13, 5, 2); mxS(g, R, 'M-7 2 L-5 -46 H5 L7 2 Q0 6 -7 2 Z', L(-7, 0, 7, 0, ...WOOD), 2.2, () => mapGrain(g, R, -8, -48, 16, 50, 40)); [-14, -38].forEach(y => mxS(g, R, `M-8 ${y} H8 V${y + 6} H-8 Z`, L(-8, 0, 8, 0, ...IRON), 1.6)); mxS(g, R, 'M-12 -56 H12 L7 -46 H-7 Z', L(-12, 0, 12, 0, ...IRON), 2); });
 
+    // ===== v377 (Yoel): torre sin barra de vida: solo la rompen los arietes. Escolta: el aliado no muere, se frena si lo rodean =====
+    const RAM = { v: 54, hits: 3, every: 4.6 };
+    const ramN = () => mxI([3, 4], 5), ramGap = () => mxI([15, 14], 13);
+    function ramSpawn(m) {
+      const T = m.tower; let best = null; for (let t = 0; t < 90 && !best; t++) { const a = m.ra === undefined ? Math.random() * 6.283 : m.ra + 1.7 + Math.random() * 2.9, d = 640 + Math.random() * 90, q = { x: T.x + Math.cos(a) * d, y: T.y + Math.sin(a) * d }; if (inOpen(q.x, q.y, 80) && (t > 60 || mxLine(q, T, 40))) { best = q; m.ra = a; } }
+      if (!best) { best = cmSpots(1, 420, 640, T)[0]; m.ra = Math.atan2(best.y - T.y, best.x - T.x); } { const n = Math.ceil(mxP(best, T) / 70); for (let j = 0; j <= n; j++) clearScenery(best.x + (T.x - best.x) * j / n, best.y + (T.y - best.y) * j / n, 58); }
+      const e = mxNest(m, 'ram', best, 1.15, 42, { ph: 0, face: best.x < T.x ? 1 : -1, wT: 0, hN: 0, sw: 9 }); if (!e) return; m.rams++; e.sk = enemySpriteKey({ type: 'grunt', mixK: '', elite: 0, orcy: false });
+      for (let i = 0; i < 3; i++) mxMob({ x: best.x + (i - 1) * 44, y: best.y + (i % 2 ? 46 : -40) }, {}); burst(best.x, best.y, 14, '#a16207', 190); sfx(95, .5, 'sawtooth', .06); showToast(m.rams === m.tot ? '¡Viene el último ariete!' : '¡Viene un ariete!');
+    }
+    function ramTick(m, dt) {   // devuelve true si terminó la misión
+      const T = m.tower; T.flash = Math.max(0, T.flash - dt); const on = m.nests.filter(e => e.active && e.bell === 'ram').length;
+      if (m.rams < m.tot && on < 2 && ((m.spawnT -= dt) <= 0 || (!on && m.spawnT > 1.6 && m.rams))) { if (m.spawnT <= 0) { ramSpawn(m); m.spawnT = ramGap(); } else m.spawnT = 1.6; }
+      if (T.hp <= 0) { burst(T.x, T.y - 40, 30, '#fb923c', 260); state.shake = Math.max(state.shake, 14); showToast(lootTheme() === 'm3' ? '¡La cripta cayó!' : '¡La torre cayó!'); endMission(false); return true; }
+      if (m.destroyed >= m.tot) { endMission(true); return true; }
+    }
+    NK.ram = { ic: 'wagonm', hh: 118, col: '#fb923c', dead: '¡Ariete destruido!', c: '#a16207',
+      pick: L => L.sort((a, b) => mxP(a, state.mission.tower) - mxP(b, state.mission.tower))[0],
+      tick(e, dt) {
+        const m = state.mission; if (!m || !m.tower) return; const T = m.tower, d = mxP(e, T); e.sw += dt; if (mxP(e, state.player) < 135 && (e.nr = (e.nr || 0) - dt) <= 0) { e.nr = .5; damageEnemy(e, e.maxHp / 16, 'desarmar'); if (!e.active) return; }   // pegado al ariete, el héroe lo desarma: así no depende de cuánto daño tenga
+        if (d > T.r + 74) { const near = mxP(e, state.player) < 230; e.slo = near; const v = RAM.v * (near ? .3 : 1) * dt * (e.chillTimer > 0 ? .6 : 1) * (e.freezeTimer > 0 || e.stunT > 0 ? .25 : 1); e.ph += v * .06; mxStep(e, T.x, T.y, v); e.wT = 2; return; }
+        if ((e.wT -= dt) <= 0) { e.wT = RAM.every; e.sw = 0; T.hp--; T.flash = .35; state.shake = Math.max(state.shake, 9); sfx(58, .5, 'square', .1); burst(T.x, T.y - 30, 22, '#a8a29e', 240); if (state.texts.length < 70) state.texts.push({ x: T.x, y: T.y - 120, v: '¡Golpe ' + (T.max - T.hp) + ' de ' + T.max + '!', c: '#fca5a5', big: 1, life: 1.3 }); }
+      },
+      draw(e, q, f) { const b = Math.sin(e.ph * 5) * 1.5, sw = e.sw < .5 ? Math.sin(e.sw / .5 * 3.1416) * 26 : e.wT < .8 && e.wT > 0 && mxP(e, state.mission && state.mission.tower || e) < 130 ? -16 * (1 - e.wT / .8) : 0, F = im => { if (im) { const s = 62; [[-46, -14], [-8, -16], [-30, 16], [10, 15]].forEach(([x, y], i) => { if ((y > 0) !== im.fr) return; ctx.drawImage(im.im, x - s / 2, y - s + 9 + Math.abs(Math.sin(e.ph * 6 + i)) * -2.5, s, s); }); } }, im = enemyFrame(e.sk || 'orc', Math.floor(e.ph * 2) % 4, false) || SPRITES[e.sk];
+        ctx.save(); ctx.translate(q.x, q.y); if (e.face < 0) ctx.scale(-1, 1); if (im) F({ im, fr: false }); itD(ctx, ramSp(0), 0, b, 1); itD(ctx, ramSp(1), sw, b, 1); itD(ctx, ramSp(2), 0, b, 1); [-38, 34].forEach(X => { ctx.save(); ctx.translate(X, -4); ctx.rotate(e.ph * 3); itD(ctx, wagWh(), 0, 0, .92); ctx.restore(); }); if (im) F({ im, fr: true }); ctx.restore(); return 96; } };
+    const ramSp = k => IT('mxRam' + k, 230, 150, 112, 118, (g, R, L) => {   // ariete: 0 chasis de atrás, 1 tronco con cabeza de hierro, 2 techo de cueros con pinchos
+      if (k === 0) { itSh(g, 78, 16, 6); mxS(g, R, 'M-62 -6 H62 V-18 H-62 Z', L(0, -18, 0, -6, ...WOOD), 2.4, () => mapGrain(g, R, -62, -18, 124, 12, 40)); [-50, 46].forEach(x => mxS(g, R, `M${x - 5} -14 L${x - 3} -74 H${x + 4} L${x + 6} -14 Z`, L(x - 5, 0, x + 6, 0, ...WOOD), 2.2)); return; }
+      if (k === 1) { [-30, 26].forEach(x => { g.strokeStyle = MAP_OUT; g.lineWidth = 5; g.beginPath(); g.moveTo(x, -72); g.lineTo(x, -40); g.stroke(); g.strokeStyle = '#8a929d'; g.lineWidth = 2; g.stroke(); });
+        mxS(g, R, 'M-74 -46 Q-80 -38 -74 -30 L66 -28 V-48 Z', L(0, -48, 0, -28, ...WOOD), 2.6, () => mapGrain(g, R, -76, -48, 144, 20, 70)); [-52, -4, 40].forEach(x => mxS(g, R, `M${x} -49 h8 v22 h-8 Z`, L(x, 0, x + 8, 0, ...IRON), 1.8));
+        mxS(g, R, 'M58 -52 H78 Q96 -50 100 -38 Q96 -26 78 -24 H58 Z', L(58, -52, 90, -24, ...IRON), 2.8, () => mapGrain(g, R, 58, -52, 44, 30, 40)); mxS(g, R, 'M66 -50 Q60 -68 76 -70 Q90 -68 86 -56 Q80 -62 76 -58 Q74 -54 78 -50 Z', L(62, -70, 88, -50, '#e9dcc0', '#9a8260', '#3d2c18'), 2.2); g.fillStyle = '#ff6a2a'; g.beginPath(); g.ellipse(82, -42, 3.4, 2.2, .3, 0, 6.3); g.fill(); return; }
+      mxS(g, R, 'M-70 -66 L-52 -98 H50 L68 -66 Q0 -58 -70 -66 Z', L(0, -98, 0, -62, '#7b5636', '#4a3020', '#1d110a'), 2.8, () => mapGrain(g, R, -72, -98, 144, 40, 90)); [-46, -16, 14, 44].forEach(x => { g.strokeStyle = 'rgba(12,6,3,.75)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, -97); g.lineTo(x * 1.25, -63); g.stroke(); }); [-38, -6, 26].forEach(x => mxS(g, R, `M${x} -97 l5 -15 l5 15 Z`, L(x, -112, x + 10, -97, ...IRON), 1.6)); mxS(g, R, 'M-72 -68 Q0 -60 70 -68 V-61 Q0 -52 -72 -61 Z', L(0, -68, 0, -54, ...IRON), 2); mapSkull(g, 0, -80, 9);
+    });
+    // escolta
+    const ESC = { v: 78, hold: 74 };
+    function escTick(m, dt) {
+      const T = m.tower, p = state.player; let n = 0; enemyPool.forEachActive(e => { if (!e.dummy && !e.dormant && e.type !== 'nest' && !(e.stunT > 0) && Math.hypot(e.x - T.x, e.y - T.y) < ESC.hold) n++; }); m.ring = n; m.held = n >= 2;
+      T.kick = (T.kick === undefined ? 7 : T.kick) - dt; if (T.kick <= 0 && n >= 2) { T.kick = 7; state.rings.push({ x: T.x, y: T.y, r0: 16, r1: 135, life: .4, max: .4, c: '74, 222, 128', w: 7 }); sfx(300, .14, 'triangle', .05); enemyPool.forEachActive(e => { const dx = e.x - T.x, dy = e.y - T.y, d = Math.hypot(dx, dy) || 1; if (d > 135 || troBig(e)) return; e.pushX = dx / d; e.pushY = dy / d; e.pushT = PUSH_T; e.stunT = Math.max(e.stunT || 0, 1.3); }); }   // cada 7 s se los saca de encima solo
+    }
+    const escLimit = m => Math.round(m.d0 / ESC.v * 1.55 + mxI([26, 24], 22));
     // jaulas, llave, herrero
     const cageSp = f => IT('mxCag' + f, 140, 160, 70, 134, (g, R, L) => {   // f: 0 fondo, 1 reja cerrada, 2 reja abierta
       const bar = (x, y0, y1) => [[MAP_OUT, 7.5], ['#7b838e', 4], ['rgba(255,255,255,.35)', 1.2]].forEach(([c, w], i) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x - (i === 2 ? 1 : 0), y0); g.lineTo(x - (i === 2 ? 1 : 0), y1); g.stroke(); });
@@ -11463,14 +11502,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           m.parts.push({ ...best, k: i, got: false });
         }
       } else if (type === 'zone') {
-        m.text = lootTheme() === 'm3' ? 'Defiende la cripta' : 'Defiende la torre'; m.left = 9999; m.prog = 0; m.need = 40; m.spawnT = 1.2; m.waiting = true;
+        m.text = lootTheme() === 'm3' ? 'Defiende la cripta' : 'Defiende la torre'; m.left = 9999; m.nests = []; m.destroyed = 0; m.rams = 0; m.tot = ramN(); m.spawnT = 1.2; m.waiting = true;
         m.zone = spot(800, 1200);
         for (let tr = 0; tr < 60 && (state.terrain || []).some(z => Math.hypot(z.x - m.zone.x, z.y - m.zone.y) < z.r + 130); tr++) m.zone = spot(800, 1200);   // que la torre no quede sobre barro, espinas o pantano
-        const ids = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h)), mx = [2600, 2300][state.missionIdx] || 2000;
+        const ids = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h)), mx = RAM.hits;
         clearScenery(m.zone.x, m.zone.y, 280);
         state.tower = m.tower = { x: m.zone.x, y: m.zone.y, hp: mx, max: mx, hero: ids[Math.floor(Math.random() * ids.length)], alive: true, active: true, flash: 0, r: 44, R: 300, deco: makeTowerDeco() };
       } else if (type === 'escort') {
-        m.text = 'Escolta al aliado'; m.left = 260; m.spawnT = 1.5; m.waiting = true;
+        m.text = 'Escolta al aliado'; m.left = 999; m.spawnT = 1.5; m.waiting = true;
         const ids = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h));
         // el aliado aparece bien lejos, fuera de la pantalla (1000-1350 px), en terreno libre y lejos de barro/espinas
         let ally = spot(1000, 1350);
@@ -11479,7 +11518,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         let dest = spot(1400, 2000);
         for (let tr = 0; tr < 80 && ((state.terrain || []).some(z => Math.hypot(z.x - dest.x, z.y - dest.y) < z.r + 130) || Math.hypot(dest.x - ally.x, dest.y - ally.y) < 1100); tr++) dest = spot(1500, 2200);   // la bandera no cae sobre terreno difícil ni cerca del aliado
         m.dest = dest; m.d0 = Math.hypot(dest.x - ally.x, dest.y - ally.y);
-        state.tower = m.tower = { x: ally.x, y: ally.y, hp: ([1500, 1200][state.missionIdx] || 900), max: ([1500, 1200][state.missionIdx] || 900), hero: ids[Math.floor(Math.random() * ids.length)], alive: true, active: true, flash: 0, r: 20, R: 0, esc: true, face: 1, ph: 0, mv: false };
+        state.tower = m.tower = { x: ally.x, y: ally.y, hp: 1, max: 1, hero: ids[Math.floor(Math.random() * ids.length)], alive: true, active: true, flash: 0, r: 20, R: 0, esc: true, face: 1, ph: 0, mv: false };
       } else if (type === 'nests') {
         m.text = lootTheme() === 'm2' ? 'Destruye las casas de duendes' : lootTheme() === 'm3' ? 'Destruye las tumbas' : 'Destruye los campamentos'; m.left = 120; m.destroyed = 0; m.nests = [];
         for (let i = 0; i < 3; i++) {
@@ -11798,7 +11837,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (d > reach) { const mv = e.speedMult * slow * WORLD_SPEED_PX * 0.62 * dt; e.x += dx / d * mv; e.y += dy / d * mv; e.walkPhase += dt * 7.5 * e.speedMult * slow; }
       else {
         e.walkPhase += dt * 3; e.twCd -= dt;
-        if (e.twCd <= 0) { e.twCd = 0.8; T.hp -= 6 * (1 + state.time / 1200) * (e.type === 'brute' ? 1.6 : 1); T.flash = 0.15; burst(T.x + (Math.random() - 0.5) * 40, T.y - 20 - Math.random() * 40, 2, '#a8a29e', 70); sfx(120, 0.06, 'square', 0.025); }
+        if (T.esc) { if (e.twCd <= 0) { e.twCd = 0.8; sfx(120, 0.05, 'square', 0.015); } }
+        else if (e.twCd <= 0) { e.twCd = 0.8; T.hp -= 6 * (1 + state.time / 1200) * (e.type === 'brute' ? 1.6 : 1); T.flash = 0.15; burst(T.x + (Math.random() - 0.5) * 40, T.y - 20 - Math.random() * 40, 2, '#a8a29e', 70); sfx(120, 0.06, 'square', 0.025); }
       }
       if (Math.abs(dx) > 2) e.facing = dx >= 0 ? 1 : -1;
     }
@@ -11835,14 +11875,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // Torre y escolta no empiezan hasta que el jugador entra en rango: así no los matan antes de que te des cuenta
     const MISSION_ACT = 400;   // el héroe tiene que estar más cerca para que arranque
     function activateMission(m) {
-      m.waiting = false; m.hinted = true;
+      m.waiting = false; m.hinted = true; if (m.type === 'escort') m.left = escLimit(m);
       const hint = document.getElementById('missionHint'); if (hint) hint.style.display = 'none';
       const T = m.tower;
       if (m.type === 'escort') {
         const a0 = Math.random() * 6.283;
         for (let i = 0; i < 4; i++) { const a = a0 + i * Math.PI / 2 + (Math.random() - 0.5) * 0.4, q = projectOpen(T.x + Math.cos(a) * 52, T.y + Math.sin(a) * 52, 20); spawnTowerEnemy(T, q); }
-        showToast('¡Tu aliado está rodeado! Sigue la flecha verde');
-      } else showToast(lootTheme() === 'm3' ? '¡Defiende la cripta!' : '¡Defiende la torre!');
+        showToast('¡Sácale de encima a los que lo rodean y llega a la bandera a tiempo!');
+      } else showToast('¡Destruye los arietes antes de que golpeen!');
       state.rings.push({ x: T.x, y: T.y, r0: 20, r1: 200, life: 0.6, max: 0.6, c: '56, 189, 248', w: 7 }); sfx(520, 0.15, 'triangle', 0.07); sfx(780, 0.2, 'triangle', 0.06);
     }
     let bigCallTo = 0;
@@ -11936,7 +11976,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const m5Mis = () => CUR_MAP.id === 'm5' && !state.corrupt;
     const wlL = k => m5Mis() ? M5_WL[k] : { win: WL_WIN, lose: WL_LOSE, boss: WL_BOSS, down: WL_BOSSDOWN }[k];
     const misGoal = t => CM_TXT[t] ? CM_TXT[t][1] : m5Mis() && M5_MIS[t] ? M5_MIS[t][1] : (t === 'zone' && lootTheme() === 'm3' ? MIS_GOAL.zone3 : MIS_GOAL[t]);
-    const MIS_GOAL = { armor: 'Junta las 5 piezas antes de que se acabe el tiempo', gold: 'Lleva el oro robado a las aldeas al tesoro del Warlord: alcánzalo antes de que llegue', hunter: 'Esquívalo hasta que se canse: no lo puedes lastimar', zone: 'Acércate a la torre y defiéndela de los enemigos', zone3: 'Acércate a la cripta y defiéndela de los enemigos', escort: 'Acércate a tu aliado y llévalo hasta la bandera', nests: 'Rompe las 3 antes de que se acabe el tiempo', shrink: 'Corre a la piedra rúnica: es lo único que frena la niebla del Warlord' };
+    const MIS_GOAL = { armor: 'Junta las 5 piezas antes de que se acabe el tiempo', gold: 'Lleva el oro robado a las aldeas al tesoro del Warlord: alcánzalo antes de que llegue', hunter: 'Esquívalo hasta que se canse: no lo puedes lastimar', zone: 'Destruye los arietes: al tercer golpe la torre cae. Pégate a ellos: los frenas y los desarmas', zone3: 'Destruye los arietes: al tercer golpe la cripta cae. Pégate a ellos: los frenas y los desarmas', escort: 'Llévalo a la bandera antes de que se acabe el tiempo. Si lo rodean, se frena', nests: 'Rompe las 3 antes de que se acabe el tiempo', shrink: 'Corre a la piedra rúnica: es lo único que frena la niebla del Warlord' };
     function showMissionHint(m) {
       const el = document.getElementById('missionHint'); if (!el) return;
       const esc = m.type === 'escort', col = esc ? '#4ade80' : '#38bdf8', k = esc ? 'ally' : mkKind('zone');
@@ -11982,24 +12022,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (m.next >= 5) return endMission(true);
       }
       if (m.type === 'zone' && !m.waiting) {
-        const T = m.tower; m.prog += dt; T.flash = Math.max(0, T.flash - dt);
-        T.pulse = (T.pulse === undefined ? towerPulseCd() : T.pulse) - dt;
-        if (T.pulse <= 0) {   // la torre se defiende sola: un pulso que daña a los que la atacan, así no depende del héroe
-          T.pulse = towerPulseCd(); let hit = 0;
-          enemyPool.forEachActive(e => { if (e.tw && Math.hypot(e.x - T.x, e.y - T.y) < TOWER_PULSE.R + e.radius) { SRC = 'tower'; damageEnemy(e, hpBase(state.time) * towerPulseK(), false); SRC = null; hit++; } });
-          state.rings.push({ x: T.x, y: T.y, r0: 20, r1: TOWER_PULSE.R, life: 0.4, max: 0.4, c: '56, 189, 248', w: 6 }); if (hit) { burst(T.x, T.y - 20, 8, '#7dd3fc', 180); sfx(300, 0.12, 'triangle', 0.04); }
-        }
-        m.spawnT -= dt;
-        if (m.spawnT <= 0) { m.spawnT = 1.0; let n = 0; enemyPool.forEachActive(e => { if (e.tw) n++; }); if (n < 26) spawnTowerEnemy(T); }
-        if (T.hp <= 0) { burst(T.x, T.y - 40, 30, '#fb923c', 260); state.shake = Math.max(state.shake, 14); showToast('¡La torre cayó!'); return endMission(false); }
-        if (m.prog >= m.need) return endMission(true);
+        if (ramTick(m, dt)) return;
       }
       if (m.type === 'escort' && !m.waiting) {
         const T = m.tower; T.flash = Math.max(0, T.flash - dt);
         const dd = Math.hypot(m.dest.x - T.x, m.dest.y - T.y), dp = Math.hypot(p.x - T.x, p.y - T.y);
-        T.mv = dp < 380 && dd > 40;
+        escTick(m, dt); T.mv = dp < 380 && dd > 40 && !m.held;
         if (T.mv) {
-          const base = Math.atan2(m.dest.y - T.y, m.dest.x - T.x), st = 65 * dt, side = T.side || 1;
+          const base = Math.atan2(m.dest.y - T.y, m.dest.x - T.x), st = ESC.v * dt, side = T.side || 1;
           let ux = 0, uy = 0, ok = false;
           for (const off of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2.2, -2.2]) {
             const a = base + off * side, cx = Math.cos(a), cy = Math.sin(a);
@@ -12021,8 +12051,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           }
         }
         m.spawnT -= dt;
-        if (m.spawnT <= 0) { m.spawnT = 1.3 / missionEase(); let n = 0; enemyPool.forEachActive(e => { if (e.tw) n++; }); if (n < 16) spawnTowerEnemy(T); }
-        if (T.hp <= 0) { T.alive = false; burst(T.x, T.y - 20, 24, '#fb923c', 240); state.shake = Math.max(state.shake, 12); showToast('¡Mataron a tu aliado!'); return endMission(false); }
+        if (m.spawnT <= 0) { m.spawnT = 1.3 / missionEase(); let n = 0; enemyPool.forEachActive(e => { if (e.tw) n++; }); if (n < 14) spawnTowerEnemy(T); }
         if (dd <= 40) { showToast('¡Tu aliado llegó a salvo!'); return endMission(true); }
       }
       if (m.type === 'nests') {
@@ -12049,7 +12078,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (m.prog >= m.need) return endMission(true);
       }
       if (m.won) return endMission(true);
-      if (m.left <= 0) return endMission(m.type === 'hunter');
+      if (m.left <= 0) { if (m.type === 'escort') showToast('¡No llegaron a tiempo!'); return endMission(m.type === 'hunter'); }
       const mbar = document.getElementById('missionBar'); mbar.style.display = 'block'; try { const bw = document.getElementById('bossBarWrap'); const hr = document.querySelector('.hp-box').getBoundingClientRect(); mbar.style.left = hr.left + 'px'; mbar.style.width = hr.width + 'px'; mbar.style.top = (Math.max(hr.bottom, bw.style.display === 'block' ? bw.getBoundingClientRect().bottom : 0) + 6) + 'px'; } catch (e) {}
       const extra = m.type === 'armor' ? ` (${m.next}/5)` : '';
       const f = document.getElementById('missionFill');
@@ -12058,11 +12087,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         f.style.width = '100%'; f.style.background = '#38bdf8';
       } else if (m.type === 'zone') {
         const k = Math.max(0, m.tower.hp / m.tower.max);
-        document.getElementById('missionText').textContent = `${m.text}: ${Math.floor(m.prog)}/${m.need} s`;
+        document.getElementById('missionText').textContent = `${m.text}: arietes ${m.destroyed}/${m.tot}`;
         f.style.width = (k * 100) + '%'; f.style.background = k < 0.3 ? '#ef4444' : k < 0.6 ? '#f59e0b' : '#4ade80';
       } else if (m.type === 'escort') {
         const T = m.tower, dd = Math.hypot(m.dest.x - T.x, m.dest.y - T.y), k = Math.max(0, T.hp / T.max);
-        document.getElementById('missionText').textContent = `${m.text}\nFalta ${Math.round(dd / 10) * 10} m · ${Math.ceil(m.left)} s${T.mv ? '' : '\n⚠ Acércate: espera'}`;
+        document.getElementById('missionText').textContent = `${m.text} hasta la bandera${T.mv ? '' : m.held ? '\n⚠ ¡Lo rodearon!' : '\n⚠ Acércate: espera'}`;
         f.style.width = Math.max(0, Math.min(100, (1 - dd / m.d0) * 100)) + '%'; f.style.background = k < 0.3 ? '#ef4444' : '#4ade80';
       } else if (m.type === 'shrink') {
         document.getElementById('missionText').textContent = m.phase === 'go' ? `Llega a la piedra rúnica · la niebla llega en ${Math.ceil(m.goT)} s`
@@ -12641,7 +12670,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     };
     const ownKit = e => (e.type === 'finalboss' || (e.type === 'miniboss' && e.arch !== 'mage')) && !e.corrupt && !e.vorgath && !e.custodio && !!FIN_KIT[e.arch];
     // ===== v343: ataques propios de los minijefes nuevos (jabalí, gólem, verdugo y arpía) =====
-    const MB_ARCH = ['mage', 'troll', 'spider', 'bone', 'boar', 'golem', 'hang', 'harpy', 'wail', 'gob', 'hydra', 'hag', 'basil', 'clock', 'mimic', 'ram'], MB_NEW = { basil: 'mbBasil', clock: 'mbClock', mimic: 'mbMimic', ram: 'mbRam', wail: 'mbWail', gob: 'mbGob', hydra: 'mbHydra', hag: 'mbHag', boar: 'mbBoar', golem: 'mbGolem', hang: 'mbHang', harpy: 'mbHarpy' };
+    const MB_ARCH = ['mage', 'troll', 'spider', 'bone', 'boar', 'golem', 'hang', 'harpy', 'wail', 'gob', 'hydra', 'hag', 'basil', 'clock', 'mimic', 'ram', 'drums', 'toad', 'digger', 'steam'], MB_NEW = { drums: 'drumLord', toad: 'toadLord', digger: 'digLord', steam: 'stmLord', basil: 'mbBasil', clock: 'mbClock', mimic: 'mbMimic', ram: 'mbRam', wail: 'mbWail', gob: 'mbGob', hydra: 'mbHydra', hag: 'mbHag', boar: 'mbBoar', golem: 'mbGolem', hang: 'mbHang', harpy: 'mbHarpy' };
     Object.assign(FIN_KIT, { basil: { base: ['gaze', 'crawl', 'statues'], rage: ['eyes'] }, clock: { base: ['hands', 'halt', 'hours'], rage: ['stopt'] }, mimic: { base: ['mdash', 'steps', 'swap'], rage: ['copy'] }, ram: { base: ['thunder', 'fork', 'fence'], rage: ['storm'] } });   // v372
     Object.assign(FIN_KIT, { wail: { base: ['wail', 'souls', 'mirror'], rage: ['choir'] }, gob: { base: ['barrels', 'bombs', 'fuse'], rage: ['bombard'] }, hydra: { base: ['spit', 'bites', 'tides'], rage: ['heads'] }, hag: { base: ['pot', 'hex', 'needles'], rage: ['toads'] } });
     Object.assign(FIN_KIT, { boar: { base: ['bounce', 'stomp', 'clods'], rage: ['herd'] }, golem: { base: ['boulders', 'rift3', 'shell'], rage: ['cage'] }, hang: { base: ['hook', 'cleave', 'ringchain'], rage: ['guillotine'] }, harpy: { base: ['feathers', 'talons', 'gale'], rage: ['plumes'] } });
@@ -13595,7 +13624,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // ===== v372: ataques propios del basilisco, el relojero maldito, El Imitador y el carnero del trueno =====
     const sgD = (x, y, x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, u = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - x0 - dx * u, y - y0 - dy * u); };
     const mbLine = (H, x0, y0, x1, y1, w, t, o) => { const L = Math.hypot(x1 - x0, y1 - y0); state.hazards.push(Object.assign({ x: x0, y: y0, r: w, a: Math.atan2(y1 - y0, x1 - x0), L, w, t, max: t, rgb: H.rgb, bcol: H.col, col: H.col, dmg: H.D, mute: 1 }, o || {})); };
-    const MIM_COPY = { boar: 'clods', golem: 'boulders', hang: 'cleave', harpy: 'plumes', wail: 'souls', gob: 'bombs', hydra: 'tides', hag: 'needles', basil: 'statues', clock: 'hours', ram: 'fork' };   // qué ataque le copia a cada minijefe
+    const MIM_COPY = { boar: 'clods', golem: 'boulders', hang: 'cleave', harpy: 'plumes', wail: 'souls', gob: 'bombs', hydra: 'tides', hag: 'needles', basil: 'statues', clock: 'hours', ram: 'fork', drums: 'wdrums', toad: 'tfrogs', digger: 'dgraves', steam: 'ssaws' };   // qué ataque le copia a cada minijefe
     Object.assign(MB_K, {
       gaze(e, H) {   // su mirada gira despacio hacia ti: si te quedas adentro te vuelve de piedra
         const T = H.rage ? 3.3 : 2.8; e.cast = T; mboAdd({ k: 'gaze', e, x: e.x, y: e.y, a: H.aim(), w: 0.75, T, R: 470, h: 0.29, D: H.D * 0.75, v: H.rage ? 0.66 : 0.5, n: 1 }); sfx(210, 0.7, 'triangle', 0.06); return T + 0.2;
@@ -13783,7 +13812,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       gaze: { arch: 'basil', name: 'Mirada de piedra', color: '#34d399', d: ['Cada 5 segundos conviertes en piedra a un grupo cercano. Al romperse sueltan esquirlas que lastiman.', 'La mirada llega más lejos y pega más fuerte.', 'Quedan de piedra más tiempo y la mirada sale más seguido.', 'También miras hacia atrás y todo hace muchísimo más daño.'] },   // v372
       clock: { arch: 'clock', name: 'Reloj roto', color: '#ffc46b', d: ['Cada 15 segundos el tiempo se detiene 2 segundos, menos para ti. Al volver, golpea a los que te rodean.', 'Al volver, también se repite la mitad del daño que hiciste mientras estaba detenido.', 'Se detiene cada 12 segundos y mientras tanto atacas 50% más rápido.', 'Se detiene por 3 segundos y se repite todo el daño.'] },
       mirror: { arch: 'mimic', name: 'Reflejo', color: '#a5b4fc', d: ['Tu reflejo sale del espejo y ataca a tu lado con parte de tu daño.', 'El reflejo pega más fuerte.', 'Ahora te acompañan dos reflejos.', 'Pegan mucho más fuerte y también usan tu habilidad.'] },
-      bolt: { arch: 'ram', name: 'Cielo roto', color: '#6d8bff', d: ['Cada 12 enemigos vencidos cae un rayo sobre el más fuerte.', 'El rayo alcanza a más enemigos y pega más fuerte.', 'Cae un rayo cada 8 enemigos vencidos.', 'Cada rayo salta a otros 3 enemigos.'] }
+      bolt: { arch: 'ram', name: 'Cielo roto', color: '#6d8bff', d: ['Cada 12 enemigos vencidos cae un rayo sobre el más fuerte.', 'El rayo alcanza a más enemigos y pega más fuerte.', 'Cae un rayo cada 8 enemigos vencidos.', 'Cada rayo salta a otros 3 enemigos.'] },
+      drum: { arch: 'drums', name: 'Tambor de guerra', color: '#f97316', d: ['Cada 6 segundos suena tu tambor: por 3 segundos atacas 30% más rápido.', 'Sube a 45% y cada golpe de tambor lastima a los que te rodean.', 'Suena cada 5 segundos y sube a 60%.', 'Dura 4 segundos, sube a 80% y los golpes llegan más lejos.'] },   // v377
+      leap: { arch: 'toad', name: 'Salto real', color: '#f472b6', d: ['Cada 4 segundos un sapo enorme salta 3 veces sobre los grupos: aplasta y aturde.', 'El sapo es más pesado: aplasta más lejos y más fuerte.', 'Salta 5 veces seguidas.', 'Saltan dos sapos.'] },
+      coffin: { arch: 'digger', name: 'Ataúd errante', color: '#fcd34d', d: ['Cada 6 segundos lanzas un ataúd que rebota por la pantalla y golpea todo lo que cruza.', 'El ataúd es más grande, más rápido y pega más fuerte.', 'Lanzas dos ataúdes.', 'Al terminar, cada ataúd estalla.'] },
+      boiler: { arch: 'steam', name: 'Caldera a presión', color: '#eab308', d: ['Cada enemigo vencido suma presión. Al llenarse, sueltas un chorro de fuego que gira a tu alrededor.', 'El chorro llega más lejos, dura más y quema más.', 'Sueltas dos chorros.', 'Al terminar, la caldera estalla.'] }
     };
     const TRO_BY = {}; Object.keys(TROPHY).forEach(k => { TRO_BY[TROPHY[k].arch] = k; });
     const troLv = k => (state.trophies && state.trophies[k]) || 0, troSum = () => Object.values(state.trophies || {}).reduce((a, v) => a + v, 0), troUrl = k => cdMedal('tr:' + k, 'tr_' + k);
@@ -13894,13 +13927,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       gjpor(m) { const t = m.t - m.d; if (t < 0) return; const q = worldToScreen(m.x, m.y), s = Math.min(1, t / 0.25) * Math.min(1, (m.T - m.t) * 5), w = 1 + 0.05 * Math.sin(m.t * 14); ctx.globalAlpha = 0.45 * s; ctx.drawImage(glowSpr(m.c), q.x - 80, q.y - 100, 160, 150); ctx.globalAlpha = 1; ctx.save(); ctx.translate(q.x, q.y - 34); ctx.scale(s * w * (Math.sin(m.t * 9) > 0 ? 1 : 0.94), s); ctx.drawImage(MBS.por(m.c), -54, -68, 108, 135); ctx.restore(); }
     });
     // ===== v370: Grandes Jefes propios de cada mapa. Cada uno sale solo en el suyo: Señor de los Tambores (m1, v375), Rey Sapo (m2), Sepulturero (m3) y Coloso de Vapor (m4) =====
-    const FB_OWN = { m1: 'drums', m2: 'toad', m3: 'digger', m4: 'steam' };
-    const ownBeat = k => { const c = save.cvB || {}, n = (save.ach && save.ach.n && save.ach.n['fb:' + k]) || 0; return c[k] === 1 || n > (c['-' + k] || 0); };   // v373: ¿ya lo venciste? (los botones DEV lo prenden o apagan solo para la portada)
-    // Quién espera al final: la primera vez que ganas un mapa nunca es el corrompido; después, primero el propio del mapa hasta que lo venzas y desde ahí se reparten
+    // v377 (Yoel): los Grandes Jefes son otra vez los 4 de siempre en cada mapa; tambores, sapo, sepulturero y coloso son minijefes
+    // Quién espera al final: la primera vez que ganas un mapa nunca es el corrompido; después sale a veces
     function pickFinal() {
-      const id = CUR_MAP.id, own = FB_OWN[id], won = (save.mapWins || {})[id] > 0, beat = own && save.ach && save.ach.n && save.ach.n['fb:' + own] > 0, L = ['orc', 'bone', 'troll', 'mage'];
-      const corr = id !== 'm5' && won && save.lastWin && HERO_DEFS[save.lastWin] && (beat || !own) && Math.random() < 0.4 ? save.lastWin : null;
-      const arch = own && ((won && !beat) || Math.random() < 0.36) ? own : L[Math.floor(Math.random() * 4)];
+      const id = CUR_MAP.id, won = (save.mapWins || {})[id] > 0, L = ['orc', 'bone', 'troll', 'mage'];
+      const corr = id !== 'm5' && won && save.lastWin && HERO_DEFS[save.lastWin] && Math.random() < 0.4 ? save.lastWin : null, arch = L[Math.floor(Math.random() * 4)];
       return { corr, arch };
     }
     Object.assign(BOSS_ARCH, {
@@ -14211,6 +14242,54 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       T.kegs.forEach(k => { const u = k.t / k.T, q = worldToScreen(k.x + (k.x1 - k.x) * u, k.y + (k.y1 - k.y) * u), h = k.h * 4 * u * (1 - u) + 18; fxA(SHOT.gnd(), q.x, q.y, 40, 15, 0, 0.6); k.sm ? fxA(MBS.bomb(), q.x, q.y - h, 28, 31, k.t * 9) : fxA(MBS.barrel(), q.x, q.y - h, 60, 46, k.t * 9); fxA(MBS.spark(), q.x + 6, q.y - h - (k.sm ? 14 : 24), k.sm ? 20 : 30, k.sm ? 20 : 30, k.t * 12); });
       if (troLv('scream') && !(T.scT > 0)) { const q = worldToScreen(p.x, p.y), a = performance.now() / 700; for (let i = 0; i < 2; i++) { const b = a + i * 3.1416, s = Math.cos(b + 1.57) >= 0 ? 1 : -1; ctx.save(); ctx.globalAlpha = 0.75; ctx.translate(q.x + Math.cos(b) * 38, q.y - 34 + Math.sin(b) * 13); ctx.scale(s, 1); ctx.drawImage(MBS.soul(), -20, -12, 32, 21); ctx.restore(); } }   // las almas muestran que está listo
     }
+    // ===== v377: trofeos de la cuarta tanda (Señor de los Tambores, Rey Sapo, Sepulturero y Coloso de Vapor) =====
+    Object.assign(TRO_W, { drum: .7, leap: 2.6, coffin: 1.7, boiler: .55 }); Object.assign(TRO_F, { drum: [0, 1, 1, 1, 1], leap: [0, .95, .95, .88, .74], coffin: [0, 1.15, 1.1, 1, 1], boiler: [0, 1.3, 1.25, 1.2, 1.2] });
+    const DRUM_AS = [0, .3, .45, .6, .8], drumFast = () => { const T = state.tfx, l = troLv('drum'); return l && T && T.drOn > 0 ? 1 + DRUM_AS[l] : 1; };
+    const trView = p => ({ w: Math.min(430, canvas.width * .5 - 24), h: Math.min(430, canvas.height * .42 / ISO_TILT_Y - 20) });   // hasta dónde rebota el ataúd: el borde de la pantalla
+    function updateTrophies4(dt, p, T, ar, F, dur) {
+      ['frogs', 'coffs'].forEach(k => { if (!T[k]) T[k] = []; });
+      let lv = troLv('drum');
+      if (lv) {
+        if (T.drOn > 0) { T.drOn -= dt; if ((T.drB = (T.drB || 0) - dt) <= 0) { T.drB = .5; T.drP = 0; drumSnd(.45); if (lv >= 2) { const R = (lv >= 4 ? 210 : 150) * ar; F(e => { if (Math.hypot(e.x - p.x, e.y - p.y) < R + e.radius) troHit(e, 'drum', 1); }); if (state.rings.length < 40) state.rings.push({ x: p.x, y: p.y, r0: 24, r1: R, life: .35, max: .35, c: '249, 115, 22', w: 7 }); } } T.drP = (T.drP || 0) + dt; }
+        else if ((T.drT = (T.drT === undefined ? 1.5 : T.drT) - dt) <= 0) { if (troCrowd(60, 520)) { T.drOn = lv >= 4 ? 4 : 3; T.drT = (lv >= 3 ? 5 : 6) - T.drOn; T.drB = 0; } else T.drT = .4; }
+      }
+      lv = troLv('leap');
+      if (lv && (T.frT = (T.frT === undefined ? 1 : T.frT) - dt) <= 0) { const R = (lv >= 2 ? 115 : 92) * ar, c = troCrowd(R, 480); if (c) { T.frT = 4.2; const add = (q, s) => T.frogs.push({ x: p.x + s * 40, y: p.y, x1: q.x, y1: q.y, t: 0, n: lv >= 3 ? 5 : 3, R, s }); add(c, 1); if (lv >= 4) add(troCrowd(R, 520, c) || c, -1); sfx(240, .16, 'triangle', .05); } else T.frT = .4; }
+      for (let i = T.frogs.length - 1; i >= 0; i--) {
+        const f = T.frogs[i]; if ((f.t += dt) < .5) continue; if (!f.ld) { f.ld = 1; f.n--; state.shake = Math.max(state.shake, 3); burst(f.x1, f.y1, 9, '#f9a8d4', 190); sfx(85, .18, 'square', .05); if (state.rings.length < 40) state.rings.push({ x: f.x1, y: f.y1, r0: 14, r1: f.R, life: .3, max: .3, c: '244, 114, 182', w: 6 }); F(e => { if (Math.hypot(e.x - f.x1, e.y - f.y1) < f.R + e.radius) { troHit(e, 'leap', 1); if (!troBig(e) && e.active) e.stunT = Math.max(e.stunT || 0, .35 * dur); } }); }
+        if (f.t >= .62) { const q = f.n > 0 && Math.hypot(f.x1 - p.x, f.y1 - p.y) < 620 ? troCrowd(f.R, 520, { x: f.x1, y: f.y1 }) || troCrowd(f.R, 520) : null; if (!q) { burst(f.x1, f.y1 - 20, 8, '#fbcfe8', 120); T.frogs.splice(i, 1); } else { f.x = f.x1; f.y = f.y1; f.x1 = q.x; f.y1 = q.y; f.t = 0; f.ld = 0; } }
+      }
+      lv = troLv('coffin');
+      if (lv && (T.cfT = (T.cfT === undefined ? 1.2 : T.cfT) - dt) <= 0) { const c = troCrowd(120, 480); if (c) { T.cfT = 6; const a = Math.atan2(c.y - p.y, c.x - p.x); for (let i = 0; i < (lv >= 3 ? 2 : 1); i++) T.coffs.push({ x: p.x, y: p.y, a: a + i * 3.1416, t: 0, T: 4.2 * dur, ro: 0, h: new Map() }); sfx(130, .3, 'sawtooth', .05); } else T.cfT = .4; }
+      for (let i = T.coffs.length - 1; i >= 0; i--) {
+        const c = T.coffs[i], v = (lv >= 2 ? 520 : 440) * dt, w = (lv >= 2 ? 46 : 38) * Math.sqrt(ar); if (!(c.h instanceof Map)) c.h = new Map(); c.t += dt; c.ro += dt * 9; c.x += Math.cos(c.a) * v; c.y += Math.sin(c.a) * v;
+        const V = trView(p), dx = c.x - p.x, dy = c.y - p.y; if (Math.abs(dx) > V.w || Math.abs(dy) > V.h) { c.x = p.x + Math.max(-V.w, Math.min(V.w, dx)); c.y = p.y + Math.max(-V.h, Math.min(V.h, dy)); const q = troCrowd(110, 460) || p; c.a = Math.atan2(q.y - c.y, q.x - c.x) + (Math.random() - .5) * .3; burst(c.x, c.y, 7, '#c8a06a', 180); sfx(120, .1, 'square', .04); }
+        F(e => { if (Math.hypot(e.x - c.x, e.y - c.y) > w + e.radius || c.t - (c.h.get(e) === undefined ? -9 : c.h.get(e)) < .45) return; c.h.set(e, c.t); troHit(e, 'coffin', 1); if (!e.active) return; burst(e.x, e.y, 2, '#fde68a', 130); if (!troBig(e)) { e.pushX = Math.cos(c.a) * .5; e.pushY = Math.sin(c.a) * .5; e.pushT = PUSH_T; } });
+        if (c.t >= c.T) { T.coffs.splice(i, 1); burst(c.x, c.y, 14, '#fcd34d', 230); if (lv >= 4) { const R = 150 * ar; state.blasts.push({ x: c.x, y: c.y, radius: R, life: .35, c: '252, 211, 77' }); state.shake = Math.max(state.shake, 6); sfx(70, .3, 'square', .07); F(e => { if (Math.hypot(e.x - c.x, e.y - c.y) < R + e.radius) troHit(e, 'coffin', 2.2); }); } }
+      }
+      lv = troLv('boiler'); const J = T.jet;
+      if (lv && !J) { const k = state.kills - (T.stK === undefined ? state.kills : T.stK); T.prs = Math.min(1.2, (T.prs || 0) + (k + dt * (activeBig() ? 2.6 : 1)) / 24); if (T.prs >= 1 && troCrowd(60, 260)) { T.prs = 0; const c = troCrowd(120, 260); T.jet = { t: 0, T: (lv >= 2 ? 2.9 : 2.2) * dur, a: Math.atan2(c.y - p.y, c.x - p.x) - .6, k: 0 }; sfx(1200, .5, 'sawtooth', .04); sfx(150, 1.6, 'sawtooth', .04); if (state.texts.length < 70) state.texts.push({ x: p.x, y: p.y - 46, v: '¡A presión!', c: '#fde047', life: .8 }); } }
+      T.stK = state.kills;
+      if (J) { J.t += dt; J.a += dt * 3.3; const n = lv >= 3 ? 2 : 1, R = J.R = fitR((lv >= 2 ? 255 : 220) * ar, 330) * Math.min(1, J.t * 5); if ((J.k -= dt) <= 0) { J.k = .16; F(e => { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d > R + e.radius) return; const a = Math.atan2(e.y - p.y, e.x - p.x); for (let i = 0; i < n; i++) if (d < 46 || angDif(a, J.a + i * 3.1416) < .42 + e.radius / Math.max(40, d)) { troHit(e, 'boiler', 1); break; } }); }
+        if (J.t >= J.T) { T.jet = null; if (lv >= 4) { const Q = fitR(230 * ar, 330); state.blasts.push({ x: p.x, y: p.y, radius: Q, life: .35, c: '253, 224, 71' }); state.shake = Math.max(state.shake, 6); sfx(75, .35, 'square', .07); F(e => { if (Math.hypot(e.x - p.x, e.y - p.y) < Q + e.radius) troHit(e, 'boiler', 7); }); } } }
+    }
+    function drawTroGround4(T, p) {
+      const q = worldToScreen(p.x, p.y); if (T.drOn > 0) { const b = Math.min(1, (T.drP || 0) / .5); ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); ctx.strokeStyle = '#f97316'; ctx.globalAlpha = .85 - b * .5; ctx.lineWidth = 6 - b * 3; ctx.beginPath(); ctx.arc(0, 0, 40 + b * 10, 0, 6.3); ctx.stroke(); ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i <= 20; i++) { const a = i * .31416, r = i % 2 ? 40 : 31; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } ctx.stroke(); ctx.restore(); }
+      if (troLv('boiler') && !T.jet && T.prs > .05) { ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); ctx.globalAlpha = .8; ctx.strokeStyle = T.prs > .85 ? '#fff3b0' : '#eab308'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 27, -1.5708, -1.5708 + 6.2832 * Math.min(1, T.prs)); ctx.stroke(); ctx.restore(); }   // presión de la caldera
+    }
+    function drawTroAir4(T, p) {
+      const P = worldToScreen(p.x, p.y);
+      if (T.drOn > 0) { const b = Math.min(1, (T.drP || 0) / .5), s = 40 * (1 + .22 * (1 - b) * (1 - b)); ctx.globalAlpha = Math.min(1, T.drOn * 4); ctx.drawImage(glowSpr('#f97316'), P.x - 34, P.y - 116, 68, 68); ctx.drawImage(MBS.drum(), P.x - s / 2, P.y - 82 - s / 2, s, s); ctx.globalAlpha = 1; }
+      (T.frogs || []).forEach(f => { const u = Math.min(1, f.t / .5), q = worldToScreen(f.x + (f.x1 - f.x) * u, f.y + (f.y1 - f.y) * u), h = 105 * 4 * u * (1 - u), S = f.x1 >= f.x ? 1 : -1, sq = f.ld ? .78 : 1.05; fxA(SHOT.gnd(), q.x, q.y + 3, 84, 30, 0, .7); ctx.globalAlpha = .55; ctx.drawImage(glowSpr('#f472b6'), q.x - 56, q.y - h - 74, 112, 100); ctx.globalAlpha = 1; ctx.save(); ctx.translate(q.x, q.y - h); ctx.scale(S / Math.sqrt(sq), sq); ctx.drawImage(MBS.frog(), -52, -78, 107, 89); ctx.restore(); });
+      (T.coffs || []).forEach(c => { const q = worldToScreen(c.x, c.y), al = Math.min(1, (c.T - c.t) * 5); fxA(SHOT.gnd(), q.x, q.y + 5, 84, 32, 0, .7 * al); ctx.globalAlpha = .45 * al; ctx.drawImage(glowSpr('#fcd34d'), q.x - 58, q.y - 74, 116, 104); ctx.globalAlpha = 1; fxA(MBS.coff(), q.x, q.y - 24, 88, 52, c.ro, al); });
+      const J = T.jet; if (J && J.R) { const n = troLv('boiler') >= 3 ? 2 : 1, al = Math.min(1, (J.T - J.t) * 5); for (let i = 0; i < n; i++) for (let j = 0; j < 14; j++) { const u = (j / 14 + J.t * 2.4) % 1, a = J.a + i * 3.1416 - u * .3 + Math.sin(j * 7.3 + J.t * 9) * .16 * u, r = 20 + (J.R - 20) * u, s = 24 + 66 * u; fxA(j % 3 ? MBS.flam() : MBS.puff(), P.x + Math.cos(a) * r, P.y - 24 + 10 * u + Math.sin(a) * r * ISO_TILT_Y, s, s, 0, al * Math.min(1, (1 - u) * 2.4)); } }
+    }
+    Object.assign(cdArt, {
+      'tr:drum': K => { K.glow('249,115,22', 46, .6); [[40, 2.4], [46, 1.4]].forEach(([r, w]) => { K.g.strokeStyle = 'rgba(253,186,116,.7)'; K.g.lineWidth = w; K.g.beginPath(); K.g.arc(0, 4, r, -2.6, -.55); K.g.stroke(); }); K.g.drawImage(MBS.drum(), -33, -24, 66, 66); [[-1, -.5], [1, .5]].forEach(([s, a]) => K.at(s * 17, -20, 1, a, () => { K.S('M-3 24 L-2 -10 H2 L3 24 Z', K.L(-3, 0, 3, 0, '#c08a55', '#6b4526', '#2a1608'), 1.6); K.S('M-8 -10 Q-10 -22 0 -24 Q10 -22 8 -10 Q0 -5 -8 -10 Z', K.L(-8, -22, 8, -8, '#f4e3c4', '#b08d62', '#4a3018'), 2); })); },
+      'tr:leap': K => { K.glow('244,114,182', 46, .6); K.g.strokeStyle = 'rgba(251,207,232,.8)'; K.g.lineWidth = 3; K.g.setLineDash([5, 6]); K.g.beginPath(); K.g.moveTo(-40, 28); K.g.quadraticCurveTo(-24, -46, 4, -8); K.g.stroke(); K.g.setLineDash([]); K.g.strokeStyle = '#f472b6'; [[36, 9], [26, 6]].forEach(([a, b]) => { K.g.lineWidth = 3; K.g.beginPath(); K.g.ellipse(6, 34, a, b, 0, 0, 6.3); K.g.stroke(); }); K.g.drawImage(MBS.frog(), -36, -36, 86, 72); K.S('M-8 -30 L-11 -46 L-3 -39 L3 -50 L9 -39 L17 -45 L14 -29 Q3 -25 -8 -30 Z', K.L(-10, -48, 16, -28, '#fff0b8', '#e0a83a', '#6b4410'), 2); },
+      'tr:coffin': K => { K.glow('252,211,77', 46, .55); K.line('rgba(252,211,77,.8)', 3, [-44, 30], [-30, -30], [-10, 34]); K.line('rgba(255,250,220,.9)', 1.2, [-44, 30], [-30, -30], [-10, 34]); K.at(6, -2, 1, -.55, () => K.g.drawImage(MBS.coff(), -44, -26, 88, 52)); K.star(34, -30, 6, '#fff7d6'); K.star(-32, -32, 5, '#fde68a'); },
+      'tr:boiler': K => { K.glow('250,204,21', 46, .55); [[30, -20, 40], [38, -34, 30], [-32, -26, 34]].forEach(([x, y, s]) => K.g.drawImage(MBS.puff(), x - s / 2, y - s / 2, s, s)); K.S('M-26 -16 Q0 -30 26 -16 L30 26 Q0 42 -30 26 Z', K.L(-28, -18, 28, 32, '#e0a35a', '#8a5426', '#2b1507'), 2.8); [[-20, -9], [-20, 24], [20, -9], [20, 24]].forEach(([x, y]) => K.S(`M${x - 3} ${y} a3 3 0 1 1 6 0 a3 3 0 1 1 -6 0 Z`, '#f3d29a', 1.2)); K.S('M-14 8 a14 14 0 1 1 28 0 a14 14 0 1 1 -28 0 Z', K.L(-14, -6, 14, 22, '#f8f1dc', '#cfc3a0'), 2.4); K.g.strokeStyle = '#b91c1c'; K.g.lineWidth = 3; K.g.beginPath(); K.g.arc(0, 8, 9.5, -.9, .6); K.g.stroke(); K.line('#1a0d06', 2.6, [0, 8], [8, 1]); K.S('M-7 -24 V-40 H7 V-24 Z', K.L(-7, 0, 7, 0, '#d9a45c', '#7a4a20', '#2b1507'), 2); K.g.drawImage(MBS.flam(), -22, 22, 44, 34); }
+    });
     // ===== v372: trofeos de la tercera tanda =====
     Object.assign(TRO_W, { gaze: 2.6, clock: 8.5, mirror: 1, bolt: 5 }); Object.assign(TRO_F, { gaze: [0, .42, .58, .6, .62], clock: [0, 1.1, 1.25, 1.3, 2.1], mirror: [0, 1, 1, 1, 1], bolt: [0, 1.1, 1.1, .9, .8] });
     const TS_REP = [0, 0, .5, .5, 1], MIR_K = [0, .6, .85, .8, 1.35];   // cuánto de lo pegado se repite al volver el tiempo; cuánto de tu daño tiene el reflejo
@@ -14344,14 +14423,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         F(e => { const dx = g.x - e.x, dy = g.y - e.y, d = Math.hypot(dx, dy) || 1; if (d < 380) { sx += e.x; sy += e.y; n++; } if (d > R + e.radius) return; if (!troBig(e) && e.type !== 'champion' && d > 24) { const v = Math.min(d, 190 * dt); e.x += dx / d * v - dy / d * 70 * dt; e.y += dy / d * v + dx / d * 70 * dt; } if (tick && d < H + e.radius) troHit(e, 'gale', 1); });
         if (n) { const dx = sx / n - g.x, dy = sy / n - g.y, d = Math.hypot(dx, dy); if (d > 6) { g.x += dx / d * 60 * dt; g.y += dy / d * 60 * dt; } }
       }
-      updateTrophies2(dt, p, T, ar, F, dur); updateTrophies3(dt, p, T, ar, F, dur);
+      updateTrophies2(dt, p, T, ar, F, dur); updateTrophies3(dt, p, T, ar, F, dur); updateTrophies4(dt, p, T, ar, F, dur);
     }
     function troTrample(e, lv, m, a) { troHit(e, 'tusk', m * (lv >= 4 ? 1.2 : 1)); const p = state.player; if (lv >= 2 && p.dashCd > 0) p.dashCd = Math.max(0.6, p.dashCd - 0.18); if (!troBig(e) && e.active) { const q = a === undefined ? Math.atan2(e.y - p.y, e.x - p.x) : a; e.pushX = Math.cos(q); e.pushY = Math.sin(q); e.pushT = PUSH_T; e.stunT = Math.max(e.stunT || 0, 0.5); } burst(e.x, e.y, 4, '#fdba74', 170); }
     const troOrbPos = (p, T, i, n) => { const a = (T.orbA || 0) + i * 3.1416; return { x: p.x + Math.cos(a) * 52, y: p.y + Math.sin(a) * 34 - 30 }; };
     const troWebTex = () => fxRound('trWeb', (g, R) => { mapGlow(g, 0, 0, 120, '250,230,150', .16); g.lineCap = 'round'; const n = 11, A = []; for (let i = 0; i < n; i++) A.push(i * 6.2832 / n + R(-.1, .1)); const L = A.map(() => R(104, 120)); for (const [c, w] of [['rgba(20,16,8,.55)', 5], ['rgba(244,240,226,.92)', 2.2]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); A.forEach((a, i) => { g.moveTo(0, 0); g.lineTo(Math.cos(a) * L[i], Math.sin(a) * L[i]); }); for (let q = 1; q <= 6; q++) A.forEach((a, i) => { const j = (i + 1) % n, b = A[j] + (j ? 0 : 6.2832), r = L[i] * q / 6.6, s = L[j] * q / 6.6, m = (a + b) / 2, k = (r + s) / 2 * .8; g.moveTo(Math.cos(a) * r, Math.sin(a) * r); g.quadraticCurveTo(Math.cos(m) * k, Math.sin(m) * k, Math.cos(b) * s, Math.sin(b) * s); }); g.stroke(); } });
     const troIceTex = () => fxRound('trIce', (g, R) => { fxRad(g, 112, [[0, 'rgba(150,225,250,.5)'], [.7, 'rgba(90,185,225,.34)'], [1, 'rgba(90,185,225,0)']]); g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = i * .698 + R(-.2, .2), r = R(66, 100); g.strokeStyle = 'rgba(235,252,255,.75)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, 0); let x = 0, y = 0; for (let j = 1; j < 5; j++) { x = Math.cos(a + R(-.16, .16)) * r * j / 4; y = Math.sin(a + R(-.16, .16)) * r * j / 4; g.lineTo(x, y); } g.stroke(); g.fillStyle = 'rgba(224,250,255,.9)'; g.strokeStyle = 'rgba(12,74,110,.7)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y - 15); g.lineTo(x + 6, y); g.lineTo(x, y + 7); g.lineTo(x - 6, y); g.closePath(); g.fill(); g.stroke(); } });
     function drawTroGround() {
-      const T = state.tfx; if (!T || !troSum() || noArms()) return; drawTroGround2(T); drawTroGround3(T, state.player); T.trail.forEach(z => { const q = worldToScreen(z.x, z.y); fxG(troIceTex(), q.x, q.y, z.r, z.ro, Math.min(0.62, z.t * 0.6, (z.T - z.t) * 4)); });
+      const T = state.tfx; if (!T || !troSum() || noArms()) return; drawTroGround2(T); drawTroGround3(T, state.player); drawTroGround4(T, state.player); T.trail.forEach(z => { const q = worldToScreen(z.x, z.y); fxG(troIceTex(), q.x, q.y, z.r, z.ro, Math.min(0.62, z.t * 0.6, (z.T - z.t) * 4)); });
       T.webs.forEach(w => { if (w.t < 0) return; const q = worldToScreen(w.x, w.y); fxG(troWebTex(), q.x, q.y, w.R * Math.min(1, 0.4 + w.t * 5), w.ro, Math.min(0.95, (w.T - w.t) * 2.5)); });
       T.cr.forEach(m => drawCrack(m, Math.min(1, (m.T - m.t) * 2.5), Math.min(1, m.t / 0.12))); if (troLv('bones')) troBones(T, false);
     }
@@ -14359,7 +14438,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function drawTroAir() {
       const T = state.tfx; if (!T || !troSum() || noArms()) return; const p = state.player, now = performance.now() / 1000;
       if (troLv('bones') && T.bN) troBones(T, true);
-      drawTroAir2(T, p); drawTroAir3(T, p);
+      drawTroAir2(T, p); drawTroAir3(T, p); drawTroAir4(T, p);
       if (troLv('orb')) { const n = troLv('orb') >= 3 ? 2 : 1; for (let i = 0; i < n; i++) { const o = troOrbPos(p, T, i, n), q = worldToScreen(o.x, o.y), y = q.y - 26 + Math.sin(now * 3 + i) * 4; ctx.globalAlpha = 0.7; ctx.drawImage(glowSpr('#a78bfa'), q.x - 34, y - 34, 68, 68); ctx.globalAlpha = 1; ctx.drawImage(SHOT.orb('167,139,250'), q.x - 21, y - 21, 42, 42); } }
       T.bolts.forEach(b => { const q = worldToScreen(b.x, b.y), y = q.y - 22; ctx.save(); ctx.translate(q.x, y); ctx.rotate(b.an || 0); ctx.globalAlpha = 0.85; ctx.drawImage(SHOT.tail('167,139,250'), -46, -8, 46, 16); ctx.restore(); ctx.globalAlpha = 1; ctx.drawImage(SHOT.orb('167,139,250'), q.x - 13, y - 13, 26, 26); });
       T.webs.forEach(w => { if (w.t >= 0) return; const u = 1 + w.t / 0.4, q = worldToScreen(w.x0 + (w.x - w.x0) * u, w.y0 + (w.y - w.y0) * u); fxA(SHOT.web(), q.x, q.y - 20 - 260 * u * (1 - u), 44, 44, u * 6); });
@@ -14367,7 +14446,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       T.hooks.forEach(h => { const a = worldToScreen(p.x, p.y), b = worldToScreen(h.x, h.y); a.y -= 26; b.y -= 22; const u = Math.min(1, h.t / 0.18); ctx.globalAlpha = h.t > 0.6 ? Math.max(0, 1 - (h.t - 0.6) / 0.15) : 1; drawChainTo(a, { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }, 40); ctx.globalAlpha = 1; });
       T.torn.forEach(g => { const q = worldToScreen(g.x, g.y); drawTorn(q.x, q.y, (troLv('gale') >= 2 ? 1.35 : 1.1) * Math.sqrt(p.area || 1), '96,165,250', now + g.w, Math.min(1, g.t * 4, (g.T - g.t) * 2.5)); });
     }
-    const MB_TXT = { mage: ['Mago', 'Se teletransporta si te acercas y lanza orbes que te persiguen.'], troll: ['Jefe de hielo', 'Patina a tu alrededor y congela el piso.'], spider: ['Araña', 'Te frena con telarañas, salta encima y llama a sus crías.'], bone: ['Señor de los huesos', 'Se hunde en la tierra y sale debajo de ti.'], boar: ['Jabalí de guerra', 'Embiste y rebota en los bordes. Furioso, llama a su manada.'], golem: ['Gólem de piedra', 'Parte el piso y arroja pedruscos. Encerrado en su caparazón casi no recibe daño.'], hang: ['Verdugo', 'Te arrastra con su gancho y te espera con un tajo.'], harpy: ['Arpía', 'Vuela, cae en picada sobre tu sombra y suelta tornados.'], wail: ['Alma en pena', 'Te atraviesa, grita y lanza sus reflejos contra ti. Busca los huecos.'], gob: ['Goblin bombardero', 'Huye, deja bombas y hace rodar barriles que explotan al final.'], hydra: ['Hidra', 'Tres cabezas que muerden y escupen veneno. Furiosa, le salen más.'], hag: ['Bruja del pantano', 'Te marca con maldiciones, clava agujas y llama a sus sapos.'], basil: ['Basilisco', 'Su mirada te vuelve de piedra si te quedas adentro. Gira a su alrededor.'], clock: ['Relojero maldito', 'Detiene sus engranajes en el aire y retrocede el tiempo. Camina con las agujas.'], mimic: ['El Imitador', 'Toma tu forma y usa tu esquive. Esquiva para cortar el hilo que los une.'], ram: ['Carnero del Trueno', 'Corre a tu alrededor, embiste y suelta rayos donde choca.'] };
+    const MB_TXT = { mage: ['Mago', 'Se teletransporta si te acercas y lanza orbes que te persiguen.'], troll: ['Jefe de hielo', 'Patina a tu alrededor y congela el piso.'], spider: ['Araña', 'Te frena con telarañas, salta encima y llama a sus crías.'], bone: ['Señor de los huesos', 'Se hunde en la tierra y sale debajo de ti.'], boar: ['Jabalí de guerra', 'Embiste y rebota en los bordes. Furioso, llama a su manada.'], golem: ['Gólem de piedra', 'Parte el piso y arroja pedruscos. Encerrado en su caparazón casi no recibe daño.'], hang: ['Verdugo', 'Te arrastra con su gancho y te espera con un tajo.'], harpy: ['Arpía', 'Vuela, cae en picada sobre tu sombra y suelta tornados.'], wail: ['Alma en pena', 'Te atraviesa, grita y lanza sus reflejos contra ti. Busca los huecos.'], gob: ['Goblin bombardero', 'Huye, deja bombas y hace rodar barriles que explotan al final.'], hydra: ['Hidra', 'Tres cabezas que muerden y escupen veneno. Furiosa, le salen más.'], hag: ['Bruja del pantano', 'Te marca con maldiciones, clava agujas y llama a sus sapos.'], basil: ['Basilisco', 'Su mirada te vuelve de piedra si te quedas adentro. Gira a su alrededor.'], clock: ['Relojero maldito', 'Detiene sus engranajes en el aire y retrocede el tiempo. Camina con las agujas.'], mimic: ['El Imitador', 'Toma tu forma y usa tu esquive. Esquiva para cortar el hilo que los une.'], ram: ['Carnero del Trueno', 'Corre a tu alrededor, embiste y suelta rayos donde choca.'], drums: ['Señor de los Tambores', 'Todo cae al ritmo de su tambor. Pisa los tambores para callarlos.'], toad: ['Rey Sapo', 'Salta tres veces seguidas y te atrapa con la lengua.'], digger: ['El Sepulturero', 'Abre tumbas y lanza un ataúd que rebota. De cerca se escapa bajo tierra.'], steam: ['Coloso de Vapor', 'Lanzallamas, sierras y un puño de pistón. Cuando se recalienta recibe el doble de daño.'] };
     const mbSprite = k => MB_NEW[k] || { mage: 'orcShaman', troll: 'orcChamp', spider: 'orcRun', bone: 'skKing' }[k];
     function bestMini() {   // pestaña Minijefes del Bestiario
       return MB_ARCH.map(k => { const n = (save.mbk || {})[k] || 0, t = TRO_BY[k], id = SPRITE_SOURCES[mbSprite(k)] ? mbSprite(k) : 'orc', f = !n ? 'brightness(0) opacity(.55)' : MB_NEW[k] ? '' : BOSS_ARCH[k].filter; return `<div class="bk-r${n ? ' big' : ' off'}"><span class="im"><img src="${SPRITE_SOURCES[id]}" style="filter:${f}"></span><div class="tx"><b>${n ? MB_TXT[k][0] : '???'}</b>${n ? ` <small>x${n}</small><br>${MB_TXT[k][1]}<br><span style="font-weight:700;color:color-mix(in srgb,${TROPHY[t].color} 38%,#1f0f04)"><img src="${troUrl(t)}" style="width:22px;height:22px;vertical-align:-6px"> ${TROPHY[t].name}</span>` : '<br>Todavía no lo venciste.'}</div></div>`; }).join('');
@@ -14661,7 +14740,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         note('Jefe:');
         const g4 = grid(); MB_ARCH.forEach(k => B(g4, tc(bossNm(k)[0]), () => devDummyBoss('miniboss', k)));
         note('Gran Jefe:');
-        const g5 = grid(); (CUR_MAP.id === 'm5' ? ['orc'] : [FB_OWN[CUR_MAP.id], 'orc', 'mage', 'troll', 'bone']).forEach(k => B(g5, tc(bossNm(k)[1]), () => devDummyBoss('finalboss', k), { full: k === FB_OWN[CUR_MAP.id] || CUR_MAP.id === 'm5' }));   // v374: en m5 solo existe Vorgath
+        const g5 = grid(); (CUR_MAP.id === 'm5' ? ['orc'] : ['orc', 'mage', 'troll', 'bone']).forEach(k => B(g5, tc(bossNm(k)[1]), () => devDummyBoss('finalboss', k), { full: CUR_MAP.id === 'm5' }));   // v374: en m5 solo existe Vorgath
         let n = 0, d = 0; enemyPool.forEachActive(e => { n++; if (e.dummy) d++; }); note('Enemigos activos: <b>' + n + '</b> (muñecos: ' + d + ')');
       } else if (key === '2.jefes') {   // v317: nombres según el mapa, sin elementos, y vida del jefe al 50% o al 10%
         const tc = s => s.charAt(0) + s.slice(1).toLowerCase(), m5 = CUR_MAP.id === 'm5';
@@ -14687,7 +14766,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           note('Minijefe de este mapa (con un nombre propio al azar):');
           const g1 = grid(); MB_ARCH.forEach(k => { const l = tc(bossNm(k)[0]); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); if (state.lab) labBoss('miniboss'); else spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
           note('Gran Jefe (el general de este mapa):');
-          const g2 = grid(); [FB_OWN[CUR_MAP.id], 'orc', 'mage', 'troll', 'bone'].forEach((k, i) => { const l = tc(bossNm(k)[1]); B(g2, l + (i ? '' : ' (propio del mapa)'), () => { state.finalArch = k; state.corrupt = null; if (state.lab) labBoss('finalboss'); else spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }, { full: !i }); });
+          const g2 = grid(); ['orc', 'mage', 'troll', 'bone'].forEach(k => { const l = tc(bossNm(k)[1]); B(g2, l, () => { state.finalArch = k; state.corrupt = null; if (state.lab) labBoss('finalboss'); else spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }); });
           note('Nuevo general corrompido (el último héroe que ganó):');
           const gC = grid(); ['warrior', 'mage', 'archer', 'jester', 'cleric', 'count', 'wolf', 'paladin', 'reaper', 'necro', 'alchemist', 'rogue'].forEach(k => B(gC, HERO_NM[k][0], () => { state.corrupt = k; if (state.lab) { labBoss('finalboss'); state.corrupt = null; } else spawnBoss('finalboss', 'dev'); T('Nuevo general: ' + heroFull(k)); }));
         }
@@ -14753,8 +14832,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const g2 = grid();
         B(g2, 'Bloquear personajes', () => { devBakUp(); save.unlocked = {}; save.prog = devProg0(); save.heroSel = 'warrior'; persist(); renderHeroSel(); T('Quedan solo los 3 del principio'); }, { re: true });
         B(g2, 'Desbloquear personajes', () => { save.unlocked = save.unlocked || {}; HEROES.forEach(h => { save.unlocked[h.id] = 1; }); persist(); renderHeroSel(); T('Personajes desbloqueados'); }, { re: true });
-        B(g2, 'Bloquear jefes y mapas', () => { devBakUp(); save.cvB = {}; Object.values(FB_OWN).forEach(k => { save.cvB['-' + k] = (save.ach && save.ach.n && save.ach.n['fb:' + k]) || 0; }); save.mapWins = { m1: 0 }; save.mapOwned = { m1: 1 }; save.thrones = {}; save.mapSel = 'm1'; persist(); renderMapBar(); T('Jefes y mapas bloqueados'); }, { re: true });
-        B(g2, 'Desbloquear jefes y mapas', () => { devBakUp(); save.cvB = { drums: 1, toad: 1, digger: 1, steam: 1 }; MAP_ORDER.forEach(id => { save.mapOwned[id] = 1; save.mapWins[id] = Math.max(1, save.mapWins[id] || 0); }); persist(); renderMapBar(); T('Jefes y mapas desbloqueados'); }, { re: true });
+        B(g2, 'Bloquear jefes y mapas', () => { devBakUp(); save.mapWins = { m1: 0 }; save.mapOwned = { m1: 1 }; save.thrones = {}; save.mapSel = 'm1'; persist(); renderMapBar(); T('Jefes y mapas bloqueados'); }, { re: true });
+        B(g2, 'Desbloquear jefes y mapas', () => { devBakUp(); MAP_ORDER.forEach(id => { save.mapOwned[id] = 1; save.mapWins[id] = Math.max(1, save.mapWins[id] || 0); }); persist(); renderMapBar(); T('Jefes y mapas desbloqueados'); }, { re: true });
         B(g2, 'Logros: la mitad', () => { devBakUp(); achDev(.5); rankBtnUpd(); T('Logros a la mitad: ábrelos en el menú'); }, { re: true }); B(g2, 'Logros: todos', () => { devBakUp(); achDev(1); rankBtnUpd(); T('Todos listos para reclamar'); }, { re: true });
         B(g2, 'Logros: empezar de cero', () => { devBakUp(); save.ach = { n: {}, x: {}, m: {}, v: {}, c: {} }; persist(); rankBtnUpd(); T('Logros en cero'); }, { re: true, full: true });
         B(g2, 'Ver la portada ahora', () => { saveRun(); devReload(); }, { full: true, keep: true });
@@ -15448,8 +15527,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const T = state.tower;
         bossBarWrap.style.display = 'block'; bossBarLook(null);
         document.getElementById('bossNameLabel').textContent = T.esc ? 'ESCOLTA: ' + (HERO_DEFS[T.hero].name || T.hero).toUpperCase() : (lootTheme() === 'm3' ? 'CRIPTA DEL ALIADO' : 'TORRE DEL ALIADO');
-        document.getElementById('bossHpLabel').textContent = `${Math.ceil(Math.max(0, T.hp))} / ${T.max}`;
-        const fl = document.getElementById('bossHpFill'); fl.style.width = `${Math.max(0, T.hp / T.max * 100)}%`;
+        const M = state.mission, fl = document.getElementById('bossHpFill'), lb = document.getElementById('bossHpLabel');   // v377: la torre cuenta golpes; la escolta, tiempo
+        if (T.esc) { const L = escLimit(M), t = M.waiting ? L : Math.max(0, M.left); lb.textContent = M.waiting ? 'Acércate' : `${Math.round(Math.hypot(M.dest.x - T.x, M.dest.y - T.y) / 10)} m · ${Math.ceil(t)} s${T.mv ? '' : M.held ? ' · ¡rodeado!' : ' · te espera'}`; fl.style.width = `${Math.min(100, t / L * 100)}%`; }
+        else { lb.textContent = M.waiting ? 'Acércate' : `Arietes ${M.destroyed}/${M.tot} · resiste ${Math.max(0, T.hp)} ${T.hp === 1 ? 'golpe' : 'golpes'}`; fl.style.width = `${Math.max(0, T.hp / T.max * 100)}%`; }
       } else {
         bossBarWrap.style.display = 'none';
       }
@@ -17720,7 +17800,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const Cover = (() => {
       const cv = document.getElementById('titleCv'), g = cv.getContext('2d'), sil = {}; let job = null, late = false, onReady = null, base = null, L = null, raf = 0, last = 0, parts = [], bolt = 0, nextBolt = 2.5, on = true;
       const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
-      const BOSSES = ['m1', 'm2', 'm3', 'm4'].map(m => [FB_OWN[m], FB_SPR[FB_OWN[m]]]);   // v373: el jefe propio de cada mapa
+      const BOSSES = [['m1', 'orcLord'], ['m2', 'gobKing'], ['m3', 'skKing'], ['m4', 'irLord']];   // v377: el Gran Señor de cada mapa
       const dark = (im, rim) => { const c = mk(im.width, im.height), h = c.getContext('2d'), b = mk(im.width, im.height), q = b.getContext('2d'); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#050308'; q.fillRect(0, 0, b.width, b.height); h.filter = `drop-shadow(0 0 ${Math.max(1.5, im.width / 110)}px ${rim})`; h.drawImage(b, 0, 0); return c; };
       const lit = (im, rgb, side) => { const c = mk(im.width, im.height), h = c.getContext('2d'); h.drawImage(im, 0, 0); h.globalCompositeOperation = 'source-atop'; const G = h.createLinearGradient(side > 0 ? 0 : c.width, 0, side > 0 ? c.width : 0, 0); G.addColorStop(0, 'rgba(4,2,10,.62)'); G.addColorStop(.55, 'rgba(4,2,10,.12)'); G.addColorStop(1, `rgba(${rgb},.34)`); h.fillStyle = G; h.fillRect(0, 0, c.width, c.height); const V = h.createLinearGradient(0, c.height * .45, 0, c.height); V.addColorStop(0, 'rgba(4,2,8,0)'); V.addColorStop(1, 'rgba(4,2,8,.55)'); h.fillStyle = V; h.fillRect(0, 0, c.width, c.height); return c; };
       function layout(W, H, btn) {
@@ -17754,9 +17834,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         // Vorgath en el trono
         const vs = th * .62, vc = enemyCanvas('vorgath', Math.min(900, Math.round(vs * 1.1)), null); L.vs = vs; L.vy = ty - th * .015; b.drawImage(lit(vc, '139,92,246', 1), cx - vs / 2, L.vy - vs * .985, vs, vs);
         // jefes: los que ya venciste se ven; los demás, en silueta con los ojos encendidos
-        L.eyes = []; const bx = tall ? [.385, .315] : [.35, .235]; for (const i of [2, 3, 0, 1]) { yield; const [own, id] = BOSSES[i]; const s = i % 2 ? 1 : -1, back = i < 2 ? 0 : 1, x = cx + s * W * bx[back], y = floor + (tall ? hs * (back ? .02 : .78) : hs * (back ? .1 : .5)), z = bs * (back ? .92 : 1.04), open = ownBeat(own); let im = enemyCanvas(id, Math.round(z), null); im = open ? lit(im, '139,92,246', -s) : dark(im, 'rgba(167,139,250,.85)');
+        L.eyes = []; const bx = tall ? [.385, .315] : [.35, .235]; for (const i of [2, 3, 0, 1]) { yield; const [own, id] = BOSSES[i]; const s = i % 2 ? 1 : -1, back = i < 2 ? 0 : 1, x = cx + s * W * bx[back], y = floor + (tall ? hs * (back ? .02 : .78) : hs * (back ? .1 : .5)), z = bs * (back ? .92 : 1.04), open = (save.mapWins || {})[own] > 0; let im = enemyCanvas(id, Math.round(z), null); im = open ? lit(im, '139,92,246', -s) : dark(im, 'rgba(167,139,250,.85)');
           b.save(); b.translate(x, y); b.fillStyle = 'rgba(0,0,0,.55)'; b.beginPath(); b.ellipse(0, 0, z * .34, z * .07, 0, 0, 6.3); b.fill(); b.scale(-s, 1); b.drawImage(im, -z / 2, -z * .955, z, z);
-          if (!open) { const c = BOSS_ARCH[own].col, u = z / 128; b.globalCompositeOperation = 'lighter'; (BOSS_EYES[id] || []).forEach(q => { const ex = -z / 2 + q[0] * u, ey = -z * .955 + q[1] * u, r = 11 * u; b.globalAlpha = .85; b.drawImage(glowSpr(c), ex - r, ey - r, r * 2, r * 2); b.drawImage(glowSpr(c), ex - r * 1.8, ey - r * .35, r * 3.6, r * .7); b.globalAlpha = 1; b.fillStyle = c; b.beginPath(); b.ellipse(ex, ey, 4 * u, 2 * u, 0, 0, 6.3); b.fill(); b.fillStyle = 'rgba(255,255,255,.85)'; b.beginPath(); b.ellipse(ex, ey, 1.8 * u, .9 * u, 0, 0, 6.3); b.fill(); }); }   // v373: en silueta solo le brillan los ojos
+          if (!open) { const c = BOSS_ARCH.orc.col, u = z / 128; b.globalCompositeOperation = 'lighter'; (BOSS_EYES[id] || []).forEach(q => { const ex = -z / 2 + q[0] * u, ey = -z * .955 + q[1] * u, r = 11 * u; b.globalAlpha = .85; b.drawImage(glowSpr(c), ex - r, ey - r, r * 2, r * 2); b.drawImage(glowSpr(c), ex - r * 1.8, ey - r * .35, r * 3.6, r * .7); b.globalAlpha = 1; b.fillStyle = c; b.beginPath(); b.ellipse(ex, ey, 4 * u, 2 * u, 0, 0, 6.3); b.fill(); b.fillStyle = 'rgba(255,255,255,.85)'; b.beginPath(); b.ellipse(ex, ey, 1.8 * u, .9 * u, 0, 0, 6.3); b.fill(); }); }   // v373: en silueta solo le brillan los ojos
           b.restore(); }
         // héroes: adelante, mirando al trono; el último que usaste va al centro
         const sel = HERO_DEFS[save.heroSel] && HERO_ART[save.heroSel] && heroUnlocked(save.heroSel) ? save.heroSel : 'warrior', rest = H_ORDER.filter(h => h !== sel && HERO_ART[h]), P = [];
