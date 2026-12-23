@@ -1023,7 +1023,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v366</div>
+    <div id="titleVer">v367</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1043,7 +1043,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v366</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v367</div>
     </div>
   </div>
 
@@ -5626,7 +5626,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function bossCapR(e) { const b = btOf(e); if (e.summoned) return e.maxHp * 0.10;   /* v303: minijefe de Zorath: máximo 10% de su vida por segundo */ return e.maxHp * (e.type === 'finalboss' ? (state.duel ? 0.018 : 0.027) * b.capMul   /* v302: tope más alto (antes 1,2%/1,8%): pelea mínima ~50 s en vez de ~80 s */ : b.cap); }
     function damageEnemy(enemy, amount, show = true) {
       if (enemy.type === 'hunter' && !enemy.weak) return;
-      if (!enemy.active || enemy.hp <= 0 || enemy.dormant) return;
+      if (!enemy.active || enemy.hp <= 0 || enemy.dormant || enemy.sh) return;   // sh: portaestandarte protegido por su guardia
       if (enemy.charmT > 0 && SRC !== 'charmhurt') return;
       if (enemy.mbs && enemy.mbs.k === 'shell') amount *= 0.25;   // v343: el gólem encerrado
       if (enemy.curseT > 0) amount *= 1.25;
@@ -5670,8 +5670,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (!enemy.dummy && !devRun()) { const bm = save.best[CUR_MAP.id] || (save.best[CUR_MAP.id] = {}), bk = enemy.type === 'finalboss' && enemy.corrupt ? 'corrupt' : enemy.type; bm[bk] = (bm[bk] || 0) + 1; if (enemy.type === 'miniboss' && !enemy.custodio && enemy.arch) { const mk = save.mbk || (save.mbk = {}); mk[enemy.arch] = (mk[enemy.arch] || 0) + 1; } }   // v289: bestiario
         burst(enemy.x, enemy.y, enemy.type === 'miniboss' || enemy.type === 'finalboss' ? 24 : enemy.type === 'champion' ? 16 : 7, DEATH_COL[enemy.type] || '#84cc16', enemy.type === 'finalboss' ? 260 : 170);
         if (enemy.type === 'champion' || enemy.type === 'miniboss' || enemy.type === 'finalboss') state.shake = Math.max(state.shake, 12);
+        { const M = state.mission, X = M && MX[M.type]; if (X && X.kill) X.kill(M, enemy); }
         if (enemy.type === 'gold' && state.mission) state.mission.won = true;
-        if (enemy.type === 'nest' && state.mission && state.mission.nests) { state.mission.destroyed++; burst(enemy.x, enemy.y, 22, '#a16207', 240); state.shake = Math.max(state.shake, 8); sfx(90, 0.25, 'sawtooth', 0.08); if (enemy.bell) sfx(150, 1.2, 'sine', 0.09); showToast(enemy.bell ? '¡Campana rota! ' + state.mission.destroyed + '/' + state.mission.nests.length : `${lootTheme() === 'm2' ? '¡Casa destruida!' : lootTheme() === 'm3' ? '¡Tumba destruida!' : '¡Campamento destruido!'} ${state.mission.destroyed}/3`); }
+        if (enemy.type === 'nest' && state.mission && state.mission.nests) { state.mission.destroyed++; burst(enemy.x, enemy.y, 22, '#a16207', 240); state.shake = Math.max(state.shake, 8); sfx(90, 0.25, 'sawtooth', 0.08); if (enemy.bell) sfx(150, 1.2, 'sine', 0.09); if (NK[enemy.bell]) mxPop(enemy.x, enemy.y, NK[enemy.bell].c, 26); showToast(NK[enemy.bell] ? NK[enemy.bell].dead + (state.mission.nests.length > 1 ? ' ' + state.mission.destroyed + '/' + state.mission.nests.length : '') : enemy.bell ? '¡Campana rota! ' + state.mission.destroyed + '/' + state.mission.nests.length : `${lootTheme() === 'm2' ? '¡Casa destruida!' : lootTheme() === 'm3' ? '¡Tumba destruida!' : '¡Campamento destruido!'} ${state.mission.destroyed}/3`); }
         if (enemy.type === 'champion') state.champCd = 15;
         if (state.elements.fire >= 2 && enemy.burnTimer > 0) {
           state.zones.push({ kind: 'fire', x: enemy.x, y: enemy.y, r: 70, life: 4, t: 0.3, dps: Math.max(8, enemy.burnDps) });
@@ -5753,7 +5754,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const pos = at || getOffscreenSpawnPosition(90);
       const e = enemyPool.acquire();
       e.x = pos.x;
-      e.y = pos.y; e.tv = rollTint(); e.custodio = 0; e.cg = 0; e.vorgath = 0; e.bell = 0; e.awake = 1; e.aimF = -9;   // v309: que no queden marcas de jefes del pool
+      e.y = pos.y; e.tv = rollTint(); e.custodio = 0; e.cg = 0; e.vorgath = 0; e.bell = 0; e.awake = 1; e.aimF = -9; e.mai = ''; e.shad = 0; e.sh = 0; e.loot = 0; e.sw = 0; e.bellT = 0;   // v309: que no queden marcas de jefes del pool
 
       const minuteFactor = 1 + state.time / 70;
       const roll = Math.random();
@@ -8604,7 +8605,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (w === 'bat' && u.includes('rabid')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * 0.3); }   // v255: reemplaza a Sed de sangre
     }
     const pickEnemyNear = (p, r) => findClosestEnemy(p.x, p.y, r);
-    const FLASK_RANGE = 330;   // lo que entra en pantalla
+    const FLASK_XTRA = 0.55, FLASK_RANGE = 330;   // lo que entra en pantalla
     function spawnMinion(p, tmp, ph) {
       const a = ph !== undefined ? ph : Math.random() * 6.283;
       state.minions.push({ x: p.x + Math.cos(a) * 40, y: p.y + Math.sin(a) * 30, life: tmp ? 9 : 1e9, tmp: !!tmp, cd: 0.3, ph: a, face: 1, wp: Math.random() * 6, tgt: null, rt: 0 });
@@ -8923,6 +8924,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           if (!tg) state.flaskT = 0;
           else {
             const f1 = throwFlask(p, { x: tg.x, y: tg.y }, 0.5, 1, true);
+            for (let i = 0; i < p.extraProjectiles; i++) { const a = i * 2.4 + Math.random() * 0.8; throwFlask(p, { x: tg.x + Math.cos(a) * 88, y: tg.y + Math.sin(a) * 66 }, 0.55 + i * 0.07, FLASK_XTRA); }   // v367: antes no le servían
             if (hasU('flask', 'twinf')) { const a = Math.random() * 6.283; throwFlask(p, { x: tg.x + Math.cos(a) * 70, y: tg.y + Math.sin(a) * 50 }, 0.6, 1, false, f1.el); }
             state.flaskT = Math.max(0.4, 1.7 / (p.attackSpeed * wfast('flask')));
           }
@@ -9512,15 +9514,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       hatch: { n: 4, R: 105, need: 2.6, left: 95, cd: 4.4 }, sabot: { n: 4, R: 110, need: 2.2, left: 95, cd: 4.6 },
       bells: { n: 3, left: 120, cd: 6.5, call: 4 }, powder: { R: 110, need: 2.4, left: 110, fuse: 20, run: 5, hp: 1000, boom: 330 }
     };
-    const MIS_POOL = { m4: ['gold', 'hunter', 'zone', 'escort', 'shrink'], m5: ['gold', 'hunter', 'zone', 'escort', 'shrink'] }, MIS_NEW = { m4: ['sabot', 'powder'], m5: ['hatch', 'bells'] };
-    const MIS_OLD = ['armor', 'gold', 'hunter', 'zone', 'escort', 'nests', 'shrink'];
-    const misKeys = () => MIS_NEW[CUR_MAP.id] ? MIS_NEW[CUR_MAP.id].concat(MIS_POOL[CUR_MAP.id]) : MIS_OLD;
-    const misShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    // en el castillo siempre salen las dos misiones propias del mapa más dos de las otras, en cualquier orden
-    const makeMissionOrder = () => MIS_NEW[CUR_MAP.id] ? misShuffle(MIS_NEW[CUR_MAP.id].concat(misShuffle(MIS_POOL[CUR_MAP.id]).slice(0, 2))) : misShuffle(MIS_OLD).slice(0, 4);
-
-    function cmSpots(n, min, max) {   // lugares libres, lejos de lava y rejillas y bien separados entre sí
-      const p = state.player, out = [];
+    function cmSpots(n, min, max, c) {   // lugares libres, lejos de lava y rejillas y bien separados entre sí
+      const p = c || state.player, out = [];
       for (let i = 0; i < n; i++) {
         let best = null, bs = -1;
         for (let t = 0; t < 90; t++) {
@@ -9535,6 +9530,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       return out;
     }
     function startCM(m, type) {
+      const X = MX[type]; if (X) { m.text = CM_TXT[type][0]; m.left = X.left; m.total = X.left; m.done = 0; m.lobs = []; m.waves = []; X.start(m); return; }
       const c = CM[type]; m.text = CM_TXT[type][0]; m.left = c.left; m.done = 0; m.lobs = [];
       if (type === 'bells') {
         m.destroyed = 0; m.nests = [];
@@ -9548,7 +9544,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const q = projectOpen(tx, ty, 20); m.lobs.push({ x, y, h, tx: q.x, ty: q.y, t: 0, max: t, rock });
       state.hazards.push({ x: q.x, y: q.y, r, t, max: t, col: '#fff', dmg, rgb: rock ? '168, 162, 158' : '251, 100, 30', bcol: rock ? '#78716c' : '#fb923c' });
     }
-    function bellTick(e, dt) {   // cada toque trae guardias desde fuera de la pantalla: cuantas más campanas en pie, más llegan
+    function bellTick(e, dt) {   // v367: cada tipo de objetivo tiene lo suyo en NK
+      if (NK[e.bell]) return NK[e.bell].tick(e, dt); if (e.bell !== 1) return; bellToll(e, dt);
+    }
+    function bellToll(e, dt) {   // cada toque trae guardias desde fuera de la pantalla: cuantas más campanas en pie, más llegan
       e.bellT = Math.max(0, (e.bellT || 0) - dt); if ((e.nestCd -= dt) > 0) return;
       e.nestCd = CM.bells.cd / missionEase(); e.bellT = 2.2; let n = 0; enemyPool.forEachActive(() => { n++; });
       if (n < 90) for (let i = 0; i < CM.bells.call; i++) { const o = spawnEnemy(); if (o) gruntify(o); }
@@ -9559,6 +9558,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function updateCM(m, dt) {   // devuelve true si la misión terminó
       const p = state.player, c = CM[m.type], ez = missionEase();
       m.lobs.forEach(l => { l.t += dt; }); m.lobs = m.lobs.filter(l => l.t < l.max);
+      if (MX[m.type]) { mxWaves(m, dt); return !!MX[m.type].tick(m, dt); }
       if (m.type === 'bells') { if (m.destroyed >= m.nests.length) { endMission(true); return true; } return false; }
       if (m.type === 'powder') return updatePowder(m, dt);
       m.pts.forEach(o => {
@@ -9607,6 +9607,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       return false;
     }
     function barCM(m, tx, f) {   // texto y relleno de la barra de la misión
+      const X = MX[m.type]; if (X) { const b = X.bar(m); tx.textContent = b[0]; f.style.width = Math.max(0, Math.min(100, b[1] * 100)) + '%'; f.style.background = b[2]; return; }
       const s = Math.ceil(m.left) + ' s', lo = m.left < 15; let w = m.left / m.total, col = lo ? '#ef4444' : '#f97316', t;
       if (m.type === 'bells') t = `Rompe las campanas: ${m.destroyed}/${m.nests.length} · ${s}`;
       else if (m.type === 'hatch') t = `Cierra las escotillas: ${m.done}/4 · ${s}`;
@@ -9617,6 +9618,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       tx.textContent = t; f.style.width = Math.max(0, Math.min(100, w * 100)) + '%'; f.style.background = col;
     }
     function cmTargets(m, out) {   // flecha hacia el objetivo pendiente más cercano
+      const X = MX[m.type]; if (X) { if (X.tg) X.tg(m, out); return; }
       const p = state.player, by = (a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y);
       if (m.pts) m.pts.filter(o => !o.done).sort(by).slice(0, 1).forEach(o => out.push({ x: o.x, y: o.y, col: m.type === 'hatch' ? '#ff7a2f' : '#fbbf24', k: m.type === 'hatch' ? 'hatchm' : 'cata', mk: true, hh: m.type === 'hatch' ? 92 : 128 }));
       if (m.type === 'powder') out.push({ x: m.tower.x, y: m.tower.y, col: '#ff7a2f', k: 'keg', mk: true, hh: 150 });
@@ -9670,6 +9672,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     const cmOff = (q, a) => q.x < -a || q.x > canvas.width + a || q.y < -a || q.y > canvas.height + a + 60;
     function drawCMGround(m) {
+      const X = MX[m.type]; if (X) { if (X.ground) X.ground(m); drawMxWaves(m); return; }
       const now = performance.now() / 1000;
       if (m.type === 'hatch') m.pts.forEach((o, i) => {
         const q = worldToScreen(o.x, o.y); if (cmOff(q, 130)) return; const heat = o.done ? Math.max(0, .5 - o.sw) : .75 + .25 * Math.sin(now * 5 + i * 2);
@@ -9687,8 +9690,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         else { const u = m.phase === 'run', pu = .5 + .5 * Math.sin(now * (u ? 14 : 4)); ctx.fillStyle = `rgba(239,68,68,${u ? .12 + .14 * pu : .05})`; ctx.strokeStyle = `rgba(255,90,50,${u ? .95 : .4})`; ctx.lineWidth = u ? 6 : 3; ctx.beginPath(); ctx.ellipse(q.x, q.y, B, B * ISO_TILT_Y, 0, 0, 6.3); ctx.fill(); if (!u) ctx.setLineDash([20, 16]); ctx.stroke(); ctx.setLineDash([]); if (u) { const k = 1 - m.runT / CM.powder.run; ctx.beginPath(); ctx.ellipse(q.x, q.y, B * k, B * k * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke(); } }
       }
     }
-    function cmRender(m, list) { if (m.type === 'sabot') m.pts.forEach(o => list.push({ y: o.y + 6, kind: 'cm', obj: o })); else if (m.type === 'powder') list.push({ y: m.tower.y + 6, kind: 'cm', obj: m.tower }); }
+    function cmRender(m, list) { const X = MX[m.type]; if (X) { if (X.list) X.list(m, list); } else if (m.type === 'sabot') m.pts.forEach(o => list.push({ y: o.y + 6, kind: 'cm', obj: o })); else if (m.type === 'powder') list.push({ y: m.tower.y + 6, kind: 'cm', obj: m.tower }); }
     function drawCMObj(o) {
+      if (o.d) return o.d();
       const q = worldToScreen(o.x, o.y), now = performance.now() / 1000; if (cmOff(q, 170)) return;
       if (o.pow) {
         const m = state.mission, x = q.x + (o.flash > 0 ? (Math.random() - .5) * 3 : 0); itD(ctx, kegPile(), x, q.y, 1); const lit = m && m.phase !== 'go', k = !m ? 0 : m.phase === 'run' ? 1 : m.prog / CM.powder.fuse;   // la mecha da una vuelta en el piso y se va quemando
@@ -9703,14 +9707,17 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const n = o.done ? 6 : Math.floor(o.k * 4.900), F = [[-30, -8, 34], [18, -12, 32], [6, -58, 36], [-46, -2, 26], [40, -6, 28], [-14, -34, 30]]; if (n) { ctx.globalAlpha = .75; ctx.drawImage(glowSpr('#ff7a1a'), q.x - 100, q.y - 120, 200, 180); ctx.globalAlpha = 1; } for (let i = 0; i < n; i++) drawFlame(q.x + F[i][0], q.y + F[i][1], F[i][2] * (o.done ? 1.350 : 1), '', i);
     }
     function drawBell(e) {
+      const K = NK[e.bell]; if (K) { const q = worldToScreen(e.x, e.y); if (cmOff(q, 200)) return; const f = Math.max(0, e.hp / e.maxHp), h = K.draw(e, { x: q.x + (e.flash > 0 ? (Math.random() - .5) * 4 : 0), y: q.y }, f); if (!e.sh) mxHpBar(q.x, q.y - h, 76, f, K.col); return; }
       const q = worldToScreen(e.x, e.y); if (cmOff(q, 140)) return; const now = performance.now() / 1000, u = (e.bellT || 0) / 2.2, x = q.x + (e.flash > 0 ? (Math.random() - .5) * 3 : 0), f = Math.max(0, e.hp / e.maxHp);
       if (u > 0) { ctx.globalAlpha = u * .8; ctx.drawImage(glowSpr('#fbbf24'), x - 95, q.y - 145, 190, 190); ctx.globalAlpha = 1; } const F = bellFrame(), B = bellSp();
       ctx.save(); ctx.translate(x, q.y - 91); ctx.rotate(Math.sin(now * 9) * .5 * u + Math.sin(now * 1.7 + e.x) * .03); if (e.flash > 0) ctx.globalAlpha = .75; itD(ctx, B, 0, 0, .95); ctx.restore(); itD(ctx, F, x, q.y, 1);
       ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(q.x - 36, q.y - 146, 72, 9); ctx.fillStyle = '#fbbf24'; ctx.fillRect(q.x - 35, q.y - 145, 70 * f, 7);
     }
     function drawCMAir(m) {   // piedras y lava en el aire
+      const X = MX[m.type]; if (X && X.air) X.air(m);
       (m.lobs || []).forEach(l => {
         const k = l.t / l.max, q = worldToScreen(l.x + (l.tx - l.x) * k, l.y + (l.ty - l.y) * k), y = q.y - Math.sin(k * Math.PI) * l.h - (l.rock ? 20 * (1 - k) : 0); if (q.x < -40 || q.x > canvas.width + 40) return;
+        if (l.rock === 2) { const q2 = worldToScreen(l.x + (l.tx - l.x) * (k + .02), l.y + (l.ty - l.y) * (k + .02)), y2 = q2.y - Math.sin((k + .02) * Math.PI) * l.h; ctx.drawImage(glowSpr('#ff6a3c'), q.x - 26, y - 26, 52, 52); ctx.save(); ctx.translate(q.x, y); ctx.rotate(Math.atan2(y2 - y, q2.x - q.x)); [[MAP_OUT, 6], ['#c9a06a', 3]].forEach(([c, w]) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(12, 0); ctx.stroke(); }); ctx.fillStyle = '#e8edf3'; ctx.strokeStyle = MAP_OUT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(8, -6); ctx.lineTo(8, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); return; }
         if (l.rock) { ctx.save(); ctx.translate(q.x, y); ctx.rotate(l.t * 6); itD(ctx, cmRock(), 0, 0, 1.250); ctx.restore(); return; }
         ctx.drawImage(glowSpr('#ff6a1a'), q.x - 30, y - 30, 60, 60); const r = 8.500 + Math.sin(l.t * 22) * 1.200; ctx.fillStyle = '#7c1405'; ctx.beginPath(); ctx.arc(q.x, y, r + 2, 0, 6.3); ctx.fill(); ctx.fillStyle = '#ff7a1f'; ctx.beginPath(); ctx.arc(q.x, y, r, 0, 6.3); ctx.fill(); ctx.fillStyle = '#ffe48a'; ctx.beginPath(); ctx.arc(q.x - 2, y - 2, r * .45, 0, 6.3); ctx.fill();
       });
@@ -9720,6 +9727,606 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       bell: '<path class="w" d="M6 5 H58 V12 H6 Z"/><path class="o" d="M28 12 H36 V17 Q48 20 49 34 Q50 45 57 51 H7 Q14 45 15 34 Q16 20 28 17 Z"/><circle class="m" cx="32" cy="55" r="5.5"/><path class="l" d="M16 40 H48"/>',
       cata: '<path class="w" d="M4 42 H56 V50 H4 Z"/><path class="w" d="M26 42 L32 18 H38 L44 42 Z"/><path class="w" d="M8 13 L13 8 L48 28 L45 34 Z"/><circle class="f" cx="10" cy="9" r="7.5"/><circle class="m" cx="14" cy="52" r="8.5"/><circle class="m" cx="47" cy="52" r="8.5"/>',
       keg: '<path class="w" d="M14 16 Q5 36 14 58 H46 Q55 36 46 16 Z"/><path class="m" d="M10 24 H50 V30 H10 Z M10 46 H50 V52 H10 Z"/><path d="M30 16 Q32 4 46 8" fill="none" stroke="#e8d3a0" stroke-width="3.4" stroke-linecap="round"/><path class="a" d="M48 0 L51 6 L58 5 L54 11 L58 17 L51 15 L47 20 L45 13 L39 10 L46 7 Z"/>'
+    });
+    // ===== v363: misiones propias de cada mapa. MX[tipo] = { left, start, tick, bar, tg, ground, list, air, kill, end } =====
+    const mxTh = () => (CUR_MAP && CUR_MAP.id) || 'm1', mxP = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), mxI = (a, d) => a[state.missionIdx] === undefined ? d : a[state.missionIdx];
+    // [título, objetivo, lo que dice el jefe, nombre corto, nombre en DEV]
+    Object.defineProperties(CM_TXT, Object.getOwnPropertyDescriptors({
+      fire: ['Apaga el incendio de la aldea', 'Quédate junto a cada cabaña hasta apagarla. Ve primero a la que está por caer', 'Que arda la aldea entera. Que el humo se vea desde las montañas.', 'Incendio', 'Apagar el incendio'],
+      get rescue() { return mxTh() === 'm2' ? ['Rescata a los 4 aldeanos raptados', 'Búscalos entre los hongos y llévalos en fila a la carreta', 'Mis duendes se llevaron a los aldeanos. Ya no son tuyos.', 'Rescate', 'Rescatar aldeanos'] : ['Rescata a los 4 aldeanos perdidos', 'Búscalos en el bosque y llévalos en fila a la carreta', 'Esos aldeanos no van a salir vivos de mi bosque.', 'Rescate', 'Rescatar aldeanos']; },
+      get sacks() { return mxTh() === 'm2' ? ['Devuelve los 5 sacos de oro a la carreta', 'Cárgalos de a uno y no dejes que los duendes los roben', 'Lo que un duende roba, dos duendes lo vuelven a robar.', 'Sacos de oro', 'Llevar los sacos de oro'] : ['Salva la cosecha de la aldea', 'Lleva los 5 sacos a la carreta, de a uno, y no dejes que los roben', 'Sin cosecha, la aldea se rinde antes del invierno.', 'Cosecha', 'Salvar la cosecha']; },
+      kick: ['Devuélvele las bombas al artillero', 'Toca las bombas que caen antes de que exploten: vuelven a su mortero', 'Mi mejor artillero nunca erró un tiro. Corre.', 'Artillero', 'Devolver las bombas'],
+      spores: ['Corta los 4 hongos venenosos', 'Rómpelos todos y pasa por los huecos de cada nube de esporas', 'Respira hondo. El bosque entero trabaja para mí.', 'Hongos venenosos', 'Cortar los hongos venenosos'],
+      lanterns: ['Enciende los 5 faroles sagrados', 'Se apagan solos: tienen que estar los 5 encendidos a la vez', 'En mi cementerio, ninguna luz dura mucho.', 'Faroles', 'Encender los faroles'],
+      soul: ['Acompaña al alma en pena', 'Quédate dentro de la luz de su farol hasta que llegue a la capilla', 'Esa alma es mía. Y si la sigues, la tuya también.', 'Alma en pena', 'Acompañar al alma'],
+      forge: ['Derrumba las 3 forjas', 'De cada forja salen orcos acorazados: rómpelas todas', 'Mientras mis forjas ardan, mi ejército no se termina.', 'Forjas', 'Derrumbar las forjas'],
+      wagons: ['Detén el convoy de guerra', 'Rompe las 3 carretas antes de que lleguen al arsenal: solo puede pasar una', 'Ese convoy lleva el hierro para terminar con tu gente.', 'Convoy', 'Detener el convoy'],
+      cannon: ['Derriba la torre con su propio cañón', 'Lleva las 4 balas al cañón, de a una, y esquiva las flechas', 'Nadie tocó esa torre en cien años. Tú tampoco.', 'Cañón', 'Derribar la torre'],
+      pit: ['Gana la pelea del foso', 'Derrota enemigos sin salir del círculo de cadenas', '¡Al foso con ese insecto! Que mis orcos se diviertan.', 'Foso', 'Pelear en el foso'],
+      jail: ['Abre las 3 jaulas de los prisioneros', 'Derrota a los carceleros, toma sus llaves y abre las jaulas', 'De mis jaulas solo se sale de una forma.', 'Jaulas', 'Abrir las jaulas'],
+      smith: ['Protege al herrero cautivo', 'Acércate y defiéndelo mientras forja un arma contra Vorgath', 'Ese herrero me pertenece. ¡Tráiganlo de vuelta!', 'Herrero', 'Proteger al herrero'],
+      statues: ['Rompe las 3 estatuas de Vorgath', 'Pasa por los huecos de cada onda y rómpelas todas', 'Hasta la piedra pelea por mi señor.', 'Estatuas', 'Romper las estatuas'],
+      mirrors: ['Rompe los 3 espejos malditos', 'De cada espejo sale tu propia sombra: rómpelos todos', 'Mírate bien. Ese es el que te va a matar.', 'Espejos', 'Romper los espejos'],
+      seals: ['Apaga el ritual de la corona', 'Pisa siempre el sello encendido, 9 veces, y esquiva las ondas', 'Con cada sello, mi señor sueña con tu muerte.', 'Ritual', 'Apagar el ritual'],
+      bearer: ['Derriba al portaestandarte real', 'Mientras quede un guardia en pie, nada lo lastima', 'Ese estandarte no tocó el suelo jamás.', 'Portaestandarte', 'Derribar al portaestandarte'],
+      drapes: ['Quema los 4 tapices de Vorgath', 'Toma fuego del brasero y llega a cada tapiz antes de que se apague', 'Esos tapices cuentan sus victorias. No los toques.', 'Tapices', 'Quemar los tapices'],
+      assassins: ['Sobrevive a los asesinos de la corona', 'Sal de las marcas violetas: al cuarto corte fallas la misión', 'No los vas a ver. Nadie los ve.', 'Asesinos', 'Sobrevivir a los asesinos']
+    }));
+    const MIS_MAP = {
+      m1: ['armor', 'gold', 'hunter', 'zone', 'escort', 'nests', 'fire', 'rescue', 'sacks'],
+      m2: ['armor', 'gold', 'hunter', 'zone', 'escort', 'nests', 'rescue', 'sacks', 'kick', 'spores'],
+      m3: ['armor', 'gold', 'hunter', 'zone', 'escort', 'nests', 'shrink', 'lanterns', 'soul'],
+      m4: ['sabot', 'powder', 'forge', 'wagons', 'cannon', 'pit', 'jail', 'smith'],
+      m5: ['hatch', 'bells', 'statues', 'mirrors', 'seals', 'bearer', 'drapes', 'assassins']
+    };
+    const misKeys = () => MIS_MAP[mxTh()] || MIS_MAP.m1;
+    const misShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    // 4 al azar por partida; como mucho una se repite de la partida anterior en ese mapa
+    const makeMissionOrder = () => {
+      const L = save.misLast || (save.misLast = {}), old = L[mxTh()] || [], K = misShuffle(misKeys()), nw = K.filter(k => !old.includes(k)), A = nw.slice(0, 3), rest = K.filter(k => !A.includes(k));
+      return L[mxTh()] = misShuffle(A.concat(rest.slice(0, 4 - A.length)));
+    };
+
+    const MX = {}, NK = {}, MAI = {};
+    const mxNest = (m, kind, q, k, r, o) => { const e = spawnEnemy(); if (!e) return null; Object.assign(e, { type: 'nest', x: q.x, y: q.y, radius: r || 34, speedMult: 0, bossLabel: '', bell: kind, bellT: 0, nestCd: 2, mixK: '', orcy: false }, o || {}); e.maxHp = e.hp = Math.max(260, Math.round(hpBase(state.time) * k * mxI([.42, .8], 1))); m.nests.push(e); return e; };
+    const mxMob = (q, o, hk) => { const e = spawnEnemy(q); if (!e) return null; gruntify(e); Object.assign(e, o || {}); if (hk) e.maxHp = e.hp = Math.round(hpBase(state.time) * hk * mxI([.6, .85], 1)); return e; };
+    const mxCount = f => { let n = 0; enemyPool.forEachActive(e => { if (!f || f(e)) n++; }); return n; };
+    const mxPop = (x, y, c, n) => { burst(x, y - 12, n || 18, c, 220); };
+    const mxRing = (x, y, r1, c, w) => state.rings.push({ x, y, r0: 14, r1, life: .5, max: .5, c, w: w || 6 });
+    const mxNear = L => L.slice().sort((a, b) => mxP(a, state.player) - mxP(b, state.player))[0];
+    function mxStep(o, x, y, v) { const dx = x - o.x, dy = y - o.y, d = Math.hypot(dx, dy); if (d <= v) { o.x = x; o.y = y; return true; } o.x += dx / d * v; o.y += dy / d * v; if (Math.abs(dx) > 1) o.face = o.facing = dx > 0 ? 1 : -1; return false; }
+    // onda que se agranda desde un punto y tiene huecos por donde pasar
+    const mxWave = (m, x, y, o) => { const a = Math.random() * 6.283; m.waves.push(Object.assign({ x, y, r: 26, v: 210, max: 300, gaps: [a, a + 3.1416], gw: .5, rgb: '168,85,247', dmg: dmgFor('normal') * .7 }, o)); };
+    function mxWaves(m, dt) {
+      const p = state.player;
+      m.waves = m.waves.filter(w => {
+        w.r += w.v * dt; if (w.hit) return w.r < w.max; const d = mxP(p, w);
+        if (Math.abs(d - w.r) < 15 && w.r < w.max) { const a = Math.atan2(p.y - w.y, p.x - w.x); if (!w.gaps.some(g => Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))) < w.gw)) { w.hit = 1; hurtPlayer(w.dmg); } }
+        return w.r < w.max;
+      });
+    }
+    function drawMxWaves(m) {
+      (m.waves || []).forEach(w => {
+        const q = worldToScreen(w.x, w.y); if (q.x < -w.r - 40 || q.x > canvas.width + w.r + 40 || q.y < -w.r - 40 || q.y > canvas.height + w.r + 40) return; const al = Math.min(1, (w.max - w.r) / 60), G = w.gaps.map(g => ((g % 6.2832) + 6.2832) % 6.2832).sort((a, b) => a - b);
+        ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); ctx.lineCap = 'round'; ctx.globalAlpha = al;
+        for (const [lw, c] of [[26, `rgba(${w.rgb},.25)`], [12, `rgba(${w.rgb},.85)`], [4, 'rgba(255,255,255,.85)']]) { ctx.strokeStyle = c; ctx.lineWidth = lw; G.forEach((g, i) => { const n = i + 1 < G.length ? G[i + 1] : G[0] + 6.2832; ctx.beginPath(); ctx.arc(0, 0, w.r, g + w.gw, n - w.gw); ctx.stroke(); }); }
+        ctx.restore();
+      });
+    }
+    const mxStand = (m, o, R, need, dt, f) => { o.on = mxP(state.player, o) < R; if (o.on) { const k0 = o.k; o.k = Math.min(1, o.k + dt / need); if (Math.floor(k0 * 6) !== Math.floor(o.k * 6)) sfx(f + o.k * 180, .08, 'triangle', .045); return o.k >= 1; } return false; };
+    const mxTxt = m => Math.ceil(Math.max(0, m.left)) + ' s', mxTime = m => [m.left / m.total, m.left < 15 ? '#ef4444' : '#f97316'];
+
+    // ---- mapas 1 y 2: incendio, rescate, sacos ----
+    MX.fire = {
+      left: 92, R: 122,
+      start(m) { const T = misShuffle([30, 44, 58, 74].map(t => t * mxI([1.12, 1.05], 1))); m.lost = 0; m.pts = cmSpots(4, 400, 950).map((q, i) => ({ x: q.x, y: q.y, k: 0, burn: T[i], max: 80, st: 0 })); },
+      tick(m, dt) {
+        m.pts.forEach(o => {
+          if (o.st) return; if (mxStand(m, o, MX.fire.R, 2.6, dt, 240)) { o.st = 1; m.done++; mxPop(o.x, o.y, '#93c5fd', 26); mxRing(o.x, o.y, 150, '147, 197, 253'); sfx(520 + m.done * 90, .2, 'triangle', .07); showToast('¡Cabaña a salvo! ' + m.done); return; }
+          if (o.on && Math.random() < dt * 30) burst(o.x + (Math.random() - .5) * 60, o.y - 40, 1, '#7dd3fc', 120);
+          o.burn -= dt * (o.on ? .25 : 1); if (o.burn <= 0) { o.st = 2; m.lost++; mxPop(o.x, o.y, '#fb923c', 34); state.shake = Math.max(state.shake, 9); sfx(70, .5, 'sawtooth', .08); showToast(m.lost < 2 ? '¡Se quemó una cabaña! No puede caer otra' : '¡Se quemaron dos cabañas!'); }
+        });
+        if (m.lost >= 2) { endMission(false); return true; } if (m.done + m.lost >= 4) { endMission(true); return true; }
+      },
+      bar(m) { const L = m.pts.filter(o => !o.st), w = L.length ? Math.min(...L.map(o => o.burn)) : 0; return [`Apaga las cabañas: ${m.done}/${4 - m.lost}` + (L.length ? ` · la próxima cae en ${Math.ceil(w)} s` : ''), w / 40, w < 9 ? '#ef4444' : '#f97316']; },
+      tg(m, out) { const o = m.pts.filter(o => !o.st).sort((a, b) => a.burn - b.burn)[0]; if (o) out.push({ x: o.x, y: o.y, col: '#ff7a2f', k: 'mxfire', mk: true, hh: 150 }); },
+      ground(m) { m.pts.forEach(o => { const q = worldToScreen(o.x, o.y); if (!o.st && !cmOff(q, 150)) cmRing(q, MX.fire.R, o.k, o.on, '125,211,252'); }); },
+      list(m, L) { m.pts.forEach(o => L.push({ y: o.y + 8, kind: 'cm', obj: { d: () => mxHut(o) } })); }
+    };
+    const mxGoal = (m, r) => { const g = cmSpots(1, 240, 420)[0]; m.goal = { x: g.x, y: g.y, face: 1 }; return m.goal; };
+    MX.rescue = {
+      left: 115,
+      start(m) { const g = mxGoal(m); m.trail = []; m.folk = cmSpots(4, 430, 950, g).map((q, i) => ({ x: q.x, y: q.y, st: 0, hp: 3, inv: 0, i, ph: 0, face: 1, cd: 0 })); },
+      tick(m, dt) {
+        const p = state.player, T = m.trail, l = T[T.length - 1]; if (!l || Math.hypot(l.x - p.x, l.y - p.y) > 13) { T.push({ x: p.x, y: p.y }); if (T.length > 60) T.shift(); }
+        let n = 0; m.folk.forEach(f => {
+          f.inv -= dt; f.cd -= dt; if (f.st === 2) return;
+          if (f.st === 0) { if (f.cd <= 0 && mxP(f, p) < 62) { f.st = 1; f.hp = 3; f.inv = 1; f.at = state.time + n; mxPop(f.x, f.y, '#86efac', 12); sfx(660, .12, 'triangle', .06); } return; }
+          n++;
+        });
+        const F = m.folk.filter(f => f.st === 1).sort((a, b) => a.at - b.at), gd = mxP(p, m.goal);
+        F.forEach((f, i) => {
+          const near = gd < 175, t = near ? m.goal : T[Math.max(0, T.length - 1 - (i + 1) * 3)] || p, x0 = f.x, y0 = f.y; mxStep(f, t.x, t.y, Math.max(230, p.moveSpeed * WORLD_SPEED_PX * 1.2) * dt); f.ph += Math.hypot(f.x - x0, f.y - y0) * .09; f.mv = Math.hypot(f.x - x0, f.y - y0) > .4;
+          if (mxP(f, m.goal) < 60) { f.st = 2; m.done++; mxPop(f.x, f.y, '#fde68a', 14); sfx(520 + m.done * 90, .2, 'triangle', .07); if (m.done < 4) showToast('¡Aldeano a salvo! ' + m.done + '/4'); return; }
+          if (f.inv <= 0) { let h = false; enemyPool.forEachActive(e => { if (!h && e.type !== 'nest' && !e.dormant && Math.hypot(e.x - f.x, e.y - f.y) < e.radius + 9) h = true; }); if (h) { f.hp--; f.inv = 1.1; burst(f.x, f.y - 14, 6, '#fca5a5', 130); sfx(200, .1, 'square', .04); if (f.hp <= 0) { f.st = 0; f.cd = 1.2; showToast('¡Un aldeano se cayó! Vuelve por él'); } } }
+        });
+        if (m.done >= 4) { endMission(true); return true; }
+      },
+      bar(m) { const f = m.folk.filter(f => f.st === 1).length; return [`Aldeanos a salvo: ${m.done}/4${f ? ` · te siguen ${f}` : ''} · ${mxTxt(m)}`, ...mxTime(m)]; },
+      tg(m, out) { const W = mxNear(m.folk.filter(f => f.st === 0)); if (W) out.push({ x: W.x, y: W.y, col: '#86efac', k: 'folk', mk: true, hh: 88 }); if (m.folk.some(f => f.st === 1)) out.push({ x: m.goal.x, y: m.goal.y, col: '#fbbf24', k: 'cart', mk: true, hh: 118 }); },
+      ground(m) { const q = worldToScreen(m.goal.x, m.goal.y); if (!cmOff(q, 200)) cmRing(q, 175, 0, m.folk.some(f => f.st === 1), '134,239,172'); },
+      list(m, L) { L.push({ y: m.goal.y + 4, kind: 'cm', obj: { d: () => mxCart(m.goal, m.folk.filter(f => f.st === 2).length, 'folk') } }); m.folk.forEach(f => { if (f.st !== 2) L.push({ y: f.y, kind: 'cm', obj: { d: () => mxFolk(f) } }); }); }
+    };
+    MX.sacks = {
+      left: 125, n: 5,
+      start(m) { const g = mxGoal(m); m.items = cmSpots(5, 340, 760, g).map(q => ({ x: q.x, y: q.y, st: 0, cd: 0 })); m.thT = 12; },
+      tick(m, dt) {
+        const p = state.player, G = m.goal, has = m.items.find(o => o.st === 1); m.done = m.items.filter(o => o.st === 2).length;
+        m.items.forEach(o => { if (o.st === 0 && (o.cd -= dt) <= 0 && !m.items.some(q => q.st === 1) && mxP(o, p) < 50) { o.st = 1; sfx(420, .1, 'triangle', .06); mxPop(o.x, o.y, '#fde68a', 8); } });
+        if (has) { p.slowT = Math.max(p.slowT || 0, 0); has.x = p.x; has.y = p.y; if (mxP(p, G) < 92) { has.st = 2; m.done++; mxPop(G.x, G.y, '#fbbf24', 16); mxRing(G.x, G.y, 120, '251, 191, 36'); sfx(480 + m.done * 80, .18, 'triangle', .07); if (m.done < 5) showToast('¡A la carreta! ' + m.done + '/5'); } }
+        if ((m.thT -= dt) <= 0) { m.thT = 15 / Math.sqrt(missionEase()); if (m.done && (m.thN || 0) < 3 && !mxCount(e => e.mai === 'thief')) { m.thN = (m.thN || 0) + 1; const a = Math.random() * 6.283, q = projectOpen(G.x + Math.cos(a) * 560, G.y + Math.sin(a) * 560, 40), e = mxMob(q, { type: 'runner', mai: 'thief', loot: 0, thT: 0 }, 1); if (e) { showToast('¡Un ladrón va a la carreta!'); sfx(900, .1, 'square', .05); } } }
+        if (m.done >= 5) { endMission(true); return true; }
+      },
+      drop(m, e) { const o = m.items.find(o => o.st === 3 && o.who === e); if (o) { o.st = 0; o.cd = .3; o.x = e.x; o.y = e.y; const q = projectOpen(o.x, o.y, 60); o.x = q.x; o.y = q.y; } },
+      kill(m, e) { if (e.mai === 'thief') { MX.sacks.drop(m, e); mxPop(e.x, e.y, '#fbbf24', 10); } },
+      bar(m) { const s = m.items.some(o => o.st === 3); return [s ? `¡Te robaron un saco! Alcanza al ladrón · ${mxTxt(m)}` : `Sacos en la carreta: ${m.done}/5 · ${mxTxt(m)}`, s ? 1 : mxTime(m)[0], s ? '#ef4444' : mxTime(m)[1]]; },
+      tg(m, out) { const c = m.items.some(o => o.st === 1), W = mxNear(m.items.filter(o => o.st === 0)); enemyPool.forEachActive(e => { if (e.mai === 'thief') out.push({ x: e.x, y: e.y, col: '#ef4444', k: 'sack', mk: true, hh: 78 }); }); if (c) out.push({ x: m.goal.x, y: m.goal.y, col: '#fbbf24', k: 'cart', mk: true, hh: 118 }); else if (W) out.push({ x: W.x, y: W.y, col: '#fbbf24', k: 'sack', mk: true, hh: 84 }); },
+      ground(m) { const q = worldToScreen(m.goal.x, m.goal.y); if (!cmOff(q, 120)) cmRing(q, 92, 0, m.items.some(o => o.st === 1), '251,191,36'); m.items.forEach(o => { if (!o.st) mxAura(o, '#fbbf24'); }); },
+      list(m, L) { L.push({ y: m.goal.y + 4, kind: 'cm', obj: { d: () => mxCart(m.goal, m.done, 'sack') } }); m.items.forEach(o => { if (!o.st) L.push({ y: o.y, kind: 'cm', obj: { d: () => { const q = worldToScreen(o.x, o.y); if (!cmOff(q, 60)) itD(ctx, lootSp(mxTh() === 'm2' ? 'coins' : 'sack'), q.x, q.y, 1.1); } } }); }); },
+      air(m) { if (m.items.some(o => o.st === 1)) mxHold(() => itD(ctx, lootSp(mxTh() === 'm2' ? 'coins' : 'sack'), 0, 0, .9)); enemyPool.forEachActive(e => { if (e.mai === 'thief' && e.loot) { const q = worldToScreen(e.x, e.y); itD(ctx, lootSp(mxTh() === 'm2' ? 'coins' : 'sack'), q.x, q.y - 34, .7); } }); }
+    };
+    MAI.thief = (e, dt, sl) => {   // va derecho a la carreta, agarra un saco y se escapa
+      const m = state.mission; if (!m || m.type !== 'sacks') { e.mai = ''; return false; }
+      const v = WORLD_SPEED_PX * .62 * sl * dt; e.walkPhase += dt * 11;
+      if (!e.loot) { if (mxStep(e, m.goal.x, m.goal.y, v * 1.45) || mxP(e, m.goal) < 46) { const o = m.items.find(o => o.st === 2); if (!o) { e.mai = ''; return false; } o.st = 3; o.who = e; e.loot = 1; e.thT = 0; e.thA = Math.random() * 6.283; showToast('¡Se lleva un saco!'); sfx(300, .25, 'sawtooth', .06); } return true; }
+      e.thT += dt; const p = state.player, a = Math.atan2(e.y - p.y, e.x - p.x), q = projectOpen(e.x + Math.cos(a + Math.sin(e.thT) * .5) * v * 1.1, e.y + Math.sin(a + Math.sin(e.thT) * .5) * v * 1.1, 40); e.facing = q.x >= e.x ? 1 : -1; e.x = q.x; e.y = q.y;
+      if (e.thT > 8) { MX.sacks.drop(m, e); e.loot = 0; e.mai = ''; } return true;
+    };
+
+    // ---- mapa 2: artillero duende y hongos venenosos ----
+    MX.kick = {
+      left: 85, hp: 8,
+      start(m) { const q = cmSpots(1, 430, 640)[0]; m.g = { x: q.x, y: q.y, hp: 8, t: 1.6, flash: 0, sw: 9 }; m.bombs = []; },
+      tick(m, dt) {
+        const p = state.player, G = m.g, d = mxP(p, G); G.flash -= dt; G.sw += dt;
+        if ((G.t -= dt) <= 0 && d < 760) { G.t = 2.1 / Math.pow(missionEase(), .4); G.sw = 0; for (let i = 0; i < (G.hp <= 5 ? 2 : 1); i++) { const a = Math.random() * 6.283, r = 40 + Math.random() * 110, q = projectOpen(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, 40); m.bombs.push({ x0: G.x, y0: G.y, x: q.x, y: q.y, t: 0, T: .95 + i * .2, st: 0, fu: 3.1 }); } sfx(110, .2, 'square', .06); }
+        m.bombs = m.bombs.filter(b => {
+          b.t += dt;
+          if (b.st === 0) { if (b.t >= b.T) { b.st = 1; b.t = 0; sfx(170, .08, 'triangle', .05); } return true; }
+          if (b.st === 1) {
+            if (mxP(b, p) < p.radius + 32) { b.st = 2; b.t = 0; b.x0 = b.x; b.y0 = b.y; b.x = G.x; b.y = G.y; b.T = .6; sfx(560, .1, 'square', .06); mxRing(b.x0, b.y0, 70, '253, 224, 71', 5); return true; }
+            if (b.t < b.fu) return true;
+            state.blasts.push({ x: b.x, y: b.y, radius: 112, life: .35, c: '251, 146, 60' }); burst(b.x, b.y, 18, '#fb923c', 240); state.shake = Math.max(state.shake, 5); sfx(70, .3, 'sawtooth', .07); if (mxP(b, p) < 112 + p.radius) hurtPlayer(dmgFor('normal') * .9);
+            enemyPool.forEachActive(e => { if (!['miniboss', 'finalboss', 'hunter', 'nest'].includes(e.type) && Math.hypot(e.x - b.x, e.y - b.y) < 112 + e.radius) damageEnemy(e, hpBase(state.time) * 1.5, false); }); return false;
+          }
+          if (b.t < b.T) return true;
+          G.hp--; G.flash = .3; state.blasts.push({ x: G.x, y: G.y, radius: 95, life: .35, c: '251, 146, 60' }); burst(G.x, G.y - 30, 24, '#fb923c', 260); state.shake = Math.max(state.shake, 8); sfx(60, .4, 'sawtooth', .09); if (G.hp > 0) showToast('¡Directo al mortero! ' + (8 - G.hp) + '/8'); return false;
+        });
+        if (G.hp <= 0) { mxPop(G.x, G.y, '#a16207', 40); mxRing(G.x, G.y, 240, '251, 146, 60', 10); endMission(true); return true; }
+      },
+      bar(m) { return [`Bombas devueltas: ${8 - m.g.hp}/8 · ${mxTxt(m)}`, ...mxTime(m)]; },
+      tg(m, out) { const b = mxNear(m.bombs.filter(b => b.st === 1)); if (b) out.push({ x: b.x, y: b.y, col: '#fde047', k: 'bombm', mk: true, hh: 74 }); out.push({ x: m.g.x, y: m.g.y, col: '#ff7a2f', k: 'mortar', mk: true, hh: 128 }); },
+      ground(m) { m.bombs.forEach(b => { if (b.st === 2) return; const q = worldToScreen(b.x, b.y), k = b.st ? b.t / b.fu : 0; if (cmOff(q, 120)) return; ctx.strokeStyle = `rgba(251,146,60,${b.st ? .5 + .5 * k : .45})`; ctx.fillStyle = `rgba(251,100,30,${.06 + .24 * k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(q.x, q.y, 112, 112 * ISO_TILT_Y, 0, 0, 6.3); if (b.st) ctx.fill(); ctx.stroke(); if (b.st) { ctx.beginPath(); ctx.ellipse(q.x, q.y, 112 * k, 112 * k * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke(); mxAura(b, '#fde047'); } }); },
+      list(m, L) { L.push({ y: m.g.y + 6, kind: 'cm', obj: { d: () => mxMortar(m.g) } }); m.bombs.forEach(b => { if (b.st === 1) L.push({ y: b.y, kind: 'cm', obj: { d: () => { const q = worldToScreen(b.x, b.y); mxBomb(q.x, q.y, 1, b.t / b.fu, b.t); } } }); }); },
+      air(m) { m.bombs.forEach(b => { if (b.st === 1) return; const k = Math.min(1, b.t / b.T), q = worldToScreen(b.x0 + (b.x - b.x0) * k, b.y0 + (b.y - b.y0) * k); mxBomb(q.x, q.y - 26 * (1 - k) * (b.st ? 0 : 1) - Math.sin(k * Math.PI) * (b.st ? 120 : 210), 1, .2, b.t, b.t * 7); }); }
+    };
+    MX.spores = {
+      left: 125, start(m) { m.nests = []; m.destroyed = 0; cmSpots(4, 380, 820).forEach((q, i) => mxNest(m, 'spore', q, 1.6, 32, { nestCd: 2 + i * 1.3 })); },
+      tick(m) { if (m.destroyed >= m.nests.length) { endMission(true); return true; } },
+      bar(m) { return [`Hongos venenosos: ${m.destroyed}/${m.nests.length} · ${mxTxt(m)}`, ...mxTime(m)]; }
+    };
+    NK.spore = { ic: 'mush', hh: 150, col: '#a3e635', dead: '¡Hongo cortado!', c: '#a3e635',
+      tick(e, dt) { const d = mxP(e, state.player); e.nestCd -= dt; e.bellT = Math.max(0, e.bellT - dt); if (e.nestCd <= .9 && e.nestCd > 0) e.sw = 1 - e.nestCd / .9; else e.sw = Math.max(0, (e.sw || 0) - dt * 4); if (e.nestCd <= 0) { e.nestCd = 4.6 / Math.pow(missionEase(), .4); if (d < 640) { e.bellT = .5; mxWave(state.mission, e.x, e.y, { v: 175, max: 265, rgb: '132,204,22', gw: .55 }); burst(e.x, e.y - 40, 16, '#a3e635', 170); sfx(130, .3, 'sine', .07); } } },
+      draw(e, q, f) { const s = 1 + (e.sw || 0) * .14 - e.bellT * .12; ctx.save(); ctx.translate(q.x, q.y); ctx.scale(s, 2 - s); itD(ctx, mxShroomSp(), 0, 0, 1); ctx.restore(); if (e.sw > 0) { ctx.globalAlpha = e.sw * .8; ctx.drawImage(glowSpr('#a3e635'), q.x - 90, q.y - 130, 180, 150); ctx.globalAlpha = 1; } return 128; } };
+
+    // ---- mapa 3: faroles y alma en pena ----
+    MX.lanterns = {
+      left: 100, R: 84,
+      start(m) { const c = cmSpots(1, 330, 560)[0]; m.B = mxI([34, 30], 27); m.pts = cmSpots(5, 420, 720, c).map(q => ({ x: q.x, y: q.y, k: 0, lit: 0 })); },
+      tick(m, dt) {
+        m.pts.forEach(o => { if (o.lit > 0) { o.lit -= dt; if (o.lit <= 0) { o.lit = 0; o.k = 0; burst(o.x, o.y - 60, 8, '#64748b', 90); sfx(180, .3, 'sine', .05); } return; } if (mxStand(m, o, MX.lanterns.R, 1.3, dt, 420)) { o.lit = m.B; o.on = false; mxPop(o.x, o.y - 40, '#86efac', 16); sfx(700, .25, 'triangle', .06); } });
+        m.done = m.pts.filter(o => o.lit > 0).length; if (m.done >= 5) { m.pts.forEach(o => mxRing(o.x, o.y, 260, '134, 239, 172', 8)); endMission(true); return true; }
+      },
+      bar(m) { const L = m.pts.filter(o => o.lit > 0), w = L.length ? Math.min(...L.map(o => o.lit)) : 0; return [`Faroles encendidos: ${m.done}/5` + (L.length ? ` · uno se apaga en ${Math.ceil(w)} s` : '') + ` · ${mxTxt(m)}`, L.length ? w / m.B : mxTime(m)[0], L.length && w < 7 ? '#ef4444' : '#4ade80']; },
+      tg(m, out) { const o = mxNear(m.pts.filter(o => !o.lit)); if (o) out.push({ x: o.x, y: o.y, col: '#4ade80', k: 'lamp', mk: true, hh: 150 }); },
+      ground(m) { m.pts.forEach(o => { const q = worldToScreen(o.x, o.y); if (cmOff(q, 130)) return; if (o.lit > 0) { ctx.globalAlpha = .75; ctx.drawImage(glowSpr('#4ade80'), q.x - 150, q.y - 108, 300, 216); ctx.globalAlpha = 1; cmRing(q, 60, o.lit / m.B, false, '134,239,172'); } else cmRing(q, MX.lanterns.R, o.k, o.on, '134,239,172'); }); },
+      list(m, L) { m.pts.forEach(o => L.push({ y: o.y + 4, kind: 'cm', obj: { d: () => mxLamp(o) } })); }
+    };
+    MX.soul = {
+      left: 100,
+      start(m) { const c = cmSpots(1, 330, 480)[0]; m.path = [c]; for (let i = 0; i < 5; i++) { const l = m.path[i], b = m.path[i - 1]; let q = null, s = -1; for (let t = 0; t < 40; t++) { const a = Math.random() * 6.283, x = l.x + Math.cos(a) * 440, y = l.y + Math.sin(a) * 440; if (!inOpen(x, y, 150) || blockedAt(x, y, 60) || (state.terrain || []).some(z => Math.hypot(z.x - x, z.y - y) < z.r + 60)) continue; const k = (b ? Math.hypot(x - b.x, y - b.y) : 400) + Math.random() * 200; if (k > s) { s = k; q = { x, y }; } } m.path.push(q || projectOpen(l.x + 300, l.y, 160)); } const g = m.path[5]; clearScenery(g.x, g.y, 110); m.s = { x: c.x, y: c.y, face: 1 }; m.seg = 1; m.R = 220; m.phase = 'go'; m.hurtT = 0; m.walk = 0; m.tot = 0; m.path.forEach((q, i) => { if (i) m.tot += mxP(q, m.path[i - 1]); }); },
+      tick(m, dt) {
+        const p = state.player, S = m.s, d = mxP(p, S); if (m.phase === 'go') { if (d < 150) { m.phase = 'on'; m.left = Math.max(m.left, m.tot / 60 + 25); m.total = m.left; mxRing(S.x, S.y, 260, '147, 197, 253', 8); sfx(520, .4, 'sine', .06); showToast('El alma empieza a caminar: no salgas de su luz'); } return; }
+        const k = m.walk / m.tot; m.R = 220 - 70 * k + Math.sin(state.time * 2) * 6; m.out = d > m.R; const t = m.path[m.seg];
+        if (!m.out) { const v = 60 * dt; m.walk += v; if (mxStep(S, t.x, t.y, v)) m.seg++; }
+        if (m.out) { m.hurtT -= dt; if (m.hurtT <= 0) { m.hurtT = .8; hurtPlayer(Math.max(12, p.maxHp * .055)); burst(p.x, p.y, 4, '#60a5fa', 120); } } else m.hurtT = Math.min(m.hurtT, .35);
+        if (m.seg > 5) { mxPop(S.x, S.y, '#bfdbfe', 40); mxRing(S.x, S.y, 320, '191, 219, 254', 10); endMission(true); return true; }
+      },
+      bar(m) { return m.phase === 'go' ? [`Acércate al alma en pena · ${mxTxt(m)}`, ...mxTime(m)] : [m.out ? '⚠ ¡Vuelve a la luz: la oscuridad te quita vida!' : `Quédate en la luz · faltan ${Math.max(0, Math.round((m.tot - m.walk) / 10))} m`, m.walk / m.tot, m.out ? '#ef4444' : '#93c5fd']; },
+      tg(m, out) { out.push({ x: m.s.x, y: m.s.y, col: '#93c5fd', k: 'soulm', mk: true, hh: 96, fix: true }); },
+      ground(m) {
+        const g = m.path[5], gq = worldToScreen(g.x, g.y), c = worldToScreen(m.s.x, m.s.y), R = m.R; if (!cmOff(gq, 160)) itD(ctx, mxShrine(), gq.x, gq.y, 1);
+        ctx.fillStyle = 'rgba(147,197,253,.55)'; for (let i = m.seg; i < 6; i++) { const a = i === m.seg ? m.s : m.path[i - 1], b = m.path[i], n = Math.round(mxP(a, b) / 46); for (let j = 1; j < n; j++) { const q = worldToScreen(a.x + (b.x - a.x) * j / n, a.y + (b.y - a.y) * j / n); if (!cmOff(q, 10)) { ctx.beginPath(); ctx.ellipse(q.x, q.y, 4.5, 3, 0, 0, 6.3); ctx.fill(); } } }
+        if (m.phase === 'on') { ctx.save(); ctx.fillStyle = 'rgba(4,8,26,.55)'; ctx.beginPath(); ctx.rect(-50, -50, canvas.width + 100, canvas.height + 100); ctx.ellipse(c.x, c.y, R, R * ISO_TILT_Y, 0, 0, 6.2832); ctx.fill('evenodd'); ctx.restore(); }
+        ctx.globalAlpha = .55; ctx.drawImage(glowSpr('#93c5fd'), c.x - R * 1.1, c.y - R * 1.1 * ISO_TILT_Y, R * 2.2, R * 2.2 * ISO_TILT_Y); ctx.globalAlpha = 1; ctx.strokeStyle = m.phase === 'go' ? 'rgba(191,219,254,.5)' : 'rgba(191,219,254,.95)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(c.x, c.y, m.phase === 'go' ? 150 : R, (m.phase === 'go' ? 150 : R) * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke();
+      },
+      list(m, L) { L.push({ y: m.s.y, kind: 'cm', obj: { d: () => mxSoul(m.s) } }); }
+    };
+    // ---- mapa 4: la fortaleza ----
+    MX.forge = {
+      left: 115, start(m) { m.nests = []; m.destroyed = 0; cmSpots(3, 520, 1150).forEach((q, i) => mxNest(m, 'forge', q, 2.8, 42, { nestCd: 2 + i * 1.2, fT: 3 + i })); },
+      tick(m) { if (m.destroyed >= m.nests.length) { endMission(true); return true; } },
+      bar(m) { return [`Forjas derrumbadas: ${m.destroyed}/${m.nests.length} · ${mxTxt(m)}`, ...mxTime(m)]; }
+    };
+    NK.forge = { ic: 'forgem', hh: 168, col: '#fb923c', dead: '¡Forja derrumbada!', c: '#fb923c',
+      tick(e, dt) {
+        e.bellT = Math.max(0, e.bellT - dt); const d = mxP(e, state.player);
+        if ((e.nestCd -= dt) <= 0) { e.nestCd = 3.8 / missionEase(); if (mxCount() < 95) { const o = mxMob({ x: e.x, y: e.y + 46 }, { type: 'grunt', elite: 1, mixK: '' }, 1.4); if (o) { e.bellT = .7; burst(e.x, e.y + 30, 12, '#fb923c', 170); sfx(210, .12, 'square', .04); } } }
+        if ((e.fT -= dt) <= 0) { e.fT = 5 / Math.sqrt(missionEase()); if (d < 520) { const D = dmgFor('normal') * .6; e.bellT = .7; cmLob(state.mission, e.x, e.y - 90, 150, state.player.x, state.player.y, 58, 1.3, D); for (let i = 0; i < 2; i++) { const a = Math.random() * 6.283, r = 110 + Math.random() * 150; cmLob(state.mission, e.x, e.y - 90, 130, e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, 54, 1.25 + i * .15, D); } sfx(95, .3, 'sawtooth', .05); } }
+      },
+      draw(e, q, f) { const t = performance.now() / 1000; itD(ctx, mxForgeSp(), q.x, q.y, 1); ctx.globalAlpha = .65 + .2 * Math.sin(t * 7) + e.bellT * .3; ctx.drawImage(glowSpr('#ff7a1a'), q.x - 62, q.y - 62, 124, 96); ctx.globalAlpha = 1; drawFlame(q.x - 9, q.y - 3, 22 + e.bellT * 16, '', 1); drawFlame(q.x + 8, q.y - 3, 26 + e.bellT * 16, '', 2); smokePuff(q.x + 22, q.y - 134, 5, t); return 150; } };
+    const mxLine = (a, b, r) => { const n = Math.ceil(mxP(a, b) / 40); for (let i = 0; i <= n; i++) { const x = a.x + (b.x - a.x) * i / n, y = a.y + (b.y - a.y) * i / n; if (!inOpen(x, y, 70) || blockedAt(x, y, r) || (state.terrain || []).some(z => Math.hypot(z.x - x, z.y - y) < z.r + r)) return false; } return true; };
+    MX.wagons = {
+      left: 90,
+      start(m) {
+        const p = state.player; m.nests = []; m.destroyed = 0; m.arr = 0; m.goal = cmSpots(1, 480, 760)[0]; clearScenery(m.goal.x, m.goal.y, 130);
+        const A = []; for (let i = 0; i < 3; i++) { let best = null; for (let t = 0; t < 160 && !best; t++) { const a = Math.random() * 6.283, d = 880 + Math.random() * 260 - (t > 110 ? 250 : 0), q = { x: m.goal.x + Math.cos(a) * d, y: m.goal.y + Math.sin(a) * d }; if (inOpen(q.x, q.y, 110) && A.every(o => Math.abs(Math.atan2(Math.sin(o - a), Math.cos(o - a))) > .55) && mxLine(q, m.goal, 40)) { best = q; A.push(a); } } if (!best) { best = cmSpots(1, 780, 1050, m.goal)[0]; const n = Math.ceil(mxP(best, m.goal) / 70); for (let j = 0; j <= n; j++) clearScenery(best.x + (m.goal.x - best.x) * j / n, best.y + (m.goal.y - best.y) * j / n, 62); } mxNest(m, 'wagon', best, 4.6, 40, { wT: i * 9, ph: 0, face: best.x < m.goal.x ? 1 : -1 }); }
+      },
+      tick(m) { const L = m.nests.length; if (m.arr >= 2) { showToast('¡El convoy llegó al arsenal!'); endMission(false); return true; } if (m.destroyed + m.arr >= L) { endMission(true); return true; } },
+      bar(m) { const W = m.nests.filter(e => e.active && e.bell === 'wagon'), d = W.length ? Math.min(...W.map(e => mxP(e, m.goal))) : 0; return [`Carretas rotas: ${m.destroyed}/${m.nests.length - m.arr}${m.arr ? ' · ya pasó una' : ''}` + (W.length ? ` · la más cercana a ${Math.max(0, Math.round((d - 70) / 10))} m del arsenal` : ''), 1 - d / 1100, d < 260 ? '#ef4444' : '#f97316']; },
+      ground(m) { m.nests.forEach(e => { if (!e.active || e.bell !== 'wagon') return; const n = Math.round(mxP(e, m.goal) / 40); ctx.fillStyle = 'rgba(251,146,60,.5)'; for (let j = 1; j < n; j++) { const q = worldToScreen(e.x + (m.goal.x - e.x) * j / n, e.y + (m.goal.y - e.y) * j / n); if (!cmOff(q, 10)) { ctx.beginPath(); ctx.ellipse(q.x, q.y, 5, 3.4, 0, 0, 6.3); ctx.fill(); } } }); },
+      list(m, L) { L.push({ y: m.goal.y - 6, kind: 'cm', obj: { d: () => { const q = worldToScreen(m.goal.x, m.goal.y); if (!cmOff(q, 170)) itD(ctx, mxGate(), q.x, q.y, 1); } } }); }
+    };
+    NK.wagon = { ic: 'wagonm', hh: 128, col: '#fb923c', dead: '¡Carreta rota!', c: '#a16207',
+      pick: L => L.sort((a, b) => mxP(a, state.mission.goal) - mxP(b, state.mission.goal))[0],
+      tick(e, dt) { const m = state.mission; if ((e.wT -= dt) > 0) return; const v = 27 * dt * (e.chillTimer > 0 ? .6 : 1); e.ph += v * .06; if (mxStep(e, m.goal.x, m.goal.y, v) || mxP(e, m.goal) < 58) { e.active = false; m.arr++; mxRing(e.x, e.y, 160, '239, 68, 68', 8); sfx(120, .5, 'square', .07); if (m.arr < 2) showToast('¡Una carreta llegó al arsenal! No puede pasar otra'); } },
+      draw(e, q, f) { mxWagon(q.x, q.y, e.face, e.ph, e.wT <= 0); return 104; } };
+    MX.cannon = {
+      left: 105,
+      start(m) { const g = cmSpots(1, 230, 400)[0]; m.goal = { x: g.x, y: g.y, sw: 9 }; const t = cmSpots(1, 520, 640, g)[0]; m.T = { x: t.x, y: t.y, hp: 4, t: 2.4, flash: 0 }; m.goal.face = t.x >= g.x ? 1 : -1; m.items = cmSpots(4, 380, 720, g).map(q => ({ x: q.x, y: q.y, st: 0 })); m.balls = []; },
+      tick(m, dt) {
+        const p = state.player, G = m.goal, T = m.T, h = m.items.find(o => o.st === 1); G.sw += dt; T.flash -= dt;
+        if (!h) { const o = m.items.find(o => !o.st && mxP(o, p) < 50); if (o) { o.st = 1; sfx(260, .12, 'triangle', .06); mxPop(o.x, o.y, '#cbd5e1', 8); } }
+        else if (mxP(p, G) < 88) { h.st = 2; G.sw = 0; m.balls.push({ t: 0, T: .75 }); state.shake = Math.max(state.shake, 9); sfx(58, .5, 'sawtooth', .11); burst(G.x + G.face * 40, G.y - 20, 22, '#fde68a', 260); }
+        m.balls = m.balls.filter(b => { if ((b.t += dt) < b.T) return true; T.hp--; m.done++; T.flash = .3; state.blasts.push({ x: T.x, y: T.y, radius: 110, life: .35, c: '251, 146, 60' }); burst(T.x, T.y - 50, 34, '#a8a29e', 300); state.shake = Math.max(state.shake, 13); sfx(48, .6, 'square', .1); if (T.hp > 0) showToast('¡Impacto! ' + m.done + '/4'); return false; });
+        if (T.hp <= 0) { mxPop(T.x, T.y, '#a8a29e', 50); mxRing(T.x, T.y, 280, '168, 162, 158', 12); endMission(true); return true; }
+        if ((T.t -= dt) <= 0) { T.t = 3 / Math.pow(missionEase(), .4); if (mxP(p, T) < 1000) { const D = dmgFor('normal') * .6; for (let i = 0; i < 3; i++) { const a = Math.random() * 6.283, r = i ? 60 + Math.random() * 90 : 0; cmLob(m, T.x, T.y - 90, 190, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, 54, 1.25 + i * .12, D, 2); } sfx(520, .1, 'sawtooth', .04); } }
+      },
+      bar(m) { return [`${m.items.some(o => o.st === 1) ? 'Lleva la bala al cañón' : 'Busca una bala de cañón'}: ${m.done}/4 · ${mxTxt(m)}`, ...mxTime(m)]; },
+      tg(m, out) { const c = m.items.some(o => o.st === 1), W = mxNear(m.items.filter(o => !o.st)); if (c) out.push({ x: m.goal.x, y: m.goal.y, col: '#fbbf24', k: 'cannon', mk: true, hh: 104 }); else if (W) out.push({ x: W.x, y: W.y, col: '#e2e8f0', k: 'ball', mk: true, hh: 76 }); },
+      ground(m) { const q = worldToScreen(m.goal.x, m.goal.y); if (!cmOff(q, 120)) cmRing(q, 88, 0, m.items.some(o => o.st === 1), '251,191,36'); m.items.forEach(o => { if (!o.st) mxAura(o, '#e2e8f0'); }); },
+      list(m, L) { L.push({ y: m.goal.y + 4, kind: 'cm', obj: { d: () => { const q = worldToScreen(m.goal.x, m.goal.y), k = Math.max(0, 1 - m.goal.sw * 2.5); if (!cmOff(q, 120)) { itD(ctx, mxCannonSp(), q.x - m.goal.face * 12 * k, q.y, 1, m.goal.face < 0); if (k > 0) fxA(fxTex.smoke('190,185,180'), q.x + m.goal.face * 62, q.y - 42, 90, 80, 1, k); } } } });
+        L.push({ y: m.T.y + 6, kind: 'cm', obj: { d: () => mxTower(m.T) } }); m.items.forEach(o => { if (!o.st) L.push({ y: o.y, kind: 'cm', obj: { d: () => { const q = worldToScreen(o.x, o.y); if (!cmOff(q, 40)) itD(ctx, mxBall(), q.x, q.y, 1); } } }); }); },
+      air(m) { if (m.items.some(o => o.st === 1)) mxHold(() => itD(ctx, mxBall(), 0, 4, .95)); m.balls.forEach(b => { const k = b.t / b.T, q = worldToScreen(m.goal.x + (m.T.x - m.goal.x) * k, m.goal.y + (m.T.y - m.goal.y) * k); itD(ctx, mxBall(), q.x, q.y - 34 - 40 * k - Math.sin(k * Math.PI) * 70, .9); }); }
+    };
+    MX.pit = {
+      left: 85, R: 285,
+      start(m) { const q = cmSpots(1, 380, 560)[0]; clearScenery(q.x, q.y, 300); m.c = q; m.need = mxI([26, 48], 75); m.n = 0; m.phase = 'go'; m.spawnT = 0; },
+      tick(m, dt) {
+        const p = state.player, d = mxP(p, m.c); m.in = d < MX.pit.R;
+        if (m.phase === 'go') { if (m.in && d < 200) { m.phase = 'on'; mxRing(m.c.x, m.c.y, MX.pit.R, '239, 68, 68', 10); sfx(180, .5, 'sawtooth', .07); showToast('¡Empieza la pelea! No salgas del foso'); } return; }
+        if (!m.in) m.n = Math.max(0, m.n - dt * 3);
+        if ((m.spawnT -= dt) <= 0) { m.spawnT = .5 / missionEase(); if (mxCount() < 100) { const a = Math.random() * 6.283; mxMob({ x: m.c.x + Math.cos(a) * MX.pit.R, y: m.c.y + Math.sin(a) * MX.pit.R }, {}); } }
+        if (m.n >= m.need) { mxRing(m.c.x, m.c.y, MX.pit.R + 80, '251, 191, 36', 12); endMission(true); return true; }
+      },
+      kill(m, e) { if (m.phase === 'on' && m.in && mxP(e, m.c) < MX.pit.R + 40) m.n++; },
+      bar(m) { return m.phase === 'go' ? [`Entra al foso · ${mxTxt(m)}`, ...mxTime(m)] : [m.in ? `Derrotados en el foso: ${Math.floor(m.n)}/${m.need} · ${mxTxt(m)}` : '⚠ ¡Vuelve al foso: pierdes la cuenta!', m.n / m.need, m.in ? '#fbbf24' : '#ef4444']; },
+      tg(m, out) { if (!m.in) out.push({ x: m.c.x, y: m.c.y, col: '#ef4444', k: 'pitm', mk: true, hh: 40 }); },
+      ground(m) { mxPitG(m); },
+      list(m, L) { for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + .1, x = m.c.x + Math.cos(a) * MX.pit.R, y = m.c.y + Math.sin(a) * MX.pit.R; L.push({ y, kind: 'cm', obj: { d: () => { const q = worldToScreen(x, y); if (cmOff(q, 60)) return; itD(ctx, mxPost(), q.x, q.y, 1); if (i % 2) drawFlame(q.x, q.y - 50, 22, m.phase === 'on' ? 'red' : '', i); } } }); } }
+    };
+    MX.jail = {
+      left: 120, R: 84,
+      start(m) { m.have = 0; m.keys = []; m.items = cmSpots(3, 420, 950).map(q => { mxMob({ x: q.x + 90, y: q.y + 20 }, { type: 'brute', elite: 1, mixK: '', orcy: false, mai: 'jailer', radius: 24, hx: q.x, hy: q.y, or: 0 }, 5.5); return { x: q.x, y: q.y, st: 0, t: 0 }; }); },
+      tick(m, dt) {
+        const p = state.player; m.keys = m.keys.filter(k => { if ((k.t += dt) < .35 || mxP(k, p) > 56) return true; m.have++; sfx(880, .15, 'triangle', .07); sfx(1180, .2, 'triangle', .05); mxPop(k.x, k.y, '#fde047', 12); showToast('¡Tienes una llave! Abre una jaula'); return false; });
+        m.items.forEach(o => { if (o.st) { o.t += dt; return; } if (m.have > 0 && mxP(o, p) < MX.jail.R) { m.have--; o.st = 1; m.done++; mxRing(o.x, o.y, 130, '253, 224, 71'); mxPop(o.x, o.y, '#fde68a', 18); sfx(520 + m.done * 90, .2, 'triangle', .07); if (m.done < 3) showToast('¡Prisionero libre! ' + m.done + '/3'); } });
+        if (m.done >= 3) { const o = m.items[m.items.length - 1], ids = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h)); endMission(true); spawnAlly(ids[Math.floor(Math.random() * ids.length)], p.x + 40, p.y); return true; }
+      },
+      kill(m, e) { if (e.mai === 'jailer') { const q = projectOpen(e.x, e.y, 60); m.keys.push({ x: q.x, y: q.y, t: 0 }); sfx(700, .2, 'triangle', .06); } },
+      bar(m) { return [`Jaulas abiertas: ${m.done}/3 · ${m.have ? (m.have > 1 ? m.have + ' llaves' : 'tienes una llave') : 'vence a un carcelero'} · ${mxTxt(m)}`, ...mxTime(m)]; },
+      tg(m, out) { const K = mxNear(m.keys), C = mxNear(m.items.filter(o => !o.st)); if (m.have && C) out.push({ x: C.x, y: C.y, col: '#fbbf24', k: 'cage', mk: true, hh: 132 }); else if (K) out.push({ x: K.x, y: K.y, col: '#fde047', k: 'keym', mk: true, hh: 74 }); else { let b = null; enemyPool.forEachActive(e => { if (e.mai === 'jailer' && (!b || mxP(e, state.player) < mxP(b, state.player))) b = e; }); if (b) out.push({ x: b.x, y: b.y, col: '#ef4444', k: 'keym', mk: true, hh: 96 }); } },
+      ground(m) { m.items.forEach(o => { const q = worldToScreen(o.x, o.y); if (!o.st && !cmOff(q, 120)) cmRing(q, MX.jail.R, 0, m.have > 0, m.have ? '253,224,71' : '148,163,184'); }); m.keys.forEach(k => mxAura(k, '#fde047')); },
+      list(m, L) { m.items.forEach(o => L.push({ y: o.y + 6, kind: 'cm', obj: { d: () => mxCageD(o) } })); m.keys.forEach(k => L.push({ y: k.y, kind: 'cm', obj: { d: () => { const q = worldToScreen(k.x, k.y); itD(ctx, mxKeySp(), q.x, q.y - 18 + Math.sin(performance.now() / 260) * 4, 1); } } })); },
+      air(m) { if (m.have) mxHold(() => itD(ctx, mxKeySp(), 0, -8, .85)); }
+    };
+    MAI.jailer = (e, dt, sl) => {   // ronda su jaula y persigue solo si te acercas
+      const m = state.mission; if (!m || m.type !== 'jail') { e.mai = ''; return false; } const p = state.player, hd = Math.hypot(e.x - e.hx, e.y - e.hy), d = mxP(e, p);
+      if (d < 300 && hd < 420) { e.bk0 = 0; return false; } if (hd > 420) e.bk0 = 1; e.or += dt * .7; e.walkPhase += dt * 6; mxStep(e, e.hx + Math.cos(e.or) * 105, e.hy + Math.sin(e.or) * 80, WORLD_SPEED_PX * .62 * (e.bk0 ? 1.2 : .9) * sl * dt); return true;
+    };
+    MX.smith = {
+      left: 9999, need: 36,
+      start(m) { const q = cmSpots(1, 480, 760)[0], mx = mxI([2300, 2000], 1700); clearScenery(q.x, q.y, 170); m.phase = 'go'; m.prog = 0; m.spawnT = 0; state.tower = m.tower = { x: q.x, y: q.y, hp: mx, max: mx, alive: true, active: false, flash: 0, r: 46, R: 0, pow: true, smith: true }; },
+      tick(m, dt) {
+        const T = m.tower, p = state.player; T.flash = Math.max(0, T.flash - dt); m.left = 9999;
+        if (m.phase === 'go') { if (mxP(p, T) < 330) { m.phase = 'on'; T.active = true; mxRing(T.x, T.y, 200, '251, 191, 36', 8); showToast('¡Protege al herrero mientras forja!'); } return; }
+        const k0 = Math.floor(m.prog / .9); m.prog += dt; if (Math.floor(m.prog / .9) !== k0) { sfx(1250, .07, 'triangle', .035); burst(T.x + 6, T.y - 24, 4, '#fde68a', 130); }
+        T.pulse = (T.pulse === undefined ? towerPulseCd() : T.pulse) - dt; if (T.pulse <= 0) { T.pulse = towerPulseCd(); let h = 0; enemyPool.forEachActive(e => { if (e.tw && mxP(e, T) < TOWER_PULSE.R + e.radius) { SRC = 'tower'; damageEnemy(e, hpBase(state.time) * towerPulseK(), false); SRC = null; h++; } }); mxRing(T.x, T.y, TOWER_PULSE.R, '251, 146, 60'); if (h) sfx(300, .12, 'triangle', .04); }
+        if ((m.spawnT -= dt) <= 0) { m.spawnT = 1; if (mxCount(e => e.tw) < 24) spawnTowerEnemy(T); }
+        if (T.hp <= 0) { mxPop(T.x, T.y, '#fb923c', 30); showToast('¡Se llevaron al herrero!'); endMission(false); return true; }
+        if (m.prog >= MX.smith.need) { mxPop(T.x, T.y, '#fde68a', 40); endMission(true); return true; }
+      },
+      bar(m) { const T = m.tower; if (!T) return ['', 0, '#fbbf24']; return m.phase === 'go' ? [`Acércate al herrero · ${Math.round(mxP(state.player, T) / 10)} m`, 1, '#38bdf8'] : [`Protege al herrero: termina en ${Math.ceil(MX.smith.need - m.prog)} s`, T.hp / T.max, T.hp < T.max * .35 ? '#ef4444' : '#4ade80']; },
+      tg(m, out) { const T = m.tower; if (T) out.push({ x: T.x, y: T.y, col: '#fbbf24', k: 'anvil', mk: true, hh: 150 }); },
+      ground(m) { const T = m.tower; if (!T) return; const q = worldToScreen(T.x, T.y); if (m.phase === 'go' && !cmOff(q, 340)) cmRing(q, 330, 0, false, '251,191,36'); },
+      list(m, L) { if (m.tower) L.push({ y: m.tower.y + 6, kind: 'cm', obj: { d: () => mxSmithD(m) } }); }
+    };
+
+    // ---- mapa 5: el palacio ----
+    MX.statues = {
+      left: 120, start(m) { m.nests = []; m.destroyed = 0; cmSpots(3, 480, 1050).forEach((q, i) => mxNest(m, 'statue', q, 3, 38, { nestCd: 2 + i * 1.4 })); },
+      tick(m) { if (m.destroyed >= m.nests.length) { endMission(true); return true; } },
+      bar(m) { return [`Estatuas rotas: ${m.destroyed}/${m.nests.length} · ${mxTxt(m)}`, ...mxTime(m)]; }
+    };
+    NK.statue = { ic: 'statuem', hh: 186, col: '#c084fc', dead: '¡Estatua rota!', c: '#a8a29e',
+      tick(e, dt) { e.nestCd -= dt; e.sw = e.nestCd < 1 ? 1 - Math.max(0, e.nestCd) : Math.max(0, (e.sw || 0) - dt * 3); if (e.nestCd <= 0) { e.nestCd = 4.2 / Math.pow(missionEase(), .4); if (mxP(e, state.player) < 640) { const n = e.hp < e.maxHp * .5 ? 2 : 1; mxWave(state.mission, e.x, e.y, { v: 215, max: 430, gw: .42 }); if (n > 1) mxWave(state.mission, e.x, e.y, { v: 215, max: 430, gw: .42, r: -95 }); state.shake = Math.max(state.shake, 4); sfx(90, .45, 'sawtooth', .06); } } },
+      draw(e, q, f) { itD(ctx, mxPed(), q.x, q.y, 1); const im = enemyFrame('vorgathB', -1, true); if (im) { const S = tintedSprite(im, 'grayscale(1) brightness(1.7) contrast(.95)'); ctx.drawImage(S, q.x - 78, q.y - 170, 156, 156); } if (f < .66) mxCr(q.x - 8, q.y - 120, 0); if (f < .33) mxCr(q.x + 16, q.y - 84, 1);
+        const a = .35 + .65 * (e.sw || 0); ctx.globalAlpha = a; ctx.drawImage(glowSpr('#a855f7'), q.x - 50 - 40 * (e.sw || 0), q.y - 190, 100 + 80 * (e.sw || 0), 130); ctx.globalAlpha = 1; return 178; } };
+    MX.mirrors = {
+      left: 120, start(m) { m.nests = []; m.destroyed = 0; cmSpots(3, 480, 1050).forEach((q, i) => mxNest(m, 'mirror', q, 2.4, 34, { nestCd: 1.5 + i * 1.3, mid: i })); },
+      tick(m) { if (m.destroyed >= m.nests.length) { enemyPool.forEachActive(e => { if (e.shad) { mxPop(e.x, e.y, '#a78bfa', 8); e.active = false; } }); endMission(true); return true; } },
+      kill(m, e) { if (e.bell === 'mirror') enemyPool.forEachActive(o => { if (o.shad === e.mid + 1) { mxPop(o.x, o.y, '#a78bfa', 10); o.active = false; } }); },
+      bar(m) { return [`Espejos rotos: ${m.destroyed}/${m.nests.length} · ${mxTxt(m)}`, ...mxTime(m)]; }
+    };
+    NK.mirror = { ic: 'mirrorm', hh: 172, col: '#a78bfa', dead: '¡Espejo roto!', c: '#c4b5fd',
+      tick(e, dt) { e.bellT = Math.max(0, e.bellT - dt); if ((e.nestCd -= dt) > 0) return; e.nestCd = 3.4 / Math.sqrt(missionEase()); if (mxP(e, state.player) > 760 || mxCount(o => o.shad === e.mid + 1) >= 3) return; const o = mxMob({ x: e.x, y: e.y + 34 }, { type: 'runner', shad: e.mid + 1, mixK: '', orcy: false, radius: 16, speedMult: 1.2 }, 1.5); if (o) { e.bellT = .8; burst(e.x, e.y - 20, 14, '#a78bfa', 170); sfx(340, .35, 'sine', .06); } },
+      draw(e, q, f) { mxMirrorD(e, q, f); return 154; } };
+    MX.seals = {
+      left: 90, need: 9, D: 205, R: 56,
+      start(m) { const c = cmSpots(1, 360, 560)[0]; clearScenery(c.x, c.y, 290); m.c = c; m.cur = 0; m.k = 0; m.t = 0; m.phase = 'go'; m.pts = [...Array(6)].map((_, i) => { const a = i * 1.0472 - 1.5708; return { x: c.x + Math.cos(a) * MX.seals.D, y: c.y + Math.sin(a) * MX.seals.D, k: 0, off: 0 }; }); },
+      tick(m, dt) {
+        const p = state.player, S = MX.seals, lim = mxI([6, 5], 4.2); m.pts.forEach(o => { o.off = Math.max(0, o.off - dt); });
+        if (m.phase === 'go') { if (mxP(p, m.c) < 320) { m.phase = 'on'; m.t = lim + 1.5; sfx(260, .5, 'sine', .07); } return; }
+        const o = m.pts[m.cur]; m.t -= dt; let nx = false;
+        if (mxStand(m, o, S.R, .55, dt, 420)) { m.done++; nx = true; mxPop(o.x, o.y, '#c084fc', 16); mxRing(o.x, o.y, 110, '192, 132, 252'); sfx(420 + m.done * 60, .2, 'triangle', .07); if (m.done % 3 === 0 && m.done < S.need) mxWave(m, m.c.x, m.c.y, { v: 200, max: 360, gw: .48 }); }
+        else if (m.t <= 0) { nx = true; mxWave(m, m.c.x, m.c.y, { v: 230, max: 380, gw: .4 }); state.shake = Math.max(state.shake, 6); sfx(80, .5, 'sawtooth', .07); showToast('¡Tarde! El ritual descarga su poder'); }
+        if (m.done >= S.need) { mxRing(m.c.x, m.c.y, 380, '192, 132, 252', 12); endMission(true); return true; }
+        if (nx) { o.k = 0; o.off = .4; o.on = false; m.cur = (m.cur + 2 + Math.floor(Math.random() * 3)) % 6; m.t = lim; }
+      },
+      bar(m) { return m.phase === 'go' ? [`Entra al círculo del ritual · ${mxTxt(m)}`, ...mxTime(m)] : [`Sellos apagados: ${m.done}/9 · ${mxTxt(m)}`, m.t / mxI([6, 5], 4.2), m.t < 1.5 ? '#ef4444' : '#c084fc']; },
+      tg(m, out) { const o = m.phase === 'go' ? m.c : m.pts[m.cur]; out.push({ x: o.x, y: o.y, col: '#c084fc', k: 'sealm', mk: true, hh: 52 }); },
+      ground(m) { mxSealsG(m); }
+    };
+    MX.bearer = {
+      left: 100,
+      start(m) { m.nests = []; m.destroyed = 0; const q = cmSpots(1, 560, 760)[0], e = mxNest(m, 'bearer', q, mxI([20, 9], 11), 26, { nestCd: 6, ph: 0, face: 1, sh: 1 }); m.b = e; for (let i = 0; i < 5; i++) mxMob({ x: q.x + Math.cos(i * 1.257) * 80, y: q.y + Math.sin(i * 1.257) * 62 }, { type: 'brute', elite: 1, mixK: '', orcy: false, mai: 'rguard', gi: i, radius: 23 }, 3.4); },
+      tick(m) { m.g = mxCount(e => e.mai === 'rguard'); if (m.b) { if (m.b.sh && !m.g) { m.b.sh = 0; mxRing(m.b.x, m.b.y, 190, '251, 191, 36', 9); sfx(240, .4, 'square', .07); showToast('¡Quedó solo! Derriba el estandarte'); } } if (m.destroyed) { endMission(true); return true; } },
+      bar(m) { return [m.g ? `Guardias en pie: ${m.g} · ${mxTxt(m)}` : `Derriba al portaestandarte · ${mxTxt(m)}`, m.g || !m.b ? mxTime(m)[0] : m.b.hp / m.b.maxHp, m.g ? mxTime(m)[1] : '#fbbf24']; }
+    };
+    MAI.rguard = (e, dt, sl) => { const m = state.mission; if (!m || m.type !== 'bearer' || !m.b || !m.b.active) { e.mai = ''; return false; } const p = state.player, b = m.b; if (mxP(e, p) < 230 && mxP(e, b) < 330) return false; const a = e.gi * 1.257 + state.time * .5; e.walkPhase += dt * 7; mxStep(e, b.x + Math.cos(a) * 88, b.y + Math.sin(a) * 66, WORLD_SPEED_PX * .62 * 1.15 * sl * dt); return true; };
+    NK.bearer = { ic: 'flagm', hh: 178, col: '#fbbf24', dead: '¡Estandarte derribado!', c: '#fbbf24',
+      tick(e, dt) {
+        const p = state.player, d = mxP(e, p), a = Math.atan2(p.y - e.y, p.x - e.x); e.bellT = Math.max(0, e.bellT - dt); let v = 0, s = 1;
+        if (e.sh) { if (d > 270) v = 52; } else { v = d < 420 ? 118 * Math.max(.6, state.mission.left / state.mission.total) * (e.flash > 0 ? .5 : 1) : 0; s = -1; }
+        if (v) { let ax = Math.cos(a) * s, ay = Math.sin(a) * s; if (s < 0 && edgeDist(e.x, e.y) < 300) { const c = Math.atan2((REGION ? REGION.cy : WORLD_HEIGHT / 2) - e.y, (REGION ? REGION.cx : WORLD_WIDTH / 2) - e.x); ax += Math.cos(c) * 1.2; ay += Math.sin(c) * 1.2; } const l = Math.hypot(ax, ay) || 1, q = projectOpen(e.x + ax / l * v * dt, e.y + ay / l * v * dt, 60); e.face = q.x >= e.x ? 1 : -1; e.x = q.x; e.y = q.y; e.ph += dt * 9; }
+        if ((e.nestCd -= dt) <= 0) { e.nestCd = 7 / Math.sqrt(missionEase()); e.bellT = 1; sfx(196, .7, 'sawtooth', .05); sfx(294, .7, 'sawtooth', .04); mxRing(e.x, e.y, 240, '251, 191, 36', 7); if (mxCount() < 95) for (let i = 0; i < 4; i++) { const o = spawnEnemy(); if (o) gruntify(o); } }
+      },
+      draw(e, q, f) { mxBearerD(e, q); return 170; } };
+    MX.drapes = {
+      left: 100, F: 11, R: 74,
+      start(m) { const g = cmSpots(1, 230, 420)[0]; m.goal = g; m.F = mxI([14, 12.5], 11); m.fire = 0; m.pts = cmSpots(4, 480, 880, g).map(q => ({ x: q.x, y: q.y, k: 0, st: 0, t: 0 })); m.h0 = 0; },
+      tick(m, dt) {
+        const p = state.player, S = [m.goal].concat(m.pts.filter(o => o.st)); m.pts.forEach(o => { if (o.st) o.t += dt; });
+        if (S.some(o => mxP(o, p) < 78 && (o === m.goal || o.t < 14))) { if (m.fire <= 0) { sfx(420, .2, 'sawtooth', .05); mxPop(p.x, p.y, '#fb923c', 12); } m.fire = m.F; }
+        else if (m.fire > 0) { m.fire -= dt; if (p.hurtT > (m.h0 || 0) + .05) m.fire -= 1.5; if (m.fire <= 0) { m.fire = 0; burst(p.x, p.y - 40, 10, '#64748b', 90); sfx(160, .3, 'sine', .06); showToast('¡Se apagó la antorcha! Vuelve por fuego'); } } m.h0 = p.hurtT || 0;
+        if (m.fire > 0) m.pts.forEach(o => { if (o.st) return; if (mxStand(m, o, MX.drapes.R, .5, dt, 300)) { o.st = 1; o.on = false; m.done++; m.fire = m.F; mxPop(o.x, o.y - 40, '#fb923c', 30); mxRing(o.x, o.y, 150, '251, 146, 60'); state.shake = Math.max(state.shake, 6); sfx(480 + m.done * 90, .2, 'triangle', .07); if (m.done < 4) showToast('¡Tapiz en llamas! ' + m.done + '/4 · también te sirve para tomar fuego'); } });
+        if (m.done >= 4) { endMission(true); return true; }
+      },
+      bar(m) { return m.fire > 0 ? [`Tapices quemados: ${m.done}/4 · tu fuego dura ${Math.ceil(m.fire)} s`, m.fire / m.F, m.fire < 3.5 ? '#ef4444' : '#fb923c'] : [`Toma fuego del brasero · ${m.done}/4 · ${mxTxt(m)}`, ...mxTime(m)]; },
+      tg(m, out) { const p = state.player; if (m.fire > 0) { const o = mxNear(m.pts.filter(o => !o.st)); if (o) out.push({ x: o.x, y: o.y, col: '#ef4444', k: 'drape', mk: true, hh: 172 }); } else { const o = mxNear([m.goal].concat(m.pts.filter(o => o.st && o.t < 14))); out.push({ x: o.x, y: o.y, col: '#fb923c', k: 'mxfire', mk: true, hh: 104 }); } },
+      ground(m) { const g = worldToScreen(m.goal.x, m.goal.y); if (!cmOff(g, 120)) { ctx.globalAlpha = .7; ctx.drawImage(glowSpr('#ff7a1a'), g.x - 120, g.y - 100, 240, 180); ctx.globalAlpha = 1; cmRing(g, 78, 0, !m.fire, '251,146,60'); } m.pts.forEach(o => { const q = worldToScreen(o.x, o.y); if (!o.st && !cmOff(q, 120)) cmRing(q, MX.drapes.R, o.k, o.on || m.fire > 0, '248,113,113'); }); },
+      list(m, L) { L.push({ y: m.goal.y + 4, kind: 'cm', obj: { d: () => { const q = worldToScreen(m.goal.x, m.goal.y); if (cmOff(q, 80)) return; itD(ctx, lootSp('brazier'), q.x, q.y, 1.3); [[-10, 24, 1], [10, 24, 2], [0, 38, 0]].forEach(([a, h, i]) => drawFlame(q.x + a, q.y - 40, h, '', i)); } } }); m.pts.forEach(o => L.push({ y: o.y + 4, kind: 'cm', obj: { d: () => mxDrapeD(o) } })); },
+      air(m) { if (m.fire > 0) mxHold(() => { itD(ctx, mxTorch(), 0, 6, 1); ctx.globalAlpha = .6; ctx.drawImage(glowSpr('#ff9a3a'), -46, -70, 92, 92); ctx.globalAlpha = 1; drawFlame(0, -26, 12 + 22 * m.fire / m.F, '', 3); }); }
+    };
+    MX.assassins = {
+      left: 34, max: 4,
+      start(m) { m.hits = 0; m.t = 1.6; m.cuts = []; },
+      tick(m, dt) {
+        const p = state.player, el = m.total - m.left, u = el / m.total;
+        if ((m.t -= dt) <= 0 && m.left > 1.2) { m.t = (1.75 - .65 * u) / Math.pow(missionEase(), .35); const n = u > .66 ? 3 : u > .33 ? 2 : 1, a0 = Math.random() * 3.1416, vx = (p.lastAimX || 0) * (p.isMoving ? 60 : 0), vy = (p.lastAimY || 0) * (p.isMoving ? 60 : 0); for (let i = 0; i < n; i++) { const a = a0 + i * 3.1416 / n + (i ? (Math.random() - .5) * .3 : 0), s = Math.random() < .5 ? 3.1416 : 0, c = { x: p.x + vx, y: p.y + vy }, L = 760, w = 36; const z = { x: c.x - Math.cos(a + s) * L / 2, y: c.y - Math.sin(a + s) * L / 2, a: a + s, L, w, r: 60, t: .95 + i * .22, max: .95 + i * .22, dmg: 0, col: '#a855f7', rgb: '168,85,247', bcol: '#a855f7', mute: 1 }; state.hazards.push(z); m.cuts.push({ x: z.x, y: z.y, a: z.a, L, w, t: -z.t, h: 0 }); } sfx(760, .12, 'sine', .05); }
+        m.cuts = m.cuts.filter(c => { const t0 = c.t; c.t += dt; if (t0 < 0 && c.t >= 0) { sfx(1400, .08, 'sawtooth', .05); const dx = p.x - c.x, dy = p.y - c.y, u = dx * Math.cos(c.a) + dy * Math.sin(c.a), v = -dx * Math.sin(c.a) + dy * Math.cos(c.a); if (u > 0 && u < c.L && Math.abs(v) < c.w + p.radius * .7 && !(p.inv > 0) && !(p.dashT > 0)) { m.hits++; hurtPlayer(dmgFor('normal') * .8); state.shake = Math.max(state.shake, 8); if (m.hits < 4) showToast('¡Te alcanzaron! ' + m.hits + '/4'); } } return c.t < .3; });
+        if (m.hits >= 4) { endMission(false); return true; } if (m.left <= 0) { endMission(true); return true; }
+      },
+      bar(m) { return [`Aguanta ${Math.ceil(Math.max(0, m.left))} s · cortes recibidos: ${m.hits}/4`, 1 - m.left / m.total, m.hits >= 3 ? '#ef4444' : '#a855f7']; },
+      air(m) { mxCuts(m); }
+    };
+    // ---- dibujos de las misiones propias de cada mapa ----
+    const mxS = (g, R, d, f, w, i) => mapShape(g, R, d, f, w || 2, i);
+    const mxWob = o => o.flash > 0 ? (Math.random() - .5) * 4 : 0;
+    const mxPips = (x, y, n, hp, col) => { const w = 15, W = n * w; ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(x - W / 2 - 2, y - 2, W + 2, 12); for (let i = 0; i < n; i++) { ctx.fillStyle = i < hp ? col : 'rgba(255,255,255,.14)'; ctx.fillRect(x - W / 2 + i * w, y, w - 2, 8); } };
+    const mxHpBar = (x, y, w, f, col) => { ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 10); ctx.fillStyle = col; ctx.fillRect(x - w / 2, y, w * Math.max(0, Math.min(1, f)), 8); };
+    function mxHold(fn) { const p = state.player, q = worldToScreen(p.x, p.y); ctx.save(); ctx.translate(q.x, q.y - 82 + Math.sin(performance.now() / 190) * 2.5); fn(); ctx.restore(); }   // lo que el héroe lleva en alto
+    function mxAura(o, col) {   // luz de los objetos que hay que juntar: halo en el piso, aro y columna
+      const q = worldToScreen(o.x, o.y); if (cmOff(q, 90)) return; const t = performance.now() / 1000, k = .5 + .5 * Math.sin(t * 3.4 + o.x), G = glowSpr(col);
+      ctx.globalAlpha = .55 + .25 * k; ctx.drawImage(G, q.x - 66, q.y - 46, 132, 92); ctx.globalAlpha = .3 + .12 * k; ctx.drawImage(G, q.x - 17, q.y - 150, 34, 176); ctx.globalAlpha = .9 - .5 * (t % 1.2) / 1.2; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); const r = 22 + 24 * ((t % 1.2) / 1.2); ctx.ellipse(q.x, q.y, r, r * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    const mxStoneRing = (g, R, n, r, w, h, c) => { for (let i = 0; i < n; i++) { g.save(); g.rotate(i / n * 6.283 + .1); mapBlock(g, R, r, -h / 2, w, h, c, { cr: i % 3 ? 0 : 1 }); g.restore(); } };
+
+    // cabaña: entera o quemada
+    const hutSp = b => IT('mxHut' + b, 190, 170, 95, 140, (g, R, L) => {
+      itSh(g, 72, 17, 6); const W = b ? ['#3a322c', '#1f1a17', '#0a0807'] : ['#9a7046', '#5c3d23', '#24150a'], S = b ? ['#4a443f', '#2b2725', '#100e0d'] : ST_GREY;
+      if (!b) mapBlock(g, R, 34, -118, 17, 40, S, { rows: 8 });
+      mxS(g, R, b ? 'M-58 2 L-56 -48 L-40 -58 L-30 -40 L-12 -52 L4 -36 L22 -54 L40 -34 L56 -50 L58 2 Z' : 'M-58 2 L-56 -58 H56 L58 2 Z', L(-58, -40, 58, 0, ...W), 2.6, () => { for (let y = -4; y > -60; y -= 9) { g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-60, y); g.lineTo(60, y + 1); g.stroke(); g.strokeStyle = 'rgba(255,225,180,.12)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-60, y + 1.6); g.lineTo(60, y + 2.6); g.stroke(); } mapGrain(g, R, -60, -62, 120, 66, 240); });
+      for (let i = 0; i < 10; i++) mapBlock(g, R, -62 + i * 12.4, -5, 12, 11, S, { cr: i % 4 ? 0 : 1 });
+      mxS(g, R, 'M-13 5 V-30 Q-13 -40 0 -40 Q13 -40 13 -30 V5 Z', b ? '#050404' : L(-13, 0, 13, 0, '#6b4526', '#2d190b'), 2.4, () => { if (!b) { itWood(g, R, -13, -40, 26, 46, 4); g.fillStyle = '#4a525b'; g.fillRect(-13, -28, 26, 3); g.fillRect(-13, -8, 26, 3); } });
+      [[-38, -28], [36, -28]].forEach(([x, y]) => { mxS(g, R, `M${x - 9} ${y + 8} V${y - 9} H${x + 9} V${y + 8} Z`, b ? '#060505' : '#ffcf6a', 2.2); g.strokeStyle = MAP_OUT; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x, y + 8); g.moveTo(x - 9, y); g.lineTo(x + 9, y); g.stroke(); if (!b) mapGlow(g, x, y, 17, '255,190,90', .5); });
+      if (!b) { mxS(g, R, 'M-78 -46 Q-60 -78 -38 -112 Q0 -126 38 -112 Q60 -78 78 -46 Q40 -58 0 -58 Q-40 -58 -78 -46 Z', L(-40, -118, 50, -46, '#d9b064', '#8a6226', '#33210b'), 2.8, () => { for (let i = 0; i < 110; i++) { const x = R(-74, 74), y = R(-116, -52), k = x * .012; g.strokeStyle = i % 3 ? 'rgba(48,28,8,.5)' : 'rgba(255,232,160,.3)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + k * 12, y + 13); g.stroke(); } });
+        mxS(g, R, 'M-40 -113 Q0 -130 40 -113 L36 -104 Q0 -119 -36 -104 Z', L(0, -126, 0, -104, '#a67a35', '#4d3110'), 2); }
+      else { [[-60, -50, -18, -104], [60, -46, 14, -96], [-18, -104, 30, -88], [-34, -44, -6, -84]].forEach(([a, c, d, e]) => { g.lineCap = 'round'; [[MAP_OUT, 9], ['#2a2320', 6]].forEach(([k, w]) => { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); g.moveTo(a, c); g.lineTo(d, e); g.stroke(); }); }); for (let i = 0; i < 16; i++) mapGlow(g, R(-54, 54), R(-54, 0), R(3, 8), '255,110,30', .5); }
+    });
+    function mxHut(o) {
+      const q = worldToScreen(o.x, o.y), now = performance.now() / 1000; if (cmOff(q, 190)) return; const k = o.st ? 0 : 1 - o.burn / o.max;
+      if (!o.st) { ctx.globalAlpha = .55 + .35 * k; ctx.drawImage(glowSpr('#ff6a1a'), q.x - 150, q.y - 190, 300, 270); ctx.globalAlpha = 1; }
+      itD(ctx, hutSp(o.st === 2 ? 1 : 0), q.x + (o.burn < 8 && !o.st ? (Math.random() - .5) * 2 : 0), q.y, 1);
+      if (!o.st) { const F = [[-48, -62, 40], [46, -64, 42], [-20, -104, 46], [22, -100, 48], [-38, -22, 26], [2, -112, 52], [36, -22, 26], [-62, -44, 34], [64, -44, 36]], n = 3 + Math.round(k * 6); for (let i = 0; i < n; i++) drawFlame(q.x + F[i][0], q.y + F[i][1] + 6, F[i][2] * (.8 + k * .7) * (o.on ? .75 : 1), '', i); smokePuff(q.x + 8, q.y - 118, 4 + Math.round(k * 5), now); }
+      else if (o.st === 1) { ctx.globalAlpha = .55; smokePuff(q.x + 42, q.y - 116, 2, now); ctx.globalAlpha = 1; } else { smokePuff(q.x - 14, q.y - 44, 6, now); drawFlame(q.x - 30, q.y - 2, 18, '', 1); drawFlame(q.x + 26, q.y - 6, 16, '', 2); }
+    }
+
+    // aldeanos: cuatro ropas distintas
+    const folkSp = (i, s) => IT('mxFk' + i + s, 60, 76, 30, 68, (g, R, L) => {
+      const C = [['#8f6a3c', '#4c3216', '#1b1006'], ['#5f7a4a', '#33442a', '#121a0e'], ['#7b5170', '#452a41', '#180d17'], ['#4c6b86', '#283c50', '#0c151f']][i], H = [['#c9a55c', '#6f5222', '#291c08'], ['#6b4a2c', '#3a2513', '#140b04'], ['#d6cdbb', '#8b8170', '#373128'], ['#8a3a2a', '#4c1b12', '#1a0704']][i]; itSh(g, 17, 6, 1);
+      [[-6, s ? -3 : 1], [6, s ? 2 : 0]].forEach(([x, y]) => mxS(g, R, `M${x - 5} -12 H${x + 5} L${x + 5} ${y} Q${x} ${y + 3} ${x - 6} ${y} Z`, L(x - 5, 0, x + 6, 0, '#5c4632', '#2a1c10'), 2));
+      mxS(g, R, 'M-13 -8 L-11 -34 Q0 -41 11 -34 L13 -8 Q0 -3 -13 -8 Z', L(-12, -34, 13, -6, ...C), 2.2, () => { mapGrain(g, R, -14, -40, 28, 36, 60); g.fillStyle = 'rgba(20,12,6,.8)'; g.fillRect(-14, -18, 28, 4); }); itRivet(g, 0, -16, 2.2);
+      mxS(g, R, s ? 'M-11 -32 L-20 -20 L-16 -14 L-7 -24 Z M11 -32 L19 -24 L16 -16 L7 -24 Z' : 'M-11 -32 L-18 -18 L-13 -14 L-7 -24 Z M11 -32 L21 -22 L17 -15 L7 -24 Z', L(-18, -30, 18, -14, ...C), 2);
+      mxS(g, R, 'M-12 -46 Q-13 -61 0 -61 Q13 -61 12 -46 Q11 -35 0 -34 Q-11 -35 -12 -46 Z', L(-10, -60, 11, -36, '#e7bd94', '#a97a52', '#4d301a'), 2.2); g.fillStyle = '#160c06'; [-4.5, 4.5].forEach(x => { g.beginPath(); g.ellipse(x + 1, -46, 1.9, 2.6, 0, 0, 6.3); g.fill(); }); g.strokeStyle = '#3a1f10'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-8, -52); g.lineTo(-1, -50.5); g.moveTo(9, -52); g.lineTo(3, -50.5); g.moveTo(-2, -39.5); g.lineTo(4, -39.5); g.stroke();
+      if (i === 0) mxS(g, R, 'M-21 -52 Q0 -60 21 -52 Q12 -57 9 -57 L6 -69 Q0 -72 -6 -69 L-9 -57 Q-12 -57 -21 -52 Z', L(-18, -66, 18, -50, ...H), 2.2, () => mapGrain(g, R, -20, -72, 40, 22, 40)); else if (i === 1) mxS(g, R, 'M-13 -44 Q-17 -64 0 -65 Q17 -64 13 -44 Q12 -55 5 -56 Q-6 -57 -13 -44 Z', L(-12, -64, 12, -44, ...H), 2);
+      else if (i === 2) mxS(g, R, 'M-14 -34 Q-18 -66 0 -67 Q18 -66 14 -34 L10 -38 Q12 -56 0 -56 Q-12 -56 -10 -38 Z', L(-12, -64, 12, -36, ...H), 2.2); else { mxS(g, R, 'M-13 -52 Q-13 -67 0 -67 Q13 -67 13 -52 Q0 -57 -13 -52 Z', L(-12, -66, 12, -50, ...H), 2.2); mxS(g, R, 'M-9 -42 Q0 -40 9 -42 Q8 -29 0 -27 Q-8 -29 -9 -42 Z', L(-8, -42, 8, -28, '#a8763f', '#54331a'), 1.8); }
+    });
+    function mxFolk(f) {
+      const q = worldToScreen(f.x, f.y), t = performance.now() / 1000; if (cmOff(q, 80)) return; if (f.st === 0) mxAura(f, '#86efac'); const mv = f.st === 1 && f.mv, h = mv ? Math.abs(Math.sin(f.ph)) * 5 : f.st === 0 ? Math.max(0, Math.sin(t * 5 + f.i)) * 6 : 0;
+      if (f.inv > .5 && f.hp < 3 && Math.sin(t * 40) > 0) ctx.globalAlpha = .4; itD(ctx, folkSp(f.i % 4, mv && Math.sin(f.ph) > 0 ? 1 : 0), q.x, q.y - h, 1, f.face < 0); ctx.globalAlpha = 1; if (f.st === 1 && f.hp < 3) mxPips(q.x, q.y - 84, 3, f.hp, '#4ade80');
+    }
+    const mxCartS = () => IT('mxCart', 190, 130, 95, 98, (g, R, L) => {   // carreta de la aldea, vacía
+      itSh(g, 74, 16, 8); const W = ['#a97a49', '#64421f', '#25160a'], wh = (x, y, r) => { mxS(g, R, `M${x - r} ${y} A${r} ${r} 0 1 1 ${x + r} ${y} A${r} ${r} 0 1 1 ${x - r} ${y} Z`, 'rgba(10,6,3,.55)', 2.4); g.strokeStyle = MAP_OUT; g.lineWidth = 8; g.beginPath(); g.arc(x, y, r - 2.5, 0, 6.3); g.stroke(); g.strokeStyle = '#7d5533'; g.lineWidth = 4.6; g.stroke(); for (let i = 0; i < 4; i++) { const a = i * .785 + .25; [[MAP_OUT, 5.4], ['#7d5533', 2.8]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x + Math.cos(a) * (r - 4), y + Math.sin(a) * (r - 4)); g.lineTo(x - Math.cos(a) * (r - 4), y - Math.sin(a) * (r - 4)); g.stroke(); }); } itRivet(g, x, y, 4); };
+      wh(-34, -18, 18); wh(38, -18, 18); mxS(g, R, 'M52 -28 L92 -14 L90 -8 L50 -20 Z', L(0, -28, 0, -8, ...W), 2);
+      mxS(g, R, 'M-66 -52 H62 L58 -30 H-62 Z', '#1b1009', 2.4); mxS(g, R, 'M-70 -44 H66 L60 -14 H-64 Z', L(-60, -44, 60, -14, ...W), 2.6, () => { [-34, -24].forEach(y => { g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-70, y); g.lineTo(66, y); g.stroke(); }); mapGrain(g, R, -70, -46, 136, 34, 170); });
+      [-58, -4, 50].forEach(x => { mxS(g, R, `M${x - 4} -58 H${x + 4} V-12 H${x - 4} Z`, L(x - 4, 0, x + 5, 0, ...W), 2); itRivet(g, x, -38, 1.8); itRivet(g, x, -20, 1.8); });
+      wh(-38, -2, 19); wh(36, -2, 19);
+    });
+    function mxCart(G, n, k) {
+      const q = worldToScreen(G.x, G.y); if (cmOff(q, 130)) return; const C = mxCartS(), m2 = mxTh() === 'm2';
+      if (k === 'folk') { for (let i = 0; i < n; i++) itD(ctx, folkSp(i, 0), q.x - 42 + i * 28, q.y - 26 + (i % 2) * 3, .86); }
+      else for (let i = 0; i < n; i++) itD(ctx, lootSp(m2 ? 'coins' : 'sack'), q.x + [-40, -8, 26, -24, 10][i], q.y - 28 - (i > 2 ? 16 : 0), .82);
+      if (n) { ctx.save(); ctx.beginPath(); ctx.rect(q.x - 100, q.y - 45, 200, 90); ctx.clip(); itD(ctx, C, q.x, q.y, 1); ctx.restore(); ctx.save(); ctx.beginPath(); ctx.rect(q.x - 100, q.y - 100, 200, 56); ctx.clip(); ctx.globalAlpha = 1; itD(ctx, cartPost(), q.x, q.y, 1); ctx.restore(); } else itD(ctx, C, q.x, q.y, 1);
+    }
+    const cartPost = () => IT('mxCartP', 190, 130, 95, 98, (g, R, L) => [-58, -4, 50].forEach(x => mxS(g, R, `M${x - 4} -58 H${x + 4} V-40 H${x - 4} Z`, L(x - 4, 0, x + 5, 0, '#a97a49', '#64421f', '#25160a'), 2)));
+
+    // mortero del artillero duende
+    const mortarSp = () => IT('mxMor', 130, 120, 65, 96, (g, R, L) => {
+      itSh(g, 46, 13, 5); mxS(g, R, 'M-44 -2 L-34 -20 H36 L46 -2 L42 8 H-40 Z', L(-44, -20, 46, 8, '#8a5f39', '#4a2f1a', '#1a0e06'), 2.6, () => itWood(g, R, -44, -20, 90, 28, 7)); [-30, 32].forEach(x => { mxS(g, R, `M${x - 6} -24 H${x + 6} V6 H${x - 6} Z`, L(x - 6, 0, x + 6, 0, ...IRON), 2); itRivet(g, x, -16, 2); itRivet(g, x, 0, 2); });
+      g.save(); g.translate(2, -20); g.rotate(-.42); mxS(g, R, 'M-24 6 Q-28 -16 -22 -30 L-19 -58 H19 L22 -30 Q28 -16 24 6 Q0 18 -24 6 Z', L(-24, 0, 26, 0, '#7f8894', '#3c434d', '#121519'), 2.8, () => { mapGrain(g, R, -28, -60, 56, 76, 130); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(-15, -56, 5, 60); }); [[-60, 25], [-34, 26], [-12, 28]].forEach(([y, w]) => mxS(g, R, `M${-w} ${y - 5} H${w} V${y + 5} H${-w} Z`, L(-w, 0, w, 0, '#c79a4e', '#6d4a1c', '#241505'), 2)); g.fillStyle = '#040304'; g.beginPath(); g.ellipse(0, -65, 19, 6, 0, 0, 6.3); g.fill(); mapSkull(g, 0, -22, 8.5); g.restore();
+    });
+    function mxMortar(G) {
+      const q = worldToScreen(G.x, G.y); if (cmOff(q, 150)) return; const k = Math.max(0, 1 - G.sw * 3), x = q.x + mxWob(G), im = enemyFrame('gobMini', Math.floor(performance.now() / 120) % 8, false), up = G.t < .5 ? Math.sin(performance.now() / 45) * 2 : 0;
+      if (im) { ctx.drawImage(SHOT.gnd(), x - 76, q.y - 12, 52, 20); ctx.drawImage(im, x - 84, q.y - 66 + up, 70, 70); } ctx.save(); ctx.translate(x, q.y + k * 7); ctx.scale(1 + k * .1, 1 - k * .1); itD(ctx, mortarSp(), 0, 0, 1); ctx.restore(); if (k > 0) fxA(fxTex.smoke('200,190,170'), x + 34, q.y - 96, 80, 70, 1, k); mxPips(q.x, q.y - 118, 8, G.hp, '#fb923c');
+    }
+    function mxBomb(x, y, s, k, t, rot) {   // bomba con mecha: se pone roja cuando está por explotar
+      const now = performance.now() / 1000, b = MBS.bomb(), hot = k > .55 && Math.sin(now * (14 + 26 * k)) > 0; ctx.drawImage(SHOT.gnd(), x - 28, y - 9, 56, 20); ctx.save(); ctx.translate(x, y - 24); ctx.rotate(rot || 0); ctx.scale(s, s); if (hot) { ctx.globalAlpha = .8; ctx.drawImage(glowSpr('#ef4444'), -48, -48, 96, 96); ctx.globalAlpha = 1; } ctx.drawImage(hot ? tintedSprite(b, 'brightness(1.5) sepia(1) hue-rotate(-40deg) saturate(4)') : b, -36, -46, 72, 80); fxA(MBS.spark(), 22, -40, 30 + 8 * Math.sin(now * 40), 30, now * 9); ctx.restore();
+    }
+    const mxShroomSp = () => IT('mxShr', 150, 150, 75, 132, (g, R) => {   // hongo venenoso enorme con dos chicos
+      itSh(g, 46, 13, 3); const cap = ['#e9f77c', '#8bb81f', '#3f5a0c', '#141f04'], st = ['#e4dcb4', '#a79a6c', '#4a4128']; mapShroom(g, R, -40, 4, -44, 21, 20, cap, st, [], '163,230,53'); mapShroom(g, R, 40, 5, -36, 18, 17, cap, st, [], '163,230,53'); mapShroom(g, R, 0, 6, -118, 54, 52, cap, st, [], '163,230,53');
+      [[-28, -84, 8], [6, -100, 10], [30, -80, 7], [-6, -76, 5]].forEach(([x, y, r]) => { g.fillStyle = MAP_OUT; g.beginPath(); g.ellipse(x, y, r + 1.5, r * .8 + 1.5, 0, 0, 6.3); g.fill(); g.fillStyle = mapLin(g, x - r, y - r, x + r, y + r, '#c45ae8', '#5b1673'); g.beginPath(); g.ellipse(x, y, r, r * .8, 0, 0, 6.3); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(x - r * .3, y - r * .3, r * .25, 0, 6.3); g.fill(); });
+    });
+
+    // farol del cementerio
+    const lampSp = () => IT('mxLam', 90, 170, 45, 154, (g, R, L) => {
+      itSh(g, 30, 9, 3); mapBlock(g, R, -24, -10, 48, 15, ST_DARK, { cr: 2 }); mapBlock(g, R, -16, -22, 32, 13, ST_DARK, { cr: 1 }); mxS(g, R, 'M-6 -22 L-4 -96 H4 L6 -22 Z', L(-6, 0, 6, 0, ...IRON), 2.2, () => mapGrain(g, R, -7, -96, 14, 76, 50)); [-44, -72].forEach(y => mxS(g, R, `M-8 ${y} H8 V${y + 6} H-8 Z`, L(-8, 0, 8, 0, ...IRON), 1.6));
+      mxS(g, R, 'M-20 -98 H20 L15 -90 H-15 Z', L(-20, 0, 20, 0, ...IRON), 2.2); mxS(g, R, 'M-16 -98 L-20 -128 H20 L16 -98 Z', 'rgba(14,30,24,.72)', 2.6); g.strokeStyle = MAP_OUT; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -128); g.lineTo(0, -98); g.stroke(); g.strokeStyle = '#59616b'; g.lineWidth = 2; g.stroke();
+      mxS(g, R, 'M-26 -126 L-10 -144 H10 L26 -126 Q0 -132 -26 -126 Z', L(-20, -144, 20, -126, ...IRON), 2.4, () => mapGrain(g, R, -26, -146, 52, 22, 40)); mapSkull(g, 0, -148, 7);
+    });
+    function mxLamp(o) { const q = worldToScreen(o.x, o.y); if (cmOff(q, 170)) return; itD(ctx, lampSp(), q.x, q.y, 1); if (o.lit > 0) { const m = state.mission, low = o.lit < 7 ? .45 + .55 * Math.abs(Math.sin(performance.now() / 110)) : 1; ctx.globalAlpha = .85 * low; ctx.drawImage(glowSpr('#4ade80'), q.x - 70, q.y - 182, 140, 140); ctx.globalAlpha = 1; drawFlame(q.x, q.y - 99, 20 + 10 * Math.min(1, o.lit / 10), 'm3', 1); } else if (o.k > 0) drawFlame(q.x, q.y - 99, 24 * o.k, 'm3', 2); }
+    const mxShrine = () => IT('mxShrn', 200, 200, 100, 150, (g, R, L) => {   // capilla con vitral encendido
+      itSh(g, 78, 20, 6); mapBlock(g, R, -70, -6, 140, 16, ST_DARK, { rows: 8, cr: 3 }); mxS(g, R, 'M-56 -4 V-72 L0 -122 L56 -72 V-4 Z', L(-56, -100, 56, 0, '#8d8a9c', '#4b485b', '#1a1824'), 2.8, () => { mapGrain(g, R, -58, -124, 116, 122, 320); for (let y = -8, r = 0; y > -120; y -= 13, r++) { g.strokeStyle = 'rgba(5,5,8,.5)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-58, y); g.lineTo(58, y); for (let x = -56 + (r % 2) * 11; x < 58; x += 22) { g.moveTo(x, y); g.lineTo(x, y - 13); } g.stroke(); } });
+      mxS(g, R, 'M-68 -66 L0 -130 L68 -66 L60 -58 L0 -114 L-60 -58 Z', L(-60, -130, 60, -58, '#5d5870', '#2f2b3d', '#0f0d17'), 2.6, () => mapGrain(g, R, -68, -132, 136, 74, 120)); [[MAP_OUT, 8], ['#d9c08a', 4]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(0, -128); g.lineTo(0, -148); g.moveTo(-8, -141); g.lineTo(8, -141); g.stroke(); });
+      mapGlow(g, 0, -84, 34, '147,197,253', .8); mxS(g, R, 'M-13 -84 A13 13 0 1 1 13 -84 A13 13 0 1 1 -13 -84 Z', L(-13, -97, 13, -71, '#e0f2fe', '#60a5fa', '#1e3a8a'), 2.4); g.strokeStyle = MAP_OUT; g.lineWidth = 1.8; for (let i = 0; i < 4; i++) { const a = i * .785; g.beginPath(); g.moveTo(Math.cos(a) * 13, -84 + Math.sin(a) * 13); g.lineTo(-Math.cos(a) * 13, -84 - Math.sin(a) * 13); g.stroke(); }
+      mxS(g, R, 'M-20 4 V-34 Q-20 -56 0 -58 Q20 -56 20 -34 V4 Z', L(0, -56, 0, 6, '#fff7d6', '#7db4f5', '#1b3a78'), 3); mapGlow(g, 0, -20, 46, '191,219,254', .7); [-40, 40].forEach(x => { mxS(g, R, `M${x - 7} -20 V-40 Q${x} -52 ${x + 7} -40 V-20 Z`, '#bfe0ff', 2); mapGlow(g, x, -32, 15, '147,197,253', .6); });
+    });
+    const soulSp = () => IT('mxSo', 90, 120, 45, 106, (g, R, L) => {   // alma encapuchada con farol
+      const G = g.createLinearGradient(0, -96, 0, 6); [[0, 'rgba(240,248,255,.98)'], [.5, 'rgba(150,195,250,.9)'], [.85, 'rgba(90,140,230,.45)'], [1, 'rgba(80,130,220,0)']].forEach(([a, b]) => G.addColorStop(a, b)); g.fillStyle = G; g.beginPath(); g.moveTo(-15, -76); g.quadraticCurveTo(-13, -98, 2, -98); g.quadraticCurveTo(18, -96, 17, -74); g.quadraticCurveTo(26, -40, 22, -8); g.quadraticCurveTo(14, -18, 9, 2); g.quadraticCurveTo(2, -12, -5, 4); g.quadraticCurveTo(-10, -12, -20, -4); g.quadraticCurveTo(-24, -42, -15, -76); g.fill(); g.strokeStyle = 'rgba(20,36,84,.65)'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = 'rgba(14,24,62,.92)'; g.beginPath(); g.ellipse(3, -80, 10, 12, 0, 0, 6.3); g.fill(); g.fillStyle = '#eaf6ff'; [-1, 7].forEach(x => { g.beginPath(); g.ellipse(x, -81, 2.4, 3.4, 0, 0, 6.3); g.fill(); }); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-9, -66); g.quadraticCurveTo(-14, -40, -12, -14); g.stroke();
+      g.strokeStyle = MAP_OUT; g.lineWidth = 5; g.beginPath(); g.moveTo(14, -58); g.lineTo(30, -66); g.stroke(); g.strokeStyle = '#9db8e8'; g.lineWidth = 2.6; g.stroke(); mapGlow(g, 31, -48, 24, '255,240,190', .9); mxS(g, R, 'M25 -58 H37 L39 -42 H23 Z', '#fff1b8', 2); mxS(g, R, 'M22 -60 L31 -68 L40 -60 Z', L(22, -66, 40, -58, ...IRON), 1.8); mxS(g, R, 'M22 -42 H40 V-38 H22 Z', L(22, 0, 40, 0, ...IRON), 1.6); });
+    function mxSoul(S) { const q = worldToScreen(S.x, S.y), t = performance.now() / 1000; if (cmOff(q, 120)) return; ctx.globalAlpha = .7; ctx.drawImage(glowSpr('#93c5fd'), q.x - 80, q.y - 130, 160, 160); ctx.globalAlpha = .9 + .1 * Math.sin(t * 3); itD(ctx, soulSp(), q.x, q.y - 8 + Math.sin(t * 2.2) * 5, 1, S.face < 0); ctx.globalAlpha = 1; }
+
+    // forja, portón y carreta de guerra
+    const mxForgeSp = () => IT('mxFor', 180, 200, 90, 168, (g, R, L) => {
+      itSh(g, 66, 17, 6); mapBlock(g, R, 6, -148, 32, 70, ST_BLACK, { rows: 11, cr: 3 }); mapBlock(g, R, 1, -156, 42, 12, ST_BLACK, { cr: 1 }); mxS(g, R, 'M-58 6 L-52 -62 Q-34 -96 4 -98 Q42 -96 54 -62 L60 6 Q0 16 -58 6 Z', L(-56, -90, 58, 6, '#6e6a72', '#36333b', '#121015'), 3, () => { mapGrain(g, R, -60, -100, 122, 112, 320); for (let y = 0, r = 0; y > -98; y -= 14, r++) { g.strokeStyle = 'rgba(4,4,6,.65)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-62, y); g.quadraticCurveTo(0, y + 8, 62, y); for (let x = -56 + (r % 2) * 12; x < 62; x += 24) { g.moveTo(x, y + 5); g.lineTo(x, y - 8); } g.stroke(); } });
+      mxS(g, R, 'M-30 8 V-30 Q-28 -56 0 -58 Q28 -56 30 -30 V8 Z', L(-30, 0, 30, 0, ...IRON), 2.6); const G = g.createRadialGradient(0, -10, 2, 0, -14, 40); [[0, '#fff6c4'], [.3, '#ffb02e'], [.65, '#e4480c'], [1, '#3a0a02']].forEach(([a, b]) => G.addColorStop(a, b)); mxS(g, R, 'M-22 6 V-28 Q-20 -47 0 -48 Q20 -47 22 -28 V6 Z', G, 2.4); [-14, -4.5, 5, 14.5].forEach(x => { g.strokeStyle = MAP_OUT; g.lineWidth = 4; g.beginPath(); g.moveTo(x, 6); g.lineTo(x, -40); g.stroke(); g.strokeStyle = '#4a3a34'; g.lineWidth = 2; g.stroke(); }); mapSkull(g, 0, -74, 12); [-40, 42].forEach(x => itRivet(g, x, -52, 2.6));
+      mxS(g, R, 'M48 6 H76 L72 -4 L68 -8 L66 -14 H82 L80 -22 H50 L42 -20 L54 -14 L56 -8 L52 -4 Z', L(44, -22, 80, 6, ...IRON), 2.4, () => mapGrain(g, R, 42, -24, 40, 32, 40)); mxS(g, R, 'M-84 4 L-78 -12 H-60 L-56 4 Z', L(-84, 0, -56, 0, ...WOOD), 2.2, () => itWood(g, R, -84, -12, 28, 18, 3)); mapGlow(g, -69, -14, 16, '255,130,40', .9); });
+    const mxGate = () => IT('mxGat', 230, 190, 115, 164, (g, R, L) => {   // arsenal: arco con reja y escudos
+      itSh(g, 96, 18, 6); mapBlock(g, R, -96, -120, 42, 126, ST_DARK, { rows: 14, cr: 4 }); mapBlock(g, R, 54, -120, 42, 126, ST_DARK, { rows: 14, cr: 4 }); [-96, -78, 54, 72, 88].forEach((x, i) => mapBlock(g, R, x - (i > 3 ? 4 : 0), -136, 12, 17, ST_DARK)); mxS(g, R, 'M-60 -92 Q-58 -146 0 -148 Q58 -146 60 -92 L54 -92 Q50 -118 0 -120 Q-50 -118 -54 -92 Z', L(-60, -146, 60, -92, ...ST_DARK), 2.8, () => mapGrain(g, R, -60, -150, 120, 60, 120));
+      mxS(g, R, 'M-54 6 V-92 Q-50 -120 0 -120 Q50 -120 54 -92 V6 Z', L(0, -110, 0, 8, '#070506', '#1c1310', '#4a2410'), 2.4); g.lineCap = 'butt'; for (let x = -44; x <= 44; x += 14.6) { [[MAP_OUT, 7], ['#6a717b', 3.6]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x, -114 + Math.abs(x) * .3); g.lineTo(x, -62); g.stroke(); }); mxS(g, R, `M${x - 4.5} -62 H${x + 4.5} L${x} -50 Z`, L(x - 4, 0, x + 5, 0, ...IRON), 1.6); } [-98, -78].forEach(y => { [[MAP_OUT, 7], ['#5a616b', 3.6]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-50, y); g.lineTo(50, y); g.stroke(); }); });
+      mapSkull(g, 0, -138, 14); [-75, 75].forEach(x => { mxS(g, R, `M${x - 14} -78 H${x + 14} V-56 Q${x + 12} -40 ${x} -32 Q${x - 12} -40 ${x - 14} -56 Z`, L(x - 14, -78, x + 14, -34, '#a8322a', '#5a120e', '#200405'), 2.4); mapSkull(g, x, -58, 7.5); }); });
+    const wagSp = () => IT('mxWag', 200, 150, 100, 116, (g, R, L) => {   // carreta blindada con pinchos (sin ruedas)
+      itSh(g, 76, 17, 10); mxS(g, R, 'M62 -30 L98 -18 L96 -10 L60 -20 Z', L(0, -30, 0, -10, ...WOOD), 2.2); mxS(g, R, 'M-72 -72 L-62 -92 H54 L66 -72 L62 -12 H-66 Z', L(-70, -90, 66, -10, '#7a5334', '#3f2817', '#170c06'), 2.8, () => { itWood(g, R, -72, -92, 140, 82, 10); });
+      [[-60, 0], [-20, 0], [20, 0], [52, 0]].forEach(([x]) => { mxS(g, R, `M${x - 7} -92 H${x + 7} V-12 H${x - 7} Z`, L(x - 7, 0, x + 7, 0, ...IRON), 2, () => mapGrain(g, R, x - 7, -92, 14, 80, 40)); [-84, -62, -40, -20].forEach(y => itRivet(g, x, y, 1.9)); }); mxS(g, R, 'M-74 -30 H68 V-18 H-74 Z', L(0, -30, 0, -18, ...IRON), 2.2);
+      for (let i = 0; i < 7; i++) mxS(g, R, `M${-58 + i * 18} -90 L${-52 + i * 18} -110 L${-46 + i * 18} -90 Z`, L(-58 + i * 18, 0, -46 + i * 18, 0, ...STEEL.slice(0, 3)), 1.8); mxS(g, R, 'M-18 -76 H18 V-56 Q16 -42 0 -34 Q-16 -42 -18 -56 Z', L(-18, -76, 18, -36, '#a8322a', '#5a120e', '#200405'), 2.4); mapSkull(g, 0, -57, 10); });
+    const wagWh = () => IT('mxWagW', 56, 56, 28, 28, (g, R, L) => { mxS(g, R, 'M-23 0 A23 23 0 1 1 23 0 A23 23 0 1 1 -23 0 Z', L(-20, -20, 20, 20, '#7d5533', '#3e2714', '#140a04'), 2.6, () => mapGrain(g, R, -23, -23, 46, 46, 70)); g.strokeStyle = MAP_OUT; g.lineWidth = 7; g.beginPath(); g.arc(0, 0, 20, 0, 6.3); g.stroke(); g.strokeStyle = '#737b86'; g.lineWidth = 3.6; g.stroke(); for (let i = 0; i < 3; i++) { const a = i * 1.047; g.strokeStyle = 'rgba(0,0,0,.65)'; g.lineWidth = 4; g.beginPath(); g.moveTo(Math.cos(a) * 17, Math.sin(a) * 17); g.lineTo(-Math.cos(a) * 17, -Math.sin(a) * 17); g.stroke(); } itRivet(g, 0, 0, 5); });
+    function mxWagon(x, y, face, ph, mv) { const b = mv ? Math.sin(ph * 5) * 1.6 : 0, W = wagWh(); ctx.save(); ctx.translate(x, y); if (face < 0) ctx.scale(-1, 1); itD(ctx, wagSp(), 0, b, 1); [-42, 40].forEach(X => { ctx.save(); ctx.translate(X, -4); ctx.rotate(ph * 3); itD(ctx, W, 0, 0, 1); ctx.restore(); }); ctx.restore(); if (mv && Math.random() < .12) smokePuff(x - face * 60, y, 1, performance.now() / 1000); }
+
+    // cañón, bala y torre
+    const mxCannonSp = () => IT('mxCan', 170, 110, 72, 82, (g, R, L) => {
+      itSh(g, 58, 14, 6); mxS(g, R, 'M-56 4 L-44 -20 H18 L30 4 Z', L(-56, -20, 30, 4, '#8a5f39', '#4a2f1a', '#1a0e06'), 2.6, () => itWood(g, R, -56, -20, 86, 24, 6)); g.save(); g.translate(-6, -34); g.rotate(-.2); mxS(g, R, 'M-46 -15 Q-54 0 -46 15 L10 13 L72 10 V-10 L10 -13 Z', L(0, -15, 0, 15, '#8d96a2', '#3f4650', '#0f1114'), 2.8, () => { mapGrain(g, R, -52, -16, 126, 32, 150); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(-44, -9, 114, 3.6); }); [[-40, 17], [-8, 15], [30, 13.5], [68, 14]].forEach(([x, w]) => mxS(g, R, `M${x - 5} ${-w} H${x + 5} V${w} H${x - 5} Z`, L(0, -w, 0, w, '#c79a4e', '#6d4a1c', '#241505'), 2)); g.fillStyle = MAP_OUT; g.beginPath(); g.arc(-54, 0, 6.5, 0, 6.3); g.fill(); g.fillStyle = '#c79a4e'; g.beginPath(); g.arc(-55, -1, 4, 0, 6.3); g.fill(); g.restore();
+      g.drawImage(wagWh().im, -36 - 28, -6 - 28, 56, 56); g.drawImage(wagWh().im, 10 - 28, -6 - 28, 56, 56); });
+    const mxBall = () => IT('mxBal', 50, 50, 25, 36, (g, R, L) => { itSh(g, 17, 6, 3); mxS(g, R, 'M-16 -12 A16 16 0 1 1 16 -12 A16 16 0 1 1 -16 -12 Z', L(-13, -26, 13, 4, '#a5afbb', '#434b56', '#0f1115'), 2.4, () => mapGrain(g, R, -16, -28, 32, 32, 40)); g.fillStyle = 'rgba(255,255,255,.65)'; g.beginPath(); g.ellipse(-6, -19, 4.6, 2.8, -.6, 0, 6.3); g.fill(); });
+    function mxTower(T) { const q = worldToScreen(T.x, T.y); if (cmOff(q, 190)) return; const st = T.hp <= 0 ? 1 : T.hp + 1; itD(ctx, towerSp('m4', st), q.x + mxWob(T), q.y, 1.12); if (T.hp < 4) { drawFlame(q.x - 16, q.y - 60 - T.hp * 10, 20 + (4 - T.hp) * 8, '', 1); if (T.hp < 3) drawFlame(q.x + 18, q.y - 52 - T.hp * 10, 30, '', 2); smokePuff(q.x, q.y - 100, 3 + (4 - T.hp), performance.now() / 1000); } mxPips(q.x, q.y - 164, 4, T.hp, '#ef4444'); }
+
+    // foso de pelea
+    const pitSp = () => IT('mxPit', 600, 600, 300, 300, (g, R) => {   // arena manchada con bordes gastados
+      const G = g.createRadialGradient(0, 0, 20, 0, 0, 286); [[0, 'rgba(120,84,52,.92)'], [.6, 'rgba(82,54,34,.9)'], [.92, 'rgba(44,28,20,.88)'], [1, 'rgba(20,12,10,.3)']].forEach(([a, b]) => G.addColorStop(a, b)); g.fillStyle = G; g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * 6.283, r = 282 + (i % 60 ? R(-6, 6) : 0); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill();
+      for (let i = 0; i < 900; i++) { const a = R(0, 6.28), r = Math.sqrt(R(0, 1)) * 276; g.fillStyle = i % 3 ? 'rgba(15,9,6,.3)' : 'rgba(230,190,140,.14)'; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, R(.8, 2.6), 0, 6.3); g.fill(); } for (let i = 0; i < 12; i++) { const a = R(0, 6.28), r = R(20, 230), s = R(14, 44); g.fillStyle = 'rgba(96,10,14,.42)'; g.beginPath(); for (let j = 0; j < 12; j++) { const b = j * .5236, k = s * R(.55, 1.15); g.lineTo(Math.cos(a) * r + Math.cos(b) * k, Math.sin(a) * r + Math.sin(b) * k); } g.fill(); }
+      for (let i = 0; i < 9; i++) { const a = R(0, 6.28), r = R(60, 250); g.strokeStyle = 'rgba(12,7,5,.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(Math.cos(a) * r, Math.sin(a) * r); g.lineTo(Math.cos(a) * r + R(-40, 40), Math.sin(a) * r + R(-40, 40)); g.stroke(); } g.globalAlpha = .55; mapSkull(g, 0, 0, 54, ['#8a2a22', '#5a1410', '#2a0706']); g.globalAlpha = 1; });
+    function mxPitG(m) {
+      const q = worldToScreen(m.c.x, m.c.y), P = pitSp(), R = MX.pit.R, on = m.phase === 'on'; if (cmOff(q, R + 40)) return; ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); itD(ctx, P, 0, 0, 1); const k = .5 + .5 * Math.sin(performance.now() / 260); if (on) { ctx.strokeStyle = `rgba(239,68,68,${.35 + .35 * k})`; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(0, 0, R + 2, 0, 6.3); ctx.stroke(); } ctx.restore();
+      const im = MBS.link(); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + .1, b = a + 6.283 / 14, A = worldToScreen(m.c.x + Math.cos(a) * R, m.c.y + Math.sin(a) * R), B = worldToScreen(m.c.x + Math.cos(b) * R, m.c.y + Math.sin(b) * R), n = 7; for (let j = 0; j < n; j++) { const u = (j + .5) / n, x = A.x + (B.x - A.x) * u, y = A.y - 38 + (B.y - A.y) * u + Math.sin(u * 3.1416) * 17, an = Math.atan2(B.y - A.y + Math.cos(u * 3.1416) * 40, B.x - A.x); ctx.save(); ctx.translate(x, y); ctx.rotate(an); if (j % 2) ctx.scale(1, .45); ctx.drawImage(im, -13, -7, 26, 14); ctx.restore(); } }
+    }
+    const mxPost = () => IT('mxPos', 44, 80, 22, 68, (g, R, L) => { itSh(g, 13, 5, 2); mxS(g, R, 'M-7 2 L-5 -46 H5 L7 2 Q0 6 -7 2 Z', L(-7, 0, 7, 0, ...WOOD), 2.2, () => mapGrain(g, R, -8, -48, 16, 50, 40)); [-14, -38].forEach(y => mxS(g, R, `M-8 ${y} H8 V${y + 6} H-8 Z`, L(-8, 0, 8, 0, ...IRON), 1.6)); mxS(g, R, 'M-12 -56 H12 L7 -46 H-7 Z', L(-12, 0, 12, 0, ...IRON), 2); });
+
+    // jaulas, llave, herrero
+    const cageSp = f => IT('mxCag' + f, 140, 160, 70, 134, (g, R, L) => {   // f: 0 fondo, 1 reja cerrada, 2 reja abierta
+      const bar = (x, y0, y1) => [[MAP_OUT, 7.5], ['#7b838e', 4], ['rgba(255,255,255,.35)', 1.2]].forEach(([c, w], i) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x - (i === 2 ? 1 : 0), y0); g.lineTo(x - (i === 2 ? 1 : 0), y1); g.stroke(); });
+      if (!f) { itSh(g, 54, 14, 5); mxS(g, R, 'M-48 6 L-40 -14 H40 L48 6 Q0 14 -48 6 Z', L(-48, -14, 48, 6, ...WOOD), 2.6, () => itWood(g, R, -48, -14, 96, 22, 7)); [-34, -17, 0, 17, 34].forEach(x => bar(x, -12, -92)); return; }
+      const T = () => { mxS(g, R, 'M-48 -90 Q-44 -116 0 -120 Q44 -116 48 -90 L42 -84 Q0 -94 -42 -84 Z', L(-48, -120, 48, -84, ...IRON), 2.8, () => mapGrain(g, R, -50, -122, 100, 40, 80)); mapSkull(g, 0, -106, 9); g.strokeStyle = MAP_OUT; g.lineWidth = 6; g.beginPath(); g.arc(0, -126, 7, 0, 6.3); g.stroke(); g.strokeStyle = '#8a929d'; g.lineWidth = 2.8; g.stroke(); };
+      if (f === 1) { [-44, -26, -9, 9, 26, 44].forEach(x => bar(x, 4, -88)); [-58, -26].forEach(y => mxS(g, R, `M-47 ${y} H47 V${y + 6} H-47 Z`, L(0, y, 0, y + 6, ...IRON), 1.8)); mxS(g, R, 'M-9 -50 H9 V-34 H-9 Z', L(-9, -50, 9, -34, '#e0b45a', '#7d5520', '#2c1a06'), 2.2); g.strokeStyle = MAP_OUT; g.lineWidth = 4; g.beginPath(); g.arc(0, -51, 6, 3.14, 6.28); g.stroke(); g.fillStyle = MAP_OUT; g.beginPath(); g.arc(0, -44, 2.4, 0, 6.3); g.fill(); g.fillRect(-1.2, -44, 2.4, 6); }
+      else { [-44, 44].forEach(x => bar(x, 4, -88)); g.save(); g.translate(44, 0); g.transform(.55, .16, 0, 1, 0, 0); [6, 24, 42].forEach(x => bar(x, 4, -84)); [-58, -26].forEach(y => mxS(g, R, `M0 ${y} H46 V${y + 6} H0 Z`, L(0, y, 0, y + 6, ...IRON), 1.8)); g.restore(); } T(); });
+    function mxCageD(o) { const q = worldToScreen(o.x, o.y), i = Math.abs(Math.round(o.x)) % 4, t = performance.now() / 1000; if (cmOff(q, 170)) return; itD(ctx, cageSp(0), q.x, q.y, 1); if (!o.st) itD(ctx, folkSp(i, 0), q.x, q.y - 6 - Math.max(0, Math.sin(t * 4 + i)) * 3, .92); itD(ctx, cageSp(o.st ? 2 : 1), q.x, q.y, 1); if (o.st && o.t < 2.4) { const k = o.t / 2.4; ctx.globalAlpha = Math.min(1, (1 - k) * 2.5); itD(ctx, folkSp(i, Math.sin(o.t * 16) > 0 ? 1 : 0), q.x - 20 - k * 190, q.y + 12 + k * 46 - Math.abs(Math.sin(o.t * 14)) * 6, .95, true); ctx.globalAlpha = 1; } }
+    const mxKeySp = () => IT('mxKey', 60, 40, 30, 20, (g, R, L) => { const G = L(-24, -10, 24, 12, '#fff0b0', '#d9a02c', '#6d430c'); mxS(g, R, 'M-26 0 A11 11 0 1 1 -5 -4 H22 V4 H19 V11 H13 V5 H9 V9 H4 V4 H-5 A11 11 0 0 1 -26 0 Z', G, 2.4); g.fillStyle = MAP_OUT; g.beginPath(); g.arc(-15, 0, 4.6, 0, 6.3); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(-2, -2.6, 20, 1.6); });
+    const smithSp = () => IT('mxSmi', 110, 120, 55, 104, (g, R, L) => {   // herrero de delantal y barba (sin brazo derecho ni martillo)
+      itSh(g, 26, 8, 2); const sk = ['#dca880', '#9b6a45', '#432615'], ap = ['#6f4a2c', '#3b2413', '#150b05']; [-11, 11].forEach(x => mxS(g, R, `M${x - 9} -24 H${x + 8} L${x + 9} 2 Q${x} 6 ${x - 10} 2 Z`, L(x - 9, 0, x + 9, 0, '#4b4f57', '#26282d', '#0d0e10'), 2.2)); mxS(g, R, 'M-26 -22 Q-30 -62 -18 -70 Q0 -78 18 -70 Q30 -62 26 -22 Q0 -14 -26 -22 Z', L(-26, -70, 28, -20, ...sk), 2.6, () => mapGrain(g, R, -28, -74, 56, 56, 80));
+      mxS(g, R, 'M-16 -62 H16 L23 -16 Q0 -8 -23 -16 Z', L(-20, -62, 22, -14, ...ap), 2.4, () => mapGrain(g, R, -22, -62, 46, 50, 80)); mxS(g, R, 'M-25 -36 H25 V-29 H-25 Z', L(0, -36, 0, -29, '#2a1a10', '#0f0804'), 1.8); itRivet(g, 0, -32.5, 3); mxS(g, R, 'M-24 -64 Q-42 -56 -40 -36 L-28 -34 Q-26 -46 -18 -52 Z', L(-40, -60, -18, -36, ...sk), 2.4);
+      mxS(g, R, 'M-14 -82 Q-15 -100 0 -101 Q15 -100 14 -82 Q12 -68 0 -66 Q-12 -68 -14 -82 Z', L(-13, -100, 13, -68, ...sk), 2.4); mxS(g, R, 'M-14 -82 Q0 -77 14 -82 Q16 -60 0 -52 Q-16 -60 -14 -82 Z', L(-13, -82, 13, -54, '#8f959e', '#4b4f57', '#1b1d21'), 2.2, () => { for (let i = 0; i < 10; i++) { const x = R(-11, 11); g.strokeStyle = 'rgba(15,16,20,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, -80); g.lineTo(x * .5, -56); g.stroke(); } }); g.fillStyle = '#140b06'; [-5, 6].forEach(x => { g.beginPath(); g.ellipse(x, -86, 2, 2.4, 0, 0, 6.3); g.fill(); }); g.strokeStyle = '#5a5e66'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-10, -92); g.lineTo(-1, -89.500); g.moveTo(11, -92); g.lineTo(3, -89.500); g.stroke(); });
+    const smithArm = () => IT('mxSmA', 90, 60, 14, 30, (g, R, L) => { mxS(g, R, 'M-6 -8 Q18 -13 38 -7 L38 6 Q16 11 -6 8 Z', L(0, -10, 0, 10, '#dca880', '#9b6a45', '#432615'), 2.4); mxS(g, R, 'M36 -4 H60 V3 H36 Z', L(0, -4, 0, 3, ...WOOD), 2); mxS(g, R, 'M56 -19 H72 V19 H56 Z', L(56, 0, 72, 0, ...IRON), 2.4, () => mapGrain(g, R, 56, -19, 16, 38, 30)); });
+    const anvilSp = () => IT('mxAnv', 100, 80, 50, 62, (g, R, L) => { itSh(g, 30, 9, 4); mxS(g, R, 'M-20 6 L-17 -20 H17 L20 6 Q0 11 -20 6 Z', L(-20, 0, 20, 0, ...WOOD), 2.4, () => itWood(g, R, -20, -20, 40, 27, 5)); mxS(g, R, 'M-20 -18 H20 L13 -26 L12 -34 H32 L29 -44 H-22 L-40 -42 Q-32 -35 -14 -34 L-13 -26 Z', L(-30, -44, 28, -18, ...IRON), 2.6, () => mapGrain(g, R, -40, -44, 72, 27, 80)); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(-20, -43, 46, 2); mapGlow(g, -2, -46, 22, '255,140,40', .9); mxS(g, R, 'M-26 -49 L18 -51 L26 -48 L18 -45 L-26 -45 Z', L(-26, 0, 26, 0, '#ff7a1a', '#ffe08a', '#fff8d6'), 1.8); });
+    function mxSmithD(m) {
+      const T = m.tower, q = worldToScreen(T.x, T.y); if (cmOff(q, 170)) return; const on = m.phase === 'on', u = on ? (m.prog % .9) / .9 : 0, a = !on ? .5 + Math.sin(performance.now() / 700) * .05 : u < .62 ? -.2 - 1.25 * easeIO(u / .62) : -1.45 + 2.2 * Math.min(1, (u - .62) / .16), x = q.x + mxWob(T);
+      if (on) { ctx.globalAlpha = .5; ctx.drawImage(glowSpr('#ff9a3a'), x - 90, q.y - 100, 180, 150); ctx.globalAlpha = 1; } itD(ctx, smithSp(), x - 24, q.y - 6, 1); itD(ctx, anvilSp(), x + 34, q.y + 6, 1); ctx.save(); ctx.translate(x - 5, q.y - 66); ctx.rotate(a); itD(ctx, smithArm(), 0, 0, 1); ctx.restore();
+      if (on) { mxHpBar(q.x, q.y - 126, 84, T.hp / T.max, T.hp < T.max * .35 ? '#ef4444' : '#4ade80'); mxHpBar(q.x, q.y - 114, 84, m.prog / MX.smith.need, '#fbbf24'); }
+    }
+
+    // ---- palacio ----
+    const mxPed = () => IT('mxPed', 130, 60, 65, 40, (g, R, L) => { itSh(g, 54, 13, 8); mapBlock(g, R, -50, -8, 100, 18, ST_BLACK, { cr: 3 }); mapBlock(g, R, -42, -22, 84, 15, ST_BLACK, { cr: 2 }); mxS(g, R, 'M-44 -25 H44 V-21 H-44 Z', L(-44, 0, 44, 0, ...GOLD), 1.8); mapSkull(g, 0, -5, 7, ['#d8a850', '#875a1e', '#33200a']); });
+    const crkSp = i => IT('mxCr' + i, 80, 90, 40, 45, (g, R) => { for (const [c, w] of [['#07050a', 5], ['#c084fc', 1.8]]) { const Q = mapRnd(17 + i * 5); g.strokeStyle = c; g.lineWidth = w; for (let k = 0; k < 4; k++) { let x = 0, y = 0; const a = k * 1.6 + i; g.beginPath(); g.moveTo(0, 0); for (let j = 1; j < 5; j++) { x = Math.cos(a) * j * 8 + Q(-5, 5); y = Math.sin(a) * j * 9 + Q(-5, 5); g.lineTo(x, y); } g.stroke(); } } });
+    const mxCr = (x, y, i) => itD(ctx, crkSp(i), x, y, 1);
+    const mirSp = b => IT('mxMir' + b, 130, 190, 65, 166, (g, R, L) => {   // espejo de pie con marco de oro y calavera
+      itSh(g, 42, 12, 4); mxS(g, R, 'M-44 4 Q-34 -14 -20 -12 H20 Q34 -14 44 4 Q20 -4 0 -2 Q-20 -4 -44 4 Z', L(-44, -12, 44, 4, ...GOLD), 2.4); mxS(g, R, 'M-42 -20 Q-50 -84 -38 -118 Q-24 -146 0 -148 Q24 -146 38 -118 Q50 -84 42 -20 Q0 -6 -42 -20 Z', L(-44, -140, 44, -14, ...GOLD), 3, () => { mapGrain(g, R, -50, -150, 100, 140, 160); g.strokeStyle = 'rgba(60,34,6,.7)'; g.lineWidth = 2; for (let i = 0; i < 16; i++) { const a = i * .393; g.beginPath(); g.arc(Math.cos(a) * 40, -82 + Math.sin(a) * 62, 5, a, a + 4); g.stroke(); } });
+      const G = g.createLinearGradient(-30, -130, 30, -20); [[0, '#e9dcff'], [.35, '#8b5cf6'], [.7, '#2e1065'], [1, '#0b0320']].forEach(([a, c]) => G.addColorStop(a, c)); mxS(g, R, 'M-31 -26 Q-38 -84 -28 -112 Q-18 -132 0 -134 Q18 -132 28 -112 Q38 -84 31 -26 Q0 -16 -31 -26 Z', G, 2.6, () => { g.fillStyle = 'rgba(255,255,255,.24)'; g.beginPath(); g.moveTo(-34, -60); g.lineTo(6, -136); g.lineTo(20, -132); g.lineTo(-28, -34); g.fill(); if (b) { g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 1.8; for (let i = 0; i < 9; i++) { const a = i * .698 + .3; g.beginPath(); g.moveTo(4, -74); g.lineTo(4 + Math.cos(a) * 22 + R(-5, 5), -74 + Math.sin(a) * 28); g.lineTo(4 + Math.cos(a) * 60, -74 + Math.sin(a) * 74); g.stroke(); } } }); mapSkull(g, 0, -148, 12, ['#ffe3a0', '#b07a28', '#3f270a']); [-46, 46].forEach(x => mxS(g, R, `M${x} -92 q${x > 0 ? 12 : -12} -8 ${x > 0 ? 8 : -8} -24 q${x > 0 ? 6 : -6} 18 ${x > 0 ? -4 : 4} 32 Z`, L(x - 8, -110, x + 8, -84, ...GOLD), 1.8)); });
+    function mxMirrorD(e, q, f) {
+      const t = performance.now() / 1000, u = e.bellT / .8; ctx.globalAlpha = .4 + .15 * Math.sin(t * 3) + u * .4; ctx.drawImage(glowSpr('#8b5cf6'), q.x - 90, q.y - 170, 180, 200); ctx.globalAlpha = 1; itD(ctx, mirSp(f < .5 ? 1 : 0), q.x, q.y, 1);
+      const im = heroFrame(state.player.id, Math.floor(t * 5) % 8); if (im) { ctx.save(); ctx.beginPath(); ctx.ellipse(q.x, q.y - 76, 29, 52, 0, 0, 6.3); ctx.clip(); ctx.globalAlpha = .55 + .2 * Math.sin(t * 4); const s = 74 + u * 26; ctx.drawImage(tintedSprite(im, 'brightness(.28) saturate(2.5) hue-rotate(210deg)'), q.x - s / 2, q.y - 50 - s / 2 - 10, s, s); ctx.restore(); ctx.globalAlpha = 1; }
+    }
+    function mxShade(e, pos, sz) {   // sombra que salió del espejo: el héroe en violeta oscuro
+      const t = performance.now() / 1000, im = heroFrame(state.player.id, Math.floor(e.walkPhase * 1.1) % 8); if (!im) return; ctx.globalAlpha = .8; ctx.drawImage(glowSpr('#a855f7'), pos.x - 52, pos.y - 82, 104, 104); ctx.globalAlpha = .55; ctx.drawImage(SHOT.gnd(), pos.x - 26, pos.y - 8, 52, 18); ctx.save(); ctx.globalAlpha = .86 + .1 * Math.sin(t * 9 + e.x); ctx.translate(pos.x, pos.y); if (e.facing < 0) ctx.scale(-1, 1); ctx.drawImage(tintedSprite(im, 'brightness(.55) saturate(2.6) hue-rotate(225deg) contrast(1.15)'), -36, -68, 72, 72); ctx.fillStyle = '#f5d0fe'; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(4, -44, 2.2, 0, 6.3); ctx.arc(11, -44, 2.2, 0, 6.3); ctx.fill(); ctx.restore(); if (e.flash > 0) { ctx.globalAlpha = .5; ctx.drawImage(glowSpr('#f5d0fe'), pos.x - 34, pos.y - 66, 68, 68); ctx.globalAlpha = 1; }
+    }
+    // círculo del ritual: seis sellos y la corona en el medio
+    const ritSp = () => IT('mxRit', 560, 560, 280, 280, (g, R) => { const D = MX.seals.D; for (const [c, w] of [['rgba(6,2,16,.7)', 13], ['rgba(147,84,235,.75)', 5], ['rgba(240,220,255,.5)', 1.5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, D + 52, 0, 6.3); g.stroke(); g.beginPath(); g.arc(0, 0, D, 0, 6.3); g.stroke(); [0, 1].forEach(o => { g.beginPath(); for (let i = 0; i < 3; i++) { const a = -1.5708 + (i * 2 + o) * 1.0472; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * D, Math.sin(a) * D); } g.closePath(); g.stroke(); }); g.beginPath(); g.arc(0, 0, 58, 0, 6.3); g.stroke(); } for (let i = 0; i < 36; i++) { const a = i * .1745, r = D + 26; g.save(); g.translate(Math.cos(a) * r, Math.sin(a) * r); g.rotate(a + 1.57); g.strokeStyle = 'rgba(192,150,255,.75)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-5, 7); g.lineTo(R(-4, 4), -8); g.lineTo(5, 6); if (i % 2) { g.moveTo(-5, -2); g.lineTo(6, -1); } g.stroke(); g.restore(); } mxS(g, R, 'M-34 20 L-40 -18 L-20 0 L0 -30 L20 0 L40 -18 L34 20 Z', 'rgba(110,60,190,.85)', 3); });
+    const sealSp = on => IT('mxSeal' + on, 130, 130, 65, 65, (g, R) => { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(1, 4, 58, 0, 6.3); g.fill(); mxS(g, R, 'M-55 0 A55 55 0 1 1 55 0 A55 55 0 1 1 -55 0 Z', mapLin(g, -50, -50, 50, 50, ...(on ? ['#a888dd', '#5b3a96', '#1f0d42'] : ['#4d4658', '#29242f', '#0f0c13'])), 3, () => mapGrain(g, R, -55, -55, 110, 110, 260)); for (const [c, w] of [[on ? '#1a0538' : '#08060b', 8], [on ? '#f3e2ff' : '#5e566c', 3.4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 44, 0, 6.3); g.stroke(); g.beginPath(); g.moveTo(-22, 16); g.lineTo(-27, -14); g.lineTo(-12, 0); g.lineTo(0, -22); g.lineTo(12, 0); g.lineTo(27, -14); g.lineTo(22, 16); g.closePath(); g.stroke(); } });
+    function mxSealsG(m) {
+      const q = worldToScreen(m.c.x, m.c.y), t = performance.now() / 1000; if (!cmOff(q, 290)) { ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); ctx.globalAlpha = .75 + .2 * Math.sin(t * 2); itD(ctx, ritSp(), 0, 0, 1); ctx.restore(); ctx.globalAlpha = .4 + .2 * Math.sin(t * 3); ctx.drawImage(glowSpr('#7c3aed'), q.x - 90, q.y - 65, 180, 130); ctx.globalAlpha = 1; }
+      m.pts.forEach((o, i) => { const s = worldToScreen(o.x, o.y), on = m.phase === 'on' && i === m.cur; if (cmOff(s, 90)) return; if (on) { ctx.globalAlpha = .8; ctx.drawImage(glowSpr('#c084fc'), s.x - 115, s.y - 85, 230, 170); ctx.globalAlpha = .32; ctx.drawImage(glowSpr('#e9d5ff'), s.x - 26, s.y - 230, 52, 260); ctx.globalAlpha = 1; } ctx.save(); ctx.translate(s.x, s.y); ctx.scale(1, ISO_TILT_Y); itD(ctx, sealSp(on || o.off > 0 ? 1 : 0), 0, 0, 1); ctx.restore(); if (on) cmRing(s, MX.seals.R, o.k, o.on, '216,180,254'); });
+    }
+    // portaestandarte real
+    const bearSp = i => IT('mxBear' + i, 150, 200, 60, 176, (g, R, L) => {
+      itSh(g, 34, 10, 3); mxS(g, R, 'M40 6 L36 -160 H43 L47 6 Z', L(36, 0, 47, 0, ...GOLD), 2.2); mxS(g, R, 'M39 -174 L48 -160 L39 -150 L30 -160 Z', L(30, -174, 48, -150, ...GOLD), 2.2); mxS(g, R, `M42 -152 Q${62 + i * 5} -160 88 -150 L${84 + i * 3} -120 L${90 - i * 3} -92 L74 -100 L${66 - i * 2} -78 L54 -98 L43 -90 Z`, L(42, -150, 86, -84, '#7c3aed', '#3b1478', '#12042c'), 2.8, () => { mapGrain(g, R, 42, -160, 50, 82, 60); g.strokeStyle = '#e0b45a'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(44, -144); g.quadraticCurveTo(64, -152, 86, -143); g.stroke(); }); mxS(g, R, 'M54 -110 L51 -128 L60 -120 L66 -133 L72 -120 L81 -128 L78 -110 Z', L(52, -132, 80, -110, ...GOLD), 1.8);
+      const im = enemyFrame("ryBrute", -1, true); if (im) g.drawImage(im, -58, -112, 118, 118); mxS(g, R, 'M32 -58 Q40 -62 47 -57 L46 -45 Q39 -42 32 -47 Z', L(32, 0, 47, 0, ...IRON), 2.2); });
+    function mxBearerD(e, q) {
+      const t = performance.now() / 1000, u = e.bellT || 0; ctx.globalAlpha = .5; ctx.drawImage(glowSpr('#fbbf24'), q.x - 80, q.y - 130 - u * 20, 160, 170); ctx.globalAlpha = 1; itD(ctx, bearSp(Math.floor(t * 5) % 3), q.x, q.y - Math.abs(Math.sin(e.ph || 0)) * 4, 1, e.face < 0);
+      if (e.sh) { ctx.save(); ctx.translate(q.x, q.y - 44); const G = glowSpr('#fde68a'); ctx.globalAlpha = .3 + .08 * Math.sin(t * 5); ctx.drawImage(G, -96, -96, 192, 192); ctx.globalAlpha = .85; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.ellipse(0, 0, 64, 72, 0, 0, 6.3); ctx.stroke(); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(0, 0, 60, 68, 0, 3.6 + Math.sin(t) * .2, 4.5 + Math.sin(t) * .2); ctx.stroke(); ctx.restore(); }
+    }
+    // tapices y antorcha
+    const drapeSp = s => IT('mxDra' + s, 140, 200, 70, 176, (g, R, L) => {   // 0 entero, 1 quemado
+      itSh(g, 52, 11, 4); [-50, 50].forEach(x => { mxS(g, R, `M${x - 6} 4 L${x - 4} -152 H${x + 4} L${x + 6} 4 Z`, L(x - 6, 0, x + 6, 0, ...GOLD), 2.2); mxS(g, R, `M${x - 13} 6 H${x + 13} L${x + 8} -5 H${x - 8} Z`, L(x - 13, 0, x + 13, 0, ...GOLD), 2); mxS(g, R, `M${x} -168 L${x + 7} -157 L${x} -148 L${x - 7} -157 Z`, L(x - 7, -168, x + 7, -148, ...GOLD), 2); }); mxS(g, R, 'M-56 -152 H56 V-144 H-56 Z', L(0, -152, 0, -144, ...GOLD), 2);
+      if (s) { mxS(g, R, 'M-42 -144 H42 L38 -116 L28 -128 L18 -104 L6 -122 L-8 -108 L-20 -126 L-32 -112 L-40 -124 Z', L(-42, -144, 42, -106, '#3a2430', '#1a0f16', '#070406'), 2.4); for (let i = 0; i < 9; i++) mapGlow(g, R(-38, 38), R(-126, -106), R(4, 9), '255,120,40', .8); return; }
+      mxS(g, R, 'M-44 -144 H44 V-22 L30 -10 L15 -22 L0 -8 L-15 -22 L-30 -10 L-44 -22 Z', L(-44, -144, 44, -14, '#8b1f33', '#4c0d1d', '#19030a'), 2.8, () => { mapGrain(g, R, -44, -144, 88, 136, 160); [-28, -8, 14, 32].forEach(x => { g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, -144); g.quadraticCurveTo(x + 5, -80, x, -10); g.stroke(); }); g.strokeStyle = '#d9a94c'; g.lineWidth = 3; g.strokeRect(-38, -138, 76, 108); });
+      mxS(g, R, 'M-24 -100 L-29 -122 L-14 -110 L0 -128 L14 -110 L29 -122 L24 -100 Z', L(-28, -126, 28, -100, ...GOLD), 2.2); mapSkull(g, 0, -80, 17, ['#e8d9a8', '#a8843e', '#3a260c']); mxS(g, R, 'M-13 -66 Q-16 -76 -20 -78 L-15 -62 Z M13 -66 Q16 -76 20 -78 L15 -62 Z', '#f3ead0', 1.4); [[MAP_OUT, 7], ['#d9a94c', 3.4]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-26, -38); g.lineTo(26, -56); g.moveTo(26, -38); g.lineTo(-26, -56); g.stroke(); }); });
+    function mxDrapeD(o) { const q = worldToScreen(o.x, o.y), t = performance.now() / 1000; if (cmOff(q, 190)) return; if (!o.st) { itD(ctx, drapeSp(0), q.x, q.y, 1); if (o.k > 0) for (let i = 0; i < 4; i++) drawFlame(q.x - 30 + i * 20, q.y - 14, 20 + 26 * o.k, '', i); return; } const k = Math.min(1, o.t / 1.6), L = o.t < 14; if (L) { ctx.globalAlpha = .75; ctx.drawImage(glowSpr('#ff7a1a'), q.x - 120, q.y - 190, 240, 240); ctx.globalAlpha = 1; } itD(ctx, drapeSp(k < 1 ? 0 : 1), q.x, q.y, 1); if (L) { for (let i = 0; i < 6; i++) drawFlame(q.x - 38 + i * 15, q.y - 12 - (k < 1 ? k * 90 : 96), 34 + 14 * Math.sin(i * 2), '', i); drawFlame(q.x - 20, q.y, 34, '', 7); drawFlame(q.x + 18, q.y + 2, 38, '', 8); } smokePuff(q.x, q.y - 150, L ? 5 : 2, t); }
+    const mxTorch = () => IT('mxTor', 30, 70, 15, 34, (g, R, L) => { mxS(g, R, 'M-4 30 L-6 -20 H6 L4 30 Z', L(-6, 0, 6, 0, ...WOOD), 2.2, () => mapGrain(g, R, -6, -20, 12, 50, 26)); mxS(g, R, 'M-9 -30 H9 L7 -14 H-7 Z', L(-9, 0, 9, 0, ...IRON), 2); });
+    function mxCuts(m) {   // el asesino cruza como un rayo violeta
+      m.cuts.forEach(c => {
+        const pre = c.t < 0, A = worldToScreen(c.x, c.y), ux = Math.cos(c.a), uy = Math.sin(c.a); if (pre) { if (c.t > -.45) { const im = enemyFrame('monkA', -1, false), k = 1 + c.t / .45; ctx.globalAlpha = .35 * k; if (im) ctx.drawImage(tintedSprite(im, 'brightness(.25) saturate(2) hue-rotate(60deg)'), A.x - 34, A.y - 66, 68, 68); ctx.globalAlpha = 1; } return; }
+        const k = Math.min(1, c.t / .13), al = 1 - Math.max(0, c.t - .1) / .2, B = worldToScreen(c.x + ux * c.L * k, c.y + uy * c.L * k); ctx.save(); ctx.lineCap = 'round'; for (const [w, s] of [[34, 'rgba(126,34,206,.35)'], [14, 'rgba(192,132,252,.9)'], [5, '#fff']]) { ctx.globalAlpha = Math.max(0, al); ctx.strokeStyle = s; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(A.x, A.y - 14); ctx.lineTo(B.x, B.y - 14); ctx.stroke(); } ctx.restore();
+        const im = enemyFrame('monkA', -1, false); if (im && k < 1) { ctx.save(); ctx.translate(B.x, B.y); if (ux < 0) ctx.scale(-1, 1); ctx.drawImage(tintedSprite(im, 'brightness(.4) saturate(2) hue-rotate(60deg)'), -38, -70, 76, 76); ctx.restore(); } });
+    }
+    Object.assign(MK_ART, {
+      mxfire: '<path class="a" d="M32 2 Q56 24 54 42 Q50 62 32 62 Q14 62 10 42 Q9 30 20 20 Q20 30 27 32 Q34 18 32 2 Z"/><path d="M32 30 Q44 42 41 50 Q38 58 32 58 Q24 58 22 49 Q22 42 28 38 Q29 44 32 44 Q35 38 32 30 Z" fill="#fff3b8" stroke="#0b0806" stroke-width="2"/>',
+      folk: '<path class="w" d="M14 60 L18 36 Q32 28 46 36 L50 60 Z"/><circle class="f" cx="32" cy="24" r="12.5"/><path class="o" d="M10 20 Q32 10 54 20 Q44 15 42 14 L38 3 H26 L22 14 Q20 15 10 20 Z"/><circle class="h" cx="27.500" cy="25" r="2"/><circle class="h" cx="36.500" cy="25" r="2"/><path class="l" d="M20 50 H44"/>',
+      cart: '<path class="w" d="M5 18 H56 L50 42 H11 Z"/><path class="l" d="M8 26 H54 M10 34 H52"/><circle class="m" cx="19" cy="48" r="10.5"/><circle class="m" cx="44" cy="48" r="10.5"/><circle class="h" cx="19" cy="48" r="3"/><circle class="h" cx="44" cy="48" r="3"/><path class="w" d="M52 28 L63 24 V30 L51 35 Z"/>',
+      sack: '<path class="o" d="M24 16 Q8 28 8 46 Q8 60 32 60 Q56 60 56 46 Q56 28 40 16 Z"/><path class="w" d="M20 6 Q32 12 44 6 L40 17 H24 Z"/><path class="l" d="M22 17 H42"/><path class="h" d="M32 28 L36 36 L45 37 L38 43 L40 52 L32 47 L24 52 L26 43 L19 37 L28 36 Z"/>',
+      bombm: '<circle class="m" cx="28" cy="38" r="22"/><path class="w" d="M38 14 L48 22 L43 28 L33 20 Z"/><path d="M44 18 Q50 6 58 12" fill="none" stroke="#e8d3a0" stroke-width="3.6" stroke-linecap="round"/><path class="a" d="M58 2 L60 9 L64 13 L59 16 L56 22 L53 15 L48 12 L54 9 Z"/>',
+      mortar: '<path class="w" d="M4 46 H60 L56 60 H8 Z"/><path class="m" d="M14 46 L24 8 L50 14 L44 46 Z"/><path class="o" d="M21 6 L54 13 L52 21 L19 14 Z M15 32 L48 37 L47 44 L13 39 Z"/><circle class="h" cx="32" cy="27" r="4"/>',
+      lamp: '<path class="m" d="M28 40 H36 L38 60 H26 Z"/><path class="m" d="M14 14 L32 1 L50 14 L46 19 H18 Z"/><path class="h" d="M18 19 H46 L42 41 H22 Z"/><path class="a" d="M32 21 Q40 29 38 35 Q36 40 32 40 Q27 40 26 35 Q26 31 29 29 Q30 32 32 32 Q33 26 32 21 Z"/>',
+      soulm: '<path class="a" d="M14 26 Q14 4 32 4 Q50 4 50 26 V58 L42 50 L36 60 L30 51 L23 60 L14 52 Z"/><ellipse class="h" cx="25" cy="25" rx="4" ry="5.500"/><ellipse class="h" cx="39" cy="25" rx="4" ry="5.500"/><path class="h" d="M27 37 Q32 33 37 37 Q36 43 32 43 Q28 43 27 37 Z"/>',
+      forgem: '<path class="m" d="M36 2 H50 V22 H36 Z"/><path class="m" d="M8 60 V32 Q10 16 32 16 Q54 16 56 32 V60 Z"/><path class="h" d="M18 60 V42 Q19 30 32 30 Q45 30 46 42 V60 Z"/><path class="a" d="M32 34 Q43 44 41 52 Q38 59 32 59 Q24 59 23 51 Q23 46 28 43 Q29 47 32 47 Q34 41 32 34 Z"/>',
+      wagonm: '<path class="m" d="M10 16 L15 2 L20 16 L26 2 L31 16 L37 2 L42 16 L48 2 L53 16 Z"/><path class="w" d="M5 15 H57 L53 44 H9 Z"/><path class="m" d="M5 30 H57 V37 H5 Z"/><circle class="m" cx="19" cy="49" r="10.500"/><circle class="m" cx="44" cy="49" r="10.500"/><circle class="h" cx="19" cy="49" r="3.200"/><circle class="h" cx="44" cy="49" r="3.200"/>',
+      cannon: '<path class="w" d="M4 50 L14 34 H42 L50 50 Z"/><path class="m" d="M4 22 L54 6 L60 18 L12 40 Q2 34 4 22 Z"/><path class="o" d="M47 5 L55 3 L63 18 L56 22 Z"/><circle class="m" cx="28" cy="50" r="11.500"/><circle class="h" cx="28" cy="50" r="3.500"/>',
+      ball: '<circle class="m" cx="32" cy="34" r="25"/><ellipse cx="23" cy="23" rx="7" ry="4.500" transform="rotate(-35 23 23)" fill="#fff" opacity=".75"/>',
+      pitm: '<path class="m" d="M8 6 L42 46 L36 52 L2 12 Z M56 6 L22 46 L28 52 L62 12 Z"/><path class="w" d="M42 46 L54 58 L49 63 L36 52 Z M22 46 L10 58 L15 63 L28 52 Z"/><path class="r" d="M32 14 L36 24 L32 30 L28 24 Z"/>',
+      cage: '<path class="m" d="M6 18 Q8 4 32 3 Q56 4 58 18 V23 H6 Z M6 54 H58 V61 H6 Z"/><path class="m" d="M9 23 H15 V54 H9 Z M20 23 H26 V54 H20 Z M38 23 H44 V54 H38 Z M49 23 H55 V54 H49 Z"/><path class="o" d="M26 34 H38 V47 H26 Z"/><circle class="h" cx="32" cy="40" r="2.400"/>',
+      keym: '<path class="o" d="M20 4 A16 16 0 1 0 27 34 L48 55 L53 50 L49 46 L54 41 L58 45 L63 40 L36 13 A16 16 0 0 0 20 4 Z"/><circle class="h" cx="18" cy="18" r="5.500"/>',
+      anvil: '<path class="m" d="M2 18 H16 V13 H60 V20 Q50 24 42 32 V40 H50 V50 H14 V40 H22 V32 Q10 30 2 18 Z"/><path class="w" d="M12 50 H52 V61 H12 Z"/><path class="a" d="M33 0 L35 6 L41 4 L38 9 L43 12 H24 L28 9 L25 4 L31 6 Z"/>',
+      statuem: '<path class="m" d="M10 52 H54 V62 H10 Z"/><path class="m" d="M20 52 L17 32 Q12 28 14 20 L22 22 Q20 10 32 9 Q44 10 42 22 L50 20 Q52 28 47 32 L44 52 Z"/><path class="o" d="M20 11 L18 0 L26 5 L32 -2 L38 5 L46 0 L44 11 Z"/><path class="h" d="M25 19 L31 22 L26 24 Z M39 19 L33 22 L38 24 Z"/>',
+      mirrorm: '<path class="o" d="M12 34 Q12 2 32 2 Q52 2 52 34 Q52 52 40 55 L46 62 H18 L24 55 Q12 52 12 34 Z"/><path class="a" d="M19 33 Q19 9 32 9 Q45 9 45 33 Q45 49 32 49 Q19 49 19 33 Z"/><path d="M24 30 L36 12 M27 39 L41 18" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/>',
+      sealm: '<circle class="m" cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="21" fill="#1b0b38" stroke="#0b0806" stroke-width="2.400"/><path class="a" d="M17 42 L14 22 L24 31 L32 16 L40 31 L50 22 L47 42 Z"/>',
+      flagm: '<path class="o" d="M10 2 H16 V62 H10 Z"/><path class="a" d="M16 6 H58 L52 20 L58 36 L44 32 L36 42 L28 32 L16 38 Z"/><path class="o" d="M25 26 L23 13 L30 19 L36 10 L42 19 L49 13 L47 26 Z"/>',
+      drape: '<path class="o" d="M4 4 H60 V11 H4 Z"/><path class="a" d="M10 11 H54 V52 L46 60 L39 52 L32 61 L25 52 L18 60 L10 52 Z"/><path class="f" d="M22 32 Q22 20 32 20 Q42 20 42 32 Q42 37 38 39 V45 H26 V39 Q22 37 22 32 Z"/><circle class="h" cx="28" cy="31" r="2.600"/><circle class="h" cx="36" cy="31" r="2.600"/>'
     });
     function startMission(type, quiet) {
       const p = state.player, rnd = (a, b) => a + Math.random() * (b - a);
@@ -10093,6 +10700,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         setTimeout(() => showToast('¡El Cazador quedó herido! Acábalo'), 900);
       } else if (m.mon) m.mon.active = false;
       if (m.nests) m.nests.forEach(n => { if (n.type === 'nest' && n.active) n.active = false; });
+      enemyPool.forEachActive(e => { if (e.shad) { burst(e.x, e.y - 10, 8, '#a78bfa', 150); e.active = false; } e.mai = ''; });
       if (m.tower && m.tower.pow) { state.tower = null; m.tower = null; enemyPool.forEachActive(e => { e.tw = false; }); }
       if (m.tower) m.tower.flash = 0;   // si terminaba justo cuando le pegaban, que no quede vibrando
       if (m.tower && m.tower.esc) { const T = m.tower; if (ok) { T.freed = true; spawnAlly(T.hero, T.x, T.y); } enemyPool.forEachActive(e => { e.tw = false; }); state.tower = null; m.tower = null; }
@@ -13065,6 +13673,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (e.webT > 0) { e.webT -= dt; return; }   // v343: atrapado (telaraña o gancho)
 
         if (e.type === 'nest' && e.bell) { bellTick(e, dt); return; }
+        if (e.mai && MAI[e.mai] && MAI[e.mai](e, dt, slowMult)) return;   // v367: ladrones, carceleros y guardias de las misiones
         if (e.type === 'nest') {
           e.nestCd -= dt;
           if (e.nestCd <= 0) {
@@ -13690,6 +14299,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (e.vorgath && !e.awake && state.vThrone) return;   // v307: dormido lo dibuja el trono
       const pos = worldToScreen(e.x, e.y);
       if (pos.x < -120 || pos.x > canvas.width + 120 || pos.y < -120 || pos.y > canvas.height + 140) return;
+      if (e.shad) return mxShade(e, pos);
 
       const mvNow = e.walkPhase !== e._wp; e._wp = e.walkPhase;
       e.mb = (e.mb || 0) + ((mvNow ? 1 : 0) - (e.mb || 0)) * 0.18;
@@ -14949,7 +15559,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         else if (e.type === 'hunter') targets.push({ x: e.x, y: e.y, col: '#ef4444', k: 'hunter', mk: true, hh: 70 });
         else if (e.type === 'nest') { if (!nearNest || Math.hypot(e.x - state.player.x, e.y - state.player.y) < Math.hypot(nearNest.x - state.player.x, nearNest.y - state.player.y)) nearNest = e; }   // solo se marca la guarida más cercana
       });
-      if (nearNest) targets.push({ x: nearNest.x, y: nearNest.y, col: nearNest.bell ? '#fbbf24' : '#f97316', k: nearNest.bell ? 'bell' : 'nest', mk: true, hh: nearNest.bell ? 190 : 84 });
+      if (nearNest && NK[nearNest.bell]) { const K = NK[nearNest.bell], L = K.pick ? K.pick(mi.nests.filter(e => e.active && e.bell === nearNest.bell)) : nearNest; targets.push({ x: L.x, y: L.y, col: K.col, k: K.ic, mk: true, hh: K.hh }); }
+      else if (nearNest) targets.push({ x: nearNest.x, y: nearNest.y, col: nearNest.bell ? '#fbbf24' : '#f97316', k: nearNest.bell ? 'bell' : 'nest', mk: true, hh: nearNest.bell ? 190 : 84 });
       if (mi && CM_TXT[mi.type]) cmTargets(mi, targets);
       if (mi && mi.type === 'armor') mi.parts.filter(d => !d.got).sort((a, b) => Math.hypot(a.x - state.player.x, a.y - state.player.y) - Math.hypot(b.x - state.player.x, b.y - state.player.y)).slice(0, 1).forEach(d => targets.push({ x: d.x, y: d.y, col: lootAura(), k: 'loot', mk: true, hh: 96 }));
       if (mi && mi.type === 'zone') targets.push({ x: mi.zone.x, y: mi.zone.y, col: '#38bdf8', k: 'zone', mk: true, hh: 110 });
