@@ -1028,7 +1028,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v361</div>
+    <div id="titleVer">v362</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1048,7 +1048,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v361</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v362</div>
     </div>
   </div>
 
@@ -6892,7 +6892,7 @@
         const w = wanted();
         if (w !== cur) setLevels(w, tc);
         const vict = state.mode === 'gameover' && state.silence;   // victoria final: vuelve la música del menú de a poco
-        const calm = throneCalm() && state.mode !== 'select' && state.mode !== 'gameover', duck = hush() ? 0 : calm ? 0.1 : state.mode === 'playing' ? 1 : (state.mode === 'select' || vict) ? 0.85 : 0.45;
+        const calm = throneLock() && state.mode !== 'select' && state.mode !== 'gameover', duck = hush() ? 0 : calm ? (state.custodio === 'gate' ? 0 : 0.1) : state.mode === 'playing' ? 1 : (state.mode === 'select' || vict) ? 0.85 : 0.45;
         out.gain.setTargetAtTime(M.enabled && !muted ? 0.62 * (state.mode !== 'select' && state.player && CUR_MAP.id === 'm5' ? 1.15 : 1) * (cur >= 7 ? 1.15 : cur >= 6 ? 1.08 : 1) * duck * save.set.vm : 0, ac.currentTime, vict ? 2.2 : calm ? 0.9 : 0.25);
       }
       function schedule(until) { while (nextT < until) { playStep(step % 256, nextT); nextT += SD; step++; } }
