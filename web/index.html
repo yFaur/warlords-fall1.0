@@ -485,6 +485,7 @@
     #treeCoins{display:flex;align-items:center;gap:6px;font:800 18px system-ui,sans-serif;color:#fde047}
     #treeCoins .trc-ic{display:inline-block;width:26px;height:24px}
     #treeView{position:relative;height:min(58vh,560px);border-radius:14px;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 50%,#2a1f10,#120c06 70%);border:2px solid #8a6420;box-shadow:inset 0 0 30px rgba(0,0,0,.8)}
+    .tr-slab{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
     #treeStage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
     .tr-lines{position:absolute;left:0;top:0;pointer-events:none}
     .tr-core{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:5px solid #d9a73a;background:radial-gradient(circle,#4a3517,#1b1209 70%);box-shadow:0 0 30px rgba(217,167,58,.55),inset 0 0 20px rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fde68a;font:900 22px Georgia,serif}
@@ -1026,7 +1027,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v354</div>
+    <div id="titleVer">v355</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1046,7 +1047,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v354</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v355</div>
     </div>
   </div>
 
@@ -2917,7 +2918,7 @@
       guard: ['Guardia de hierro', 'Tus espadas empujan a los enemigos y te dan armadura.', 'warrior'],
       hole: ['Agujero negro', 'Los meteoros atraen a los enemigos antes de caer.', 'mage'],
       embers: ['Brasas', 'Los meteoros dejan el piso ardiendo.', 'mage'],
-      mana: ['Maná robado', 'Matar con meteoros recarga tu habilidad.', 'mage'],
+      mana: ['Maná robado', 'Matar con meteoros recarga tu habilidad. Contra los jefes, alcanza con golpearlos.', 'mage'],
       rain: ['Lluvia de fuego', 'Al caer, cada meteoro sigue rodando y arrasa todo lo que encuentra en línea recta.', 'mage'],
       pierce: ['Perforante', 'Las flechas atraviesan 2 enemigos más y pegan 25% más con cada uno que atraviesan.', 'archer'],
       saw: ['Sierras circulares', 'Los yoyós se vuelven sierras que cortan todo a su paso.', 'jester'],
@@ -4303,6 +4304,28 @@
         ctx.save(); ctx.translate(q.x, q.y + Math.sin(now * 1.4 + g.y * 0.01) * 1.2); ctx.scale(g.f, 1); ctx.drawImage(img, -sw / 2, -sw + 8, sw, sw); ctx.restore();
       } else { const f = 1 + Math.sin(now * 8 + o.i) * 0.1; ctx.drawImage(flameArt(state.vDark), q.x - 46, q.y - 44 - 78 * f, 92, 92 * f); ctx.drawImage(hallArt().brazier, q.x - 35, q.y - 56, 70, 62); }
     }
+    // v355: los 4 pedazos de la Corona de Hierro, cortados del mismo dibujo de la corona: así encajan justo al unirse
+    const CRP_CUT = [[-60, -60, -60, -60, -60], [-15, -19.5, -15.5, -20, -16], [-6.5, -3, -7.5, -3.5, -6], [17, 14.5, 19.5, 15.5, 18.5], [60, 60, 60, 60, 60]], CRP_Y = [-60, -14, -7, 0, 20], CRP_O = [[-23, -9], [-11.5, -13], [5.5, -15], [23.5, -9]];
+    let _crp = null; const crownPieces = () => _crp || (_crp = CRP_O.map(([ox, oy], i) => mapSprite(150, 200, g => {   // 3 px por unidad, centrado en (ox, oy)
+      const a = CRP_CUT[i], b = CRP_CUT[i + 1]; g.translate(75, 100); g.scale(3, 3); g.translate(-ox, -oy); g.save(); g.beginPath(); CRP_Y.forEach((y, j) => g.lineTo(a[j], y)); for (let j = 4; j >= 0; j--) g.lineTo(b[j], CRP_Y[j]); g.closePath(); g.clip(); paintIronCrown(g, 1, 0); g.restore();
+      g.globalCompositeOperation = 'source-atop'; g.lineJoin = 'round'; [['rgba(255,120,30,.75)', 4], ['#ffe9a8', 1.5]].forEach(([s, w]) => [i && a, i < 3 && b].forEach(q => { if (!q) return; g.strokeStyle = s; g.lineWidth = w; g.beginPath(); CRP_Y.forEach((y, j) => g.lineTo(q[j], y)); g.stroke(); })); })));   // borde roto al rojo vivo
+    const CRP_K = 2, CRP_ORD = [0, 2, 3, 1];   // tamaño en el altar y turno de cada pedazo para encajar
+    function drawCrownPiece(i, x, y, rot, z, al, gl) {   // (x, y) = centro del pedazo
+      ctx.save(); ctx.translate(x, y); if (gl > 0) { const R = 34 * z; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = gl * al; ctx.drawImage(glowSpr('#fbbf24'), -R, -R, R * 2, R * 2); ctx.globalCompositeOperation = 'source-over'; }
+      ctx.globalAlpha = al; ctx.rotate(rot); ctx.drawImage(crownPieces()[i], -25 * z, -33.33 * z, 50 * z, 66.67 * z); ctx.restore();
+    }
+    const vcSnap = i => VC.fly1 + 0.35 + CRP_ORD[i] * 0.5;   // momento en que encaja el pedazo i
+    function drawCrownBuild(V, bx, by) {   // salen del héroe, giran sobre el altar y encajan de a uno; (bx, by) = apoyo de la corona
+      const t = V.t, z = 30 * CRP_K / 26, h = worldToScreen(V.fx, V.fy), L = [];
+      for (let i = 0; i < 4; i++) {
+        const [ox, oy] = CRP_O[i], a = i * 1.5708 + 0.8 + t * 1.9, orb = { x: bx + Math.cos(a) * 125, y: by - 34 + Math.sin(a) * 40, r: Math.sin(t * 2.3 + i * 2) * 0.5 }, end = { x: bx + ox * z, y: by + oy * z, r: 0 }, sx = h.x + (i - 1.5) * 44, up = Math.min(t, VC.fly0) / VC.fly0, sy = h.y - 26 * up;
+        let q, s = 1, al = 1, d = Math.sin(a);
+        if (t < VC.fly1) { const u = easeIO((t - VC.fly0) / (VC.fly1 - VC.fly0 - 0.3 + i * 0.1)); q = { x: sx + (orb.x - sx) * u, y: sy + (orb.y - sy) * u - Math.sin(u * 3.14) * 110, r: orb.r * u + (1 - u) * (i - 1.5) * 0.25 }; s = 0.55 + 0.45 * u; al = Math.min(1, up * 1.6); }
+        else { const u = Math.max(0, Math.min(1, (t - vcSnap(i) + 0.42) / 0.42)), e = u * u * (3 - 2 * u); q = { x: orb.x + (end.x - orb.x) * e, y: orb.y + (end.y - orb.y) * e, r: orb.r * (1 - e) }; if (u >= 1) d = -2; }
+        const f = t - vcSnap(i); L.push([d, i, q, z * s * (d > -2 ? 1 + d * 0.08 : 1), al, f > 0 ? 0.35 + Math.max(0, 1 - f * 2.5) * 0.65 : 0.55]);
+      }
+      L.sort((a, b) => a[0] - b[0]).forEach(([, i, q, k, al, gl]) => drawCrownPiece(i, q.x, q.y, q.r, k, al, gl));
+    }
     const easeIO = u => { u = Math.max(0, Math.min(1, u)); return u * u * u * (u * (u * 6 - 15) + 10); };
     function drawCrown(x, y, k, glow) {   // la Corona de Hierro (x, y = apoyo; medio ancho 30·k)
       const z = 30 * k / 26; ctx.save(); ctx.translate(x, y);
@@ -4437,16 +4460,14 @@
         }
         if (V) {   // fragmentos y corona de la escena
           const t = V.t;
-          if (t < VC.merge1) for (let i = 0; i < 4; i++) { const q = worldToScreen(...Object.values(vcShard(V, i))); ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(now * 3 + i);
-            ctx.fillStyle = 'rgba(251,146,60,.35)'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, 6.3); ctx.fill();
-            ctx.fillStyle = '#3f3f46'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(9, -3); ctx.lineTo(5, 13); ctx.lineTo(-7, 9); ctx.lineTo(-10, -5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
-          else if (t < VC.crownOn) { const u = easeIO((t - VC.rise0) / (VC.crownOn - VC.rise0)), sw = 46 * 5.5 * 1.22, hy = p.y - 30 - sw * 0.67 + 16, y = (ay - 44) + (hy - (ay - 44)) * u, glow = t < VC.rise0 ? 0.6 + Math.sin(now * 5) * 0.3 : 0.9; drawCrown(p.x, y - Math.sin(u * 3.14) * 40, 1.1, glow); }
+          if (t < VC.merge1) drawCrownBuild(V, p.x, ay - 44);
+          else if (t < VC.crownOn) { const u = easeIO((t - VC.rise0) / (VC.crownOn - VC.rise0)), sw = 46 * 5.5 * 1.22, hy = p.y - 30 - sw * 0.67 + 16, y = (ay - 44) + (hy - (ay - 44)) * u, glow = t < VC.rise0 ? 0.6 + Math.sin(now * 5) * 0.3 : 0.9; drawCrown(p.x, y - Math.sin(u * 3.14) * 40, CRP_K + (1.1 - CRP_K) * u, glow); const fl = 1 - (t - VC.merge1) / 0.6; if (fl > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fl; ctx.drawImage(glowSpr('#fff3c4'), p.x - 150, y - 175, 300, 260); ctx.restore(); } }
         }
       }
       if (C && C.phase === 'altar') {   // v341: el altar brilla y muestra dónde va cada fragmento
         const ax = p.x, ay = p.y + 190 * ISO_TILT_Y, pu = 0.5 + 0.5 * Math.sin(now * 3);
         ctx.save(); ctx.strokeStyle = `rgba(251,191,36,${0.35 + 0.4 * pu})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(ax, ay + 4, 122, 122 * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.35 * pu; ctx.drawImage(glowSpr('#fbbf24'), ax - 130, ay - 130, 260, 200); ctx.globalAlpha = 0.2 + 0.12 * pu; ctx.fillStyle = '#fbbf24'; ctx.fillRect(ax - 34, ay - 175, 68, 145); ctx.fillStyle = '#fef3c7'; ctx.fillRect(ax - 12, ay - 175, 24, 145); ctx.restore();
-        for (let i = 0; i < 4; i++) { const a = i * 1.5708 + now * 1.1, x = ax + Math.cos(a) * 44, y = ay - 74 + Math.sin(a) * 13 + Math.sin(now * 2 + i) * 4; ctx.save(); ctx.translate(x, y); ctx.globalAlpha = 0.35 + 0.35 * pu; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(8, -3); ctx.lineTo(5, 11); ctx.lineTo(-6, 8); ctx.lineTo(-9, -4); ctx.closePath(); ctx.stroke(); ctx.restore(); }
+        for (let i = 0; i < 4; i++) { const [ox, oy] = CRP_O[i], z = 30 * CRP_K / 26, sp = 1.25 + 0.12 * Math.sin(now * 1.6); drawCrownPiece(i, ax + ox * z * sp, ay - 60 + oy * z * sp + Math.sin(now * 2 + i * 1.3) * 4, (i - 1.5) * 0.09, z, 0.3 + 0.18 * pu, 0.5); }   // silueta de la corona: el lugar de cada pedazo
       }
       if (C) drawCourtEdges(C, now, candle);
       ctx.restore();
@@ -5607,7 +5628,7 @@
           let n = 0; enemyPool.forEachActive(o => { if (n >= 5 || o === enemy || Math.hypot(o.x - enemy.x, o.y - enemy.y) > 110) return; n++; o.poisonStk = Math.min(yoFixed(o) ? 5 : 8, Math.max(o.poisonStk || 0, Math.ceil(enemy.poisonStk / 2)) + 1); o.poisonT = 4; o.poisonDps = Math.max(o.poisonDps || 0, enemy.poisonDps || 0); });
           if (n && state.rings.length < 40) state.rings.push({ x: enemy.x, y: enemy.y, r0: 8, r1: 110, life: 0.35, max: 0.35, c: '132, 204, 22', w: 4 });
         }
-        if (SRC === 'meteor' && hasU('meteor', 'mana') && (state.manaN = (state.manaN || 0) + 1) % 10 === 0) { const pp = state.player; if (pp.skillCd > 0) { pp.skillCd = Math.max(0, pp.skillCd - 1); state.texts.push({ x: pp.x, y: pp.y, v: '-1 s', c: '#a78bfa', life: 0.8 }); } }
+        if (SRC === 'meteor' && hasU('meteor', 'mana')) manaGain(1);
         if (SRC === 'yoyo' && hasU('yoyo', 'juggle')) spawnJuggle(enemy);
         if (SRC === 'sword' && (hasU('sword', 'fury') || hasU('sword', 'storm'))) state.fury = Math.min(30, (state.fury || 0) + 1);
         if (state.stats) state.stats.kills[enemy.type] = (state.stats.kills[enemy.type] || 0) + 1;
@@ -5982,13 +6003,7 @@
     }
     // v308: el Custodio del Trono habla durante todo el mapa 5 y pelea antes de que despiertes a Vorgath
     // v315: escenas del Salón del Trono (puertas, llegada, Custodio, corona). El mundo queda quieto y el héroe guarda las armas
-    const VC = { fly0: 0.4, fly1: 2.2, merge1: 3.0, rise0: 3.8, crownOn: 5.8, lift0: 6.0, lift1: 7.4, eyes0: 6.4, talk: 6.8, stand0: 8.8, stand1: 10.0, end: 10.6 };
-    function vcShard(V, i) {   // fragmento i: sale del héroe, vuela al altar y gira hasta formar la corona
-      const T = state.vThrone, t = V.t, alt = { x: T.x, y: T.y + 190 - 60 }, ang = i * 1.5708 + t * 2.2;
-      if (t < VC.fly0) return { x: V.fx + (i - 1.5) * 26, y: V.fy - t * 60 };
-      if (t < VC.fly1) { const u = easeIO((t - VC.fly0) / (VC.fly1 - VC.fly0)), sx = V.fx + (i - 1.5) * 26, sy = V.fy - VC.fly0 * 60, tx = alt.x + Math.cos(ang) * 60, ty = alt.y + Math.sin(ang) * 22; return { x: sx + (tx - sx) * u, y: sy + (ty - sy) * u - Math.sin(u * 3.14) * 160 }; }
-      const u = easeIO((t - VC.fly1) / (VC.merge1 - VC.fly1)), r = 60 * (1 - u); return { x: alt.x + Math.cos(ang) * r, y: alt.y + Math.sin(ang) * r * 0.36 };
-    }
+    const VC = { fly0: 0.4, fly1: 2.2, merge1: 4.4, rise0: 5.1, crownOn: 7.1, lift0: 7.3, lift1: 8.7, eyes0: 7.7, talk: 8.1, stand0: 10.1, stand1: 11.3, end: 11.9 };
     function vcStow() { const p = state.player, C = state.court; if (!C.savedW && p.weapons.length) C.savedW = p.weapons; p.weapons = []; resetJoystick(); p.isMoving = false; state.shots = []; state.hazards = []; }
     function vcArm() { const p = state.player, C = state.court; if (C.savedW) { p.weapons = C.savedW; C.savedW = null; } lastTs = performance.now(); }
     function vcClearEnemies() { enemyPool.forEachActive(o => { if (!o.vorgath) { burst(o.x, o.y, 5, '#e2e8f0', 120); o.active = false; } }); state.shots = []; state.hazards = []; }
@@ -6052,6 +6067,7 @@
         if (t >= 3.6) { state.vCine = null; b.vGap = 1.6; vcArm(); }
       } else if (V.kind === 'crown') {
         cam(T.x, Math.min(T.y + 420, (p.y + T.y) / 2 - 40), 1.8);
+        for (let i = 0; i < 4; i++) if (hit(vcSnap(i))) { burst(T.x + CRP_O[i][0] * 2.3, T.y + 130 + CRP_O[i][1] * 3, 9, '#fbbf24', 150); sfx([392, 494, 587, 784][CRP_ORD[i]], 0.35, 'triangle', 0.06); sfx(150, 0.08, 'square', 0.04); state.shake = Math.max(state.shake, 3); }
         if (hit(VC.merge1)) { burst(T.x, T.y + 130, 26, '#fbbf24', 200); state.rings.push({ x: T.x, y: T.y + 130, r0: 10, r1: 200, life: 0.8, max: 0.8, c: '251, 191, 36', w: 6 }); sfx(330, 0.6, 'triangle', 0.06); }
         if (hit(VC.crownOn)) { state.rings.push({ x: T.x, y: T.y - 220, r0: 10, r1: 240, life: 1, max: 1, c: '251, 191, 36', w: 6 }); sfx(110, 1.2, 'sine', 0.08); state.shake = Math.max(state.shake, 5); }
         if (hit(VC.talk)) shout({ w: 'Recorriste todo el reino para traerme lo que es mío... Gracias, tonto.', who: 'VORGATH', secs: 3.6 });
@@ -7278,7 +7294,7 @@
     }
     function renderTree(keep) {
       document.getElementById('treeCoins').innerHTML = `<span class="trc-ic">${typeof COINS_SVG !== 'undefined' ? COINS_SVG : '🪙'}</span>${save.coins}`;
-      const st = document.getElementById('treeStage'); st.style.width = st.style.height = TR_S + 'px'; if (!st.style.backgroundImage) { st.style.backgroundImage = 'url(' + treeSlab() + ')'; st.style.backgroundSize = '100% 100%'; }
+      const st = document.getElementById('treeStage'); st.style.width = st.style.height = TR_S + 'px';
       const total = save.tree2.reduce((a, v) => a + v, 0);
       let svg = `<svg class="tr-lines" width="${TR_S}" height="${TR_S}" viewBox="0 0 ${TR_S} ${TR_S}">`;
       TREE.forEach(([, col], b) => { for (let i = 0; i < 6; i++) { const [x1, y1] = i ? trNodePos(b, i - 1) : TR_LAYS[TR_LAY].core, [x2, y2] = trNodePos(b, i), on = i < save.tree2[b];
@@ -7290,7 +7306,7 @@
         nodes.forEach(([name], i) => { const [x, y] = trNodePos(b, i), owned = i < save.tree2[b], next = i === save.tree2[b], can = next && save.coins >= COSTS[i];
           html += `<button class="tn2${owned ? ' owned' : ''}${next ? ' next' : ''}${can ? ' can' : ''}${i === 5 ? ' key' : ''}" data-b="${b}" data-i="${i}" style="left:${x}px;top:${y}px;--c:${col}"><span class="tn2-ic">${i === 5 ? '★' : uiI(['magnet', 'coins', 'bolt', 'bag'][b])}</span>${owned ? '<i class="tn2-ok">✔</i>' : ''}<small>${name.replace('★ ', '')}</small></button>`; });
       });
-      st.innerHTML = html;
+      st.innerHTML = html; st.prepend(treeSlab());
       st.querySelectorAll('.tn2').forEach(n => n.onclick = () => { if (TV.drag) return; treeSelect(+n.dataset.b, +n.dataset.i, false); });
       if (!keep) { requestAnimationFrame(() => { const b0 = TREE.findIndex((t, b) => save.tree2[b] < 6); treeSelect(Math.max(0, b0), Math.min(5, save.tree2[Math.max(0, b0)]), false); treeFit(); }); }
       else if (TV.sel) treeSelect(TV.sel[0], TV.sel[1], false);
@@ -7699,11 +7715,17 @@
     }
 
     function weaponHit(w, e, amount) { SRC = w; try { weaponHit0(w, e, amount); } finally { SRC = null; } }
+    function manaGain(n) {   // Maná robado: cada 10 puntos, 1 s menos de habilidad (matar = 1; pegarle a un jefe = MANA_HIT)
+      const p = state.player; if (!(p.skillCd > 0)) return; state.manaN = (state.manaN || 0) + n; if (state.manaN < 10) return;
+      state.manaN -= 10; p.skillCd = Math.max(0, p.skillCd - 1); state.texts.push({ x: p.x, y: p.y, v: '-1 s', c: '#a78bfa', life: 0.8 });
+    }
+    const MANA_HIT = 2;
     function weaponHit0(w, e, amount) {
       const p = state.player, u = state.wu[w === 'knife' ? 'claw' : w] || [], C = state.combos;   // v335: las dagas del Lobo humano usan los mods de sus garras
       if (!u.length) return;
       nwMods(w, u, e, amount);
       let killed = !e.active;
+      if (w === 'meteor' && u.includes('mana') && !killed && (e.type === 'miniboss' || e.type === 'finalboss')) manaGain(MANA_HIT);
       if (killed && w === 'scythe' && u.includes('souls')) spawnSouls(e);
       if (!killed && u.includes('exec') && !e.dummy && !yoFixed(e) && e.hp <= e.maxHp * (C.has('remate') ? 0.35 : 0.2)) {   // v337: remata a los comunes
         SRC = w; damageEnemy(e, e.hp * 2 + 1, false); killed = !e.active;
@@ -7986,6 +8008,7 @@
       m3: { grunt: ['Esqueleto', 'Huesos que no descansan.'], runner: ['Fantasma', 'Flota rápido entre las tumbas.'], brute: ['Esqueleto bruto', 'Huesos enormes y duros.'], shooter: ['Esqueleto arquero', 'Tira flechas desde lejos.'], splitter: ['Esqueleto divisible', 'Al morir se desarma en partes.'], mini: ['Huesito', 'Un pedazo que todavía camina.'], bomber: ['Esqueleto explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Esqueleto ardiente', 'Deja el piso en llamas.'], frost: ['Fantasma gélido', 'Sus golpes te frenan.'], champion: ['Campeón no-muerto', 'Élite del cementerio.'], gold: ['Recaudador del Warlord', 'Lleva el oro robado a las aldeas.'], hunter: ['Cazador', 'Te persigue y solo cae cuando está débil.'], nest: ['Tumba', 'De aquí salen más muertos.'], miniboss: ['Minijefe', 'Aparece cada 2 minutos. Vencerlo te da un trofeo.'], finalboss: ['Señor de los huesos', 'Gran Jefe del cementerio.'], corrupt: ['Héroe corrompido', 'Un héroe que cayó por la sed de poder.'] }
     };
     function openBestiary() {
+      Warm.book();
       let mid = save.mapSel && BEST_N[save.mapSel] ? save.mapSel : 'm1';
       const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:120;background:rgba(4,2,1,.9);display:flex;align-items:center;justify-content:center;padding:12px';
       const bx = document.createElement('div'); bx.className = 'book';
@@ -13478,7 +13501,7 @@
       { const V = g.createRadialGradient(cx, fy - hs * .4, hs * .6, cx, fy - hs * .4, Math.max(w, h) * .72); V.addColorStop(0, 'rgba(0,0,0,0)'); V.addColorStop(1, 'rgba(0,0,0,.72)'); g.fillStyle = V; g.fillRect(0, 0, w, h); }
     }
     // --- losa tallada del árbol: canales de piedra que se encienden al comprar ---
-    let _slab = '';
+    let _slab = null;
     function treeSlab() {
       if (_slab) return _slab; const S = 1100, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), R = mapRnd(91), C = S / 2; g.lineJoin = g.lineCap = 'round';
       g.fillStyle = '#0c0a09'; g.fillRect(0, 0, S, S); muStone(g, R, 0, 0, S, S, 52, [36, 31, 29]); mapGrain(g, R, 0, 0, S, S, 5200);
@@ -13489,7 +13512,7 @@
       const cor = TR_LAYS[TR_LAY].core; TREE.forEach((q, b) => { const P = [cor]; for (let i = 0; i < 6; i++) P.push(trNodePos(b, i)); [['rgba(255,235,205,.16)', 19, 2], ['#0a0807', 17, 0], ['#17120f', 11, 1]].forEach(([s, w, dy]) => { g.strokeStyle = s; g.lineWidth = w; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y + dy) : g.moveTo(x, y + dy)); g.stroke(); }); P.slice(1).forEach(([x, y], i) => { const r = i === 5 ? 40 : 34; g.fillStyle = 'rgba(255,235,205,.14)'; g.beginPath(); g.arc(x, y + 2, r, 0, 6.3); g.fill(); g.fillStyle = '#0a0807'; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); }); });
       g.fillStyle = '#0a0807'; g.beginPath(); g.arc(...cor, 90, 0, 6.3); g.fill(); g.strokeStyle = 'rgba(217,167,58,.4)'; g.lineWidth = 2; g.beginPath(); g.arc(...cor, 86, 0, 6.3); g.stroke();
       for (const s of [-1, 1]) for (const t of [-1, 1]) { g.save(); g.translate(C + s * 128, C + t * 396); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-84, 0); g.lineTo(84, 0); g.stroke(); g.strokeStyle = 'rgba(217,167,58,.5)'; g.lineWidth = 1.500; g.beginPath(); g.moveTo(-84, -1); g.lineTo(84, -1); g.stroke(); g.restore(); }
-      return _slab = c.toDataURL('image/webp', .86);
+      c.className = 'tr-slab'; return _slab = c;   // v355: el lienzo va directo a la pantalla; pasarlo a imagen era lo que más tardaba
     }
     cdUi.dice = K => { K.S('M0 -38 L34 -20 V20 L0 40 L-34 20 V-20 Z', K.L(-34, -30, 34, 36, '#f4ead2', '#b9a684', '#5c4a30'), 3); K.g.strokeStyle = '#1a120a'; K.g.lineWidth = 3; K.g.stroke(new Path2D('M-34 -20 L0 0 L34 -20 M0 0 V40')); K.g.fillStyle = '#7a1220'; [[0, -20], [-22, 2], [-12, 22], [16, 20], [16, 6], [26, 12], [24, -2]].forEach(([x, y]) => { K.g.beginPath(); K.g.ellipse(x, y, 4.500, 4, 0, 0, 6.3); K.g.fill(); }); };
     function menuUi() {
@@ -14582,7 +14605,32 @@
         + `<div class="df-sub">${['Experiencia estándar.', 'Más dificultad, más recompensa.', 'Solo para los más valientes.'][save.diff] || ''}</div>`;
       $('diffBar').querySelectorAll('.df-btn').forEach(b => b.onclick = () => { save.diff = +b.dataset.d; persist(); renderDiffBar(); });
     }
+    // v355: dibuja de a poquito, mientras estás en la portada o el menú, lo que antes se dibujaba recién al abrir cada pantalla (por eso la primera vez tardaba)
+    const Warm = (() => {
+      const done = new Set(), keep = []; let q = [], tm = 0, touch = 0;
+      addEventListener('pointerdown', () => { touch = performance.now(); }, { capture: true, passive: true });
+      const url = u => { if (u) { const i = new Image(); i.src = u; keep.push(i); if (i.decode) i.decode().catch(() => {}); } };
+      const add = (k, f) => { if (!done.has(k)) q.push([k, f]); }, spr = k => add('s' + k, () => url(SPRITE_SOURCES[k]));
+      function step() {   // una cosa por vez; se frena si estás tocando la pantalla o jugando
+        tm = 0; if (!q.length) return; if (state.mode === 'playing') { q = []; return; }
+        if (performance.now() - touch > 350 && !document.hidden) { const [k, f] = q.shift(); if (!done.has(k)) { done.add(k); try { f(); } catch (e) {} } }
+        tm = setTimeout(step, 45);
+      }
+      const go = () => { if (!tm) tm = setTimeout(step, 45); };
+      const map = m => { if (BEST_N[m]) Object.keys(BEST_N[m]).forEach(k => { const sk = skinOf(m); spr(k === 'corrupt' ? save.lastWin || 'warrior' : k === 'hunter' && (m === 'm2' || m === 'm3') ? HUNTER_TH[m].sprite : sk[k] || sk.def); }); };
+      return {
+        menu() {
+          q = []; add('slab', treeSlab); add('doll', () => url(dollBg())); for (let r = -1; r < 5; r++) add('sl' + r, () => url(slotU(r)));
+          ['magnet', 'coins', 'bolt', 'bag', 'lock', 'book'].concat(MAP_ORDER).forEach(k => add('u' + k, () => url(uiU(k))));
+          for (let s = 0; s < 9; s++) add('g' + s, () => gearSpr(s, 0));
+          save.inv.forEach(i => add('g' + i.slot + '_' + i.r + (i.set || ''), () => gearSpr(i.slot, i.r, i.set)));
+          HEROES.forEach(h => { if (SPRITE_SOURCES[h.id]) spr(h.id); }); spr('mbBoar'); map(save.mapSel); go();
+        },
+        book() { MAP_ORDER.forEach(map); MB_ARCH.forEach(k => add('mb' + k, () => { url(SPRITE_SOURCES[mbSprite(k)]); url(troUrl(TRO_BY[k])); })); go(); }   // con el Bestiario abierto, prepara las otras pestañas
+      };
+    })();
     function renderMapBar() {
+      setTimeout(Warm.menu, 500);
       const M = MAPS[viewMap], owned = ownsMap(M.id), i = MAP_ORDER.indexOf(M.id), wins = save.mapWins[M.id] || 0;
       let stat = '', buy = '';
       if (owned) {
@@ -14699,6 +14747,7 @@
       const again = () => { job = build(); };
       return { start(f) { onReady = f; crown(); again(); let to = 0; window.addEventListener('resize', () => { if (!on) return; clearTimeout(to); to = setTimeout(again, 120); }); raf = requestAnimationFrame(tick); }, snap, stop, _d(t) { draw(t, .03); }, _b() { for (const q of build()); } };
     })();
+    setTimeout(Warm.menu, 1200);
     Cover.start(() => { const u = Cover.snap(); if (u) $('selBg').style.backgroundImage = 'url(' + u + ')'; });
     // dentro de un visor interno (WhatsApp, otras apps) conviene avisar que se abra con un navegador
     // v251: sin el aviso de "ábrelo en Chrome" (en la app de Android ya es pantalla completa)
