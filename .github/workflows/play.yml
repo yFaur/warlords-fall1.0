@@ -1,0 +1,49 @@
+name: Armar versión de Play Store
+on:
+  push:
+    branches: [main]
+    paths: ['play/**', '.github/workflows/play.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Clave de firma
+        env: { KS_B64: '${{ secrets.KS_B64 }}' }
+        run: echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/warlords.jks"
+      - name: Armar
+        env:
+          KS_FILE: ${{ runner.temp }}/warlords.jks
+          KS_PASS: ${{ secrets.KS_PASS }}
+          RUN: ${{ github.run_number }}
+        run: |
+          gradle -p play bundleRelease assembleRelease --no-daemon
+          cp play/app/build/outputs/bundle/release/app-release.aab WarlordsFall-play.aab
+          cp play/app/build/outputs/apk/release/app-release.apk play.apk
+          rm "$RUNNER_TEMP/warlords.jks"
+      - uses: actions/upload-artifact@v4
+        with: { name: play, path: WarlordsFall-play.aab }
+      - name: Celular simulado
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          curl -sSL -o amigos.apk https://github.com/yFaur/warlords-fall1.0/releases/latest/download/WarlordsFall.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash play/probar.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fotos, path: fotos }

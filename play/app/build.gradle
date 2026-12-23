@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+// Versión para Play Store: el juego va adentro de la app (web/index.html) y no usa internet.
+def web = file('../../web')
+def juego = layout.buildDirectory.dir('juego')
+def copiar = tasks.register('copiarJuego', Copy) {
+    from(web) { include 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png' }
+    into juego.map { it.dir('juego') }
+}
+android {
+    namespace 'ar.yoel.warlordsfall'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'ar.yoel.warlordsfall'   // no cambiar nunca
+        minSdk 24
+        targetSdk 36
+        versionCode 1000 + Integer.parseInt(System.getenv('RUN') ?: '0')   // siempre mayor que el del APK de los amigos
+        versionName((web.toPath().resolve('index.html').toFile().text =~ /id="titleVer">v([0-9.]+)</)[0][1])
+    }
+    sourceSets { main { assets.srcDirs += juego.get().asFile } }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KS_FILE') ?: 'none.jks')
+            storePassword System.getenv('KS_PASS')
+            keyAlias 'warlords'
+            keyPassword System.getenv('KS_PASS')
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+}
+tasks.named('preBuild') { dependsOn copiar }
