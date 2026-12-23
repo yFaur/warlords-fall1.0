@@ -1028,7 +1028,7 @@
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
     </div>
-    <div id="titleVer">v358</div>
+    <div id="titleVer">v359</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1048,7 +1048,7 @@
         <button class="menu-btn" id="menuBestBtn"><span class="mi">📖</span><span>Bestiario</span></button>
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Prototipo v358</div>
+      <div class="sel-ver">Warlord's Fall — Prototipo v359</div>
     </div>
   </div>
 
@@ -3160,11 +3160,16 @@
       const im = mkImg(mkKind(kind), col || '#fbbf24');
       if (im.complete && im.naturalWidth > 0) c.drawImage(im, x - s / 2, y - s / 2, s, s);
     }
-    const hasW = w => !!(state.player && state.player.weapons && state.player.weapons.includes(w));
+    // v359: calma entre la muerte del Custodio y el despertar de Vorgath: sin arma, habilidad ni esquive, y la música al mínimo
+    const throneCalm = () => !!(state && state.court && state.custodio === 'done' && !state.finalBossSpawned && !state.vault);
+    const hasW = w => !throneCalm() && !!(state.player && state.player.weapons && state.player.weapons.includes(w));
     const hasU = (w, u) => !!(state.wu[w] && state.wu[w].includes(u));
     const furyM = () => hasU('sword', 'fury') ? 1 + Math.min(30, state.fury || 0) / 100 : 1;
     const wsize = w => hasU(w, 'big') ? (w === 'sword' ? 1.9 : 1.35) : 1;
-    const swordArea = p => 1 + (p.area - 1) * 2.5; // el área afecta mucho más a las espadas
+    // v359: hasta 3/4 del máximo crece como siempre; después crece cada vez menos y nunca pasa de max (para que nada quede más grande que la pantalla)
+    const fitR = (r, max) => { const k = max * 0.75; return r <= k ? r : k + (max - k) * (1 - Math.exp(-(r - k) / (max - k))); };
+    const quakeR = p => fitR(230 * p.area, 360), yoyoR = (p, boost) => fitR(105 * p.area * wsize('yoyo') * (boost ? 1.5 : 1), 320), swordL = p => fitR(36 * swordArea(p) * wsize('sword'), 240);
+    const swordArea = p => fitR(1 + (p.area - 1) * 2.5, 7); // el área afecta mucho más a las espadas
     const wfast = w => hasU(w, 'fast') ? 1.5 : 1;
 
     const ELEMENTS = {
@@ -4085,6 +4090,12 @@
     // =========================================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d', { alpha: false });   // v332: el lienzo siempre es opaco, así el celular lo muestra con menos trabajo
+    // v359: calidad gráfica. El juego sigue midiendo la pantalla con canvas.width / canvas.height de siempre; lo que cambia es cuántos puntos reales se pintan (GQ_RES).
+    const GQ_N = ['Muy bajos', 'Bajos', 'Medios', 'Altos'], GQ_RES = [0.5, 0.65, 0.8, 1], GQ_PARTS = [0, 40, 80, 1e9];
+    let GQ = 3;
+    { const P = HTMLCanvasElement.prototype, size = { width: 0, height: 0 };
+      for (const k of ['width', 'height']) { const D = Object.getOwnPropertyDescriptor(P, k); Object.defineProperty(canvas, k, { get: () => size[k], set: v => { size[k] = v; D.set.call(canvas, Math.max(1, Math.round(v * GQ_RES[GQ]))); ctx.setTransform(GQ_RES[GQ], 0, 0, GQ_RES[GQ], 0, 0); } }); } }
+    function setGQ(q) { GQ = save.set.gq = Math.max(0, Math.min(3, q | 0)); save.set.gfx = GQ >= 2 ? 1 : 0; state._stillN = 0; resize(); }
     let groundTile = makeGroundM1();
     const GROUNDS = { m1: groundTile };
     let groundPattern = null;
@@ -4490,8 +4501,8 @@
       }
       if (C) drawCourtEdges(C, now, candle);
       ctx.restore();
-      if (CUR_MAP.id === 'm5' && state.mode === 'playing' && ((state.pendArena && state.pendArena.fin) || (C && C.phase === 'altar' && !V))) {   // flecha hacia el jefe (DEV) o hacia el altar
-        const pl = worldToScreen(state.player.x, state.player.y), tg = C && C.phase === 'altar' ? { x: p.x, y: p.y + 190 * ISO_TILT_Y } : p, a = Math.atan2(tg.y - pl.y, tg.x - pl.x), d = Math.hypot(tg.x - pl.x, tg.y - pl.y);
+      if (CUR_MAP.id === 'm5' && state.mode === 'playing' && ((state.pendArena && state.pendArena.fin) || (C && (C.phase === 'altar' || C.phase === 'enter') && !V))) {   // flecha hacia el jefe (DEV) o hacia el altar
+        const pl = worldToScreen(state.player.x, state.player.y), tg = C && (C.phase === 'altar' || C.phase === 'enter') ? { x: p.x, y: p.y + 190 * ISO_TILT_Y } : p, a = Math.atan2(tg.y - pl.y, tg.x - pl.x), d = Math.hypot(tg.x - pl.x, tg.y - pl.y);
         if (d > 260) { ctx.save(); ctx.translate(pl.x + Math.cos(a) * 90, pl.y - 30 + Math.sin(a) * 90); ctx.rotate(a); ctx.globalAlpha = 0.75 + Math.sin(now * 6) * 0.25; ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(-12, -16); ctx.lineTo(-4, 0); ctx.lineTo(-12, 16); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
       }
     }
@@ -6023,6 +6034,7 @@
     // v308: el Custodio del Trono habla durante todo el mapa 5 y pelea antes de que despiertes a Vorgath
     // v315: escenas del Salón del Trono (puertas, llegada, Custodio, corona). El mundo queda quieto y el héroe guarda las armas
     const VC = { fly0: 0.4, fly1: 2.2, merge1: 4.4, rise0: 5.1, crownOn: 7.1, lift0: 7.3, lift1: 8.7, eyes0: 7.7, talk: 8.1, stand0: 10.1, stand1: 11.3, end: 11.9 };
+    const ENTER_Y = 690;   // a qué distancia del trono salta el Custodio
     function vcStow() { const p = state.player, C = state.court; if (!C.savedW && p.weapons.length) C.savedW = p.weapons; p.weapons = []; resetJoystick(); p.isMoving = false; state.shots = []; state.hazards = []; }
     function vcArm() { const p = state.player, C = state.court; if (C.savedW) { p.weapons = C.savedW; C.savedW = null; } lastTs = performance.now(); }
     function vcClearEnemies() { enemyPool.forEachActive(o => { if (!o.vorgath) { burst(o.x, o.y, 5, '#e2e8f0', 120); o.active = false; } }); state.shots = []; state.hazards = []; }
@@ -6064,9 +6076,11 @@
       } else if (V.kind === 'close') {
         C.doors = Math.max(0, 1 - t / 1.1); cam(C.cx, (T.y + C.gy) / 2 + 60, 2.2);
         if (hit(1.1)) { state.shake = Math.max(state.shake, 8); sfx(55, 0.7, 'square', 0.08); }
-        if (t >= 1.5) { V.kind = 'leap'; V.t = 0; V.sx = T.x + 330; V.sy = T.y + 150; V.lx = C.cx; V.ly = p.y - 330; const g = C.guards.find(g2 => Math.abs(g2.x - V.sx) < 5 && Math.abs(g2.y - V.sy) < 5); if (g) { g.gone = true; hallSolids(); } sfx(180, 0.4, 'triangle', 0.06); }
+        if (t >= 1.5) { state.vCine = null; C.phase = 'enter'; vcArm(); shout({ t: 'EL SALÓN DEL TRONO', s: 'Avanza hacia el altar', secs: 3 }); }   // v359: se camina a mano; el Custodio salta recién cerca del altar (startLeap)
+      } else if (V.kind === 'leap0') {
+        { V.kind = 'leap'; V.t = 0; V.sx = T.x + 330; V.sy = T.y + 150; V.lx = C.cx + (p.x - C.cx) * 0.45; V.ly = p.y - 330; const g = C.guards.find(g2 => Math.abs(g2.x - V.sx) < 5 && Math.abs(g2.y - V.sy) < 5); if (g) { g.gone = true; hallSolids(); } sfx(180, 0.4, 'triangle', 0.06); }
       } else if (V.kind === 'leap') {   // el Custodio salta desde el lado del trono
-        cam(C.cx, (V.ly + p.y) / 2 - 60, 2.5);
+        cam((V.lx + p.x) / 2, (V.ly + p.y) / 2 - 60, 2.5);
         if (hit(1.05)) {
           spawnCustodio(V.lx, V.ly); burst(V.lx, V.ly, 34, '#a8a29e', 300); state.rings.push({ x: V.lx, y: V.ly, r0: 20, r1: 300, life: 0.7, max: 0.7, c: '168, 162, 158', w: 10 }); state.shake = Math.max(state.shake, 16); sfx(60, 0.7, 'square', 0.1);
           shout({ w: 'Nadie llega al trono de mi señor. ¡Nadie!', who: 'EL CUSTODIO DEL TRONO', secs: 3 }); shout({ t: '¡EL CUSTODIO DEL TRONO!', s: 'Derrótalo para llegar hasta Vorgath', secs: 3.2 });
@@ -6800,8 +6814,8 @@
         const w = wanted();
         if (w !== cur) setLevels(w, tc);
         const vict = state.mode === 'gameover' && state.silence;   // victoria final: vuelve la música del menú de a poco
-        const duck = hush() ? 0 : state.mode === 'playing' ? 1 : (state.mode === 'select' || vict) ? 0.85 : 0.45;
-        out.gain.setTargetAtTime(M.enabled && !muted ? 0.62 * (state.mode !== 'select' && state.player && CUR_MAP.id === 'm5' ? 1.15 : 1) * (cur >= 7 ? 1.15 : cur >= 6 ? 1.08 : 1) * duck * save.set.vm : 0, ac.currentTime, vict ? 2.2 : 0.25);
+        const calm = throneCalm() && state.mode !== 'select' && state.mode !== 'gameover', duck = hush() ? 0 : calm ? 0.1 : state.mode === 'playing' ? 1 : (state.mode === 'select' || vict) ? 0.85 : 0.45;
+        out.gain.setTargetAtTime(M.enabled && !muted ? 0.62 * (state.mode !== 'select' && state.player && CUR_MAP.id === 'm5' ? 1.15 : 1) * (cur >= 7 ? 1.15 : cur >= 6 ? 1.08 : 1) * duck * save.set.vm : 0, ac.currentTime, vict ? 2.2 : calm ? 0.9 : 0.25);
       }
       function schedule(until) { while (nextT < until) { playStep(step % 256, nextT); nextT += SD; step++; } }
       function tick() {
@@ -6857,7 +6871,7 @@
     }
     if (save.treePaid === undefined) save.treePaid = save.tree2.reduce((t, n) => t + COSTS_V2.slice(0, n).reduce((a, c) => a + c, 0), 0);   // v271: lo gastado de verdad (con los precios viejos), para que reiniciar no regale monedas
     save.diff = Math.max(0, Math.min(2, save.diff | 0));
-    save.set = Object.assign({ vib: 1, shake: 1, nums: 1, joy: 1, vm: 1, vs: 1, hpst: 0, xpst: 0, btnf: 0, rng: 1, gfx: 1, cam: 0 }, save.set || {}); save.set.shake = 1;   // la sacudida de pantalla ya no es ajuste
+    save.set = Object.assign({ vib: 1, shake: 1, nums: 1, joy: 1, vm: 1, vs: 1, hpst: 0, xpst: 0, btnf: 0, rng: 1, gfx: 1, cam: 0 }, save.set || {}); if (save.set.gq === undefined) save.set.gq = save.set.gfx ? 3 : 1; GQ = save.set.gq; save.set.gfx = GQ >= 2 ? 1 : 0; save.set.shake = 1;   // la sacudida de pantalla ya no es ajuste
     var CTL_DEF = { kv: 'KeyB', pv: 10, kU: 'KeyW', kDn: 'KeyS', kL: 'KeyA', kR: 'KeyD', kp: 'KeyP', k2: 'KeyQ', k3: 'KeyE', km: 'KeyM', kf: 'KeyF', kr: 'KeyR', pp: 9, p2: 4, p3: 6 };   // teclas y botones configurables (v208)
     save.ctl = Object.assign({ kd: 'Space', ks: 'KeyX', pd: 1, ps: 0, ac: 0, av: 3 }, CTL_DEF, save.ctl || {});
     if ((save.ctl.v || 0) < 3) { save.ctl.v = 3; if (save.ctl.ks === 'KeyC' || save.ctl.ks === 'AltLeft' || save.ctl.ks === 'AltRight') save.ctl.ks = 'KeyX'; }   // valor por defecto de la habilidad: X (ALT+flecha era Atrás del navegador)   // controles: teclado y mando   // ajustes de calidad de vida
@@ -7479,10 +7493,10 @@
     }
     const SKILLS = {
       banner: { name: BANNER_NAME, cd: 18, use: p => plantBanner(p) },
-      warrior: { name: 'Golpe sísmico', cd: 10, use: p => areaHit(p.x, p.y, 230 * p.area, p.damage * 4) },
+      warrior: { name: 'Golpe sísmico', cd: 10, use: p => areaHit(p.x, p.y, quakeR(p), p.damage * 4) },
       mage: { name: 'Lluvia de meteoros', cd: 15, use: p => {   // v243: cada meteoro va a un enemigo distinto; si no alcanzan, repite
         const tg = meteorTargets(p.x, p.y, 10);
-        for (let i = 0; i < 10; i++) { const t = tg[i]; state.meteors.push({ x: t ? t.x : p.x + (Math.random() - 0.5) * 520, y: t ? t.y : p.y + (Math.random() - 0.5) * 520, radius: 80 * p.area, t: 0.3 + i * 0.12, small: false }); }
+        for (let i = 0; i < 10; i++) { const t = tg[i]; state.meteors.push({ x: t ? t.x : p.x + (Math.random() - 0.5) * 520, y: t ? t.y : p.y + (Math.random() - 0.5) * 520, radius: fitR(80 * p.area, 150), t: 0.3 + i * 0.12, small: false }); }
       } },
       jester: { name: 'Frenesí', cd: 12, use: p => { state.yoBoost = 4; } },
       count: { name: 'Nube de murciélagos', cd: 12, use: p => spawnBats(12, 7) },
@@ -7622,7 +7636,7 @@
       });
     }
 
-    const cineLock = () => inScene() || state.endT > 0 || !!state.swapFx || !!state.vault;   // v356: en las cinemáticas no se puede usar la habilidad, el estandarte ni el esquive
+    const cineLock = () => inScene() || state.endT > 0 || !!state.swapFx || !!state.vault || throneCalm();   // v356: en las cinemáticas no se puede usar la habilidad, el estandarte ni el esquive
     function useDash() {
       const p = state.player;
       if (state.mode !== 'playing' || p.dashCd > 0 || cineLock()) return;
@@ -7631,14 +7645,14 @@
       if (p.id === 'rogue') rogueDash(p);
       troDash(p);
       if (p.key && p.key.shadow) { p.inv = Math.max(p.inv, 1); state.shadowNext = true; if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 40, v: '¡Sombra!', c: '#cbd5e1', life: 0.8 }); }   // v287: Manto de Sombra
-      if (p.key && p.key.dashBlast) { areaHit(p.x, p.y, 150 * p.area, p.damage * 2); state.rings.push({ x: p.x, y: p.y, r0: 10, r1: 170 * p.area, life: 0.35, max: 0.35, c: '74, 222, 128', w: 7 }); }
+      if (p.key && p.key.dashBlast) { areaHit(p.x, p.y, fitR(150 * p.area, 300), p.damage * 2); state.rings.push({ x: p.x, y: p.y, r0: 10, r1: fitR(150 * p.area, 300) * 1.1, life: 0.35, max: 0.35, c: '74, 222, 128', w: 7 }); }
       state.rings.push({ x: p.x, y: p.y, r0: 10, r1: 70, life: 0.3, max: 0.3, c: '125, 211, 252', w: 4 }); burst(p.x, p.y, 8, '#e2e8f0', 140);
     }
 
     // v333: cada habilidad abre en el piso el sello de su héroe (y algo propio en el aire: ver drawFxAir)
     const skSeal = (id, c, R, T, n, pc) => p => { const s = Math.sqrt(p.area || 1); state.rings.push({ x: p.x, y: p.y, fx: 'seal', id, r0: 20, r1: R * s, life: T, max: T, c, w: 5 }); state.rings.push({ x: p.x, y: p.y, r0: 20, r1: R * s * 1.15, life: 0.45, max: 0.45, c, w: 4 }); burst(p.x, p.y, n, pc, 200); };
     const SKILL_FX = {
-      warrior: p => { state.rings.push({ x: p.x, y: p.y, fx: 'quake', r0: 20, r1: 230 * p.area, life: 1.5, max: 1.5, c: '251, 146, 60', w: 9 }); state.rings.push({ x: p.x, y: p.y, r0: 20, r1: 245 * p.area, life: 0.5, max: 0.5, c: '214, 163, 92', w: 9 }); burst(p.x, p.y, 26, '#8a6a45', 300); burst(p.x, p.y, 12, '#fb923c', 220); state.shake = Math.max(state.shake, 10); },
+      warrior: p => { state.rings.push({ x: p.x, y: p.y, fx: 'quake', r0: 20, r1: quakeR(p), life: 1.5, max: 1.5, c: '251, 146, 60', w: 9 }); state.rings.push({ x: p.x, y: p.y, r0: 20, r1: quakeR(p) * 1.06, life: 0.5, max: 0.5, c: '214, 163, 92', w: 9 }); burst(p.x, p.y, 26, '#8a6a45', 300); burst(p.x, p.y, 12, '#fb923c', 220); state.shake = Math.max(state.shake, 10); },
       mage: skSeal('mage', '125, 180, 255', 175, 1.7, 12, '#7dd3fc'), jester: skSeal('jester', '232, 80, 200', 135, 1.3, 14, '#f0abfc'), count: skSeal('count', '205, 40, 80', 170, 1.4, 16, '#7f1d3d'),
       fabi: p => { state.rings.push({ x: p.x, y: p.y, r0: 20, r1: 210, life: 0.5, max: 0.5, c: '250, 204, 21', w: 7 }); burst(p.x, p.y, 16, '#fde047', 210); },
       reaper: skSeal('reaper', '167, 139, 250', 165, 1.4, 14, '#c4b5fd'), archer: skSeal('archer', '74, 222, 128', 160, 1.2, 12, '#86efac'), rogue: skSeal('rogue', '148, 163, 200', 110, 0.9, 10, '#475569'),
@@ -9020,7 +9034,7 @@
         const n = wcount('yoyo', p) + (state.evolved ? 1 : 0);
         while (state.yoyos.length < n) state.yoyos.push({ ang: state.yoyos.length * 2.4, dir: 1, lock: 0 });
         state.yoBoost -= dt;
-        const boost = state.yoBoost > 0, R = 105 * p.area * wsize('yoyo') * (boost ? 1.5 : 1);
+        const boost = state.yoBoost > 0, R = yoyoR(p, boost);
         if (hasU('yoyo', 'tangle')) enemyPool.forEachActive(e => {
           if (!(e.tangleT > 0)) return;
           e.tangleT -= dt; const ty = e.tangleY; if (!ty || ty.x === undefined) { e.tangleT = 0; return; }
@@ -9248,7 +9262,7 @@
         if (s.life <= 0 || blockedAt(s.x, s.y, 3)) state.thrown.splice(i, 1);
       }
       if (hasU('meteor', 'nova') && (state.novaCd -= dt) <= 0) {
-        state.novaCd = 6; const R = 250 * p.area;
+        state.novaCd = 6; const R = fitR(250 * p.area, 360);
         state.rings.push({ x: p.x, y: p.y, r0: 20, r1: R, life: 0.5, max: 0.5, c: '167, 139, 250', w: 9 }); burst(p.x, p.y, 18, '#c4b5fd', 240); sfx(200, 0.3, 'sine', 0.08);
         enemyPool.forEachActive(e => {
           const d = Math.hypot(e.x - p.x, e.y - p.y);
@@ -11411,7 +11425,7 @@
 
     function triggerMageMeteors(player) {
       const count = 1 + player.extraProjectiles;
-      const radius = 64 * player.area * wsize('meteor');
+      const radius = fitR(64 * player.area * wsize('meteor'), 170);
       for (let i = 0; i < count; i++) {
         const target = findClosestEnemy(player.x, player.y, 520);
         const tx = target ? target.x + (Math.random() - 0.5) * 35 : player.x + (Math.random() - 0.5) * 260;
@@ -12445,6 +12459,7 @@
       if (state.startGrant > 0 && state.time >= 0.3) { const g = state.startGrant; state.startGrant = 0; state.xp += g; while (state.xp >= state.xpToNext) { state.xp -= state.xpToNext; levelUpOnce(); } checkPendingCardDrafts(); }
       if (!state.storyDone && state.time >= 0.5) { state.storyDone = true; storyIntro(); }
       tutTick(); if (p.key && p.key.fireTrail && p.dashT > 0 && ((p.ftT = (p.ftT || 0) - dt) <= 0)) { p.ftT = 0.035; fireZone(p.x, p.y, 44, 2.5, Math.max(10, p.damage * 0.6)); }   // v287: Alas del Fénix
+      if (throneCalm() && !state.court.calmed) { state.court.calmed = true; vcClearEnemies(); endClear(true); state.banner = null; state.gArrows = []; state.waves = []; }   // lo que quedaba en el aire también se apaga
       updateSkills(dt); updateGiantArrows(dt); updateWaves(dt);
       updateMission(dt);
       if (state.hatchIn > 0 && (state.hatchIn -= dt) <= 0) { const a = Math.random() * 6.28; state.horse = { ...projectOpen(p.x + Math.cos(a) * 1000, p.y + Math.sin(a) * 1000, 50), ph: 0, face: 1, wait: false, age: 0 }; showToast('¡Se oyen cascos! Tu corcel llegó a buscarte'); sfx(300, 0.3, 'sawtooth', 0.06); sfx(450, 0.3, 'triangle', 0.06); }
@@ -12482,6 +12497,7 @@
         if (CUR_MAP.id === 'm5' && !state.corrupt && state.court) {   // v315: se abren las puertas, llegas al salón, el Custodio y después la corona
           if (!state.custodio && state.mode === 'playing' && !state.cardHold) startThroneOpen();
           else if (state.custodio === 'done' && state.court.phase === 'keeper' && !state.vCine && !state.cardHold && state.mode === 'playing' && (state.custT -= dt) <= 0) { state.court.phase = 'altar'; shout({ t: 'EL ALTAR DE LA CORONA', s: 'Acércate y deposita los 4 fragmentos', secs: 4 }); sfx(330, 0.8, 'triangle', 0.05); }
+          else if (state.court.phase === 'enter' && !state.vCine && state.mode === 'playing' && state.player.y < state.vThrone.y + ENTER_Y) { vcStow(); shoutClear(); state.court.phase = 'leap'; state.vCine = { kind: 'leap0', t: 0 }; }
           else if (state.court.phase === 'altar' && !state.vCine && !state.cardHold && state.mode === 'playing' && Math.hypot(state.player.x - state.vThrone.x, state.player.y - state.vThrone.y - 190) < 125) startCrownCine();   // v341: la pelea empieza cuando tú quieres
         }
         else if (!state.custodio || (state.custodio === 'done' && !state.arena && !state.cardHold && !state.duel && state.mode === 'playing' && (state.custT -= dt) <= 0)) { state.finalBossSpawned = true; spawnBoss('finalboss', null); }
@@ -12616,7 +12632,7 @@
       if (hasW('sword')) {
         state.swordAngle += dt * 3.2 * p.attackSpeed * wfast('sword') * (state.whirlT > 0 ? 3 : 1);
         const totalSwords = wcount('sword', p);
-        const swordLen = 36 * swordArea(p) * wsize('sword') * (state.whirlT > 0 ? 1.3 : 1);
+        const swordLen = swordL(p) * (state.whirlT > 0 ? 1.3 : 1);
 
         p.swordHitCooldowns.forEach((cd, enemyObj) => {
           if (cd - dt <= 0) p.swordHitCooldowns.delete(enemyObj);
@@ -13343,7 +13359,7 @@
     function drawDecals() {
       const L = state.gdecals; if (!L || !save.set.gfx) return;
       const x0 = camera.x - canvas.width * 0.5 - 300, x1 = camera.x + canvas.width * 0.5 + 300, y0 = camera.y - canvas.height * 0.54 / ISO_TILT_Y - 300, y1 = camera.y + canvas.height * 0.46 / ISO_TILT_Y + 300;
-      for (let i = 0; i < L.length; i++) {
+      for (let i = 0; i < L.length; i += GQ < 3 ? 2 : 1) {   // en Medios, la mitad de los adornos del piso
         const d = L[i]; if (d.x < x0 - d.w || d.x > x1 + d.w || d.y < y0 - d.w || d.y > y1 + d.w) continue;
         const h = d.w * d.s.height / d.s.width; ctx.globalAlpha = d.a;
         if (d.f === -1) { ctx.save(); ctx.translate(d.x, d.y); ctx.scale(-1, 1); ctx.drawImage(d.s, -d.w / 2, -h / 2, d.w, h); ctx.restore(); }
@@ -14164,20 +14180,19 @@
       S('M-34 -62 L-42 -92 L-24 -78 L-14 -102 L0 -82 L14 -102 L24 -78 L42 -92 L34 -62 Q0 -74 -34 -62 Z', L(-34, -100, 34, -64, '#fff6cc', '#e2aa3a', '#6b420e'), 2.4, () => mapGrain(g, R, -44, -104, 88, 44, 90)); [[-14, -103], [14, -103], [-42, -93], [42, -93]].forEach(([x, y]) => { g.fillStyle = MAP_OUT; g.beginPath(); g.arc(x, y, 4.800, 0, 6.3); g.fill(); g.fillStyle = '#b45cff'; g.beginPath(); g.arc(x, y, 3.400, 0, 6.3); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - 1, y - 1, 1.100, 0, 6.3); g.fill(); });
       S('M0 -88 L7 -78 L0 -68 L-7 -78 Z', L(-6, -86, 6, -70, '#ffd0c4', '#dc2430', '#4a060d'), 1.600);
     });
-    const ARK_T = 1.5;   // lo que tarda en abrirse antes del destello final
+    const ARK_T = 1.2;   // lo que tarda en abrirse antes del destello final
     const arkRay = () => IT('arkR', 60, 260, 30, 256, g => { const G = g.createLinearGradient(0, 0, 0, -250); G.addColorStop(0, 'rgba(255,226,130,.6)'); G.addColorStop(1, 'rgba(255,200,80,0)'); g.fillStyle = G; g.beginPath(); g.moveTo(-3, 0); g.lineTo(3, 0); g.lineTo(26, -250); g.lineTo(-26, -250); g.fill(); });
     function drawArk(c) {
-      const q = worldToScreen(c.x, c.y), t = performance.now() / 1000, u = state.endT > 0 ? easeIO((2 + ARK_T - state.endT) / ARK_T) : 0, pu = .5 + .5 * Math.sin(t * 2.6), K = 1.05; if (q.x < -320 || q.x > canvas.width + 320 || q.y < -320 || q.y > canvas.height + 320) return;
+      const q = worldToScreen(c.x, c.y), t = performance.now() / 1000, u = state.endT > 0 ? easeIO((2 + ARK_T - state.endT) / ARK_T) : 0, pu = .5 + .5 * Math.sin(t * 2.6), K = 0.86; if (q.x < -320 || q.x > canvas.width + 320 || q.y < -320 || q.y > canvas.height + 320) return;
       ctx.save(); ctx.translate(q.x, q.y); ctx.scale(K, K); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = .5 + .16 * pu + .3 * u; ctx.drawImage(glowSpr('#f5a623'), -210, -230, 420, 340); ctx.globalAlpha = .4 + .2 * pu; ctx.drawImage(glowSpr('#8b2ff0'), -165, -200, 330, 230);
       for (let i = 0; i < 9; i++) { const a = -1.2 + i * .3 + Math.sin(t * .5 + i * 1.7) * .09; ctx.save(); ctx.translate(0, -52); ctx.rotate(a); ctx.globalAlpha = (.24 + .16 * Math.sin(t * 1.7 + i * 2.1)) * (1 + 1.4 * u); itD(ctx, arkRay(), 0, 0, 1 + .5 * u); ctx.restore(); }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; itD(ctx, arkBody(), 0, 0, 1);
-      const up = 9 + 1.5 * pu + u * 46;   // la tapa nunca cierra del todo: por la rendija se escapa la luz
+      const up = 3 + pu + u * 13;   // v359: se abre apenas, solo una rendija por donde sale la luz, y ahí termina la partida
       ctx.fillStyle = '#1d1005'; ctx.fillRect(-88, -66 - up, 176, up); ctx.fillStyle = mapLin(ctx, 0, -66 - up, 0, -62, '#ffb72e', '#fff3b8'); ctx.fillRect(-86, -65 - up, 172, up);
-      if (u > .15) { ctx.globalAlpha = Math.min(1, (u - .15) * 3); for (let i = 0; i < 13; i++) { const x = -78 + i * 13; vaultCoin(ctx, x, -68 - (i % 3) * 5 - 9 * Math.sin((i + .5) / 13 * 3.14), 9, (i % 5 - 2) * .2, VLT_COIN[i % 3]); } ctx.globalAlpha = 1; }
-      ctx.save(); ctx.translate(0, -66 - up); ctx.scale(1, 1 - .16 * u); itD(ctx, arkLid(), 0, 0, 1);
+      ctx.save(); ctx.translate(0, -66 - up); itD(ctx, arkLid(), 0, 0, 1);
       ctx.globalCompositeOperation = 'lighter'; [-20, 20].forEach(x => { const s = 17 + 6 * pu + 14 * u; ctx.globalAlpha = 1; ctx.drawImage(glowSpr('#a855f7'), x - s, -27 - s, s * 2, s * 2); ctx.fillStyle = '#f3e0ff'; ctx.beginPath(); ctx.ellipse(x, -27, 4.500, 2.800, x > 0 ? -.4 : .4, 0, 6.3); ctx.fill(); }); ctx.restore();
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .55 + .3 * pu; ctx.drawImage(glowSpr('#ffc94a'), -120, -96 - up * .5, 240, 56 + up); ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, .5 + .25 * pu + .4 * u); ctx.drawImage(glowSpr('#ffc94a'), -120 - 40 * u, -96 - up * .5 - 22 * u, 240 + 80 * u, 56 + up + 44 * u); ctx.globalAlpha = 1;
       for (let i = 0; i < 16; i++) { const k = (t * (.32 + (i % 4) * .06) + i * .37) % 1, x = Math.sin(i * 2.4) * 92 + Math.sin(t * 1.5 + i) * 7, y = -24 - k * 165, z = (2.4 + (i % 3) * 1.6) * Math.sin(k * 3.14); ctx.fillStyle = i % 3 ? '#ffe9a0' : '#d9a6ff'; ctx.beginPath(); ctx.moveTo(x, y - z * 1.8); ctx.lineTo(x + z * .4, y); ctx.lineTo(x, y + z * 1.8); ctx.lineTo(x - z * .4, y); ctx.fill(); }
       ctx.restore();
     }
@@ -14209,7 +14224,7 @@
     const FOG_SPR = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 8, 128, 128, 128); gr.addColorStop(0, 'rgba(190,200,235,0.55)'); gr.addColorStop(1, 'rgba(190,200,235,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return c; })();
     function drawAmbient() {
       const t = performance.now() / 1000, cw = canvas.width, ch = canvas.height;
-      if (save.set.gfx) {   // polvo que flota y niebla suave en todos los mapas
+      if (GQ >= 3) {   // polvo que flota y niebla suave en todos los mapas
         const dc = CUR_MAP.id === 'm3' ? '200,200,230' : CUR_MAP.id === 'm2' ? '255,240,200' : '230,240,210';
         for (let i = 0; i < 26; i++) {
           const bx = (i * 811) % 1700, by = (i * 547) % 1300, par = 0.7 + (i % 4) * 0.1;
@@ -14218,7 +14233,7 @@
         }
         if (CUR_MAP.amb !== 'fog') { ctx.save(); ctx.globalAlpha = 0.09; for (let i = 0; i < 5; i++) { const s = 460 + (i % 2) * 160, x = ((((i * 523) % 1500) + t * (8 + i * 2) - camera.x * 0.3) % (cw + 2 * s) + (cw + 2 * s)) % (cw + 2 * s) - s, y = ((((i * 389) % 1100) - camera.y * 0.3 * ISO_TILT_Y) % (ch + s) + ch + s) % (ch + s) - s / 2; ctx.drawImage(FOG_SPR, x - s / 2, y - s / 2, s, s * 0.6); } ctx.restore(); }
       }
-      const kind = CUR_MAP.amb; if (!kind) return;
+      const kind = CUR_MAP.amb; if (!kind || GQ < 1 || (GQ < 2 && kind === 'fog')) return;
       if (kind === 'fireflies') {
         for (let i = 0; i < 38; i++) {
           const bx = (i * 977) % 1600, by = (i * 613) % 1200, par = 0.5 + (i % 3) * 0.15;
@@ -14252,6 +14267,7 @@
     }
 
     function render() {
+      if (state.parts && state.parts.length > GQ_PARTS[GQ]) state.parts.length = GQ_PARTS[GQ];
       ctx.fillStyle = CUR_MAP.bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -14261,7 +14277,7 @@
       if (sh > 0.5) ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
       if (state.vault) drawVaultRoom(); else drawFloor(); if (state.vault) { } else if (state.vThrone) { drawThroneHall(); drawVCineFx(); } else drawVorgathThrone();
 
-      state.decorations.forEach(d => {
+      if (GQ > 0) state.decorations.forEach(d => {
         const pos = worldToScreen(d.x, d.y);
         if (pos.x < -60 || pos.x > canvas.width + 60 || pos.y < -60 || pos.y > canvas.height + 60) return;
         ctx.save();
@@ -14395,7 +14411,7 @@
         }
         state.yoyos.forEach(y => {
           if (y.x === undefined || !hasW('yoyo')) return;
-          const pos = worldToScreen(y.x, y.y), R0 = 105 * p.area * wsize('yoyo') * (state.yoBoost > 0 ? 1.5 : 1);
+          const pos = worldToScreen(y.x, y.y), R0 = yoyoR(p, state.yoBoost > 0);
           // estela: arco detrás del yoyó
           ctx.save(); ctx.translate(hp.x, hp.y - 16); ctx.scale(1, ISO_TILT_Y); ctx.lineCap = 'round';
           for (let k = 0; k < 4; k++) {
@@ -14417,7 +14433,7 @@
       drawScythes();
       if (p && state.mode !== 'select' && hasW('sword')) {
         const totalSwords = wcount('sword', p), cols = elemColors(), tint = cols[0] || null, hp2 = worldToScreen(p.x, p.y);
-        const len = 36 * swordArea(p) * wsize('sword');
+        const len = swordL(p);
         ctx.save(); ctx.translate(hp2.x, hp2.y - 16); ctx.scale(1, ISO_TILT_Y); ctx.lineCap = 'round';
         for (let i = 0; i < totalSwords; i++) {
           const ang = state.swordAngle + (Math.PI * 2 / totalSwords) * i, rm = 46 + len * 0.55;
@@ -14632,7 +14648,7 @@
       ctx.drawImage(lightCache.c, 0, 0); return true;
     }
     function drawOverlay(hurt) {
-      if (!drawLight() && vignette) ctx.drawImage(vignette, 0, 0);
+      if (!drawLight() && vignette && GQ > 0) ctx.drawImage(vignette, 0, 0);
       if (state.dying) drawDeathFx();
       if (state.endWhite) {   // destello al agarrar el cofre
         const a = state.endT > 0 ? Math.max(0, Math.min(1, (2 - state.endT) / 0.35)) : Math.max(0, 1 - (performance.now() - state.endFade) / 700);
@@ -14919,7 +14935,7 @@
         + `<button class="btn-primary setBtn" data-set="btnf" style="grid-column:1/3"><span>Forma de botones</span>${btnPrev(save.set.btnf | 0)}<b>${BTN_SHAPES[save.set.btnf] || BTN_SHAPES[0]}</b></button>`
         + `<button class="btn-primary setBtn" data-set="cam" style="grid-column:1/3"><span>Cámara</span><b>${CAM_N[save.set.cam | 0]}</b></button>`
         + `<button class="btn-primary setBtn${save.set.fps ? '' : ' off'}" data-set="fps" style="grid-column:1/3"><span>Mostrar FPS</span><b>${FPS_POS[save.set.fps | 0]}</b></button>`
-        + `<button class="btn-primary setBtn${save.set.gfx ? '' : ' off'}" data-set="gfx" style="grid-column:1/3"><span>Gráficos</span><b>${save.set.gfx ? 'Altos' : 'Bajos (celu lento)'}</b></button></div>`
+        + `<button class="btn-primary setBtn${GQ ? '' : ' off'}" data-set="gfx" style="grid-column:1/3"><span>Gráficos</span><b>${GQ_N[GQ]}</b></button></div>`
         + `<button class="btn-primary setBtn2" data-act="back" style="margin:10px 0 0;padding:9px;font-size:14px;width:100%">‹ Volver</button>`;
     }
     function onSettingsClick(ev) {
@@ -14935,7 +14951,7 @@
       }
       const b = ev.target.closest && ev.target.closest('.setBtn'); if (!b) return;
       const k = b.dataset.set;
-      if (k === 'joy') { save.set.joy = (save.set.joy + 1) % 3; applyJoySize(); } else if (k === 'hpst') { save.set.hpst = ((save.set.hpst | 0) + 1) % HP_STYLES.length; hpKey = ''; if (state.player) syncHud(); } else if (k === 'xpst') { save.set.xpst = ((save.set.xpst | 0) + 1) % XP_STYLES.length; XB.k = ''; if (state.player) syncHud(); } else if (k === 'gfx') { save.set.gfx = save.set.gfx ? 0 : 1; } else if (k === 'cam') { save.set.cam = ((save.set.cam | 0) + 1) % CAM_Z.length; resize(); } else if (k === 'fps') { save.set.fps = ((save.set.fps | 0) + 1) % FPS_POS.length; applyFps(); } else if (k === 'btnf') { save.set.btnf = ((save.set.btnf | 0) + 1) % BTN_SHAPES.length; applyBtnShape(); } else { save.set[k] = save.set[k] ? 0 : 1; if (k === 'vib' && save.set.vib) { try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} } }
+      if (k === 'joy') { save.set.joy = (save.set.joy + 1) % 3; applyJoySize(); } else if (k === 'hpst') { save.set.hpst = ((save.set.hpst | 0) + 1) % HP_STYLES.length; hpKey = ''; if (state.player) syncHud(); } else if (k === 'xpst') { save.set.xpst = ((save.set.xpst | 0) + 1) % XP_STYLES.length; XB.k = ''; if (state.player) syncHud(); } else if (k === 'gfx') { setGQ(GQ ? GQ - 1 : 3); if (state.player && state.mode === 'paused') render(); } else if (k === 'cam') { save.set.cam = ((save.set.cam | 0) + 1) % CAM_Z.length; resize(); } else if (k === 'fps') { save.set.fps = ((save.set.fps | 0) + 1) % FPS_POS.length; applyFps(); } else if (k === 'btnf') { save.set.btnf = ((save.set.btnf | 0) + 1) % BTN_SHAPES.length; applyBtnShape(); } else { save.set[k] = save.set[k] ? 0 : 1; if (k === 'vib' && save.set.vib) { try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} } }
       persist(); b.outerHTML = configHtml().match(new RegExp('<button[^>]*data-set="' + k + '"[\\s\\S]*?</button>'))[0];
     }
     $('pauseBody').addEventListener('click', onSettingsClick);
