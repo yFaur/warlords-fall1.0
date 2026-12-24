@@ -1035,7 +1035,7 @@
       <div id="titleHint">Toca para comenzar</div>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.8</div>
+    <div id="titleVer">v1.0.9</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1056,7 +1056,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.8 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.9 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -9998,7 +9998,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       sfx(200, 0.15, 'triangle', 0.05);
     }
     const pzAt = (x, y, pad = 0) => { for (const Z of [state.pzone, state.apz]) if (Z && Math.hypot(x - Z.x, y - Z.y) < Z.R + pad) return Z; return null; };
-    const auraR = p => oathR(105 * Math.sqrt(p.area) * (hasU('aura', 'radiant') ? 1.4 : 1));
+    const auraR = p => oathR(fitR(105 * (1 + (p.area - 1) * 0.9) * (hasU('aura', 'radiant') ? 1.4 : 1), 310));   // v1.0.9 (Yoel): se quedaba corto a mitad de partida
     function doClaw(p, R, ang, km = 1) {
       const rm = 1 + 0.05 * (state.rage || 0), sv = hasU('claw', 'savage') ? 1.3 : 1;
       enemyPool.forEachActive(e => {
@@ -10256,7 +10256,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           }
         }
         if (hasU('aura', 'wrath') && (state.wrathT -= dt) <= 0) {
-          state.wrathT = 4; const R2 = R * 1.8;
+          state.wrathT = 4; const R2 = Math.max(R, fitR(R * 1.8, 380));
           enemyPool.forEachActive(e => {
             if (Math.hypot(e.x - p.x, e.y - p.y) > R2 + e.radius) return;
             nwHit('aura', e, 1.8);
