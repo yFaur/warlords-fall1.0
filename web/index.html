@@ -1030,7 +1030,7 @@
       <div id="titleHint">Toca para comenzar</div>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.3</div>
+    <div id="titleVer">v1.0.4</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1051,7 +1051,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.3 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.4 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -4892,12 +4892,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // 4. ESTADO DEL JUEGO, CÁMARA, BOSSES Y DEV MODE
     // =========================================================================
     const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d', { alpha: false });   // v332: el lienzo siempre es opaco, así el celular lo muestra con menos trabajo
+    let ctx = canvas.getContext('2d', { alpha: false });   // v332: el lienzo siempre es opaco, así el celular lo muestra con menos trabajo
     // v359: calidad gráfica. El juego sigue midiendo la pantalla con canvas.width / canvas.height de siempre; lo que cambia es cuántos puntos reales se pintan (GQ_RES).
     const GQ_N = ['Muy bajos', 'Bajos', 'Medios', 'Altos'], GQ_RES = [0.5, 0.65, 0.8, 1], GQ_PARTS = [0, 40, 80, 1e9];
-    let GQ = 3;
+    let GQ = 3, bakeSz = 0;   // bakeSz: tamaño de la baldosa de piso que se está pintando (floorChunk)
     { const P = HTMLCanvasElement.prototype, size = { width: 0, height: 0 };
-      for (const k of ['width', 'height']) { const D = Object.getOwnPropertyDescriptor(P, k); Object.defineProperty(canvas, k, { get: () => size[k], set: v => { size[k] = v; D.set.call(canvas, Math.max(1, Math.round(v * GQ_RES[GQ]))); ctx.setTransform(GQ_RES[GQ], 0, 0, GQ_RES[GQ], 0, 0); } }); } }
+      for (const k of ['width', 'height']) { const D = Object.getOwnPropertyDescriptor(P, k); Object.defineProperty(canvas, k, { get: () => bakeSz || size[k], set: v => { const q = GQ_RES[GQ]; size[k] = v; D.set.call(canvas, Math.max(1, Math.round(v * q))); ctx.setTransform(q, 0, 0, q, 0, 0); } }); } }
     function setGQ(q) { GQ = save.set.gq = Math.max(0, Math.min(3, q | 0)); save.set.gfx = GQ >= 2 ? 1 : 0; state._stillN = 0; resize(); }
     let groundTile = makeGroundM1();
     const GROUNDS = { m1: groundTile };
@@ -5246,8 +5246,37 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         [[0, gl - 40], [gr + 40, W + 520]].forEach(([x0, x1]) => { k.save(); k.translate(x0, -150); k.fillStyle = P; k.fillRect(0, 0, x1 - x0, 150); for (let x = 0; x < x1 - x0 - 10; x += 44) { k.fillStyle = '#0a090b'; k.fillRect(x - 2, -24, 30, 24); k.fillStyle = P; k.fillRect(x, -22, 26, 22); k.fillStyle = 'rgba(255,250,240,.16)'; k.fillRect(x, -22, 26, 2.5); } k.fillStyle = '#0a090b'; k.fillRect(0, -2, x1 - x0, 3); k.fillStyle = 'rgba(0,0,0,.45)'; k.fillRect(0, 138, x1 - x0, 12); k.restore(); }); [gl - 40, gr + 40].forEach(x => k.drawImage(HA.tower, x - 54, -271, 108, 278)); }
       return (_hallBake = { C, dark, floor: c, wall });
     }
+    // v1.0.4: el piso (pasto, adornos, borde oscuro, camino y plano del castillo) se pinta una sola vez por baldosa y después solo se estampa.
+    // Antes se volvía a pintar entero en cada cuadro: sin placa de video potente, o en Firefox, era la mitad del trabajo.
+    const FC = { S: 400, m: new Map(), id: null, n: 0, tick: 0, on: 1 };
+
+    const floorId = () => [groundTile, REGION, state.gdecals, state.gdecals ? state.gdecals.length : 0, state.roadX, state.plan, CUR_MAP, GQ_RES[GQ], save.set.gfx, state.player];
+    function floorStatic() { drawGround25D(); if (CUR_MAP.road) drawRoad(); drawPlan(); }
+    function floorChunk(i, j) {
+      const k = i + ',' + j; let c = FC.m.get(k); if (c) { c.u = FC.tick; return c; }
+      const q = GQ_RES[GQ], S = FC.S, W = Math.round((S + 4) * q), old = ctx, cx = camera.x, cy = camera.y;
+      let idle = null; FC.m.forEach((v, kk) => { if (FC.m.size >= FC.cap && v.u < FC.tick - 1 && (!idle || v.u < idle[1].u)) idle = [kk, v]; });   // se reusa la baldosa que hace más que no se ve
+      if (idle) { FC.m.delete(idle[0]); c = idle[1]; } else { const cv = document.createElement('canvas'); cv.width = cv.height = W; c = { cv, g: cv.getContext('2d', { alpha: false }), u: 0 }; }
+      c.g.setTransform(q, 0, 0, q, 0, 0); c.g.globalAlpha = 1; c.g.fillStyle = CUR_MAP.bg; c.g.fillRect(0, 0, S + 4, S + 4);
+      try { ctx = c.g; bakeSz = S + 4; camera.x = i * S + bakeSz / 2; camera.y = (j * S + bakeSz * 0.54) / ISO_TILT_Y; ctx.save(); floorStatic(); ctx.restore(); } finally { ctx = old; bakeSz = 0; camera.x = cx; camera.y = cy; }
+      c.u = FC.tick; FC.m.set(k, c); FC.n++; return c;
+    }
+    function drawGroundCached() {
+      const id = floorId(); if (!FC.id || id.some((v, i) => v !== FC.id[i])) { FC.id = id; FC.m.clear(); }
+      const S = FC.S, W = canvas.width, H = canvas.height, ox = camera.x - W / 2, oy = camera.y * ISO_TILT_Y - H * 0.54, M = 16;
+      const i0 = Math.floor((ox - M) / S), i1 = Math.floor((ox + W + M) / S), j0 = Math.floor((oy - M) / S), j1 = Math.floor((oy + H + M) / S);
+      FC.tick++; FC.cap = (i1 - i0 + 3) * (j1 - j0 + 3) + 2; const n0 = FC.n;
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const c = floorChunk(i, j).cv; ctx.drawImage(c, i * S - ox, j * S - oy, S + 4, S + 4); }
+      if (FC.n === n0) out: for (let j = j0 - 1; j <= j1 + 1; j++) for (let i = i0 - 1; i <= i1 + 1; i++) if (!FC.m.has(i + ',' + j)) { floorChunk(i, j); break out; }   // una de los bordes por cuadro, así ya está lista al llegar
+      drawStains();
+    }
+    function drawStains() {   // manchas de las bajas, se van borrando
+      const S = state.stains; if (!S || !S.length || !save.set.gfx) return;
+      for (let i = S.length - 1; i >= 0; i--) { const q = S[i], age = state.time - q.t; if (age > 9) { S.splice(i, 1); continue; } const p = worldToScreen(q.x, q.y); if (p.x < -60 || p.x > canvas.width + 60 || p.y < -60 || p.y > canvas.height + 60) continue; ctx.globalAlpha = Math.min(1, (9 - age) / 3) * 0.6; ctx.fillStyle = q.c; ctx.beginPath(); ctx.ellipse(p.x, p.y, q.r * 1.5, q.r * ISO_TILT_Y, 0, 0, 6.3); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    }
     function drawFloor() {   // debajo del salón no se dibuja el piso del mapa: solo las franjas que quedan a la vista
-      const all = () => { drawGround25D(); if (CUR_MAP.road) drawRoad(); drawTerrain(); drawTraps(); }, C = state.court; if (!C || !state.vThrone) return all();
+      const all = () => { drawGroundCached(); drawTerrain(); drawTraps(); }, C = state.court; if (!C || !state.vThrone) return all();
       const W = canvas.width, H = canvas.height, M = 14, a = worldToScreen(C.x0, C.y0), b = worldToScreen(C.x1, C.gy), x0 = Math.round(a.x - HB.l) + 1, x1 = Math.round(b.x + HB.l) - 1, y0 = Math.round(a.y - HB.t) + 1, y1 = Math.round(b.y) - 2;
       if (x0 > W + M || x1 < -M || y0 > H + M || y1 < -M) return all();
       const cy0 = Math.max(-M, y0), cy1 = Math.min(H + M, y1);
@@ -5373,7 +5402,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (T && T.length) {
         let slow = 1, dm = 0;
         for (const z of T) if (Math.hypot(p.x - z.x, p.y - z.y) < z.r * 0.88) { if (z.slow < slow) slow = z.slow; if (z.dmg > dm) dm = z.dmg; }
-        p.terrK = slow;
+        p.terrK = slow; if (slow < 1) { if (!(p.terrOn > 0)) { const z = T.find(q => q.slow === slow && Math.hypot(p.x - q.x, p.y - q.y) < q.r * 0.88) || {}; state.texts.push({ x: p.x, y: p.y - 34, v: { mud: '¡Barro!', thorn: '¡Espinas!', poison: '¡Pantano!' }[z.kind] || '¡Frenado!', c: '#d6b98a', life: 0.9 }); } p.terrOn = 1.5; } else p.terrOn = Math.max(0, (p.terrOn || 0) - dt);
         if (dm > 0) { p.terrT = (p.terrT || 0.3) - dt; if (p.terrT <= 0) { p.terrT = 0.7; hurtPlayer(dm, true); } }
         else p.terrT = 0.3;
       }
@@ -5700,7 +5729,6 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.drawImage(im, Math.round(q.x - W / 2), Math.round(q.y - H / 2), W, H); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2 + 0.08 * Math.sin(now * 1.8 + (z.x + z.y) * .006); ctx.drawImage(glowSpr('#f97316'), q.x - 74, q.y - 60, 148, 120); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
     function drawTerrain() {
-      drawPlan();
       const T = state.terrain, G = state.graves; if (!T) return;
       const now = performance.now() / 1000, cw = canvas.width, ch = canvas.height;
       for (const z of T) {
@@ -14850,7 +14878,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const activeBig = () => { let b = false; enemyPool.forEachActive(e => { if ((e.type === 'miniboss' || e.type === 'finalboss') && !e.dormant) b = true; }); return b; };
     function drawTroGround3(T, p) {
       T.cones.forEach(m => { const q = worldToScreen(p.x, p.y), u = m.t / 0.55, r = m.R * Math.min(1, u * 3); ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); [[1, .2], [.62, .22], [.3, .28]].forEach(([k, o]) => { ctx.globalAlpha = o * (1 - u); ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, m.a - m.h * k, m.a + m.h * k); ctx.closePath(); ctx.fill(); }); ctx.globalAlpha = 1 - u; ctx.strokeStyle = '#d1fae5'; ctx.lineWidth = 3; for (let j = 0; j < 3; j++) { const R = r * (1 - j * 0.24); ctx.beginPath(); ctx.arc(0, 0, R, m.a - m.h, m.a + m.h); ctx.stroke(); } ctx.restore(); });
-      if (T.stop > 0) { const q = worldToScreen(p.x, p.y), u = 1 - T.stop / T.stM; fxG(MBS.dial(), q.x, q.y, 118, 0, Math.min(0.8, T.stop * 3, (T.stM - T.stop) * 5)); ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); ctx.globalAlpha = Math.min(0.9, T.stop * 3); ctx.rotate(-1.5708 + u * 6.2832); ctx.drawImage(MBS.needle(), -10, -12, 106, 24); ctx.restore(); ctx.globalAlpha = 1; }
+      if (T.stop > 0) { const q = worldToScreen(p.x, p.y), u = 1 - T.stop / T.stM; fxG(MBS.dial(), q.x, q.y, 118, 0, Math.min(0.8, T.stop * 3, (T.stM - T.stop) * 5)); ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); ctx.globalAlpha = Math.min(0.9, T.stop * 3); ctx.rotate(-1.5708 + u * 6.2832); ctx.drawImage(MBS.needle(), -10, -12, 106, 24); ctx.restore(); ctx.save(); ctx.globalAlpha = Math.min(1, T.stop * 3); ctx.textAlign = 'center'; ctx.font = 'bold 14px system-ui'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(20,12,2,.85)'; ctx.fillStyle = '#ffd27d'; const tx = 'Tiempo detenido ' + Math.ceil(T.stop) + ' s'; ctx.strokeText(tx, q.x, q.y + 92); ctx.fillText(tx, q.x, q.y + 92); ctx.restore(); ctx.globalAlpha = 1; }
     }
     function drawTroAir3(T, p) {
       T.shd.forEach(s => { const q = worldToScreen(s.x, s.y), u = s.t / 0.36; fxA(MBS.chip(), q.x, q.y - 16 - 40 * u * (1 - u), 17, 17, s.t * 14, 1 - u * u); });
@@ -15554,16 +15582,21 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function paceDt(ms) {   // quita el temblor chico del reloj: lleva el paso al múltiplo justo del refresco
       const p = Pace.per; if (!p) return ms; const k = Math.round(ms / p); return k >= 1 && k <= 4 && Math.abs(ms - k * p) < p * .3 ? k * p : ms;
     }
+    // v1.0.4: el tiempo del juego nunca se atrasa. Emparejar los cuadros se comía hasta un 6 % (todo iba más lento con 60 FPS) y los cuadros de más de 50 ms perdían tiempo
+    let paceErr = 0;
+    function gameDt(ms) {
+      if (ms > 100) { paceErr = 0; return 0.1; } const o = paceDt(ms); paceErr += ms - o; const c = Math.max(-o * 0.12, Math.min(o * 0.12, paceErr)); paceErr = Math.max(-40, Math.min(40, paceErr - c)); return Math.max(0, (o + c) / 1000);
+    }
     function loop(ts) {
       if (paceTick(ts)) { requestAnimationFrame(loop); return; }
       const raw = ts - lastTs; Pace.lastDraw = ts; Pace.n++; if (raw < 1000) Pace.worst = Math.max(Pace.worst, raw);
-      const dt = Math.max(0, Math.min(0.05, paceDt(raw) / 1000));
+      const dt = gameDt(raw), sub = dt > 0.05 ? 2 : 1;
       if (state.mode !== 'select' && state.mode !== 'paused' && !document.hidden) state.realT = (state.realT || 0) + Math.min(1, (ts - lastTs) / 1000);   // tiempo real de la partida (sin pausas)
       lastTs = ts; warmTick(); saveRunStep();
       state.flash = Math.max(0, state.flash - dt * 1.2); state.shake = Math.max(0, state.shake - dt * 30);
       if (state.banner && (state.banner.t -= dt) <= 0) state.banner = null;
 
-      try { for (let i = 0; i < Math.max(state.speed || 1, state.padBoost || 0, state.kbBoost || 0) && state.mode === 'playing' && !state.dev.open && !uiEdit && !state.swapFx; i++) update(dt);
+      try { for (let i = 0; i < Math.max(state.speed || 1, state.padBoost || 0, state.kbBoost || 0) * sub && state.mode === 'playing' && !state.dev.open && !uiEdit && !state.swapFx; i++) update(dt / sub);
       if (state.swapFx && state.mode === 'playing') { swapFxTick(dt); shoutTick(dt); } } catch (e) { reportErr('update', e); }
       if (state.mode !== 'playing' && state.mode !== 'paused' && state.mode !== 'levelup') shoutTick(dt);
       if (state.mode === 'dying' && state.dying) {
@@ -16556,8 +16589,6 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (d.f === -1) { ctx.save(); ctx.translate(d.x, d.y); ctx.scale(-1, 1); ctx.drawImage(d.s, -d.w / 2, -h / 2, d.w, h); ctx.restore(); }
         else ctx.drawImage(d.s, d.x - d.w / 2, d.y - h / 2, d.w, h);
       }
-      const S = state.stains;   // manchas de las bajas, se van borrando
-      if (S) for (let i = S.length - 1; i >= 0; i--) { const q = S[i], age = state.time - q.t; if (age > 9) { S.splice(i, 1); continue; } ctx.globalAlpha = Math.min(1, (9 - age) / 3) * 0.6; ctx.fillStyle = q.c; ctx.beginPath(); ctx.ellipse(q.x, q.y, q.r * 1.5, q.r, 0, 0, 6.3); ctx.fill(); }
       ctx.globalAlpha = 1;
     }
     function drawGround25D() {
@@ -17555,7 +17586,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
     }
 
-    function render() {
+    function render() {   // v1.0.4: la cámara cae siempre en un punto entero de la pantalla: el piso se estampa tal cual (más rápido) y nada tiembla contra el piso
+      const cx = camera.x, cy = camera.y, q = GQ_RES[GQ], hx = canvas.width / 2, hy = canvas.height * 0.54; camera.x = Math.round((cx - hx) * q) / q + hx; camera.y = (Math.round((cy * ISO_TILT_Y - hy) * q) / q + hy) / ISO_TILT_Y;
+      try { renderWorld(); } finally { camera.x = cx; camera.y = cy; }
+    }
+    function renderWorld() {
       if (state.parts && state.parts.length > GQ_PARTS[GQ]) state.parts.length = GQ_PARTS[GQ];
       ctx.fillStyle = CUR_MAP.bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
