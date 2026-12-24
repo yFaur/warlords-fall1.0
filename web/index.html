@@ -757,15 +757,17 @@
     #wvTip b{color:#fff}
     #wvTip button{position:absolute;right:4px;top:4px;width:28px;height:28px;border:0;background:none;color:#fde9b0;font-size:16px}
     #titleCv{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s,transform 1.45s cubic-bezier(.45,.02,.6,1);transform-origin:50% 34%;will-change:transform}
-    #titleScreen.zoom #titleCv{transform:scale(3.6)}
+    #titleScreen.zoom #titleCv,#titleScreen.zoom #titleOrb{transform:scale(3.6)}
+    #titleOrb{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s,transform 1.45s cubic-bezier(.45,.02,.6,1);transform-origin:50% 34%} #titleOrb i{position:absolute;left:0;top:0;border-radius:50%;will-change:transform,opacity} #titleScreen.zoom #titleOrb{opacity:0!important}
     #titleName{position:absolute;top:calc(8px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(28px,min(9.4vw,10vh),64px);letter-spacing:.06em;text-transform:uppercase;pointer-events:none;line-height:1}
     #titleCrown{display:block;margin:0 auto -.34em;width:2.5em;height:1.58em}
     #titleName b{display:inline-block;font-weight:900;color:#aeb6c0;background:linear-gradient(#f4f6f8 8%,#aab3bd 34%,#59626d 50%,#c3cbd3 56%,#7b8591 78%,#3a414b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 #14101c) drop-shadow(0 0 1px #000) drop-shadow(0 0 13px rgba(139,92,246,.75))}
     #titleName small{display:block;font-size:.3em;letter-spacing:.32em;color:#e9c46a;margin-top:.5em;text-shadow:0 2px 6px #000,0 0 8px #000}
     #titleBottom{position:absolute;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px}
-    #playBtn{font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(24px,7vw,34px);letter-spacing:.2em;text-indent:.2em;color:#2a1604;padding:15px 58px;border-radius:14px;border:3px solid #f6d77a;cursor:pointer;background:linear-gradient(#ffe9a3,#e8b43a 48%,#b9791a);box-shadow:0 0 0 2px #6b3f0a,0 0 26px rgba(255,170,50,.55),0 8px 18px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -4px 0 rgba(120,60,0,.45);animation:playPulse 2.2s ease-in-out infinite}
+    #playBtn{font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(24px,7vw,34px);letter-spacing:.2em;text-indent:.2em;color:#2a1604;padding:15px 58px;border-radius:14px;border:3px solid #f6d77a;cursor:pointer;background:linear-gradient(#ffe9a3,#e8b43a 48%,#b9791a);box-shadow:0 0 0 2px #6b3f0a,0 0 26px rgba(255,170,50,.55),0 8px 18px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -4px 0 rgba(120,60,0,.45)}
+    #playBtn{position:relative} #playBtn::after{content:"";position:absolute;inset:-2px;border-radius:12px;box-shadow:0 0 40px rgba(255,190,70,.8);opacity:0;pointer-events:none;will-change:opacity;animation:playPulse 2.2s ease-in-out infinite}
     #playBtn:active{transform:translateY(2px) scale(.98);filter:brightness(.95)}
-    @keyframes playPulse{0%,100%{box-shadow:0 0 0 2px #6b3f0a,0 0 22px rgba(255,170,50,.4),0 8px 18px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -4px 0 rgba(120,60,0,.45)}50%{box-shadow:0 0 0 2px #6b3f0a,0 0 40px rgba(255,190,70,.85),0 8px 18px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -4px 0 rgba(120,60,0,.45)}}
+    @keyframes playPulse{0%,100%{opacity:0}50%{opacity:1}}
     @media (min-aspect-ratio:1/1){#titleCrown{display:none}#titleName{font-size:clamp(24px,8.6vh,70px)}#titleName small{margin-top:.25em}}
     #legendBtn{background:rgba(12,8,18,.55);border:1px solid rgba(214,180,106,.55);border-radius:9px;color:#ecd9ad;font:700 13px Georgia,serif;letter-spacing:.04em;padding:7px 16px;cursor:pointer;margin-bottom:-14px}
     #legend{position:fixed;inset:0;z-index:400;background:#000;transition:opacity .4s;cursor:pointer;user-select:none;-webkit-user-select:none;animation:lgIn .4s}
@@ -1055,6 +1057,7 @@
   <div id="titleScreen">
     <div id="wvTip"><b>Mejor ábrelo con un navegador.</b> Si el juego anda raro o no sale a pantalla completa, toca ⋮ y elige <b>Abrir con…</b> o <b>Abrir en Chrome</b>.<button onclick="this.parentNode.style.display='none'" aria-label="Cerrar">✕</button></div>
     <canvas id="titleCv"></canvas>
+    <div id="titleOrb"></div>
     <div id="titleName"><canvas id="titleCrown" width="300" height="190"></canvas><b>Warlord's Fall</b></div>
     <div id="titleBottom">
       <button id="playBtn">JUGAR</button>
@@ -1062,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.14</div>
+    <div id="titleVer">v1.0.15</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1083,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.14 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.15 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -18975,9 +18978,54 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // --- pantalla de inicio ---
     // ---- v342: portada viva: el salón de Vorgath con los jefes y los héroes; los que faltan desbloquear son siluetas ----
     const Cover = (() => {
-      const cv = document.getElementById('titleCv'), g = cv.getContext('2d'), sil = {}; let job = null, late = false, onReady = null, base = null, L = null, raf = 0, last = 0, parts = [], bolt = 0, nextBolt = 2.5, on = true, leaving = false;
+      const cv = document.getElementById('titleCv'), g = cv.getContext('2d'), sil = {}; let job = null, late = false, onReady = null, base = null, L = null, raf = 0, last = 0, due = 0, nextBolt = 1.4, on = true, leaving = false;
       const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
       const VEYE = [[-.045, .507], [.1, .505]];
+      // v1.0.15 (Yoel: los orbes que suben iban a los tirones): antes se dibujaban junto con la portada, 30 veces por segundo y frenando mientras se preparaban los menús.
+      // Ahora cada orbe es un elemento con su animación: lo mueve el navegador por su cuenta, a todos los cuadros que dé la pantalla.
+      const orbBox = document.getElementById('titleOrb'), orb0 = performance.now(), ORB = Array.from({ length: 46 }, () => ({ x: Math.random(), o: Math.random(), v: .02 + Math.random() * .05, r: 1 + Math.random() * 2.2, c: Math.random() < .55 ? '167,139,250' : '74,222,128', p: Math.random() * 6.28 })); let orbAn = [];
+      function orbsOff() { orbAn.forEach(a => a.cancel()); orbAn = []; orbBox.textContent = ''; }
+      function orbs(k) {
+        orbsOff(); if (!orbBox.animate) return; const W = innerWidth, H = innerHeight, now = performance.now() - orb0;
+        for (const q of ORB) {
+          const T = 1000 / q.v, r = q.r * k * 2.9, n = Math.ceil(T / 750), F = [], e = document.createElement('i'); e.style.cssText = `width:${(r * 2).toFixed(1)}px;height:${(r * 2).toFixed(1)}px;background:radial-gradient(closest-side,rgb(${q.c}) 32%,rgba(${q.c},.42) 46%,rgba(${q.c},.14) 68%,rgba(${q.c},0))`;
+          for (let i = 0; i <= n; i++) { const u = i / n, y = 1 - u; F.push({ transform: `translate3d(${((q.x + Math.sin(u * T * .0007 + q.p) * .012) * W - r).toFixed(2)}px,${(y * H - r).toFixed(2)}px,0) scale(${Math.max(.01, Math.min(1, y * 3)).toFixed(3)})` }); }   // sube derecho, se mece apenas y se achica al llegar arriba
+          orbBox.appendChild(e); orbAn.push(e.animate(F, { duration: T, iterations: Infinity, delay: -(q.o * T + now) }), e.animate([{ opacity: .1 }, { opacity: 1 }], { duration: 1047, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', delay: -(q.p * 333 + now) }));
+        }
+      }
+      // v1.0.15 (Yoel: rayos más agresivos): antes era una sola línea fina que terminaba en el aire. Ahora pegan en la Corona Negra o en la cabeza de un general, con ramas, repique, chispas y un resplandor que recorta las siluetas
+      const rn = (a, b) => a + Math.random() * (b - a), bolts = [], chis = []; let blaze = 0, lastHit = null;
+      const tips = (im, a, b, n = 96) => {   // puntas más altas de un dibujo (en 0..1): ahí pega el rayo
+        const m = Math.round(n * im.height / im.width), c = mk(n, m), q = c.getContext('2d', { willReadFrequently: true }), top = [], R = []; q.drawImage(im, 0, 0, n, m); const d = q.getImageData(0, 0, n, m).data;
+        for (let x = 0; x < n; x++) { let y = 0; while (y < m && d[(y * n + x) * 4 + 3] < 120) y++; top.push(y); }
+        for (let x = Math.round(a * n); x < b * n; x++) { const t = top[x]; let ok = t < m; for (let j = -4; j <= 4 && ok; j++) if (top[x + j] < t || (j < 0 && top[x + j] === t)) ok = false; if (ok) R.push([x / n, t / m]); } return R;
+      };
+      const zig = (x0, y0, x1, y1, amp, min) => { let P = [[x0, y0], [x1, y1]]; const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = (y0 - y1) / l, ny = (x1 - x0) / l; for (let a = l * amp, s = l; s > min; a *= .54, s /= 2) { const Q = [P[0]]; for (let i = 1; i < P.length; i++) { const p = P[i - 1], q = P[i], d = rn(-a, a), w = rn(.4, .6); Q.push([p[0] + (q[0] - p[0]) * w + nx * d, p[1] + (q[1] - p[1]) * w + ny * d], q); } P = Q; } return P; };
+      const line = (P, j = 0) => { const q = new Path2D(); P.forEach((p, i) => { const x = p[0] + (j && i && i < P.length - 1 ? rn(-j, j) : 0), y = p[1] + (j && i && i < P.length - 1 ? rn(-j, j) : 0); i ? q.lineTo(x, y) : q.moveTo(x, y); }); return q; };
+      const env = u => u < .07 ? 1 : u < .1 ? .3 : u < .2 ? .95 : u < .235 ? .35 : u < .3 ? .75 : Math.max(0, .5 - (u - .3) * 1.7);   // golpe, repique y apagado (0,6 s)
+      function strike(who) {   // who: -1 la corona; 0-3 un general; sin nada, a la suerte y sin repetir el último
+        const { W, H, cx, th, k } = L; if (who == null) { do who = Math.random() < .5 ? -1 : Math.floor(Math.random() * L.gen.length); while (who === lastHit && who !== -1); } lastHit = who;
+        const G = who < 0 ? null : L.gen[who], t = G ? G.tip : L.crown[Math.random() < .6 ? L.crown.length >> 1 : Math.floor(Math.random() * L.crown.length)], [x, y] = t, s = G ? (x < cx ? -1 : 1) : Math.random() < .5 ? -1 : 1;
+        const x0 = Math.max(W * .02, Math.min(W * .98, G ? x + rn(-.2, .12) * s * W * (L.tall ? 1 : .6) : cx + s * rn(.2, .44) * W)), y0 = -6 * k, main = zig(x0, y0, x, y, .15, 11 * k), l = Math.hypot(x - x0, y - y0), an = Math.atan2(y - y0, x - x0), br = [];
+        for (let i = 0, n = 5 + Math.floor(Math.random() * 3); i < n; i++) { const w = rn(.12, .8), p = main[Math.floor(w * (main.length - 1))], a = an + (i % 2 ? 1 : -1) * rn(.35, .95), m = l * (1 - w * .6) * rn(.22, .5), q = zig(p[0], p[1], p[0] + Math.cos(a) * m, p[1] + Math.sin(a) * m, .17, 10 * k); br.push(q); if (Math.random() < .55) { const z = q[Math.floor(q.length * .5)], b = a + (Math.random() < .5 ? -1 : 1) * rn(.4, .8), r = m * rn(.3, .5); br.push(zig(z[0], z[1], z[0] + Math.cos(b) * r, z[1] + Math.sin(b) * r, .18, 10 * k)); } }
+        const bp = new Path2D(); br.forEach(q => bp.addPath(line(q))); bolts.push({ u: 0, x, y, G, a: line(main), b: line(main, 3.2 * k), br: bp, w: G ? .85 : 1 }); if (!G) blaze = 1; else G.on = 1;
+        for (let i = 0, n = G ? 10 : 16; i < n; i++) { const a = rn(-2.9, -.25), v = rn(90, 330) * k; chis.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: rn(.3, .75), t: 0 }); }
+      }
+      function storm(dt) {   // se llama con 'lighter' puesto
+        const { W, H, k } = L; if ((nextBolt -= dt) <= 0) { strike(); nextBolt = Math.random() < .35 ? rn(.14, .3) : rn(2.8, 6); }
+        blaze = Math.max(0, blaze - dt * 1.5); L.gen.forEach(q => { if (!(q.on > 0)) return; const z = q.z * .13 * q.on; q.eyes.forEach(([x, y]) => { g.globalAlpha = q.on; g.drawImage(glowSpr(q.col), x - z, y - z, z * 2, z * 2); g.drawImage(glowSpr(q.col), x - z * 2, y - z * .3, z * 4, z * .6); }); q.on -= dt * 1.5; });
+        if (bolts.length) {
+          const f = bolts.reduce((m, q) => Math.max(m, Math.exp(-q.u * 5.5) * q.w), 0); g.globalAlpha = f * .42; g.drawImage(base, 0, 0); g.globalAlpha = f * .1; g.fillStyle = '#7c3aed'; g.fillRect(0, 0, W, H); g.lineJoin = 'round'; g.lineCap = 'round';
+          bolts.forEach(q => {
+            const e = env(q.u) * q.w, p = q.u < .1 ? q.a : q.b; if (e > 0) {
+              [[24, 'rgba(109,40,217,.3)', p], [9, 'rgba(167,110,255,.5)', p], [8, 'rgba(124,58,237,.3)', q.br], [1.7, 'rgba(226,209,255,.85)', q.br], [3.4, '#f8f3ff', p]].forEach(([w, c, d]) => { g.globalAlpha = e; g.strokeStyle = c; g.lineWidth = w * k * (.75 + .25 * e); g.stroke(d); });
+              const r = (q.G ? 62 : 84) * k * (.7 + .3 * e); g.globalAlpha = e; g.drawImage(glowSpr('#a855f7'), q.x - r, q.y - r, r * 2, r * 2); g.drawImage(glowSpr('#ffffff'), q.x - r * .32, q.y - r * .32, r * .64, r * .64);
+              if (!q.G && L.crown.length > 1) { g.globalAlpha = Math.min(1, e + .25); for (let i = 1; i < L.crown.length; i++) { const a = L.crown[i - 1], b = L.crown[i], d = line(zig(a[0], a[1], b[0], b[1], .22, 9 * k)); g.strokeStyle = 'rgba(168,85,247,.55)'; g.lineWidth = 5 * k; g.stroke(d); g.strokeStyle = '#f3e8ff'; g.lineWidth = 1.5 * k; g.stroke(d); } }   // la corona chispea de punta a punta
+            } q.u += dt;
+          }); for (let i = bolts.length; i--;) if (bolts[i].u > .62) bolts.splice(i, 1);
+        }
+        for (let i = chis.length; i--;) { const q = chis[i]; q.t += dt; if (q.t > q.l) { chis.splice(i, 1); continue; } q.vy += 620 * k * dt; q.x += q.vx * dt; q.y += q.vy * dt; g.globalAlpha = 1 - q.t / q.l; g.strokeStyle = i % 2 ? '#e9d5ff' : '#c084fc'; g.lineWidth = 1.8 * k; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - q.vx * .03, q.y - q.vy * .03); g.stroke(); }
+      }
       const BOSSES = [['m1', 'orcLord'], ['m2', 'gobKing'], ['m3', 'skKing'], ['m4', 'irLord']];   // v377: el Gran Señor de cada mapa
       const dark = (im, rim) => { const c = mk(im.width, im.height), h = c.getContext('2d'), b = mk(im.width, im.height), q = b.getContext('2d'); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#050308'; q.fillRect(0, 0, b.width, b.height); h.filter = `drop-shadow(0 0 ${Math.max(1.5, im.width / 110)}px ${rim})`; h.drawImage(b, 0, 0); return c; };
       const lit = (im, rgb, side) => { const c = mk(im.width, im.height), h = c.getContext('2d'); h.drawImage(im, 0, 0); h.globalCompositeOperation = 'source-atop'; const G = h.createLinearGradient(side > 0 ? 0 : c.width, 0, side > 0 ? c.width : 0, 0); G.addColorStop(0, 'rgba(4,2,10,.62)'); G.addColorStop(.55, 'rgba(4,2,10,.12)'); G.addColorStop(1, `rgba(${rgb},.34)`); h.fillStyle = G; h.fillRect(0, 0, c.width, c.height); const V = h.createLinearGradient(0, c.height * .45, 0, c.height); V.addColorStop(0, 'rgba(4,2,8,0)'); V.addColorStop(1, 'rgba(4,2,8,.55)'); h.fillStyle = V; h.fillRect(0, 0, c.width, c.height); return c; };
@@ -18988,7 +19036,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         T.cx = W / 2; T.btn = btn; return T;
       }
       function* build() {
-        const D = Math.min(2, window.devicePixelRatio || 1), W = Math.round(innerWidth * D), H = Math.round(innerHeight * D); if (W < 10 || H < 10) return; cv.width = W; cv.height = H; L = layout(W, H, D * (document.getElementById('titleBottom').offsetTop || innerHeight * .84)); L.bolt = []; bolt = 0;
+        const D = Math.min(2, window.devicePixelRatio || 1), W = Math.round(innerWidth * D), H = Math.round(innerHeight * D); if (W < 10 || H < 10) return; cv.width = W; cv.height = H; L = layout(W, H, D * (document.getElementById('titleBottom').offsetTop || innerHeight * .84)); L.gen = []; L.crown = []; bolts.length = chis.length = 0;
         const { cx, floor, ty, th, hs, bs, tall } = L, HA = hallArt(); const nb0 = mk(W, H), b = nb0.getContext('2d'); b.lineJoin = b.lineCap = 'round';
         // pared
         const wk = th / 620; b.save(); b.scale(wk, wk); b.fillStyle = b.createPattern(HA.back, 'repeat'); b.fillRect(0, 0, W / wk, floor / wk + 2); b.restore();
@@ -19010,7 +19058,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const tw = th, tH = th * 820 / 800; b.drawImage(HA.throne, cx - tw / 2, ty - tH * .81, tw, tH);
         yield;
         // Vorgath en el trono
-        const seen = L.seen = (save.mapWins || {}).m5 > 0, vs = th * (seen ? .62 : tall ? .86 : .8), vc = enemyCanvas('vorgath', Math.min(1000, Math.round(vs * 1.1)), null); L.vs = vs; L.vy = ty + th * (seen ? -.015 : .05);
+        const seen = L.seen = (save.mapWins || {}).m5 > 0, vs = th * (seen ? .62 : tall ? .86 : .8), vc = enemyCanvas('vorgath', Math.min(1000, Math.round(vs * 1.1)), null); L.vs = vs; L.vy = ty + th * (seen ? -.015 : .05); L.crown = tips(vc, .3, .74).map(([a, c]) => [cx + (a - .5) * vs, L.vy + (c - .985) * vs]); if (!L.crown.length) L.crown = [[cx, L.vy - vs * .88]];
         if (seen) b.drawImage(lit(vc, '139,92,246', 1), cx - vs / 2, L.vy - vs * .985, vs, vs);
         else {
           const ay = L.vy - vs * .5, A = b.createRadialGradient(cx, ay, vs * .1, cx, ay, vs * .72); A.addColorStop(0, 'rgba(192,80,255,.95)'); A.addColorStop(.45, 'rgba(139,40,235,.7)'); A.addColorStop(.75, 'rgba(88,20,170,.3)'); A.addColorStop(1, 'rgba(60,10,120,0)'); b.fillStyle = A; b.fillRect(cx - vs, ay - vs, vs * 2, vs * 2);
@@ -19018,7 +19066,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           const o = mk(n, n), k = o.getContext('2d'); k.filter = `drop-shadow(0 0 ${n / 90}px #d8a4ff) drop-shadow(0 0 ${n / 28}px #9333ea)`; k.drawImage(q, 0, 0); b.drawImage(o, cx - vs / 2, L.vy - vs * .985, vs, vs);
         }
         // jefes: los que ya venciste se ven; los demás, en silueta con los ojos encendidos
-        L.eyes = []; const bx = tall ? [.385, .315] : [.35, .235]; for (const i of [2, 3, 0, 1]) { yield; const [own, id] = BOSSES[i]; const s = i % 2 ? 1 : -1, back = i < 2 ? 0 : 1, x = cx + s * W * bx[back], y = floor + (tall ? hs * (back ? .02 : .78) : hs * (back ? .1 : .5)), z = bs * (back ? .92 : 1.04), open = (save.mapWins || {})[own] > 0; let im = enemyCanvas(id, Math.round(z), null); im = open ? lit(im, '139,92,246', -s) : dark(im, 'rgba(167,139,250,.85)');
+        L.eyes = []; const bx = tall ? [.385, .315] : [.35, .235]; for (const i of [2, 3, 0, 1]) { yield; const [own, id] = BOSSES[i]; const s = i % 2 ? 1 : -1, back = i < 2 ? 0 : 1, x = cx + s * W * bx[back], y = floor + (tall ? hs * (back ? .02 : .78) : hs * (back ? .1 : .5)), z = bs * (back ? .92 : 1.04), open = (save.mapWins || {})[own] > 0; let im = enemyCanvas(id, Math.round(z), null); { const q = tips(im, .15, .85).sort((a, c) => a[1] - c[1])[0] || [.5, .06]; L.gen.push({ z, on: 0, col: open ? '#c084fc' : BOSS_ARCH.orc.col, tip: [x - s * (q[0] - .5) * z, y + (q[1] - .955) * z], eyes: (BOSS_EYES[id] || []).map(e => [x - s * (e[0] / 128 - .5) * z, y + (e[1] / 128 - .955) * z]) }); } im = open ? lit(im, '139,92,246', -s) : dark(im, 'rgba(167,139,250,.85)');
           b.save(); b.translate(x, y); b.fillStyle = 'rgba(0,0,0,.55)'; b.beginPath(); b.ellipse(0, 0, z * .34, z * .07, 0, 0, 6.3); b.fill(); b.scale(-s, 1); b.drawImage(im, -z / 2, -z * .955, z, z);
           if (!open) { const c = BOSS_ARCH.orc.col, u = z / 128; b.globalCompositeOperation = 'lighter'; (BOSS_EYES[id] || []).forEach(q => { const ex = -z / 2 + q[0] * u, ey = -z * .955 + q[1] * u, r = 11 * u; b.globalAlpha = .85; b.drawImage(glowSpr(c), ex - r, ey - r, r * 2, r * 2); b.drawImage(glowSpr(c), ex - r * 1.8, ey - r * .35, r * 3.6, r * .7); b.globalAlpha = 1; b.fillStyle = c; b.beginPath(); b.ellipse(ex, ey, 4 * u, 2 * u, 0, 0, 6.3); b.fill(); b.fillStyle = 'rgba(255,255,255,.85)'; b.beginPath(); b.ellipse(ex, ey, 1.8 * u, .9 * u, 0, 0, 6.3); b.fill(); }); }   // v373: en silueta solo le brillan los ojos
           b.restore(); }
@@ -19032,7 +19080,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         // sombra arriba y abajo para el título y el botón
         const s0 = b.createLinearGradient(0, 0, 0, H * .24); s0.addColorStop(0, 'rgba(4,2,8,.85)'); s0.addColorStop(1, 'rgba(4,2,8,0)'); b.fillStyle = s0; b.fillRect(0, 0, W, H * .24); const s1 = b.createLinearGradient(0, H * .76, 0, H); s1.addColorStop(0, 'rgba(4,2,8,0)'); s1.addColorStop(.75, 'rgba(4,2,8,.8)'); s1.addColorStop(1, 'rgba(4,2,8,.95)'); b.fillStyle = s1; b.fillRect(0, H * .76, W, H * .24);
         L.fires = [-1, 1].map(u => tall ? [cx + u * W * .425, Math.min(H * .97, L.btn + th * .16), th * .14] : [cx + u * W * .17, H * .97, th * .15]);
-        parts = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), v: .02 + Math.random() * .05, r: 1 + Math.random() * 2.2, c: Math.random() < .55 ? '#a78bfa' : '#4ade80', p: Math.random() * 6.28 })); base = nb0; cv.style.opacity = 1; if (onReady) { onReady(); onReady = null; }
+        base = nb0; cv.style.opacity = orbBox.style.opacity = 1; orbs(L.k / D); if (onReady) { onReady(); onReady = null; }
       }
       function snap() { try { const c = mk(240, 240 * cv.height / cv.width); c.getContext('2d').drawImage(base, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .8); } catch (e) { return ''; } }
       function draw(t, dt) {
@@ -19042,25 +19090,23 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         g.globalCompositeOperation = 'lighter';
         if (!L.seen) {   // aura que late alrededor de la silueta y ojos encendidos
           const e1 = glowSpr('#e8107a'), au = glowSpr('#9333ea'), k0 = vs / 100; [0, 1, 2].forEach(i => { const r = vs * (.34 + .05 * Math.sin(t * 1.3 + i * 2.1)), a = t * .5 + i * 2.094; g.globalAlpha = .2 + .12 * pu; g.drawImage(au, cx + Math.cos(a) * vs * .3 - r, vy - vs * .55 + Math.sin(a) * vs * .26 - r, r * 2, r * 2); });
-          VEYE.forEach(([a, c], i) => { const x = cx + vs * a, y = vy - vs * c, s = i ? -1 : 1, r = k0 * (11 + 3 * pu); g.globalAlpha = 1; g.drawImage(e1, x - r, y - r, r * 2, r * 2); g.globalAlpha = .8; g.drawImage(e1, x - r * 2, y - r * .3, r * 4, r * .6); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; [['#ff1f7d', 1], ['#ffc2dc', .5]].forEach(([c2, z]) => { g.fillStyle = c2; g.save(); g.translate(x, y); g.rotate(s * .32); g.scale(k0 * z, k0 * z); g.beginPath(); g.moveTo(-5.2, -1.2); g.quadraticCurveTo(0, -1.6, 5.2, .6); g.quadraticCurveTo(1, 3, -3.4, 1.8); g.closePath(); if (s < 0) { g.scale(-1, 1); } g.fill(); g.restore(); }); g.globalCompositeOperation = 'lighter'; });
+          VEYE.forEach(([a, c], i) => { const x = cx + vs * a, y = vy - vs * c, s = i ? -1 : 1, r = k0 * (11 + 3 * pu + 8 * blaze); g.globalAlpha = 1; g.drawImage(e1, x - r, y - r, r * 2, r * 2); g.globalAlpha = .8; g.drawImage(e1, x - r * 2, y - r * .3, r * 4, r * .6); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; [['#ff1f7d', 1], ['#ffc2dc', .5]].forEach(([c2, z]) => { g.fillStyle = c2; g.save(); g.translate(x, y); g.rotate(s * .32); g.scale(k0 * z, k0 * z); g.beginPath(); g.moveTo(-5.2, -1.2); g.quadraticCurveTo(0, -1.6, 5.2, .6); g.quadraticCurveTo(1, 3, -3.4, 1.8); g.closePath(); if (s < 0) { g.scale(-1, 1); } g.fill(); g.restore(); }); g.globalCompositeOperation = 'lighter'; });
         }
-        const eye = glowSpr('#8b5cf6'), grn = glowSpr('#22c55e'), er = vs * (.1 + .035 * pu); if (L.seen) VEYE.forEach(([a, c]) => g.drawImage(eye, cx + vs * a - er, vy - vs * c - er, er * 2, er * 2));
+        const eye = glowSpr('#8b5cf6'), grn = glowSpr('#22c55e'), er = vs * (.1 + .035 * pu + .07 * blaze); if (L.seen) VEYE.forEach(([a, c]) => g.drawImage(eye, cx + vs * a - er, vy - vs * c - er, er * 2, er * 2));
         g.globalAlpha = .3 + .3 * pu; const ar = vs * .3; if (L.seen) g.drawImage(grn, cx + vs * .3 - ar, vy - vs * .52 - ar, ar * 2, ar * 2);
         g.globalAlpha = .1 + .05 * Math.sin(t * .6); [[-.3, .3, '#22c55e'], [.28, -.2, '#8b5cf6'], [0, .5, '#22c55e']].forEach(([a, o, c], i) => { const r = Math.max(W, H) * .42, x = cx + W * (a + .06 * Math.sin(t * .25 + i * 2)), y = L.floor + th * .12; g.drawImage(glowSpr(c), x - r, y - r * .3, r * 2, r * .6); });   // niebla
-        parts.forEach(q => { q.y -= q.v * dt; if (q.y < 0) { q.y = 1; q.x = Math.random(); } g.globalAlpha = Math.min(1, q.y * 3) * (.45 + .4 * Math.sin(t * 3 + q.p)) ; if (g.globalAlpha <= 0) return; g.fillStyle = q.c; g.beginPath(); g.arc((q.x + Math.sin(t * .7 + q.p) * .012) * W, q.y * H, q.r * k * 1.1, 0, 6.3); g.fill(); });
-        if ((nextBolt -= dt) <= 0) { bolt = .42; nextBolt = 5 + Math.random() * 5; const s = Math.random() < .5 ? -1 : 1; let x = cx + s * th * (.3 + Math.random() * .3), y = 0; L.bolt = [[x, y]]; const yy = ty - th * .55; while (y < yy) { y += H * .035; x += (Math.random() - .5) * th * .12 - s * th * .02; L.bolt.push([x, y]); } }
-        if (bolt > 0) { bolt -= dt; const a = Math.max(0, bolt / .42) * (Math.sin(t * 70) > -.3 ? 1 : .4); g.globalAlpha = a * .16; g.fillStyle = '#7c3aed'; g.fillRect(0, 0, W, H); [[9, 'rgba(124,58,237,.5)'], [2.4, '#ede9fe']].forEach(([w, c]) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w * k; g.beginPath(); L.bolt.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke(); }); }
+        storm(dt);
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       }
       function tick(ms) { if (!on) return; raf = requestAnimationFrame(tick); if (job) { if (job.next().done) { job = null; if (late) stop(); } return; }   // se arma de a un personaje por cuadro, para que el botón responda enseguida
-        if (ms - last < 32 || document.hidden) return; const dt = Math.min(.1, (ms - last) / 1000); last = ms; if (L && base) draw(ms / 1000, dt); }
+        if (document.hidden || ms < due - 4) return; const st = bolts.length || chis.length ? 16.6 : 40; due = ms - due > st ? ms + st : due + st; const dt = Math.min(.1, (ms - last) / 1000); last = ms; if (L && base) draw(ms / 1000, dt); }
       function crown() {   // la Corona Negra partida en dos sobre el título
         const c = document.getElementById('titleCrown'), q = c.getContext('2d'), im = ironCrown(); [[-1, -.16], [1, .16]].forEach(([s, a]) => { q.save(); q.translate(150 + s * 9, 118); q.rotate(a); q.beginPath(); q.moveTo(0, -130); q.lineTo(7, -78); q.lineTo(-6, -52); q.lineTo(6, -26); q.lineTo(-3, 4); q.lineTo(3, 60); q.lineTo(s * 150, 60); q.lineTo(s * 150, -130); q.closePath(); q.clip(); q.drawImage(im, -95, -138, 190, 190); q.restore(); });
       }
-      function stop() { if (job) { late = true; return; } on = false; cancelAnimationFrame(raf); base = null; cv.width = cv.height = 1; }   // si tocan Jugar antes de tiempo, primero termina: el menú usa la imagen de fondo
+      function stop() { if (job) { late = true; return; } on = false; cancelAnimationFrame(raf); orbsOff(); base = null; cv.width = cv.height = 1; }   // si tocan Jugar antes de tiempo, primero termina: el menú usa la imagen de fondo
       const again = () => { job = build(); };
-      function leave() { leaving = true; if (!L) return; const r = cv.getBoundingClientRect(); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; cv.style.transformOrigin = '50% ' + ((L.vy - L.vs * .506) / L.H * 100).toFixed(1) + '%'; }   // v380: al pasar a pantalla completa no se rearma en medio del zoom
-      return { start(f) { onReady = f; crown(); again(); let to = 0; window.addEventListener('resize', () => { if (!on || leaving) return; clearTimeout(to); to = setTimeout(again, 120); }); raf = requestAnimationFrame(tick); }, snap, stop, leave, _d(t) { draw(t, .03); }, _b() { for (const q of build()); } };
+      function leave() { leaving = true; if (!L) return; const r = cv.getBoundingClientRect(), o = '50% ' + ((L.vy - L.vs * .506) / L.H * 100).toFixed(1) + '%'; [cv, orbBox].forEach(e => { e.style.width = r.width + 'px'; e.style.height = r.height + 'px'; e.style.transformOrigin = o; }); if (base && !job) strike(-1); }   // v380: al pasar a pantalla completa no se rearma en medio del zoom
+      return { start(f) { onReady = f; crown(); again(); let to = 0; window.addEventListener('resize', () => { if (!on || leaving) return; clearTimeout(to); to = setTimeout(again, 120); }); raf = requestAnimationFrame(tick); }, snap, stop, leave, _d(t, d = .03) { draw(t, d); }, _r(w) { nextBolt = 99; strike(w); }, _b() { for (const q of build()); } };
     })();
     setTimeout(Warm.menu, 1200);
     Cover.start(() => { const u = Cover.snap(); if (u) $('selBg').style.backgroundImage = 'url(' + u + ')'; if (Music.enabled) setTimeout(() => Music.start(), 60); });
