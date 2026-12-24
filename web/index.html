@@ -1062,7 +1062,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.13</div>
+    <div id="titleVer">v1.0.14</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1083,7 +1083,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.13 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.14 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -2494,14 +2494,12 @@
     ENEMY_ART.vorgath = (g, w) => paintVorgath(g, w, { crown: 1, axe: 1 }); ENEMY_ART.vorgathN = (g, w) => paintVorgath(g, w, { axe: 1, sleep: 1 }); ENEMY_ART.vorgathS = (g, w) => paintVorgath(g, w, { axe: 1, crown: 1, sleep: 1 });   // dormido en el trono, sin y con corona
     ENEMY_ART.vorgathB = (g, w) => paintVorgath(g, w, { crown: 1 }); ENEMY_ART.vorgathR = (g, w) => paintVorgath(g, w, { crown: 1, rage: 1 });   // en pelea: el hacha va aparte
     let _vAxe = null, _vAxe2 = null; const vAxe = fist => { if (fist ? _vAxe : _vAxe2) return fist ? _vAxe : _vAxe2; const c = document.createElement('canvas'); c.width = 195; c.height = 300; const g = c.getContext('2d'); g.scale(1.8, 1.8); g.translate(54, 108); paintVAxe(g, fist); if (fist) _vAxe = c; else _vAxe2 = c; return c; };   // puño en (54,108) de 108x166
-    // v1.0.11: lo que vive en el metal de la corona: un ojo violeta de pupila alargada. Es el mismo en la historia del comienzo y en el final de m5
-    function crownEye(g, x, y, r, open, look, al) {   // open: 0 cerrado a 1 abierto · look: -1 a 1, hacia dónde mira
-      if (!(open > .02) || !(al > .01)) return; const h = r * .66 * open, a0 = g.globalAlpha, px = (look || 0) * r * .34;
-      g.save(); g.translate(x, y); g.globalAlpha = a0 * al * Math.min(1, open * 1.4); g.globalCompositeOperation = 'lighter'; g.drawImage(glowSpr('#a855f7'), -r * 3, -r * 2.3, r * 6, r * 4.6); g.drawImage(glowSpr('#e8107a'), -r * 1.7, -r * 1.1, r * 3.4, r * 2.2); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a0 * al;
-      const P = new Path2D(`M${-r} 0 Q0 ${-h * 2} ${r} 0 Q0 ${h * 2} ${-r} 0 Z`); g.fillStyle = '#14041f'; g.fill(P); g.save(); g.clip(P);
-      const G = g.createRadialGradient(px, 0, r * .04, px, 0, r * .66); G.addColorStop(0, '#fff4ff'); G.addColorStop(.22, '#f0a2ff'); G.addColorStop(.55, '#9a35ee'); G.addColorStop(1, '#2b0a4c'); g.fillStyle = G; g.beginPath(); g.arc(px, 0, r * .66, 0, 6.3); g.fill();
-      g.fillStyle = '#07010d'; g.beginPath(); g.moveTo(px, -r * .56); g.quadraticCurveTo(px + r * .17, 0, px, r * .56); g.quadraticCurveTo(px - r * .17, 0, px, -r * .56); g.fill(); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(px - r * .2, -r * .16, r * .075, 0, 6.3); g.fill(); g.restore();
-      g.strokeStyle = '#1a0628'; g.lineWidth = Math.max(1.2, r * .17); g.stroke(P); g.strokeStyle = '#eec4ff'; g.lineWidth = Math.max(.8, r * .06); g.stroke(P); g.restore();
+    // v1.0.14 (Yoel: la corona sin ojo): lo que vive en el metal es una luz que respira, adentro de la piedra del medio. La misma en la historia del comienzo y en el final de m5
+    function crownCore(g, x, y, r, on, al, gem = 1) {   // on: 0 apagada, 1 encendida, más = crece · r: 9,5 por la escala de la corona · gem 0: la roca y los fragmentos, sin piedra tallada
+      if (!(on > .02) || !(al > .01)) return; const a = g.globalAlpha * al * Math.min(1, on), p = .8 + .2 * Math.sin(performance.now() / 420), R = r * (.8 + .2 * on);
+      g.save(); g.translate(x, y); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * .5 * p; g.drawImage(glowSpr('#a855f7'), -R * 1.9, -R * 1.9, R * 3.8, R * 3.8);
+      if (gem) { const w = r * .38, h = r * .46, G = g.createRadialGradient(0, 0, 0, 0, 0, h); G.addColorStop(0, '#fff0ff'); G.addColorStop(.28, '#d99bff'); G.addColorStop(1, '#6f1fc0'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a * (.72 + .28 * p); g.fillStyle = G; g.beginPath(); g.moveTo(0, -h); g.lineTo(w, 0); g.lineTo(0, h); g.lineTo(-w, 0); g.fill(); g.globalCompositeOperation = 'lighter'; }
+      g.globalAlpha = a * .45 * p; g.drawImage(glowSpr('#f0dcff'), -R * .75, -R * .75, R * 1.5, R * 1.5); g.restore();
     }
     let _iCrown = null; const ironCrown = () => { if (_iCrown) return _iCrown; const c = document.createElement('canvas'); c.width = c.height = 220; const g = c.getContext('2d'); g.scale(2.75, 2.75); g.translate(40, 58); paintIronCrown(g, 1, 0); return (_iCrown = c); };   // base en (40,58) de 80x80
     // v339: el monje que te corona. v: 1 = capucha a medio bajar, 2 = cara descubierta con la máscara en la mano
@@ -3554,12 +3552,12 @@
     // v277: héroes con nombre y Warlord corrompido (el último héroe que ganó)
     // v1.0.11: por qué va cada héroe. Todos van a destruir la corona; cada uno tiene su razón
     const HERO_VOW = {
-      warrior: 'Quemaron mi aldea buscando un pedazo de hierro. Juro cobrar venganza.', mage: 'Mis libros hablan de lo que duerme en ese metal. Ojalá no los hubiera leído.',
-      archer: 'Se llevaron a mi hermano para cargar piedras en la fortaleza. Voy a rescatarlo.', jester: 'Hice reír a Vorgath durante años para seguir vivo. El último chiste lo cuento yo.',
-      count: 'Vi caer a cien reyes en trescientos años. Ninguna corona me dio miedo, salvo esta.', reaper: 'La corona se quedó con almas que no le tocaban. Vengo a cobrar la deuda.',
-      rogue: 'Robé de todo en mi vida. Es la primera vez que robo algo para romperlo.', wolf: 'Los chamanes de Vorgath me hicieron esto. Cada luna llena me acuerdo de ellos.',
-      necro: 'Los muertos me lo piden todas las noches: que la corona no vuelva.', cleric: 'Enterré a demasiada gente por esa corona. No voy a rezar por ella: la voy a destruir.',
-      paladin: 'Juré proteger este reino y llegué tarde. No me va a pasar dos veces.', alchemist: 'Todo metal se funde, me enseñaron. Este no. Tengo que saber por qué.'
+      warrior: 'Quemaron mi aldea por un pedazo de hierro. Juré venganza sobre sus cenizas, y siempre cumplo lo que juro.', mage: 'Mis libros hablan de lo que duerme en ese metal. Ojalá nunca los hubiera abierto.',
+      archer: 'Encadenaron a mi hermano para levantar su fortaleza. Voy a rescatarlo, aunque tenga que derribarla piedra por piedra.', jester: 'Durante años hice reír a Vorgath para seguir con vida. El último chiste lo contaré yo.',
+      count: 'En trescientos años he visto caer a cien reyes, y jamás temí a una corona. Hasta ahora.', reaper: 'Esa corona retiene almas que no le pertenecen. He venido a cobrar la deuda.',
+      rogue: 'He robado toda clase de tesoros. Este será el primero que robe para hacerlo pedazos.', wolf: 'Los chamanes de Vorgath hicieron de mí una bestia. Cada luna llena recuerdo sus nombres.',
+      necro: 'Los muertos me hablan cada noche, y todos piden lo mismo: que la corona no regrese.', cleric: 'He enterrado a demasiados por culpa de esa corona. No rezaré por ella: voy a destruirla.',
+      paladin: 'Hice voto de proteger este reino y llegué tarde. No volverá a suceder.', alchemist: 'Me enseñaron que todo metal se funde. Este no. Y no descansaré hasta saber por qué.'
     };
     const HERO_NM = { warrior: ['Brann', 'el Guerrero'], mage: ['Eldric', 'el Mago'], archer: ['Lyra', 'la Arquera'], jester: ['Pipo', 'el Bufón'], cleric: ['Aldren', 'el Clérigo'], count: ['Vladis', 'el Conde'], wolf: ['Fenrik', 'el Lobo'], paladin: ['Cedric', 'el Paladín'], reaper: ['Mortan', 'el Segador'], necro: ['Zorath', 'el Nigromante'], alchemist: ['Quillon', 'el Alquimista'], rogue: ['Vex', 'el Pícaro'] };
     const heroFull = id => HERO_NM[id] ? HERO_NM[id].join(' ') : ((HERO_DEFS[id] || {}).name || id);
@@ -5412,7 +5410,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           if (img && img.complete && img.naturalWidth > 0) {
             const rock = V ? 1 - easeIO((t - VC.crownOn - 0.05) / 1.1) : 1, stv = rock > 0 ? stoneVorg() : null, oy = -30 + stand * (120 * ISO_TILT_Y + 30), sc = 1 + stand * 0.06;
             ctx.save(); ctx.translate(p.x, p.y + oy); ctx.scale(sc, sc);   // v341: duerme derecho (Yoel)
-            if (rock < 1 || !stv) ctx.drawImage(img, -sw / 2, -sw + 16 - lift * 10, sw, sw); if (stv) { ctx.globalAlpha = rock; ctx.drawImage(stv, -sw / 2, -sw + 16 - lift * 10, sw, sw); ctx.globalAlpha = 1; } if (V && t >= VC.crownOn) crownEye(ctx, sw * 0.02, -sw * 0.667 + 16 - lift * 10, sw * 0.036, 1.05 * (1 - easeIO((t - VC.stand0 - 0.7) / 0.8)), 0, 1);
+            if (rock < 1 || !stv) ctx.drawImage(img, -sw / 2, -sw + 16 - lift * 10, sw, sw); if (stv) { ctx.globalAlpha = rock; ctx.drawImage(stv, -sw / 2, -sw + 16 - lift * 10, sw, sw); ctx.globalAlpha = 1; } if (V && t >= VC.crownOn) crownCore(ctx, sw * 0.02, -sw * 0.667 + 16 - lift * 10, sw * 0.036, 1.05 * (1 - easeIO((t - VC.stand0 - 0.7) / 0.8)), 1);
             if (eyes > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = eyes * 0.9; ctx.drawImage(glowSpr('#8b5cf6'), -44, -sw * 0.51 - 40, 100, 80); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
             if (V && V.t >= VC.crownOn && V.t < VC.crownOn + 1.5) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - (V.t - VC.crownOn) / 1.5; ctx.drawImage(glowSpr('#fbbf24'), -120, -sw * 0.72 - lift * 10 - 120, 255, 240); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
             ctx.restore();
@@ -5421,7 +5419,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (V) {   // fragmentos y corona de la escena
           const t = V.t;
           if (t < VC.merge1) drawCrownBuild(V, p.x, ay - 44);
-          else if (t < VC.crownOn) { const u = easeIO((t - VC.rise0) / (VC.crownOn - VC.rise0)), sw = 46 * 5.5 * 1.22, hy = p.y - 30 - sw * 0.67 + 16, y = (ay - 44) + (hy - (ay - 44)) * u, glow = t < VC.rise0 ? 0.6 + Math.sin(now * 5) * 0.3 : 0.9; { const cy = y - Math.sin(u * 3.14) * 40, ck = CRP_K + (1.1 - CRP_K) * u; drawCrown(p.x, cy, ck, glow); crownEye(ctx, p.x, cy + 1.7 * ck, 11 * ck, easeIO((t - VC.merge1 - 0.15) / 0.6) * 1.05, Math.sin(now * 2.6) * 0.6, 1); } const fl = 1 - (t - VC.merge1) / 0.6; if (fl > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fl; ctx.drawImage(glowSpr('#fff3c4'), p.x - 150, y - 175, 300, 260); ctx.restore(); } }
+          else if (t < VC.crownOn) { const u = easeIO((t - VC.rise0) / (VC.crownOn - VC.rise0)), sw = 46 * 5.5 * 1.22, hy = p.y - 30 - sw * 0.67 + 16, y = (ay - 44) + (hy - (ay - 44)) * u, glow = t < VC.rise0 ? 0.6 + Math.sin(now * 5) * 0.3 : 0.9; { const cy = y - Math.sin(u * 3.14) * 40, ck = CRP_K + (1.1 - CRP_K) * u; drawCrown(p.x, cy, ck, glow); crownCore(ctx, p.x, cy + 1.7 * ck, 9.5 * ck, easeIO((t - VC.merge1 - 0.15) / 0.6) * 1.05, 1); } const fl = 1 - (t - VC.merge1) / 0.6; if (fl > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fl; ctx.drawImage(glowSpr('#fff3c4'), p.x - 150, y - 175, 300, 260); ctx.restore(); } }
         }
       }
       if (C && C.phase === 'altar') {   // v341: el altar brilla y muestra dónde va cada fragmento
@@ -7012,7 +7010,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           if (!enemy.summoned && !enemy.custodio) (state.bossDraftQ = state.bossDraftQ || []).push({ tr: TRO_BY[enemy.arch] });   // v319: el Custodio no da carta ni elemento (Yoel)   // v296: el minijefe que invoca Zorath no da carta
           addScar(enemy); if (state.bossFight && state.bossFight.hits < 3) state.noHitBoss = 1; if (!finFight()) state.bossFight = null;   // v351: matar a un minijefe durante la pelea final ya no anula el desbloqueo del Pícaro
           showToast(`¡${enemy.bossLabel} derrotado!`);
-          holdCards(enemy.custodio ? [{ t: '¡EL CUSTODIO DEL TRONO DERROTADO!', secs: 3 }, { w: 'Mi señor... he fallado...', who: 'EL CUSTODIO DEL TRONO', secs: 3 }] : [{ t: '¡' + (enemy.pname || bossNm(enemy.arch)[0]).toUpperCase() + ' DERROTADO!', secs: 3 }, { w: pickOf(wlL('down')), secs: 3 }]);
+          holdCards(enemy.custodio ? [{ t: '¡EL CUSTODIO DEL TRONO DERROTADO!', secs: 3 }, { w: 'Mi señor... te he fallado.', who: 'EL CUSTODIO DEL TRONO', secs: 3 }] : [{ t: '¡' + (enemy.pname || bossNm(enemy.arch)[0]).toUpperCase() + ' DERROTADO!', secs: 3 }, { w: pickOf(wlL('down')), secs: 3 }]);
 
           for (let i = 0; i < (enemy.custodio ? 0 : 8); i++) {   // v319: el Custodio no deja experiencia
             const ang = (Math.PI * 2 / 8) * i;
@@ -7199,7 +7197,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           shoutClear(); const W = state.wlInfo || warlordMult();
           setTimeout(() => {
             if (b.vorgath && state.vThrone) { } else
-            shout({ w: W.f ? '¡Tus fracasos alimentan mi poder! Te llegó la hora.' : W.o >= 4 ? 'Arruinaste todos mis planes… ¡pero no vas a pasar de mí!' : '¡Basta de juegos! Si quieres mi fragmento, ven a quitármelo.', secs: 3.5 });
+            shout({ w: W.f ? 'Cada uno de tus fracasos me ha hecho más fuerte. Ha llegado tu hora.' : W.o >= 4 ? 'Has arruinado todos mis planes. Pero de aquí no pasas.' : 'Basta. Si quieres mi fragmento, tendrás que arrancármelo de las manos.', secs: 3.5 });
             if (W.f) shout({ t: 'EL ' + wlN().toUpperCase() + ' LLEGA MÁS FUERTE', s: `Fallaste ${W.f} ${W.f === 1 ? 'misión' : 'misiones'}: +${W.f * 15}% de vida y +${W.f * 8}% de daño`, secs: 4 });
           }, 4200);
         }
@@ -7216,7 +7214,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           setTimeout(() => { if (state.pendArena && state.pendArena.boss === b) shout({ t: 'TE ESPERA EN EL PATIO', s: 'Ve al centro de la fortaleza', secs: 4 }); }, labelOverride ? 200 : 8500);
         } else finalArena(b);
       }
-      if (kind === 'finalboss' && b.corrupt) { const nm = heroFull(b.corrupt); setTimeout(() => shout({ t: nm.toUpperCase(), s: `${nm} se quedó con el fragmento, y el fragmento se quedó con ${heroEl(b.corrupt)}. Ahora es el nuevo general de estas tierras.`, secs: 6 }), labelOverride ? 300 : 1200); }
+      if (kind === 'finalboss' && b.corrupt) { const nm = heroFull(b.corrupt); setTimeout(() => shout({ t: nm.toUpperCase(), s: `${nm} no quiso soltar el fragmento, y el fragmento no quiso ${heroEl(b.corrupt) === 'ella' ? 'soltarla a ella' : 'soltarlo a él'}. Estas tierras tienen un nuevo general.`, secs: 6 }), labelOverride ? 300 : 1200); }
       // minijefe: aparece en el mapa, sin arena (solo el Gran Jefe tiene arena)
       if (!labelOverride && !(kind === 'miniboss' && finFight())) state.bossFight = { hits: 0 };
       if (kind === 'miniboss' && !labelOverride && state.custodio !== 'on') shout({ t: '¡APARECIÓ ' + b.pname.toUpperCase() + '!', s: capF(bossNm(b.arch)[0]), secs: 4 });
@@ -7383,7 +7381,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       brkWarm();
       const p = state.player; vcClearEnemies(); vcStow(); state.court.phase = 'crown';
       state.vCine = { kind: 'crown', t: 0, fx: p.x, fy: p.y - 40 }; shoutClear();
-      shout({ t: 'LA CORONA NEGRA', s: 'Los 4 fragmentos se unen en el altar donde se forjó', secs: 3.2 });
+      shout({ t: 'LA CORONA NEGRA', s: 'Los cuatro fragmentos vuelven a ser uno', secs: 3.2 });
     }
     function updateVCine(dt) {
       const V = state.vCine, C = state.court, T = state.vThrone, p = state.player, t0 = V.t; V.t += dt; const t = V.t;
@@ -7416,7 +7414,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (t >= 3.0) { state.vCine = null; C.phase = 'keeper'; const c = C.keeper; if (c && c.active) c.dormant = false; vcArm(); }
       } else if (V.kind === 'rage') {   // v321: al 50%, la corona libera su poder
         const b = V.b; cam(b.x, b.y - 120, 2.4); if (b) b.flash = 0;
-        if (hit(0.3)) shout({ w: '¡Siente el verdadero poder de la Corona!', who: 'VORGATH', secs: 2.4 });
+        if (hit(0.3)) shout({ w: 'Todavía no has visto por qué me temían.', who: 'VORGATH', secs: 2.4 });
         if (t > 0.3 && t < 1.4 && Math.random() < dt * 30) { const a = Math.random() * 6.28, d = 220 + Math.random() * 160; if (state.parts.length < 170) state.parts.push({ k: 'spark', x: b.x + Math.cos(a) * d, y: b.y + Math.sin(a) * d * 0.6, z: 200, vx: -Math.cos(a) * d * 1.1, vy: -Math.sin(a) * d * 0.66, vz: 0, life: 0.85, max: 0.85, c: '#a78bfa', r: 3 }); }
         if (hit(1.5)) {
           state.vDark = true; breakFloor({ k: 'c', x: b.x, y: b.y, r: 190, c: '124,58,237' }); burst(b.x, b.y - 200, 60, '#7c3aed', 420); for (let i = 0; i < 3; i++) state.rings.push({ x: b.x, y: b.y, r0: 20 + i * 60, r1: 560 + i * 90, life: 0.9 + i * 0.25, max: 0.9 + i * 0.25, c: '109, 40, 217', w: 14 - i * 3 });
@@ -7433,7 +7431,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (hit(VC.merge1)) { burst(T.x, T.y + 130, 26, '#fbbf24', 200); state.rings.push({ x: T.x, y: T.y + 130, r0: 10, r1: 200, life: 0.8, max: 0.8, c: '251, 191, 36', w: 6 }); CRS.merge(); }
         if (hit(VC.crownOn)) { state.rings.push({ x: T.x, y: T.y - 220, r0: 10, r1: 240, life: 1, max: 1, c: '251, 191, 36', w: 6 }); CRS.crown(); state.shake = Math.max(state.shake, 5); }
         { const el = document.getElementById('endTalk'); V.tp = V.tap; V.tap = 0; if (V.skip) { V.skip = 0; V.said = 1; el.style.display = 'none'; el.className = ''; V.t = VC.stand1 - 0.1; shoutClear(); if (shoutCur) shoutCur.t = 99; }
-          if (t >= VC.talk && !V.said) { V.t = VC.talk; el.className = 'vk'; blipV = 1; if (btTalk(V.tk || (V.tk = {}), 'Vorgath', 'Recorriste todo el reino para traerme lo que es mío, puedo sentir el poder recorriendo mis venas, volveré a reinar y todo gracias a ti, pequeño tonto.', dt)) { V.said = 1; el.className = ''; } blipV = 0; } endSkipBtn(null); }
+          if (t >= VC.talk && !V.said) { V.t = VC.talk; el.className = 'vk'; blipV = 1; if (btTalk(V.tk || (V.tk = {}), 'Vorgath', 'Has cruzado el reino entero para devolverme lo que es mío. Siento otra vez el poder correr por mis venas... Volveré a reinar, y todo gracias a ti, pequeño necio.', dt)) { V.said = 1; el.className = ''; } blipV = 0; } endSkipBtn(null); }
         [0.1, 0.5, 0.95].forEach((d, i) => { if (!hit(VC.crownOn + d)) return; CRS.stone(i); state.shake = Math.max(state.shake, 4 + i * 2); for (let j = 0; j < 16 && state.parts.length < 170; j++) state.parts.push({ x: T.x + (Math.random() - 0.5) * 170, y: T.y + 6, z: 50 + Math.random() * 190, vx: (Math.random() - 0.5) * 110, vy: 10 + Math.random() * 40, vz: 30 + Math.random() * 60, life: 1, max: 1, c: ['#9a9ba8', '#6f7080', '#c4c5d0'][j % 3], r: 2 + Math.random() * 3.5 }); });   // se le cae la piedra
         if (hit(VC.stand0)) { sfx(70, 1.2, 'sawtooth', 0.08); state.shake = Math.max(state.shake, 6); }
         if (hit(VC.stand1)) { state.finalBossSpawned = true; const b = spawnBoss('finalboss', null); burst(T.x, T.y + 120, 40, '#f97316', 320); state.rings.push({ x: T.x, y: T.y + 120, r0: 20, r1: 360, life: 0.9, max: 0.9, c: '249, 115, 22', w: 10 }); state.shake = Math.max(state.shake, 14); shout({ t: '¡VORGATH DESPIERTA!', s: 'La corona volvió a su cabeza: el Warlord se levanta', secs: 3 }); if (b) b.dormant = true; V.b = b; }
@@ -9223,11 +9221,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     // v294: historia "La caída del Warlord": cartel al entrar por primera vez a cada mapa y al ganarlo por primera vez
     const STORY = {
-      m1: { in: ['EL PRIMER GENERAL', 'Es el más impaciente de los cuatro. Quema una aldea tras otra buscando los fragmentos que le faltan. Quítale el suyo antes de que encuentre otro.'], win: 'El primer fragmento es tuyo. Si lo acercas al oído, susurra. Los orcos que sobrevivieron huyen hacia el Bosque de los Duendes; solo unos pocos quedan aquí.' },
-      m2: { in: ['EL SEGUNDO GENERAL', 'Un duende que vendió a los suyos. Con su fragmento encadenó a todo su pueblo: aquí nadie pelea porque quiere, todos pelean por miedo.'], win: 'El segundo fragmento es tuyo y los duendes son libres. Antes de irte te hablan de un cementerio donde los muertos se ponen de pie...' },
-      m3: { in: ['EL TERCER GENERAL', 'Huyó herido la noche de la traición y murió aquí, pero su fragmento no lo dejó descansar. Se levantó de la tumba, y con él se levantan todos los demás.'], win: 'El tercer fragmento es tuyo, y los muertos por fin descansan. Queda un solo general: el que se encerró en la Fortaleza de Hierro.' },
-      m4: { in: ['EL ÚLTIMO GENERAL', 'Era la mano derecha de Vorgath y fue el primero en traicionarlo. Vive encerrado en esta fortaleza, a un paso del trono que nunca se animó a tocar.'], win: 'Los cuatro fragmentos son tuyos, y cada vez susurran más fuerte. Detrás de esas puertas está el altar donde se forjó la corona, el único lugar donde se pueden destruir.' },
-      m5: { in: ['EL TRONO DE VORGATH', 'Vorgath sigue en su trono, inmóvil desde la noche de la traición. Su guardia jura que solo duerme. Frente a él está el altar: une la corona y rómpela.'], win: 'Vorgath cayó y la Corona Negra ya no existe. Se terminó el reinado de sufrimiento y esclavitud.' }
+      m1: { in: ['EL PRIMER GENERAL', 'De los cuatro, es el que menos sabe esperar. Registra aldea tras aldea en busca de los otros fragmentos, y cuando se marcha solo deja humo. Arrebátale el suyo antes de que encuentre otro.'], win: 'El primer fragmento es tuyo. Si lo acercas al oído, susurra. No todos los orcos aceptan la ley: muchos huyen hacia el Bosque de los Duendes, donde otro general ya conoce tu nombre.' },
+      m2: { in: ['EL SEGUNDO GENERAL', 'Un duende que vendió a los suyos. Con su fragmento encadenó a un pueblo entero: en este bosque nadie pelea por odio ni por gloria. Pelean por miedo.'], win: 'El segundo fragmento es tuyo, y los duendes son libres. Antes de despedirse bajan la voz y te hablan de un cementerio donde los muertos se han puesto de pie.' },
+      m3: { in: ['EL TERCER GENERAL', 'Huyó herido la noche de la traición y murió entre estas lápidas, pero su fragmento le negó el descanso. Cuando se alzó de la tumba, todos los demás se alzaron con él.'], win: 'El tercer fragmento es tuyo, y los muertos vuelven a descansar. Solo queda un general, y te espera tras los muros de la Fortaleza de Hierro.' },
+      m4: { in: ['EL ÚLTIMO GENERAL', 'Fue la mano derecha de Vorgath, y la primera en volverse contra él. Desde entonces se encierra en esta fortaleza, a un paso del trono en el que jamás se atrevió a sentarse.'], win: 'Los cuatro fragmentos son tuyos, y ya no susurran: gritan. Te llevan hacia el altar donde fue forjada la corona, lo único en el mundo capaz de destruirla.' },
+      m5: { in: ['EL TRONO DE VORGATH', 'Vorgath sigue en su trono, inmóvil desde la noche de la traición. Su guardia jura que solo duerme. Ante él se alza el altar: une la corona, y destrúyela para siempre.'], win: 'También esta noche será recordada. Vorgath ha caído, y con la Corona Negra murió su reinado de sufrimiento y esclavitud. La voz del metal calló para siempre.' }
     };
     // v301: el lore se muestra en un pergamino grande que pausa el juego (Yoel: que no pase desapercibido)
     function showLore(title, text, btn, onClose) {
@@ -9662,7 +9660,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const a = state.altar; document.getElementById('levelUpScreen').classList.add('altarT');
       a.off = a.off || pactOffers().map(o => o.id); const offers = a.off.map(id => ALTAR_OFFERS.find(o => o.id === id)).filter(Boolean);
       const opts = offers.map(o => ({ r: 'legendary', tag: 'Pacto', t: o.t, d: o.d, o }));
-      showCards('Elige tu sacrificio', 'Lo tallaron con una esquirla del metal de la corona: da poder, pero se lo cobra. Un solo pacto por partida.', opts, o => {
+      showCards('Elige tu sacrificio', 'Tallado con una esquirla del mismo metal que la corona: concede poder, y siempre cobra su precio. Un solo pacto por partida.', opts, o => {
         document.getElementById('levelUpScreen').classList.remove('altarT');
         const ig = document.getElementById('altarSkip'); if (ig) ig.style.display = 'none';
         if (o.reject) { a.cd = 4; afterCards(); return; }
@@ -9683,7 +9681,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       arrowPool.forEachActive(a => { a.active = false; });
     }
     // ===== v300: Salón de los Tronos: la cabeza de cada jefe final la primera vez que lo vencés =====
-    const THRONE_TXT = { m1: 'El primer general. Quemó una aldea tras otra buscando los fragmentos que le faltaban.', m2: 'El segundo general. Con su fragmento encadenó a su propio pueblo.', m3: 'El tercer general. Murió por la traición, y su fragmento no lo dejó descansar.', m4: 'El último general. Fue el primero en traicionar a Vorgath, y nunca se animó a tocar su trono.', m5: 'Vorgath el Inmortal. El primer Warlord. Y el último.', corr: 'Vino a romper la corona y terminó sirviéndola.' };
+    const THRONE_TXT = { m1: 'El primer general. Nunca aprendió a esperar, y dejó ceniza en cada aldea que pisó.', m2: 'El segundo general. Vendió a los suyos por un fragmento y los gobernó con cadenas.', m3: 'El tercer general. Murió la noche de la traición, y tuviste que darle tú el descanso.', m4: 'El último general. Fue el primero en traicionar a Vorgath, y jamás se atrevió a ocupar su trono.', m5: 'Vorgath el Inmortal. El primer Warlord. Y el último.', corr: 'Vino a romper la corona y acabó de rodillas ante ella.' };
     const THRONE_MAPS = ['m1', 'm2', 'm3', 'm4', 'm5'];
     function recordThrone(e) {
       const m = CUR_MAP.id; save.thrones = save.thrones || {};
@@ -9814,11 +9812,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       g.gain.setValueAtTime(Math.max(0.0002, 0.045 * save.set.vs), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
       o.connect(g); g.connect(sfxBus()); o.start(t); o.stop(t + 0.055);
     }
-    const END_TXTS = { m1: '¡El general cayó! La ley de la tribu es clara: desde hoy, nuestro líder eres tú. Toma su fragmento... un consejo, no le hagas caso...',
-      m2: '¡Se terminaron las cadenas! Desde hoy te seguimos a ti, y esta vez porque queremos. El fragmento es tuyo: llévatelo lejos.',
-      m3: 'Por fin... silencio. Llévate ese fragmento lejos de aquí, y encárgate de él.',
-      m4: 'Nadie había hecho caer esta fortaleza. Ya tienes los cuatro fragmentos. El altar está detrás de esas puertas... y él también.',
-      m5: 'La corona nos tenía atados. Hoy nos hiciste libres.', corr: 'También vino con el mismo motivo que tú, y terminó sirviendo a la corona. Toma el fragmento, y no cometas su error.' };
+    const END_TXTS = { m1: 'El general ha caído, y la ley de la tribu es clara: desde hoy nos guías tú. Toma su fragmento. Y un consejo: cuando te hable, no le hagas caso.',
+      m2: 'Las cadenas han caído. Desde hoy te seguimos a ti y, por primera vez, porque así lo queremos. El fragmento es tuyo: llévatelo lejos de este bosque.',
+      m3: 'Por fin... silencio. Llévate ese fragmento lejos de nuestras tumbas, y encárgate de que no vuelva a hablar.',
+      m4: 'Nadie había doblegado estos muros. Ya llevas los cuatro fragmentos. Tras esas puertas está el altar... y también está él.',
+      m5: 'La corona nos quitó la voluntad. Hoy tú nos la has devuelto.', corr: 'Vino por la misma razón que tú, y acabó sirviendo a la corona. Toma el fragmento, y no repitas su error.' };
     let END_TXT = END_TXTS.m1;
     const elderN = () => ({ m2: 'Anciano duende', m3: 'El esqueleto más viejo', m4: 'El orco más viejo' })[CUR_MAP.id] || 'Anciano de la tribu';
     const escT = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -9828,7 +9826,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       return out;
     }
     // ===== v357: la sala del tesoro de Vorgath. Al vencerlo, el monje revela una puerta secreta junto al trono; el héroe entra y la partida termina cuando abre el cofre grande =====
-    const VLT = { W: 1040, H: 800, wall: 310, dx: 470, txt: 'Detrás de ese muro está todo lo que Vorgath robó: ahora es tuyo.' };
+    const VLT = { W: 1040, H: 800, wall: 310, dx: 470, txt: 'Tras ese muro guardaba Vorgath el tesoro de todo un reino. Te lo has ganado.' };
     let _vault = null, _vDoor = null, _vCoin = null;
     const VLT_COIN = [['#fff0b0', '#e2a72e', '#7a4c0e'], ['#ffe184', '#c98b1e', '#5e380a'], ['#ffd45e', '#a86f16', '#472806']];
     function vaultCoin(g, x, y, r, a, c) {   // moneda tirada, vista de costado
@@ -9941,7 +9939,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // ===== v1.0.11 (Yoel): el final de la historia =====
     // Cae Vorgath y por un segundo es libre · la corona rueda hasta el héroe y lo tienta · en el piso no se rompe · el altar donde la forjaron la llama · el héroe la lleva y la rompe ahí.
     // Pasa todo dentro de state.ending, en las fases que empiezan con 'C'. Las armas siguen guardadas y cineLock no deja usar nada; lo único que suena es la propia escena (CRS con 'ya cayó').
-    const CE_TXT = { last: 'Por fin... esas voces, esas voces se callaron...', tempt: ['ᚲᚢᛁᛖᚱᛖᛊ ᛈᛟᛊᛖᛖᚱ ᛖᛚ ᛈᛟᛞᛖᚱ ᚨᛒᛊᛟᛚᚢᛏᛟ᛬ ᛃᚨ ᛊᚨᛒᛖᛊ ᛚᛟ ᚲᚢᛖ ᛏᛁᛖᚾᛖᛊ ᚲᚢᛖ ᚺᚨᚲᛖᚱ', '¿Quieres poseer el poder absoluto? Ya sabes lo que tienes que hacer.'], hard: ['NO SE ROMPE', 'Solo puede romperla el altar donde la forjaron.'], no: ['ᚾᛟ ᛏᛖ ᚨᛏᚱᛖᚹᚨᛊ᛫ ᚾᛟᛟ᛬', 'No te atrevas. ¡Noo!'], gone: 'LA CORONA NEGRA YA NO EXISTE' };
+    const CE_TXT = { last: 'Por fin... las voces... han callado.', tempt: ['ᚲᚢᛁᛖᚱᛖᛊ ᛈᛟᛊᛖᛖᚱ ᛖᛚ ᛈᛟᛞᛖᚱ ᚨᛒᛊᛟᛚᚢᛏᛟ᛬ ᛃᚨ ᛊᚨᛒᛖᛊ ᛚᛟ ᚲᚢᛖ ᛏᛁᛖᚾᛖᛊ ᚲᚢᛖ ᚺᚨᚲᛖᚱ', '¿Quieres poseer el poder absoluto? Ya sabes lo que tienes que hacer.'], hard: ['NO SE ROMPE', 'Solo cederá sobre el altar donde fue forjada.'], no: ['ᚾᛟ ᛏᛖ ᚨᛏᚱᛖᚹᚨᛊ᛫ ᚾᛟᛟ᛬', 'No te atrevas. ¡Noo!'], gone: 'LA CORONA NEGRA YA NO EXISTE' };
     const CE_WPN = { sword: K => K.sword(-17, 17, .84, -.785), dagger: K => K.dagger(-4, 4, 1.7, -.785), claw: K => K.claws(0, 0, 1.1, '226,64,52') };
     const endWpn = w => fxS('endW' + w, 108, 108, g => { g.translate(54, 54); (CE_WPN[w] || cdW[w] || CE_WPN.sword)(cdKit(g), w); });
     const lerp1 = (a, b, u) => a + (b - a) * u, cl1 = u => Math.max(0, Math.min(1, u));
@@ -9953,7 +9951,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       state.vDark = true;   // si cayó antes de mostrar su poder, la sala igual queda violeta (lo tapa el destello): la luz vuelve recién cuando se rompe la corona
       E.film = 1; E.ph = 'Cfall'; E.ct = 0; E.tk = {}; E.fl = 0; E.alt = 0; E.M = []; E.P = null; E.V = { x: boss.x, y: boss.y, a: 1, k: 0 }; E.J = { z: 0, a: 0, w: -2.2, w0: -2.2, s: 1 };
-      E.K = { x0: boss.x, y0: boss.y, ex: best.x, ey: best.y, x: boss.x, y: boss.y, z: 190, r: 0, s: 1.05, o: 0, look: 0, v: 0.3, q: 0 };
+      E.K = { x0: boss.x, y0: boss.y, ex: best.x, ey: best.y, x: boss.x, y: boss.y, z: 190, r: 0, s: 1.05, o: 0, v: 0.3, q: 0 };
     }
     function endCam(x, y, need, box, k, base) {   // (x, y) = pies de lo que hay que mirar · need = alto que ocupa hacia arriba · box: deja libre el lugar del diálogo (en el celular acostado queda justo) · base: altura normal en la pantalla
       const H = canvas.height, u = H / innerHeight, fy = Math.min(H * 0.93, Math.max(H * (base || 0.6), (box ? (innerHeight <= 480 ? H * 0.18 + 88 * u : H * 0.24 + 112 * u) : 24 * u) + need));
@@ -10008,8 +10006,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (t < 1.35) for (let i = 0; i < 2; i++) if (Math.random() < dt * 45 && state.parts.length < 150) state.parts.push({ x: V.x + (Math.random() - .5) * 130, y: V.y, z: 20 + (1 - t / 1.5) * Math.random() * 150, vx: 20 + Math.random() * 60, vy: 0, vz: 30 + Math.random() * 70, life: 1.3, max: 1.3, c: ['#8b7f96', '#574b63', '#c4b5fd'][i + (Math.random() < .3 ? 1 : 0)], r: 2 + Math.random() * 3 });
         if (t < .8) cam(V.x, V.y, 178, 1, 4); else cam((p.x + K.x) / 2, Math.max(p.y, K.y), 80, 1, 3.4);
         if (t >= 1.6) go('Ctempt');
-      } else if (E.ph === 'Ctempt') {   // el ojo se abre y le habla
-        K.o = easeIO((t - .15) / .8); K.z = 13 * K.o + Math.sin(now * 2.2) * 2.5 * K.o; K.v = .3 + .55 * K.o; K.r = Math.sin(now * 1.3) * .05 * K.o; K.look += ((p.x >= K.x ? .9 : -.9) - K.look) * Math.min(1, dt * 4); p.facing = K.x >= p.x ? 1 : -1;
+      } else if (E.ph === 'Ctempt') {   // la luz se enciende y le habla
+        K.o = easeIO((t - .15) / .8); K.z = 13 * K.o + Math.sin(now * 2.2) * 2.5 * K.o; K.v = .3 + .55 * K.o; K.r = Math.sin(now * 1.3) * .05 * K.o; p.facing = K.x >= p.x ? 1 : -1;
         if (hit(.2)) CRS.wake();
         if (t > .9 && Math.random() < dt * 16) state.parts.push({ k: 'spark', x: K.x, y: K.y, z: 24 + Math.random() * 26, vx: (p.x - K.x) * 1.2, vy: (p.y - K.y) * 1.2, vz: 6, life: .8, max: .8, c: '#c084fc', r: 2 });
         cam((p.x + K.x) / 2, Math.max(p.y, K.y), 80, 1, 3.4);
@@ -10028,7 +10026,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         K.q = Math.max(0, K.q - dt * 1.5); K.z = 13 + Math.abs(Math.sin(K.q * 9)) * 30 * K.q; K.r = Math.sin(K.q * 20) * .45 * K.q; K.o = K.q > .35 ? .3 : Math.min(1, K.o + dt * 3); K.v = .85 + K.q * .15; p.facing = K.x >= p.x ? 1 : -1;
         if (hit(2.3)) shout({ t: CE_TXT.hard[0], s: CE_TXT.hard[1], secs: 3.4 });
         E.alt = Math.max(E.alt, easeIO((t - 2.95) / .6) * .8); if (hit(2.95)) { CRS.altar(); state.rings.push({ x: T.x, y: T.y + 190, r0: 20, r1: 260, life: 1, max: 1, c: '251, 191, 36', w: 7 }); }
-        if (t > 3.1) { K.look += ((T.x >= K.x ? .9 : -.9) - K.look) * Math.min(1, dt * 7); fear(1.4 * cl1((t - 3.1) * 1.2)); }
+        if (t > 3.1) { fear(1.4 * cl1((t - 3.1) * 1.2)); }
         if (t > 2.45 && t < 4.35) cam(T.x, T.y + 200, 230, 0, 3.6); else cam((p.x + K.x) / 2, Math.max(p.y, K.y), 80, 0, 4.4);
         if (t >= 5.1) { go('Cgrab'); E.gt = 0; }
       } else if (E.ph === 'Cgrab') {   // la levanta: nunca sobre la cabeza, colgando de la mano
@@ -10040,18 +10038,18 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         }
       } else if (E.ph === 'Ccarry') {   // camino al altar: la corona se resiste y los monjes se acercan
         const q = E.vr[E.vi]; if (q) { if (step(p, q, E.vs * dt)) E.vi++; p.walkPhase += dt * 11; p.isMoving = true; }
-        K.x = p.x + p.facing * 19; K.y = p.y + 1; K.z = 11 + Math.abs(Math.sin(p.walkPhase * .5)) * 2; const vb = t > .4 && !E.sd; K.r = Math.sin(now * (vb ? 43 : 23)) * (vb ? .24 : .13); K.look = Math.sin(now * 8) * .9; K.o = 1; K.v = .95; fear(vb ? 3.6 : 1.8);
+        K.x = p.x + p.facing * 19; K.y = p.y + 1; K.z = 11 + Math.abs(Math.sin(p.walkPhase * .5)) * 2; const vb = t > .4 && !E.sd; K.r = Math.sin(now * (vb ? 43 : 23)) * (vb ? .24 : .13); K.o = 1; K.v = .95; fear(vb ? 3.6 : 1.8);
         if ((E.bt -= dt) <= 0) { CRS.beat(); E.bt = Math.max(.46, .9 - t * .11); }
         if (Math.random() < dt * 18) state.parts.push({ k: 'spark', x: K.x, y: K.y, z: 26, vx: (Math.random() - .5) * 190, vy: (Math.random() - .5) * 120, vz: 60, life: .4, max: .4, c: '#c084fc', r: 2 });
         if (vb) { state.shake = Math.max(state.shake, 2.4); if ((E.rt = (E.rt || 0) - dt) <= 0) { E.rt = .14; CRS.rattle(); if ((E.rn = (E.rn || 0) + 1) % 3 === 1) state.rings.push({ x: K.x, y: K.y, r0: 6, r1: 100, life: .45, max: .45, c: '168, 85, 247', w: 4 }); } if (runeTalk(E.tk, CE_TXT.no, dt, 1)) E.sd = 1; }
         const near = cl1((620 - Math.hypot(p.x - T.x, p.y - T.y - 266)) / 420); cam(lerp1(p.x, T.x, near), lerp1(p.y, T.y + 236, near), 80 + near * 110, 1, 4.5);
         if (!q && E.sd) { K.gx = K.x; K.gy = K.y; K.gz = K.z; go('Cput'); p.facing = 1; }
       } else if (E.ph === 'Cput') {   // el altar la atrapa
-        const u = easeIO(t / .75); K.x = lerp1(K.gx, T.x, u); K.y = lerp1(K.gy, T.y + 190.5, u); K.z = lerp1(K.gz, 44, u) + Math.sin(u * 3.14) * 60; K.s = lerp1(.6, 1.7, u); K.r *= Math.max(0, 1 - dt * 6); K.o = 1.1; K.look = Math.sin(now * 11) * .9; fear(1 + u * 1.6); E.alt = Math.max(E.alt, .8 + .2 * u);
+        const u = easeIO(t / .75); K.x = lerp1(K.gx, T.x, u); K.y = lerp1(K.gy, T.y + 190.5, u); K.z = lerp1(K.gz, 44, u) + Math.sin(u * 3.14) * 60; K.s = lerp1(.6, 1.7, u); K.r *= Math.max(0, 1 - dt * 6); K.o = 1.1; fear(1 + u * 1.6); E.alt = Math.max(E.alt, .8 + .2 * u);
         if (hit(.75)) { CRS.lock(); state.shake = Math.max(state.shake, 7); burst(T.x, T.y + 188, 24, '#fbbf24', 210); state.rings.push({ x: T.x, y: T.y + 190, r0: 10, r1: 230, life: .8, max: .8, c: '251, 191, 36', w: 8 }); }
         if (hit(1)) CRS.beat(); cam(T.x, T.y + 205, 300, 0, 4); if (t >= 1.2) { go('Cend'); E.h0 = { x: p.x, y: p.y }; CRS.leap(); }
       } else if (E.ph === 'Cend') {   // el salto, el arma que junta toda la luz y el golpe
-        const top = { x: T.x, y: T.y + 199 }, Z = 232; K.look = 0; K.o = 1.15; fear(2.6); K.v = 1; E.alt = 1; J.a = cl1(t * 4);
+        const top = { x: T.x, y: T.y + 199 }, Z = 232; K.o = 1.15; fear(2.6); K.v = 1; E.alt = 1; J.a = cl1(t * 4);
         E.fl = Math.max(0, E.fl - dt * 2.4); if (t < .55) { const u = cl1(t / .55), e = 1 - (1 - u) * (1 - u); endLeap(E, E.h0, top, e, Z * e); J.w = J.w0 = -2; J.s = 1.1 + u * .4; }
         else if (t < 1.05) { const u = (t - .55) / .5; J.z = Z + Math.sin(u * 3.14) * 9; J.w = J.w0 = -2 - u * .55; J.s = 1.5 + u * .5; J.gl = u; if (Math.random() < dt * 70) { const g = Math.random() * 6.28, d = 130 + Math.random() * 60; state.parts.push({ k: 'spark', x: p.x + Math.cos(g) * d, y: p.y, z: J.z + 60 + Math.sin(g) * d, vx: -Math.cos(g) * d * 3.4, vy: 0, vz: -Math.sin(g) * d * 3.4, life: .28, max: .28, c: '#fff3c4', r: 2 }); } }
         else { const u = cl1((t - 1.05) / .12); J.z = lerp1(Z, 168, u * u); J.w = lerp1(-2.55, .6, u * u); }
@@ -10061,7 +10059,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           E.P = CRP_O.map(([ox, oy], i) => ({ i, x: T.x + ox * z, y: T.y + 194 + i % 2 * 6, z: 44 - oy * z, vx: (i - 1.5) * 165 + (Math.random() - .5) * 50, vy: 60 + Math.random() * 90, vz: 250 + Math.random() * 130, r: 0, vr: (i - 1.5) * 3.4, s: z, a: 1 }));
           [['139, 92, 246', 1300, 1.3, 20], ['255, 255, 255', 700, .8, 14], ['251, 191, 36', 420, .7, 10]].forEach(([c, r, l, w]) => state.rings.push({ x: T.x, y: T.y + 190, r0: 20, r1: r, life: l, max: l, c, w })); burst(T.x, T.y + 188, 50, '#c084fc', 520); burst(T.x, T.y + 188, 26, '#ffffff', 380); go('Cbroke'); E.h1 = { x: p.x, y: p.y, z: J.z };
         }
-      } else if (E.ph === 'Cbroke') {   // el ojo se apaga, vuelve la luz y los monjes caen de rodillas, libres
+      } else if (E.ph === 'Cbroke') {   // la luz del metal se apaga, vuelve la del salón y los monjes caen de rodillas, libres
         E.fl = cl1(1 - t / 1.05); J.a = cl1(1 - t * 3); J.gl = 0; E.alt = cl1(1.1 - t / 3);
         if (t < .62) { const u = t / .62; endLeap(E, E.h1, { x: T.x, y: T.y + 288 }, u, E.h1.z * (1 - u * u) + Math.sin(u * 3.14) * 34); } else if (J.z) { J.z = 0; burst(p.x, p.y, 10, '#a8a29e', 120); }
         E.P.forEach(q => { q.vz -= 950 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.r += q.vr * dt; if (q.z < 0) { if (q.vz < -120) CRS.bit(q.i); q.z = 0; q.vz *= -.36; q.vx *= .5; q.vy *= .5; q.vr *= .35; if (Math.abs(q.vz) < 60) { q.vz = 0; q.vr = 0; } }
@@ -10081,7 +10079,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const q = worldToScreen(K.x, K.y), z = 30 * K.s / 26, now = performance.now() / 1000;
       if (K.s < 1.2) { ctx.fillStyle = `rgba(0,0,0,${.42 * Math.max(.25, 1 - K.z / 260)})`; ctx.beginPath(); ctx.ellipse(q.x, q.y + 3, 31 * z * .8, 9 * z * .8, 0, 0, 6.3); ctx.fill(); }
       ctx.save(); ctx.translate(q.x + (K.jx || 0), q.y - K.z - 8 * z); if (K.v > 0) { const R = 88 * z * (.9 + .1 * Math.sin(now * 6)); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, K.v); ctx.drawImage(glowSpr('#8b5cf6'), -R, -14 * z - R, R * 2, R * 2); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
-      if (K.r) { ctx.translate(0, -14 * z); ctx.rotate(K.r); ctx.translate(0, 14 * z); } ctx.drawImage(ironCrown(), -40 * z, -58 * z, 80 * z, 80 * z); crownEye(ctx, 0, 1.5 * z, 9.5 * z, K.o, K.look, 1); ctx.restore();
+      if (K.r) { ctx.translate(0, -14 * z); ctx.rotate(K.r); ctx.translate(0, 14 * z); } ctx.drawImage(ironCrown(), -40 * z, -58 * z, 80 * z, 80 * z); crownCore(ctx, 0, 1.5 * z, 9.5 * z, K.o, 1); ctx.restore();
     }
     function drawVorgEnd(V) {   // sin corona, de rodillas; al irse se deshace de arriba hacia abajo
       const im = enemyFrame('vorgathN', -1, true), q = worldToScreen(V.x, V.y); if (!im || !im.width) return; const w = 46 * 5.5 * 1.22, n = 22, h = w / n, sh = im.height / n, dn = V.k * w * .15;
@@ -10111,7 +10109,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (E.F && E.F.a > .01) add(E.F.y + .1, () => drawFrag(E.F));
       if (E.V && E.V.a > .01) add(E.V.y, () => drawVorgEnd(E.V));
       if (E.K && !E.K.brk) add(E.K.y + .1, () => drawEndCrown(E.K));
-      if (E.K && E.K.brk && E.ct < 1.5) add(state.vThrone.y + 191, () => { const q = worldToScreen(state.vThrone.x, state.vThrone.y + 190), t = E.ct, r = 18 + t * 9; crownEye(ctx, q.x, q.y - 56 - t * 34, r, t < .5 ? 1.2 : 1.2 * cl1(1 - (t - .5) / .75), 0, cl1((1.4 - t) * 3)); });   // el ojo, ya sin corona, se cierra para siempre
+      if (E.K && E.K.brk && E.ct < 1.5) add(state.vThrone.y + 191, () => { const q = worldToScreen(state.vThrone.x, state.vThrone.y + 190), t = E.ct, r = 18 + t * 9; crownCore(ctx, q.x, q.y - 56 - t * 34, r, t < .5 ? 1.2 : 1.2 * cl1(1 - (t - .5) / .75), cl1((1.4 - t) * 3), 0); });   // la luz del metal, ya sin corona, sube y se apaga para siempre
       if (E.P) E.P.forEach(o => { if (o.a > 0) add(o.y, () => { const q = worldToScreen(o.x, o.y); drawCrownPiece(o.i, q.x, q.y - o.z - 8 * o.s, o.r, o.s, o.a, 0); }); });
       if (E.J && E.J.a > .01) add(p.y + .3, () => drawEndWeapon(E.J, p));
     }
@@ -14128,7 +14126,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       camera.x += (T.x - camera.x) * Math.min(1, dt * 2.5); camera.y += (cy - camera.y) * Math.min(1, dt * 2.5);
       if (t0 < VWAKE.altar && W.t >= VWAKE.altar) { burst(T.x, T.y + 150, 16, '#fb923c', 160); sfx(330, 0.3, 'triangle', 0.06); }
       if (t0 < VWAKE.crown && W.t >= VWAKE.crown) { burst(T.x, T.y - 240, 40, '#fbbf24', 300); state.rings.push({ x: T.x, y: T.y - 240, r0: 10, r1: 260, life: 0.7, max: 0.7, c: '251, 191, 36', w: 8 }); state.shake = Math.max(state.shake, 10); sfx(110, 0.9, 'sawtooth', 0.09); }
-      if (t0 < VWAKE.talk && W.t >= VWAKE.talk) shout({ w: 'Recorriste todo el reino para traerme lo que es mío... Gracias, tonto.', who: 'VORGATH', secs: 3.4 });
+      if (t0 < VWAKE.talk && W.t >= VWAKE.talk) shout({ w: 'Has cruzado el reino entero para devolverme lo que es mío. Y todo gracias a ti, pequeño necio.', who: 'VORGATH', secs: 3.4 });
       if (t0 < VWAKE.stand && W.t >= VWAKE.stand) { b.awake = 1; b.seat = 0; burst(T.x, T.y, 40, '#f97316', 320); state.rings.push({ x: T.x, y: T.y, r0: 20, r1: 340, life: 0.8, max: 0.8, c: '249, 115, 22', w: 10 }); state.shake = Math.max(state.shake, 16); sfx(70, 0.8, 'sawtooth', 0.1); shout({ t: '¡VORGATH DESPIERTA!', s: 'La corona volvió a su cabeza: el Warlord se levanta', secs: 3 }); }
       if (W.t >= VWAKE.end) { state.vWake = null; b.dormant = false; if (state.court && state.court.phase === 'wake') state.court.phase = 'vorgath'; b.y = T.y + 120; b.atk = Math.max(b.atk || 0, 2.5); b.lpT = 5; b.axT = 3; lastTs = performance.now(); }
       if (state.parts) state.parts.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; }); state.parts = (state.parts || []).filter(q => q.life > 0);
@@ -16169,7 +16167,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.time >= MATCH_DURATION_SEC && !state.finalBossSpawned && !state.dev.noSpawn && !state.lab) {
         if (CUR_MAP.id === 'm5' && !state.corrupt && state.court) {   // v315: se abren las puertas, llegas al salón, el Custodio y después la corona
           if (!state.custodio && state.mode === 'playing' && !state.cardHold) startThroneOpen();
-          else if (state.custodio === 'done' && state.court.phase === 'keeper' && !state.vCine && !state.cardHold && state.mode === 'playing' && (state.custT -= dt) <= 0) { state.court.phase = 'altar'; shout({ t: 'EL ALTAR DE LA CORONA', s: 'Une aquí los 4 fragmentos: es el único lugar donde la corona se rompe', secs: 4.5 }); sfx(330, 0.8, 'triangle', 0.05); }
+          else if (state.custodio === 'done' && state.court.phase === 'keeper' && !state.vCine && !state.cardHold && state.mode === 'playing' && (state.custT -= dt) <= 0) { state.court.phase = 'altar'; shout({ t: 'EL ALTAR DE LA CORONA', s: 'Une aquí los cuatro fragmentos. Solo este altar puede romper la corona', secs: 4.5 }); sfx(330, 0.8, 'triangle', 0.05); }
           else if (state.court.phase === 'enter' && !state.vCine && state.mode === 'playing' && state.player.y < state.vThrone.y + ENTER_Y) { vcStow(); shoutClear(); state.court.phase = 'leap'; state.vCine = { kind: 'leap0', t: 0 }; }
           else if (state.court.phase === 'altar' && !state.vCine && !state.cardHold && state.mode === 'playing' && Math.hypot(state.player.x - state.vThrone.x, state.player.y - state.vThrone.y - 190) < 125) startCrownCine();   // v341: la pelea empieza cuando tú quieres
         }
@@ -17284,7 +17282,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (e.vorgath) { const rg = e.rage && state.vDark, pu = 0.85 + Math.sin(performance.now() / (rg ? 160 : 320)) * 0.15, R = spriteW * (rg ? 1.05 : 0.85) * pu; ctx.globalAlpha = rg ? 1 : 0.85; ctx.drawImage(vorgGlow(), -R, -spriteH * 0.45 - R, R * 2, R * 2); ctx.globalAlpha = 1; }   // v321: brillo violeta fuerte y oscuro
         const kitB = isB && !mgB && ownKit(e) && !(e.mbs && e.mbs.k === 'mirror'); if (kitB && !e.sink && !e.hop) drawBossAura(e, spriteW, spriteH, false);
         if (e.sink > 0) { ctx.save(); ctx.beginPath(); ctx.rect(-spriteW, -spriteW * 2, spriteW * 2, spriteW * 2 + 6 * scale); ctx.clip(); ctx.translate(0, e.sink * spriteW * 1.05); }
-        { const z = e.vorgath ? 1.22 : scale > 1.6 ? 1 : 1.12, dw = spriteW * z; ctx.drawImage(tint ? tintedSprite(img, tint) : dimg, -dw * 0.5, 6 * scale - dw, dw, dw); if (e.vorgath && e.rage && state.vDark) crownEye(ctx, dw * 0.02, 6 * scale - dw * 0.667, dw * 0.036, state.vCine && state.vCine.kind === 'rage' ? easeIO((state.vCine.t - 1.5) / 0.6) : 1, Math.sin(performance.now() / 900) * 0.6, 1); if (isB && !e.vorgath) drawBossEyes(e, e.arch === 'mimic' && !e.p2 && e.type === 'miniboss' ? (state.player.id === 'wolf' && !state.wolfF ? 'wolfH' : state.player.id) : skey, dw, 6 * scale - dw); }   // v243: teñido precalculado; v326: los comunes un poco más grandes
+        { const z = e.vorgath ? 1.22 : scale > 1.6 ? 1 : 1.12, dw = spriteW * z; ctx.drawImage(tint ? tintedSprite(img, tint) : dimg, -dw * 0.5, 6 * scale - dw, dw, dw); if (e.vorgath && e.rage && state.vDark) crownCore(ctx, dw * 0.02, 6 * scale - dw * 0.667, dw * 0.036, state.vCine && state.vCine.kind === 'rage' ? easeIO((state.vCine.t - 1.5) / 0.6) : 1, 1); if (isB && !e.vorgath) drawBossEyes(e, e.arch === 'mimic' && !e.p2 && e.type === 'miniboss' ? (state.player.id === 'wolf' && !state.wolfF ? 'wolfH' : state.player.id) : skey, dw, 6 * scale - dw); }   // v243: teñido precalculado; v326: los comunes un poco más grandes
         if (e.sink > 0) { ctx.restore(); if (e.bur) { const m = spriteW * 0.34, j = Math.sin(performance.now() / 45) * 2; ctx.lineWidth = 3; ctx.strokeStyle = '#1c1917'; [['#57534e', 0, 1], ['#78716c', -0.55, 0.55], ['#78716c', 0.5, 0.62]].forEach(([c, x, q]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x * m, 6 * scale + j * q, m * q, m * 0.55 * q, 0, 3.1416, 6.2832); ctx.closePath(); ctx.fill(); ctx.stroke(); }); } } else if (kitB && !e.hop) drawBossAura(e, spriteW, spriteH, true);
         if (e.vorgath && !(e.axOut > 0)) {   // v339: el hacha va aparte: gira en la mano cuando ataca
           const dw = spriteW * 1.22, k2 = dw / 128 * 0.74, sw = e.sw, u = sw ? sw.t / sw.T : 0; let an = 0.42 + Math.sin(performance.now() / 700) * 0.04 + p5sway(e);
@@ -19070,16 +19068,16 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // v251: sin el aviso de "ábrelo en Chrome" (en la app de Android ya es pantalla completa)
     // ===== v1.0.11 (Yoel): la historia, con un solo hilo de principio a fin =====
     // Un metal vivo cae del cielo; los orcos hacen con él la corona; Vorgath la usa y ella lo usa a él; los cuatro generales lo traicionan y la parten; los pedazos se llaman; los héroes van a destruirla.
-    // Lo que se cuenta acá tiene que coincidir con STORY, END_TXT y el final de m5. El ojo violeta (crownEye) es lo que vive en el metal: aparece igual en la historia y en el final.
+    // Lo que se cuenta acá tiene que coincidir con STORY, END_TXT y el final de m5. La luz violeta (crownCore) es lo que vive en el metal: aparece igual en la historia y en el final.
     const LEGEND = [
-      ['star', 'Hace mucho tiempo, un metal negro cayó del cielo con un núcleo brillante y vivo que emitía un sonido particular.'],
-      ['forge', 'Los orcos, después de forjar los fragmentos, los llevaron a un altar de poder mágico y forjaron la Corona Negra. Daba un poder inmenso... y de a poco se adueñaba de la voluntad del portador.'],
-      ['lord', 'Vorgath fue el primero en ponérsela. Se autoproclamó Warlord y levantó un imperio de esclavos: aldeanos, duendes y hasta su propia gente.'],
-      ['break', 'Sus cuatro generales también oían el llamado del metal. Una noche le arrancaron la corona, pelearon por ella... y la partieron en cuatro.', 25],
-      ['empire', 'Con la corona se partió el imperio. Cada general huyó con un fragmento y se adueñó de una tierra. Vorgath quedó en su trono, inmóvil, como petrificado.'],
-      ['fire', 'Pasaron los años, pero los fragmentos se llaman entre sí. Los generales volvieron a marchar, cada uno por los otros tres, y las aldeas arden a su paso.'],
-      ['hero', 'Si uno de ellos los reúne, habrá un nuevo Warlord. Alguien tiene que llegar antes: no para portar la corona, sino para destruirla.'],
-      ['oath', 'Lo que vive en el metal quedó repartido: para matarlo hay que unir los cuatro fragmentos. Y solo puede romperlos el altar donde se forjó la corona, frente al trono de Vorgath.']
+      ['star', 'Nadie recuerda el año, pero todos recuerdan la noche en que un metal negro cayó del cielo. En su núcleo ardía una luz viva, y aquella luz tenía voz.'],
+      ['forge', 'Los orcos creyeron domarlo. Forjaron las piezas una a una y las unieron sobre un altar de magia antigua: así nació la Corona Negra. Daba un poder inmenso y, noche tras noche, devoraba la voluntad de su portador.'],
+      ['lord', 'Vorgath fue el primero en ceñírsela. Se proclamó a sí mismo Warlord y levantó un imperio sobre espaldas encadenadas: las de los aldeanos, las de los duendes y hasta las de su propio pueblo.'],
+      ['break', 'Pero la voz no le hablaba solo a él. Sus cuatro generales también la oían, y una noche le arrancaron la corona. Pelearon por ella hasta partirla en cuatro.', 23],
+      ['empire', 'Con la corona se quebró el imperio. Cada general huyó con un fragmento y se hizo dueño de una tierra. Vorgath quedó petrificado en su trono, como una estatua de sí mismo.'],
+      ['fire', 'Pasaron los años, pero los fragmentos nunca dejaron de llamarse entre sí. Los generales han vuelto a marchar, cada uno tras los otros tres, y donde hubo aldeas solo queda ceniza.'],
+      ['hero', 'El general que reúna los cuatro será el nuevo Warlord. Alguien debe llegar antes: no para portar la corona, sino para destruirla.'],
+      ['oath', 'Lo que vive en el metal quedó repartido, y para darle muerte hay que volver a unir los cuatro fragmentos. Solo un altar puede romper la corona: el mismo donde fue forjada, ante el trono de Vorgath.']
     ];
     const Legend = (() => {
       let ov = null, raf = 0, W, H, D, g, pages, i, t0, txt, C, last, onEnd, k, cx, cy, gy, fy, land;   // k: píxeles por unidad · fy: línea de los pies, justo arriba del texto
@@ -19105,8 +19103,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (a <= .01) return; const R = mapRnd(sd | 0), n = 9, d = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / d, ny = (x1 - x0) / d; g.save(); g.globalCompositeOperation = 'lighter'; g.lineJoin = g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); for (let j = 1; j < n; j++) { const u = j / n, o = R(-1, 1) * d * am * Math.sin(u * 3.14); g.lineTo(x0 + (x1 - x0) * u + nx * o, y0 + (y1 - y0) * u + ny * o); } g.lineTo(x1, y1);
         [[w * 4, .25, c], [w * 1.8, .55, c], [w * .7, 1, '#f3e1ff']].forEach(([q, b, e]) => { g.globalAlpha = a * b; g.lineWidth = q; g.strokeStyle = e; g.stroke(); }); g.restore(); };
       const heart = t => { const f = ((t - 1) % 2 + 2) % 2; return t < 2.9 ? 0 : Math.max(Math.exp(-f * 5), f > .25 ? .7 * Math.exp((.25 - f) * 5) : 0); };   // el latido de la música: 1 y 1,25 de cada 2 s
-      const wink = t => 1 - Math.exp(-Math.pow(((t % 4.7) - 3.9) / .08, 2));   // parpadeo del ojo
-      const hallBack = (h, lt, dk) => { const A = hallArt(), z = .62 * k, F = fy - 58 * k; h.save(); h.scale(z, z); h.fillStyle = h.createPattern(A.back, 'repeat'); h.fillRect(0, 0, W / z, F / z); h.restore();   // salón del trono de noche: pared, piso y alfombra
+        const hallBack = (h, lt, dk) => { const A = hallArt(), z = .62 * k, F = fy - 58 * k; h.save(); h.scale(z, z); h.fillStyle = h.createPattern(A.back, 'repeat'); h.fillRect(0, 0, W / z, F / z); h.restore();   // salón del trono de noche: pared, piso y alfombra
         const G = h.createRadialGradient(cx, F - 170 * k, 20 * k, cx, F - 150 * k, Math.max(W, H) * .62); G.addColorStop(0, lt); G.addColorStop(1, dk); h.fillStyle = G; h.fillRect(0, 0, W, F); const P = h.createLinearGradient(0, F, 0, H); P.addColorStop(0, '#241d2c'); P.addColorStop(1, '#08060b'); h.fillStyle = P; h.fillRect(0, F, W, H - F); h.strokeStyle = 'rgba(4,2,8,.7)'; h.lineWidth = 1.6 * k; for (let j = -8; j < 9; j++) { h.beginPath(); h.moveTo(cx + j * 46 * k, F); h.lineTo(cx + j * 120 * k, H); h.stroke(); } [16, 40, 76, 130].forEach(q => { h.beginPath(); h.moveTo(0, F + q * k); h.lineTo(W, F + q * k); h.stroke(); });
         h.fillStyle = '#4a0f16'; h.beginPath(); h.moveTo(cx - 42 * k, F); h.lineTo(cx + 42 * k, F); h.lineTo(cx + 120 * k, H); h.lineTo(cx - 120 * k, H); h.fill(); h.fillStyle = 'rgba(0,0,0,.5)'; h.fillRect(0, F, W, 5 * k); return F; };
       const throne = (h, w, F, tint, who, dk) => { const s = w * k / 800, A = hallArt(), c = mk(800 * s, 820 * s), q = c.getContext('2d'); q.drawImage(A.throne, 0, 0, 800 * s, 820 * s); q.globalCompositeOperation = 'source-atop'; q.fillStyle = tint; q.fillRect(0, 0, c.width, c.height); q.globalCompositeOperation = 'source-over'; if (who) { const z = 308 * s * 1.12; q.drawImage(dk ? dim(stoneVorg(), 'rgba(190,198,226,.6)', `rgba(14,15,26,${dk})`) : dim(enemyCanvas(who, Math.round(z), null), 'rgba(168,150,230,.55)', 'rgba(7,5,17,.86)'), 400 * s - z / 2, 666 * s - z - 10 * s, z, z); } h.drawImage(c, cx - 400 * s, F - 690 * s); return s; };   // Vorgath sentado como en el juego
@@ -19115,7 +19112,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const smithArm = () => bake('fh', 250, 150, 60, 75, q => { const F = d => q.fill(new Path2D(d)); q.fillStyle = '#000'; F('M-22 -18 Q6 -30 40 -20 L76 -12 Q88 -8 86 4 Q84 14 70 13 L34 16 Q-4 24 -22 14 Z'); F('M52 -5 H142 V5 H52 Z'); F('M126 -40 H164 L170 -32 V32 L164 40 H126 L120 32 V-32 Z'); });
       const hamA = q => q < .12 ? .2 - 3.2 * q : q < 1.2 ? -.18 : q < 2.75 ? -.18 - 1.3 * ez((q - 1.2) / 1.55) : q < 3.04 ? -1.48 : -1.48 + 1.68 * Math.pow(cl((q - 3.04) / .293), 2);
       const S = {
-        star(t) {   // cae, golpea a los 2,2 s, late y abre el ojo
+        star(t) {   // cae, golpea a los 2,2 s, late y enciende su núcleo
           push(1 + .12 * ez((t - 2.4) / 7), cx, fy - 120 * k, () => {
             lay('s0', h => { sky(h, '#07060f', '#171232', '#3b1c3f', '#120a14'); stars(h, 5, fy - 90 * k); ridge(h, fy - 78 * k, 78 * k, '#1f1630', 3); ridge(h, fy - 44 * k, 44 * k, '#0d0813', 9); h.fillStyle = '#0a0610'; h.fillRect(0, fy - 44 * k, W, H); });
             const u = cl((t - .5) / 1.7), e = u * u, x0 = cx + W * .55, y0 = -H * .06, x1 = cx, y1 = fy - 40 * k, x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e, v = t - 2.2, hb = heart(t), S0 = land ? 1 : 1.18;
@@ -19132,7 +19129,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
               glow('#a855f7', nx, ny, (120 + 40 * nb) * k * S0, nu * .8); g.save(); g.translate(nx, ny); g.globalCompositeOperation = 'lighter'; for (let j = 0; j < 12; j++) { const a = j * .5236 + t * .1, l = (74 + 34 * Math.sin(j * 2.3 + t * 1.4) + 60 * nb) * k * S0 * nu, G = g.createLinearGradient(0, 0, Math.cos(a) * l, Math.sin(a) * l); G.addColorStop(0, 'rgba(250,240,255,.75)'); G.addColorStop(1, 'rgba(192,132,252,0)'); g.fillStyle = G; g.globalAlpha = nu * (.45 + .4 * nb); g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a - .05) * l, Math.sin(a - .05) * l); g.lineTo(Math.cos(a + .05) * l, Math.sin(a + .05) * l); g.fill(); } g.restore();
               glow('#e9d5ff', nx, ny, (52 + 14 * nb) * k * S0, nu); glow('#ffffff', nx, ny, (27 + 7 * nb) * k * S0, nu);
               for (let j = 0; j < 3; j++) { const w = t - (4.25 + Math.floor(t - 4.25) - j); if (t < 4.25 + j || w > 2.8) continue; g.save(); g.globalCompositeOperation = 'lighter'; [[0, 1], [9, .5], [18, .25]].forEach(([d, q]) => { const rr = (30 + 96 * w - d) * k; if (rr <= 0) return; g.globalAlpha = Math.pow(1 - w / 2.8, 1.4) * .7 * q; g.strokeStyle = '#d8b4fe'; g.lineWidth = (2.8 - w * .7) * k; g.beginPath(); g.arc(nx, ny, rr, 0, 6.3); g.stroke(); }); g.restore(); }
-              const op = ez((t - 5.3) / .8); crownEye(g, nx, ny, (31 + 2 * hb) * k * S0, op * wink(t), Math.sin(t * .9) * .55 * cl(t - 6.4), 1);
+              const op = ez((t - 5.3) / .8); crownCore(g, nx, ny, (27 + 3 * hb) * k * S0, op, 1, 0);
               for (let j = 0; j < 7; j++) { const f = (t * .11 + j / 7) % 1, r = (34 + 90 * f) * k; g.globalAlpha = Math.sin(f * 3.14) * .2 * cl(v); g.drawImage(glowSpr('#4a3a60'), cx + (Math.sin(j * 2.3) * 70 + Math.sin(t * .5 + j) * 12) * k - r, yy - (30 + 240 * f) * k - r, r * 2, r * 2); } g.globalAlpha = 1;
               flash(cl(1 - v / .8) * .95, '#ffe7c2');
             }
@@ -19163,7 +19160,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
               glow('#a855f7', x, y, 42 * k, ur * .8); if (ln > 0) glow('#ffd77a', x, y, 58 * k, cl(1.1 - ln * 2.4)); piece(j, x, y, zz, ro); if (heat > 0) { g.save(); g.globalAlpha = heat; g.translate(x, y); g.rotate(ro); g.drawImage(hotP[j], -25 * zz, -33.33 * zz, 50 * zz, 66.67 * zz); g.restore(); }
             });
             else { crown(cx, top, z); g.globalAlpha = 1 - cold; g.drawImage(hot, cx - 40 * z, top - 58 * z, 80 * z, 80 * z); g.globalAlpha = 1; const v = t - 5; if (v < .9) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#ffd77a'; g.globalAlpha = 1 - v / .9; g.lineWidth = 7 * k * (1 - v / .9) + 1; g.beginPath(); g.ellipse(cx, ay - 10 * k, (70 + 260 * out(v / .9)) * k, (20 + 74 * out(v / .9)) * k, 0, 0, 6.3); g.stroke(); g.restore(); glow('#fff3c4', cx, top - 26 * k, 190 * k, 1 - v / .7); } }
-            const op = ez((t - 6) / .7); glow('#9333ea', cx, top - 14 * k, 130 * k, op * .8); crownEye(g, cx, top - 1 * k, 15 * k, op * wink(t - 1), Math.sin(t * 1.1) * .6, 1);
+            const op = ez((t - 6) / .7); glow('#9333ea', cx, top - 14 * k, 130 * k, op * .3); crownCore(g, cx, top - 1 * k, 15 * k, op, 1);
             // herreros a los costados
             const sm = keep('gs', () => shade(smith(), 'rgba(255,130,50,.95)', '#1a0a08', '#050203', 2.4 * k)), ar = keep('ga', () => shade(smithArm(), 'rgba(255,130,50,.95)', '#160807', '#0a0404', 2.4 * k)), q = land ? .98 : 1; [-1, 1].forEach(s => { const first = s < 0 ? P : 2 * P, tau = ((t - first) % (2 * P) + 2 * P) % (2 * P), a = t < first - 1.4 ? -.18 : hamA(tau), ln = -.05 * (a + .18) - .02, X = cx + s * 134 * k, Y = fy - 14 * k; g.save(); g.translate(X, Y); g.scale(-s, 1); g.rotate(ln); pic(sm, 0, 0, q); pic(ar, 8 * k * q, -146 * k * q, q, a + .12); g.restore(); });
             if (n > 0 && q0 < .75) { const R = mapRnd(n * 13); g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (let j = 0; j < 26; j++) { const a = -R(.15, 2.99), v = R(120, 330) * k, x = hx + Math.cos(a) * v * q0, y = hy + Math.sin(a) * v * q0 + 330 * k * q0 * q0, dx = Math.cos(a) * v, dy = Math.sin(a) * v + 660 * k * q0; g.globalAlpha = cl(1 - q0 / .75); g.strokeStyle = j % 3 ? '#ff9a3c' : '#fff0c0'; g.lineWidth = R(1, 2.4) * k; g.beginPath(); g.moveTo(x, y); g.lineTo(x - dx * .035, y - dy * .035); g.stroke(); } g.restore(); }
@@ -19175,7 +19172,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
             [-1, 1].forEach(s => { const x = cx + s * (land ? 230 : 156) * k, w = 74 * k; h.drawImage(hallArt().banner, x - w / 2, F - 262 * k, w, w * 2.25); h.save(); paintOrcSigil(h, x, F - 200 * k, 26 * k); h.restore(); h.fillStyle = 'rgba(14,2,6,.35)'; h.fillRect(x - w / 2, F - 262 * k, w, w * 2.25); }); });
           const z = (land ? 300 : 340) * k, y = fy - 26 * k, im = keep('lv', () => shade(enemyCanvas('vorgath', Math.min(900, Math.round(z)), null), '#c084fc')), u = ez(t / 1.6), p = .5 + .5 * Math.sin(t * 1.7), zz = z * (.94 + .06 * u), L = cx - zz / 2, T = y - zz * .955;
           glow('#9333ea', cx, y - z * .5, z * (.72 + .05 * p), .95 * u); glow('#e8107a', cx, y - z * .55, z * .4, .3 * u); g.globalAlpha = u; put(im, cx, y, zz); g.globalAlpha = 1;
-          const cs = .95 * .74 * zz / 128, X = L + zz * .529, Y = T + zz * .329, on = ez((t - .9) / 1); g.globalAlpha = on; crown(X, Y, cs); g.globalAlpha = 1; glow('#fbbf24', X, Y - 18 * cs, 44 * cs, on * .3); crownEye(g, X, Y + 1.5 * cs, 8.5 * cs, on * wink(t), Math.sin(t * .8) * .7, 1);
+          const cs = .95 * .74 * zz / 128, X = L + zz * .529, Y = T + zz * .329, on = ez((t - .9) / 1); g.globalAlpha = on; crown(X, Y, cs); g.globalAlpha = 1; glow('#fbbf24', X, Y - 18 * cs, 44 * cs, on * .3); crownCore(g, X, Y + 1.5 * cs, 9.5 * cs, on, 1);
           const o = ez((t - 1.9) / .8); [[-.045, .477], [.1, .475]].forEach(([a, c]) => { const ex = cx + zz * a, ey = y - zz * c; zap(X, Y + 4 * cs, ex, ey, t * 14 + a * 99, 1.1 * k, o * (.5 + .5 * p)); glow('#e8107a', ex, ey, 17 * k * (1 + .2 * p), o); glow('#e8107a', ex, ey, 34 * k, o * .8, 6 * k); glow('#ffd9ea', ex, ey, 6 * k, o); });
           const Q = keep('lq', () => [['g', 'gobSlave'], ['f', 0], ['g', 'orc'], ['f', 1], ['g', 'gobSlave'], ['f', 2]].map(([a, b]) => shade(a === 'f' ? folkFrame(b, -1) : enemyCanvas(b, 150, null), 'rgba(255,120,60,.85)'))), gap = 62 * k, n = Math.ceil(W / gap) + 2, sh = (t * 13 * k) % (gap * Q.length), q = 88 * k, B = fy + 12 * k, P = [];
           for (let j = -Q.length; j < n; j++) { const x = j * gap + sh, id = ((j % Q.length) + Q.length) % Q.length, st = t * 3 + j * 1.7; if (x < -gap || x > W + gap) continue; P.push([x, B - 38 * k - Math.abs(Math.sin(st)) * 2 * k, id, st]); }
@@ -19191,7 +19188,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
             if (v < 0) zap(hx, hy, cx + (j - 1.5) * 16 * z / k * k * .5, by - 20 * z, Math.floor(t * 17) * 7 + j * 31, (1 + up) * k, (.45 + .55 * up) * cl(t * 2), col, .1);
             else { const q = out((t - T0) / (NT[j] - T0)), [ox, oy] = CRP_O[j], px = cx + ox * z + (hx - cx - ox * z) * q, tx = hy - 26 * k, py = by + oy * z + (tx - by - oy * z) * q - Math.sin(q * 3.14) * 46 * k + (q >= 1 ? Math.sin(t * 1.6 + j) * 3 * k : 0), s2 = z + (1.35 * k - z) * q, ln = t - NT[j]; glow('#a855f7', px, py, 40 * k, .7); if (ln > 0) glow(col, px, py, (46 + 50 * cl(ln * 3)) * k, Math.max(.35, 1.1 - ln)); piece(j, px, py, s2, (j - 1.5) * .3 * q + Math.sin(t + j) * .06); }
           });
-          if (v < 0) { glow('#ff7a22', cx, by - 20 * z, 110 * k * up, .8); crown(cx + sh, by + sh * .6, z); crownEye(g, cx + sh, by + 1.5 * z + sh * .6, 9 * z, ez((t - .3) / .5), Math.sin(t * (3 + 6 * up)) * .9, 1); }
+          if (v < 0) { glow('#ff7a22', cx, by - 20 * z, 110 * k * up, .8); crown(cx + sh, by + sh * .6, z); crownCore(g, cx + sh, by + 1.5 * z + sh * .6, 9.5 * z, ez((t - .3) / .5), 1); }
           else { const b = 1 - v / .9; if (b > 0) { const R = mapRnd(5); g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#d8a4ff'; for (let j = 0; j < 20; j++) { const a = R(0, 6.28), r = (30 + 260 * out(v / .9)) * R(.4, 1) * k; g.globalAlpha = b; g.lineWidth = R(1, 3) * k; g.beginPath(); g.moveTo(cx + Math.cos(a) * r, by - 20 * z + Math.sin(a) * r); g.lineTo(cx + Math.cos(a) * (r + 26 * k), by - 20 * z + Math.sin(a) * (r + 26 * k)); g.stroke(); } g.restore(); } flash(cl(1 - v / .55) * .92, '#fff1cf'); }
           sparks(t, '#c4a5ff', 18, H * .08, fy, 0);
         },
@@ -19235,16 +19232,16 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           const sel = me(), u = ez(t / 1.6), y = fy + 6 * k, z = 180 * k, RY = Y0 - 60 * k, ray = g.createRadialGradient(cx, RY, 0, cx, RY, 470 * k); ray.addColorStop(0, 'rgba(255,217,160,.5)'); ray.addColorStop(.45, 'rgba(255,200,140,.16)'); ray.addColorStop(1, 'rgba(255,200,140,0)'); g.save(); g.globalCompositeOperation = 'lighter'; for (let j = 0; j < 9; j++) { const a = -Math.PI * (.08 + j * .105) + Math.sin(t * .15) * .06; g.globalAlpha = .5 * u; g.fillStyle = ray; g.beginPath(); g.moveTo(cx, RY); g.lineTo(cx + Math.cos(a - .045) * 700 * k, RY + Math.sin(a - .045) * 700 * k); g.lineTo(cx + Math.cos(a + .045) * 700 * k, RY + Math.sin(a + .045) * 700 * k); g.fill(); } g.restore(); glow('#ffd08a', cx, RY, 260 * k, .85 * u);
           const R = H_ORDER.filter(h => h !== sel && HERO_ART[h]).slice(0, land ? 10 : 6), n = R.length; for (let j = n - 1; j >= 0; j--) { const id = R[j], s = j % 2 ? 1 : -1, r = Math.floor(j / 2) + 1, im = keep('hr' + id, () => shade(heroCanvas(id, Math.round(125 * k), null, false), 'rgba(255,200,120,.9)', '#1a1118')); g.globalAlpha = ez((t - .8 - r * .35) / .8); put(im, cx + s * (land ? 84 : 58) * r * k + s * 22 * k, y - (4 + r * (land ? 1 : 5)) * k, 124 * k, -s); } g.globalAlpha = 1;
           put(keep('hs', () => heroCanvas(sel, Math.round(z), null, false)), cx, y + 6 * k + Math.sin(t * 1.6) * 1.5 * k, z);
-          const c = ez((t - 2.2) / 1), Y = y - (land ? 196 : 262) * k + Math.sin(t * 1.3) * 4 * k, v = t - TB, zc = (land ? 1.15 : 1.5) * k; if (c > 0 && v < 0) { const f = cl(1 + v / .5), sx = f * Math.sin(t * 80) * 2 * k; glow('#a855f7', cx, Y - 18 * zc, 110 * k, c * (.6 + .2 * Math.sin(t * 2.4) + f * .4)); g.globalAlpha = c; crown(cx + sx, Y, zc); g.globalAlpha = 1; crownEye(g, cx + sx, Y + 1.5 * zc, 9 * zc, c * wink(t + 1.4), Math.sin(t * 1.6) * .5, c); }
+          const c = ez((t - 2.2) / 1), Y = y - (land ? 196 : 262) * k + Math.sin(t * 1.3) * 4 * k, v = t - TB, zc = (land ? 1.15 : 1.5) * k; if (c > 0 && v < 0) { const f = cl(1 + v / .5), sx = f * Math.sin(t * 80) * 2 * k; glow('#a855f7', cx, Y - 18 * zc, 110 * k, c * (.6 + .2 * Math.sin(t * 2.4) + f * .4)); g.globalAlpha = c; crown(cx + sx, Y, zc); g.globalAlpha = 1; crownCore(g, cx + sx, Y + 1.5 * zc, 9.5 * zc, c, c); }
           if (v >= 0) { const q = out(v / 1.6), al = cl(1 - v / 1.8); if (al > 0) { glow('#fff0c0', cx, Y - 18 * zc, (60 + 170 * q) * k, al); CRP_O.forEach(([ox, oy], j) => piece(j, cx + ox * zc * (1 + 2.6 * q), Y + oy * zc * (1 + 1.4 * q) + 60 * k * v * v, zc, (j - 1.5) * q * 1.1, al)); } flash(cl(1 - v / .4) * .5, '#fff4d8'); }
           sparks(t, '#ffe0a3', 24, H * .1, fy, 1);
         },
-        oath(t) {   // los cuatro pedazos se juntan sobre el altar, el ojo despierta y el altar lo quiebra
+        oath(t) {   // los cuatro pedazos se juntan sobre el altar, la luz despierta y el altar la quiebra
           const T1 = 3.1, T2 = 5.3, AS = land ? .78 : 1, ay = fy - 26 * k, top = ay - 45 * k * AS, z = (land ? 1.5 : 1.9) * k, p = .5 + .5 * Math.sin(t * 3), br = ez((t - T2) / .8);
           lay('o0', h => { const f = hallBack(h, 'rgba(70,36,120,.42)', 'rgba(5,3,12,.95)'); throne(h, land ? 300 : 340, f - 6 * k, 'rgba(12,5,30,.62)', 'vorgathN', .72); }); glow('#6d28d9', cx, top - 60 * k, 240 * k, .5);
           { const w = 300 * k * AS; g.drawImage(crownAltar(), cx - w / 2, ay - 112 * k * AS, w, 170 * k * AS); } g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#ffcf6a'; g.globalAlpha = .25 + .55 * Math.max(br, ez((t - 3.6) / .8)) * (.6 + .4 * p); g.lineWidth = 7 * k * AS; g.beginPath(); g.ellipse(cx, ay - 4 * k * AS, 86 * k * AS, 22.5 * k * AS, 0, 0, 6.3); g.stroke(); g.restore();
-          if (t < T1) CRP_O.map(([ox, oy], j) => { const a = j * 1.5708 + .8 + t * 1.1, u = ez((t - 1.7 - j * .12) / 1), rx = (land ? 165 : 138) * k, x = cx + Math.cos(a) * rx * (1 - u) + ox * z * u, y = top - (land ? 92 : 128) * k * (1 - u) + Math.sin(a) * 42 * k * (1 - u) + oy * z * u; return [Math.sin(a), j, x, y, u]; }).sort((a, b) => a[0] - b[0]).forEach(([, j, x, y, u]) => { zap(x, y, cx, top - 40 * k * (1 - u) - 14 * z * u, Math.floor(t * 12) * 5 + j * 17, 1.1 * k, .5 * (1 - u) * cl(t * 1.5), '#a855f7', .08); glow('#a855f7', x, y, 54 * k, .75); piece(j, x, y, z * (.72 + .28 * u), Math.sin(t * 1.4 + j * 2) * .3 * (1 - u), cl(t * 2)); crownEye(g, x, y + 4 * k, 9 * k, (1 - u) * cl((t - .5) * 2), Math.sin(t * 2 + j), 1); });
-          else { const v = t - T1, sk = br * Math.sin(t * 70) * 1.2 * k; glow('#a855f7', cx, top - 16 * z, 130 * k, .85); crown(cx + sk, top, z); if (br > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(cx + sk, top); g.scale(z, z); g.lineJoin = g.lineCap = 'round'; [['#ff9a2a', 3.4, .6], ['#fff3c0', 1.2, 1]].forEach(([c, w, a]) => { g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = a * br * (.7 + .3 * p); g.stroke(new Path2D('M-22 -14 L-16 -6 L-19 2 L-15 8 M-8 -20 L-5 -10 L-9 -4 L-4 6 M10 -26 L13 -14 L9 -6 L14 5 M24 -12 L20 -4 L23 4')); }); g.restore(); glow('#ffb84a', cx, top - 14 * z, 120 * k, br * (.5 + .3 * p)); } crownEye(g, cx + sk, top + 1.5 * z, (10 + 3 * br) * z, ez((v - .35) / .45) * (br > .5 ? .75 + .25 * Math.sin(t * 13) : wink(t)), br > 0 ? Math.sin(t * 9) * .9 : 0, 1); flash(cl(1 - v / .5) * .6, '#e9d5ff'); }
+          if (t < T1) CRP_O.map(([ox, oy], j) => { const a = j * 1.5708 + .8 + t * 1.1, u = ez((t - 1.7 - j * .12) / 1), rx = (land ? 165 : 138) * k, x = cx + Math.cos(a) * rx * (1 - u) + ox * z * u, y = top - (land ? 92 : 128) * k * (1 - u) + Math.sin(a) * 42 * k * (1 - u) + oy * z * u; return [Math.sin(a), j, x, y, u]; }).sort((a, b) => a[0] - b[0]).forEach(([, j, x, y, u]) => { zap(x, y, cx, top - 40 * k * (1 - u) - 14 * z * u, Math.floor(t * 12) * 5 + j * 17, 1.1 * k, .5 * (1 - u) * cl(t * 1.5), '#a855f7', .08); glow('#a855f7', x, y, 54 * k, .75); piece(j, x, y, z * (.72 + .28 * u), Math.sin(t * 1.4 + j * 2) * .3 * (1 - u), cl(t * 2)); crownCore(g, x, y + 4 * k, 9 * k, (1 - u) * cl((t - .5) * 2), 1, 0); });
+          else { const v = t - T1, sk = br * Math.sin(t * 70) * 1.2 * k; glow('#a855f7', cx, top - 16 * z, 130 * k, .85); crown(cx + sk, top, z); if (br > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(cx + sk, top); g.scale(z, z); g.lineJoin = g.lineCap = 'round'; [['#ff9a2a', 3.4, .6], ['#fff3c0', 1.2, 1]].forEach(([c, w, a]) => { g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = a * br * (.7 + .3 * p); g.stroke(new Path2D('M-22 -14 L-16 -6 L-19 2 L-15 8 M-8 -20 L-5 -10 L-9 -4 L-4 6 M10 -26 L13 -14 L9 -6 L14 5 M24 -12 L20 -4 L23 4')); }); g.restore(); glow('#ffb84a', cx, top - 14 * z, 120 * k, br * (.5 + .3 * p)); } crownCore(g, cx + sk, top + 1.5 * z, 9.5 * z, ez((v - .35) / .45) * (1 + br * (.35 + .25 * Math.sin(t * 13))), 1); flash(cl(1 - v / .5) * .6, '#e9d5ff'); }
           sparks(t, br > 0 ? '#ffd98a' : '#c4a5ff', 26, H * .08, fy, 1);
         },
         vow(t) {   // el héroe elegido dice por qué va
