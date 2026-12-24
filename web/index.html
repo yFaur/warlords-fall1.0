@@ -132,6 +132,7 @@
       border-radius: 9px;
       padding: 4px 8px;
     }
+    #bossBarWrap.lado { margin: 0; width: calc(50% - 4px); }
     #bossBarTitle {
       font-size: 11px;
       font-weight: 700;
@@ -1034,7 +1035,7 @@
       <div id="titleHint">Toca para comenzar</div>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.5</div>
+    <div id="titleVer">v1.0.6</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1055,7 +1056,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.5 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.6 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -6532,7 +6533,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.mission = null; state.missionIdx = 0; state.missionsDone = 0; state.mpre = null; shoutClear(); state.ann = new Set(); state.pickTot = 0;
       state.silence = false; state.realT = 0; state.ending = null; state.heroCrown = 0; state.vault = null; state.vDoor = 0; state.vBlack = 0; state.vaultCoins = 0; state.duelCut = null; state.duelLim = false; state.redK = 0; state.endT = 0; state.endWhite = false; state.bossDefeated = false; state.bossPlan = shuffleArch(); state.finalArch = state.finArch0; state.hazards = []; state.hatch = null; state.horse = null; state.bigOpened = false; state.hatchIn = 0; state.altar = null; state.altarCd = 0;
       state.missionOrder = makeMissionOrder();
-      document.getElementById('missionBar').style.display = 'none';
+      misBarOff();
       state.rolls = []; state.dashN = 0; state.backT = 0; state.ambN = 0; state.bondCd = 0; state.meteors = []; state.thrown = []; state.juggles = []; state.reapN = 0; state.ghostN = 0; state.flaskN = 0; state.smokes = []; state.stuck = []; state.shadeT = 0; state.fogs = []; state.batN = 0; state.nightCd = 8; state.nightT = 0; state.fogN = 0; state.manaN = 0; state.snipN = 0; state.fury = 0; state.stormT = 0; state.stormCd = 0; state.stormTick = 0; state.whirlT = 0; state.whirlCd = 3; state.novaCd = 4; state.throwCd = 1.5; state.metN = 0; state.yoN = 0; state.modCap = MOD_CAP;
       state.splits = [];
       state.blasts = []; state.shots = []; state.texts = [];
@@ -12411,7 +12412,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!state.wlQuiet) { if (ok) { } else { shout({ t: 'MISIÓN FALLIDA', s: 'El ' + wlN() + ' se hace más fuerte', secs: 3 }); shout({ w: pickOf(wlL('lose')), secs: 3 }); } }
       { const mh = document.getElementById('missionHint'); if (mh) mh.style.display = 'none'; }
       state.mission = null; state.missionIdx += 1; if (state.lab) state.missionIdx = 2;
-      document.getElementById('missionBar').style.display = 'none';
+      misBarOff();
       if (ok) {
         state.missionsDone += 1; state.pendingWU += 1;
         if (state.missionsDone === 2 || state.missionsDone === 4) { state.player.extraProjectiles += 1; showToast('¡Misión cumplida! +1 proyectil en todas tus armas'); }
@@ -12526,6 +12527,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const wlL = k => m5Mis() ? M5_WL[k] : { win: WL_WIN, lose: WL_LOSE, boss: WL_BOSS, down: WL_BOSSDOWN }[k];
     const misGoal = t => CM_TXT[t] ? CM_TXT[t][1] : m5Mis() && M5_MIS[t] ? M5_MIS[t][1] : (t === 'zone' && lootTheme() === 'm3' ? MIS_GOAL.zone3 : MIS_GOAL[t]);
     const MIS_GOAL = { armor: 'Junta las 5 piezas antes de que se acabe el tiempo', gold: 'Lleva el oro robado a las aldeas al tesoro del Warlord: alcánzalo antes de que llegue', hunter: 'Esquívalo hasta que se canse: no lo puedes lastimar', zone: 'Destruye los arietes: al tercer golpe la torre cae. Pégate a ellos: los frenas y los desarmas', zone3: 'Destruye los arietes: al tercer golpe la cripta cae. Pégate a ellos: los frenas y los desarmas', escort: 'Llévalo a la bandera antes de que se acabe el tiempo. Si lo rodean, se frena', nests: 'Rompe las 3 antes de que se acabe el tiempo', shrink: 'Corre a la piedra rúnica: es lo único que frena la niebla del Warlord' };
+    function misBarOff() { document.getElementById('missionBar').style.display = 'none'; document.getElementById('bossBarWrap').classList.remove('lado'); }
     function showMissionHint(m) {
       const el = document.getElementById('missionHint'); if (!el) return;
       const esc = m.type === 'escort', col = esc ? '#4ade80' : '#38bdf8', k = esc ? 'ally' : mkKind('zone');
@@ -12628,11 +12630,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       if (m.won) return endMission(true);
       if (m.left <= 0) { if (m.type === 'escort') showToast('¡No llegaron a tiempo!'); return endMission(m.type === 'hunter'); }
-      const mbar = document.getElementById('missionBar'), mOff = mbar.style.display !== 'block'; if (mOff) mbar.style.display = 'block'; if (mOff || (m.barT = (m.barT || 0) - dt) <= 0) try { m.barT = 0.4; const bw = document.getElementById('bossBarWrap'); const hr = document.querySelector('.hp-box').getBoundingClientRect(); mbar.style.left = hr.left + 'px'; mbar.style.width = hr.width + 'px'; mbar.style.top = (Math.max(hr.bottom, bw.style.display === 'block' ? bw.getBoundingClientRect().bottom : 0) + 6) + 'px'; } catch (e) {}
+      const mbar = document.getElementById('missionBar'), mOff = mbar.style.display !== 'block'; if (mOff) mbar.style.display = 'block'; if (mOff || (m.barT = (m.barT || 0) - dt) <= 0) try { m.barT = 0.4; const bw = document.getElementById('bossBarWrap'); const hr = document.querySelector('.hp-box').getBoundingClientRect(); const two = bw.style.display === 'block', lado = two && innerHeight < 520 && hr.width > 560; bw.classList.toggle('lado', lado); const br = two ? bw.getBoundingClientRect() : hr, w = lado ? hr.width / 2 - 4 : Math.min(hr.width, 440); mbar.style.width = w + 'px'; mbar.style.left = (lado ? hr.right - w : hr.left + (hr.width - w) / 2) + 'px'; mbar.style.top = (lado ? br.top : Math.max(hr.bottom, br.bottom) + 6) + 'px'; } catch (e) {}
       const extra = m.type === 'armor' ? ` (${m.next}/5)` : '';
       const f = document.getElementById('missionFill');
       if (m.waiting) {
-        document.getElementById('missionText').textContent = `${m.text}\nAcércate para empezar · ${Math.round((m.dw || 0) / 10) * 10} m`;
+        document.getElementById('missionText').textContent = `${m.text}\nAcércate para empezar · ${Math.round((m.dw || 0) / 10)} m`;
         f.style.width = '100%'; f.style.background = '#38bdf8';
       } else if (m.type === 'zone') {
         const k = Math.max(0, m.tower.hp / m.tower.max);
@@ -18114,34 +18116,65 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         ctx.fillStyle = '#facc15'; ctx.fillRect(gp.x - gw / 2 + 1, gp.y - 83, (gw - 2) * gf, 10);
         targets.push({ x: mi.mon.x, y: mi.mon.y, col: '#facc15', k: 'coin', mk: true, hh: 80 });
       }
-      const tt = performance.now() / 1000, UK = Math.max(1, Math.min(1.9, Math.sqrt(innerWidth * innerHeight) / 620));   // en pantallas grandes los íconos crecen
-      targets.forEach(c => {
-        const pos = worldToScreen(c.x, c.y);
-        if (pos.x > 0 && pos.x < canvas.width && pos.y > 0 && pos.y < canvas.height) {
-          if (!c.mk) return;   // objetivos de misión a la vista: insignia flotando encima
-          const by = pos.y - (c.hh || 92) * (1 + (UK - 1) * 0.5) - (c.so ? 22 : 0) + (c.fix ? 0 : Math.sin(tt * 3) * 5);   // sin vibrar al caminar; el del aliado va fijo
-          ctx.save(); ctx.translate(pos.x, by); ctx.scale((c.so || c.s || 1) * UK, (c.so || c.s || 1) * UK);
-          ctx.save(); ctx.translate(0, 24); ctx.rotate(1.5708); ctx.scale(0.42, 0.62); ctx.drawImage(mkPoint(c.col), -4, -27, 50, 54); ctx.restore(); ctx.drawImage(mkMedal(c.col), -35, -35, 70, 70);
-          drawIcon(ctx, c.k, 0, 0, 38, c.col);
-          ctx.restore();
-          return;
-        }
-        const dist = Math.round(Math.hypot(c.x - state.player.x, c.y - state.player.y) / 10);
-        const ds = 1.3 + Math.min(0.95, Math.max(0, dist - 25) / 85);   // más lejos = más grande; se achica a medida que te acercás
-        const sc = Math.min(2.3 * UK, ds * (c.s || 1) * UK), mg = 56 * sc + 14;
-        const x = Math.max(mg, Math.min(canvas.width - mg, pos.x));
-        const y = Math.max(450, Math.min(x > canvas.width * 0.5 ? canvas.height - 340 - 20 * sc : canvas.height - 215, pos.y));   // a la derecha abajo están los botones de habilidad
-        const ang = Math.atan2(pos.y - y || 0, pos.x - x || 0.01);
-        const pul = 1 + (c.mk ? Math.sin(tt * 4) * 0.06 : 0);
-        ctx.save(); ctx.translate(x, y); ctx.scale(pul * sc, pul * sc);
-        ctx.save(); ctx.rotate(ang);
-        ctx.drawImage(mkPoint(c.col), 42, -27, 50, 54);
-        ctx.restore();
-        ctx.drawImage(mkMedal(c.col), -56, -56, 112, 112);
-        drawIcon(ctx, c.k, 0, 0, 52, c.col);
-        ctx.drawImage(mkPlate(), -38, 47, 76, 25); ctx.font = 'bold 17px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#f5ead0'; ctx.fillText(dist + ' m', 0, 66);
-        ctx.restore();
+      drawMarks(targets);
+    }
+    // v1.0.6 (Yoel: los íconos de misión tapaban media pantalla): tamaño fijo en píxeles de pantalla y chico. Lo que llama la atención es el movimiento, no el tamaño:
+    // entra grande un instante al lado del héroe y vuela a su lugar, late con ondas del color de la misión, y unas flechas en el piso salen del héroe hacia el objetivo (más fuertes si te alejas o te quedas).
+    const MKS = { bt: -9, top: 100, L: [], k: '', mi: 0, seen: {}, t0: -99, best: 0, idle: 0, last: 0, P: {} };
+    const MK_TRY = []; for (let a = 0; a <= 24; a++) for (const s of [1, 0.85, 0.7, 0.55, 0.4]) for (const g of a ? [1, -1] : [1]) MK_TRY.push([a * 0.06 * g, s, a * 0.06 + (1 - s) * 1.1]); MK_TRY.sort((a, b) => a[2] - b[2]);   // desvío y acercamiento, del más fiel al menos
+    const mkChev = col => fxS('mchv' + col, 44, 44, g => { g.translate(22, 22); g.lineJoin = g.lineCap = 'round'; const P = new Path2D('M-9 -15 L9 0 L-9 15'); g.strokeStyle = 'rgba(5,4,8,.85)'; g.lineWidth = 13; g.stroke(P); g.strokeStyle = col; g.lineWidth = 7.5; g.stroke(P); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2; g.stroke(P); });
+    const mkWave = col => fxS('mwav' + col, 96, 96, g => { g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.arc(48, 48, 42, 0, 6.3); g.stroke(); });
+    function mkMeasure(now) {   // dónde están los carteles y los botones, para no taparlos (dos veces por segundo)
+      const M = MKS; if (now - M.bt < 0.5 && now >= M.bt) return; M.bt = now;
+      const rc = q => { const e = typeof q === 'string' ? document.getElementById(q) : q; if (!e || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return r.width ? r : null; };
+      let top = 0; [document.querySelector('.hud-top'), 'missionBar', 'bossBarWrap'].forEach(q => { const r = rc(q); if (r) top = Math.max(top, r.bottom); }); M.top = Math.min(top || 70, innerHeight * 0.45);
+      M.L = ['dashBtn', 'skillBtn', 'pauseFab', 'speedBtn', 'lockBtn', 'devFab', 'joystickBase'].map(rc).filter(Boolean).map(r => [r.left, r.top, r.right, r.bottom]);
+    }
+    function drawMarks(T) {
+      if (!T.length || inScene()) { MKS.idle = 0; return; }
+      const M = MKS, now = performance.now() / 1000, dt = Math.max(0, Math.min(0.1, now - M.last)), W = innerWidth, H = innerHeight, Z = canvas.width / W, p = state.player, me = worldToScreen(p.x, p.y), hx = me.x / Z, hy = me.y / Z - 14; M.last = now; mkMeasure(now);
+      const D = Math.min(78, 50 + Math.sqrt(W * H) * 0.02), out = [];
+      T.forEach(c => {
+        const q = worldToScreen(c.x, c.y), x = q.x / Z, y = q.y / Z;
+        if (x < 0 || x > W || y < M.top - 6 || y > H - 14) { c.sx = x; c.sy = y; c.d = Math.hypot(c.x - p.x, c.y - p.y); out.push(c); return; }
+        if (!c.mk) return;   // a la vista: medalla chica flotando encima
+        const s = D * 0.8 * (c.so ? 1.2 : Math.min(1.15, c.s || 1)), Y = Math.max(M.top + s * 0.6, y - (c.hh || 92) / Z - (s / 2 - 35 / Z) - (c.so ? 10 : 0)) + (c.fix ? 0 : Math.sin(now * 3) * 3);
+        ctx.save(); ctx.translate(x * Z, Y * Z); ctx.scale(Z * s / 70, Z * s / 70);
+        if (!c.fix && c.k !== 'hunter') { const v = (now / 1.5) % 1, q = 70 * (1 + 0.7 * v); ctx.globalAlpha = 0.7; ctx.drawImage(glowSpr(c.col), -70, -70, 140, 140); ctx.globalAlpha = (1 - v) * 0.85; ctx.drawImage(mkWave(c.col), -q / 2, -q / 2, q, q); ctx.globalAlpha = 1; }
+        ctx.save(); ctx.translate(0, 24); ctx.rotate(1.5708); ctx.scale(0.42, 0.62); ctx.drawImage(mkPoint(c.col), -4, -27, 50, 54); ctx.restore(); ctx.drawImage(mkMedal(c.col), -35, -35, 70, 70); drawIcon(ctx, c.k, 0, 0, 40, c.col); ctx.restore();
       });
+      if (!out.length) { M.idle = 0; M.best = 0; return; }
+      out.sort((a, b) => a.d - b.d); let go = out.find(c => c.mk && c.k !== 'hunter') || out.find(c => c.k === 'chest') || null; const old = go && out.find(c => c.k === M.k && c.mk === go.mk); if (old && go.d > old.d * 0.7) go = old;   // hacia dónde hay que ir
+      if (go) {
+        if (M.mi !== state.mission) { M.mi = state.mission; M.seen = {}; M.P = {}; } if (M.k !== go.k) { M.k = go.k; M.best = go.d; M.idle = 0; } if (!M.seen[go.k]) { M.seen[go.k] = 1; M.t0 = now; }
+        if (go.d < M.best - 40) { M.best = go.d; M.idle = 0; } else if (go.d > M.best + 400) M.best = go.d - 1; else M.idle += dt;
+        const urge = Math.min(1, Math.max(0, M.idle - 5)), a = Math.atan2(go.sy - hy, go.sx - hx), ca = Math.cos(a), sa = Math.sin(a), n = 4, K = D / 62, al = go.mk ? 1 : 0.6;   // flechas en el piso, desde el héroe
+        for (let i = 0; i < n; i++) {
+          const r = (48 + i * 20) * K, k = Math.max(0, 1 - Math.abs(((now * 1.5 - i * 0.2) % 1.25 + 1.25) % 1.25 - 0.2) * 3.4), s = (18 + 6 * k + urge * 4) * K * Z;
+          ctx.save(); ctx.globalAlpha = al * Math.min(1, 0.4 + 0.15 * urge + 0.6 * k); ctx.translate((hx + ca * r) * Z, (hy + 14 + sa * r * 0.82) * Z); ctx.rotate(a); ctx.drawImage(mkChev(go.col), -s / 2, -s / 2, s, s); ctx.restore();
+        } M.urge = urge; M.go = go;
+      }
+      const put = []; if (go) { out.splice(out.indexOf(go), 1); out.unshift(go); }
+      for (let j = 0; j < out.length; j++) {
+        const c = out[j], main = c === go, s0 = D * (main ? 1 + 0.12 * (M.urge || 0) * Math.max(0, Math.sin(now * 6)) : 0.8), r = D * (main ? 0.5 : 0.4), A = Math.atan2(c.sy - hy, c.sx - hx), m = r * 1.84;
+        const x0 = m, x1 = W - m, y0 = M.top + 6 + r * 1.6, y1 = Math.max(y0 + 20, H - 44 - r), bx = Math.max(x0, Math.min(x1, hx)), by = Math.max(y0, Math.min(y1, hy));
+        let x = bx, y = by; for (const o of MK_TRY) {   // el lugar libre más cercano a la dirección real: sin tapar botones, joystick, héroe ni otro ícono
+          const ca = Math.cos(A + o[0]), sa = Math.sin(A + o[0]); let u = 1e9; if (ca > 0.001) u = Math.min(u, (x1 - bx) / ca); else if (ca < -0.001) u = Math.min(u, (x0 - bx) / ca); if (sa > 0.001) u = Math.min(u, (y1 - by) / sa); else if (sa < -0.001) u = Math.min(u, (y0 - by) / sa);
+          const X = bx + ca * u * o[1], Y = by + sa * u * o[1]; if (Math.hypot(X - hx, Y - hy) < r + 34 || M.L.some(q => X > q[0] - r - 6 && X < q[2] + r + 6 && Y > q[1] - r - 20 && Y < q[3] + r + 6) || put.some(q => Math.hypot(X - q[0], Y - q[1]) < r + q[2] + 14)) continue;
+          x = X; y = Y; break;
+        }
+        put.push([x, y, r]); const pk = c.k + (main ? '*' : j), po = M.P[pk]; if (po && now - po[2] < 0.3) { const f = Math.min(1, dt * 9); x = po[0] + (x - po[0]) * f; y = po[1] + (y - po[1]) * f; } M.P[pk] = [x, y, now];   // se desliza, no salta
+        let sc = s0, al = 1; const ti = now - M.t0;
+        if (main && ti < 1.5) {   // entrada: aparece grande cerca del héroe y vuela a su lugar
+          const f = Math.max(0, Math.min(1, (ti - 0.8) / 0.7)), e = f * f * (3 - 2 * f), b = ti < 0.25 ? 1.25 * (ti / 0.25) : ti < 0.4 ? 1.25 - (ti - 0.25) : 1.1, ix = Math.max(x0, Math.min(x1, hx + Math.cos(A) * 105)), iy = Math.max(y0 + 14, Math.min(y1, hy + Math.sin(A) * 105)); x = ix + (x - ix) * e; y = iy + (y - iy) * e; sc = s0 * (b * 1.55 * (1 - e) + e); al = Math.min(1, ti * 6);
+        }
+        const g = Z * sc / 112, hop = main ? Math.pow(Math.max(0, Math.sin(now * 5)), 2) * 9 : 0, wv = (now / 1.5 + j * 0.3) % 1;
+        ctx.save(); ctx.globalAlpha = al; ctx.translate(x * Z, y * Z);
+        if (main) { const q = Z * sc * (1 + 0.75 * wv); ctx.globalAlpha = al * (1 - wv) * 0.85; ctx.drawImage(mkWave(c.col), -q / 2, -q / 2, q, q); const w = Z * sc * 2.3; ctx.globalAlpha = al * (0.75 + 0.25 * Math.sin(now * 5)); ctx.drawImage(glowSpr(c.col), -w / 2, -w / 2, w, w); ctx.globalAlpha = al; }
+        ctx.save(); ctx.scale(g, g); ctx.save(); ctx.rotate(Math.atan2(c.sy - y, c.sx - x)); ctx.drawImage(mkPoint(c.col), 44 + hop, -30, 56, 60); ctx.restore(); ctx.drawImage(mkMedal(c.col), -56, -56, 112, 112); drawIcon(ctx, c.k, 0, 0, 60, c.col); ctx.restore();
+        const pw = 50 * Z, ph = 17 * Z, py = (Math.sin(Math.atan2(c.sy - y, c.sx - x)) > 0.62 ? -sc / 2 - 14 : sc / 2 - 3) * Z; ctx.drawImage(mkPlate(), -pw / 2, py, pw, ph); ctx.font = `bold ${Math.round(12 * Z)}px system-ui`; ctx.textAlign = 'center'; ctx.fillStyle = '#f5ead0'; ctx.fillText(Math.round(c.d / 10) + ' m', 0, py + 12.7 * Z);
+        ctx.restore();
+      }
     }
 
     // =========================================================================
@@ -18396,7 +18429,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const L = []; (state.wu[w] || []).forEach(u => { const k = { mirror: 'aegis', hunger: 'bloodmoon', toxic: 'acid' }[u] || u; if (UPS[k] && !L.includes(k)) L.push(k); else state.pendingMod = (state.pendingMod || 0) + 1; }); state.wu[w] = L;
       }
       (R.bosses || []).forEach(t => { try { spawnBoss(t, null); } catch (e) {} });
-      if (state.mission) state.mission = null; document.getElementById('missionBar').style.display = 'none';
+      if (state.mission) state.mission = null; misBarOff();
       try { syncHud(); } catch (e) {}
       state.mode = 'playing'; $('pauseBtn').click();
       saveRun();
