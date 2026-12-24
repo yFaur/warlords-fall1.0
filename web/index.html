@@ -1065,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.16</div>
+    <div id="titleVer">v1.0.17</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1086,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.16 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.17 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -3353,7 +3353,7 @@
       warmC = cardWarm(state.player.id);
     };
     const warmTick = raw => {
-      if (state.mode === 'select' || document.hidden) return; warmBoss(); warmN++; const calm = state.mode !== 'playing';
+      if (state.mode === 'select' || document.hidden) return; warmBoss(); warmN++; const calm = state.mode !== 'playing'; if (warmN % 7 === 0 && (calm || raw < 24) && wrWarm()) return;
       while (warmQ.length && _enFr[warmQ[0][0] + (warmQ[0][2] ? '+' : '')] && _enFr[warmQ[0][0] + (warmQ[0][2] ? '+' : '')][warmQ[0][1]]) warmQ.shift();
       if (warmQ.length) { const [k, i, big, at] = warmQ[0]; if (warmN % (calm ? 5 : big ? 24 : 5) || (!calm && (raw > 24 || (big && state.time < at - 30)))) return; warmQ.shift(); enemyFrame(k, i, !!big); return; }
       if (calm && warmC && warmC.length && warmN % 5 === 0) { try { warmC.shift()(); } catch (e) {} }
@@ -5519,7 +5519,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
             g.pend -= dt; g.glow = 1;
             if (g.pend <= 0) {
               const n = 4 + Math.floor(state.time / 180);
-              for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random(), e = spawnEnemy({ x: g.x + Math.cos(a) * 40, y: g.y + Math.sin(a) * 30 }); if (e) { e.x = g.x + Math.cos(a) * 40; e.y = g.y + Math.sin(a) * 30; } }
+              for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random(), e = hordeSpawn({ x: g.x + Math.cos(a) * 40, y: g.y + Math.sin(a) * 30 }); if (e) { e.x = g.x + Math.cos(a) * 40; e.y = g.y + Math.sin(a) * 30; } }
               burst(g.x, g.y, 18, '#4ade80', 200); g.glow = 1.2;
             }
           }
@@ -6593,7 +6593,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.court = null; state.vThrone = null; state.vPath = null; state.grates = []; state.btraps = []; _hallBake = null;   // v332: el salón del mapa 5 no pasa a la partida siguiente (en el mapa 1 quedaba dibujado y no salían enemigos)
       warmEnemies(); state.devUsed = false; state.vWake = null; state.vCine = null; state.vBroken = false; state.vDark = false; state.custodio = null; state.custT = 0; { const F = pickFinal(); state.corrupt = F.corr; state.finArch0 = F.arch; }   /* v327: la primera vez en cada mapa nunca sale el corrompido; v370: pickFinal reparte */ state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
       state.time = 0; state.rcd = {};
-      state.kills = 0;
+      state.kills = 0; state.hvK = 0;
       state.level = 1;
       state.xp = 0;
       state.xpToNext = xpCost(1);
@@ -6622,7 +6622,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.blasts = []; state.shots = []; state.texts = [];
       state.evolved = false; state.waveTimer = 0;
       state.zaps = [];
-      state.magLast = undefined; state.magnets = []; state.pots = [];  state.endless = null; state.endSavedW = null; state.storyDone = false; state.storyWin = null; state.newThrone = false; state.healFx = []; state.stats = { dmg: {}, kills: {}, hurt: 0, pots: 0, miss: [], dodN: 0, dod: 0, mit: 0, hits: 0, bosses: [] }; state.recorded = false; state.ach = achRun0(); state.trail = []; state.allies = [];
+      state.magLast = undefined; state.magnets = []; state.pots = [];  state.wr = null; state.hv = null; state.dev.wr = false; state.endless = null; state.endSavedW = null; state.storyDone = false; state.storyWin = null; state.newThrone = false; state.healFx = []; state.stats = { dmg: {}, kills: {}, hurt: 0, pots: 0, miss: [], dodN: 0, dod: 0, mit: 0, hits: 0, bosses: [] }; state.recorded = false; state.ach = achRun0(); state.trail = []; state.allies = [];
       state.chests = []; state.tower = null; state.bossDraftQ = []; state.draftTr = null; state.trophies = {}; state.tfx = null; state.mbo = []; state.pull = null; state.cardHold = null;
       state.elements = ALL_ELS();
       state.spawnedBossMinutes.clear();
@@ -6966,7 +6966,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       if (enemy.hp <= 0) {
         enemy._nd = enemy.nitroN || 0; enemy.active = false; enemy.nitroN = 0; enemy.markT = 0; enemy.tangleT = 0; enemy.charmT = 0; enemy.fogT = 0; enemy.smokeT = 0; enemy.stuckT = 0; enemy.curseT = 0; enemy.holyT = 0; enemy.acidT = 0;
-        state.kills += 1; deathFx(enemy); if (enemy.hvT > 0 || enemy.hexT > 0) troDie(enemy); if (enemy.stoneT > 0) troStoneBreak(enemy); if (state.tfx && SRC !== 'tr:bolt') state.tfx.blN++;
+        state.kills += 1; if (enemy.wave) state.hvK = (state.hvK || 0) + 1; deathFx(enemy); if (enemy.hvT > 0 || enemy.hexT > 0) troDie(enemy); if (enemy.stoneT > 0) troStoneBreak(enemy); if (state.tfx && SRC !== 'tr:bolt') state.tfx.blN++;
         if (enemy.poisonStk > 0 && hasU('minion', 'plague')) {   // v337: Peste contagia al morir
           let n = 0; enemyPool.forEachActive(o => { if (n >= 5 || o === enemy || Math.hypot(o.x - enemy.x, o.y - enemy.y) > 110) return; n++; o.poisonStk = Math.min(yoFixed(o) ? 5 : 8, Math.max(o.poisonStk || 0, Math.ceil(enemy.poisonStk / 2)) + 1); o.poisonT = 4; o.poisonDps = Math.max(o.poisonDps || 0, enemy.poisonDps || 0); });
           if (n && state.rings.length < 40) state.rings.push({ x: enemy.x, y: enemy.y, r0: 8, r1: 110, life: 0.35, max: 0.35, c: '132, 204, 22', w: 4 });
@@ -7030,7 +7030,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           orb.value = enemy.type === 'brute' ? 35 : enemy.type === 'mini' ? 5 : enemy.type === 'gold' ? 80 : enemy.type === 'champion' ? 60 : enemy.type === 'hunter' ? 120 : 15;
           orb.radius = enemy.type === 'champion' ? 13 : 6;
           if (enemy.type === 'champion') orb.value = 150;
-          if (enemy.rush) orb.value = Math.max(3, Math.round(orb.value * 0.5));
+          if (enemy.rush) orb.value = Math.max(3, Math.round(orb.value * 0.5)); else if (enemy.wave) orb.value = Math.max(3, Math.round(orb.value * HV_XP));
           orb.magnetized = state.magnetActiveTimer > 0;
 
           const mSince = state.time - (state.magLast === undefined ? -999 : state.magLast);
@@ -7108,9 +7108,214 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       e.contactCd = 0;
       e.burnTimer = 0; e.burnDps = 0; e.burnHops = 0; e.spreadCd = 0;
       e.chillTimer = 0; e.chillSlow = 0; e.freezeTimer = 0; e.freezeCd = 0; e.reactCd = 0; e.lastT = 0; e.lastW = '';
-      e.nvG = null; e.nvT = 0; e.nvB = 0; e.pushT = 0; e.poisonT = 0; e.poisonStk = 0; e.poisonDps = 0; e.bleedT = 0; e.bleedDps = 0; e.nitroN = 0; e.nitroT = 0; e.nitroHit = 0; e.bx = undefined; e.shockAt = 0; e.wetT = 0; e.markT = 0; e.tangleT = 0; e.charmT = 0; e.fogT = 0; e.smokeT = 0; e.stuckT = 0; e.backK = 0; e.curseT = 0; e.holyT = 0; e.acidT = 0; e.stunT = 0; e.stunCd = 0; e.splashAt = 0; e.dummy = false; e.slide = 0; e.sx = undefined; e.sT = 0; e.helper = false; e.rush = false;
+      e.nvG = null; e.nvT = 0; e.nvB = 0; e.pushT = 0; e.poisonT = 0; e.poisonStk = 0; e.poisonDps = 0; e.bleedT = 0; e.bleedDps = 0; e.nitroN = 0; e.nitroT = 0; e.nitroHit = 0; e.bx = undefined; e.shockAt = 0; e.wetT = 0; e.markT = 0; e.tangleT = 0; e.charmT = 0; e.fogT = 0; e.smokeT = 0; e.stuckT = 0; e.backK = 0; e.curseT = 0; e.holyT = 0; e.acidT = 0; e.stunT = 0; e.stunCd = 0; e.splashAt = 0; e.dummy = false; e.slide = 0; e.sx = undefined; e.sT = 0; e.helper = false; e.rush = false; e.wave = 0;
   return e;
     }
+
+    // ===== v1.0.17: tope de enemigos vivos. Antes no había ninguno: escapando en círculos se juntaban más de 600 y dibujar cada cuadro costaba 5 veces más =====
+    const HORDE_CAP = [90, 110, 130, 150];   // según el nivel de gráficos
+    const hordeMob = e => !e.dormant && !e.dummy && !e.mai && !e.helper && !e.cg && !e.loot && !e.bell && !e.corrupt && !(e.charmT > 0) && !['miniboss', 'finalboss', 'champion', 'hunter', 'nest', 'gold'].includes(e.type);
+    function hordeSpawn(at) {   // lleno: el común más lejano fuera de pantalla vuelve a entrar por otro lado, así la horda también llega de frente
+      const hw = canvas.width * 0.5 + 60, hh = canvas.height * 0.54 / ISO_TILT_Y + 60; let n = 0, far = null, fd = 1;
+      enemyPool.forEachActive(e => { if (!hordeMob(e)) return; n++; const d = Math.max(Math.abs(e.x - camera.x) / hw, Math.abs(e.y - camera.y) / hh); if (d > fd) { fd = d; far = e; } });
+      if (n >= HORDE_CAP[GQ]) { if (!far) return null; far.active = false; }
+      return spawnEnemy(at);
+    }
+    // ===== v1.0.17: HORDA VIVA. Desde el minuto 4 llegan oleadas formadas, más grandes y más seguidas cuanto mejor te va; si la estás pasando mal, aflojan. Primero se ven los ojos en la oscuridad del lado por donde vienen =====
+    const HV_T0 = 240, HV_EYE = { m1: '255, 74, 40', m2: '255, 206, 60', m3: '120, 240, 205', m4: '255, 84, 34', m5: '196, 124, 255' }, HV_XP = 0.2;   // cada enemigo de una oleada deja menos experiencia: son muchos más
+    const gearK = () => { let q = 0; for (let s = 0; s < 10; s++) { const it = save.inv.find(i => i.id === save.equip[s]); if (it) q += (it.r + 1) / 4; } return Math.min(1, q / 10 * 0.6 + (save.tree2 || []).reduce((a, b) => a + b, 0) / 24 * 0.4); };   // 0: sin equipo ni árbol; 1: todo legendario y el árbol completo
+    const hvNew = () => ({ mx: 0.65 + 1.55 * gearK(), k: 0, dm: 0, h0: state.stats ? state.stats.hurt : 0, t: 6, w: null, last: '', n: 0 });
+    function hvType(e, ty) { Object.assign(e, { type: ty, radius: { brute: 23, runner: 14, grunt: 17, shooter: 17 }[ty], bossLabel: '', mixK: '', elite: 0 }); e.speedMult = { brute: 0.8, runner: 1.25, grunt: 1, shooter: 0.85 }[ty]; e.maxHp = e.hp = Math.round(hpBase(state.time) * HP_MULT[ty]); }
+    function hvPut(x, y, ty) {   // si ese lugar quedó a la vista (borde del mapa), entra por otro lado
+      let q = projectOpen(x, y, 40); const c = worldToScreen(q.x, q.y); if (c.x > -24 && c.x < canvas.width + 24 && c.y > -24 && c.y < canvas.height + 24) q = getOffscreenSpawnPosition(90);
+      const e = hordeSpawn(q); if (!e) return; if (ty && e.type !== 'champion') hvType(e, ty); const h = Math.max(0, state.hv.k - 1); e.wave = 1 + 0.6 * h; if (h > 0 && e.type !== 'champion') e.maxHp = e.hp = Math.round(e.maxHp * (1 + 0.8 * h)); return e;   // al que le sobra fuerza le llegan más duros
+    }
+    const hvEdge = s => { const w = canvas.width * 0.5 + 85, a = canvas.height * 0.54 / ISO_TILT_Y + 85, b = canvas.height * 0.46 / ISO_TILT_Y + 85, x = camera.x, y = camera.y; return [{ x, y: y - a, nx: 0, ny: -1, L: w }, { x: x + w, y, nx: 1, ny: 0, L: a }, { x, y: y + b, nx: 0, ny: 1, L: w }, { x: x - w, y, nx: -1, ny: 0, L: a }][s]; };   // 0 arriba, 1 derecha, 2 abajo, 3 izquierda
+    const hvRow = (s, i, per, r, ty, gap = 56) => { const E = hvEdge(s), o = (i - (per - 1) / 2) * gap + (r % 2) * gap * 0.5, d = r * 54; hvPut(E.x + E.nx * d - E.ny * o, E.y + E.ny * d + E.nx * o, ty); };
+    const HV_FORM = {
+      muro(n, s) { const per = Math.min(n, s % 2 ? 12 : 10); for (let i = 0; i < n; i++) hvRow(s, i % per, per, i / per | 0); },   // una pared que barre
+      pinza(n, s) { const m = Math.ceil(n / 2); HV_FORM.muro(m, s); HV_FORM.muro(m, (s + 2) % 4); },   // de los dos costados a la vez
+      jauria(n, s) { for (let i = 0, r = 0, c = 0; i < n; i++) { hvRow(s, c, r * 2 + 1, r, 'runner', 44); if (++c > r * 2) { c = 0; r++; } } },   // los rápidos, en punta de flecha
+      falange(n, s) { const f = Math.round(n * 0.3), per = Math.min(f, 9); for (let i = 0; i < f; i++) hvRow(s, i % per, per, i / per | 0, 'brute', 64); for (let i = 0; i < n - f; i++) hvRow(s, i % 10, 10, 2 + (i / 10 | 0), i % 4 === 0 ? 'shooter' : 'grunt'); },   // los pesados adelante
+      anillo(n) {   // te rodean, pero queda un lado abierto
+        const A = [0, 1, 2, 3].map(hvEdge), P = A.reduce((v, E) => v + E.L * 2, 0), g0 = Math.random() * P, gap = P * 0.22;
+        for (let i = 0; i < n; i++) { let u = (g0 + gap + (P - gap) * (i + 0.5) / n) % P, s = 0; while (u > A[s].L * 2) { u -= A[s].L * 2; s++; } const E = A[s], o = u - E.L; hvPut(E.x - E.ny * o, E.y + E.nx * o); }
+      }
+    };
+    function hvChamp(s) { const E = hvEdge(s), e = hvPut(E.x, E.y); if (!e) return; Object.assign(e, { type: 'champion', speedMult: 0.95, radius: 27, bossLabel: '', mixK: '', elite: 0 }); e.maxHp = e.hp = Math.round(hpBase(state.time) * HP_MULT.champion); }   // al frente viene un campeón
+    const HV_SIDES = { pinza: s => [s, (s + 2) % 4], anillo: () => [0, 1, 2, 3] };
+    function hvLaunch(V, f, dev) {
+      const p = state.player, u = Math.max(0, Math.min(1, (state.time - HV_T0) / 300)), k = dev ? 1 : V.k, L = k < 0.4 ? ['muro', 'jauria'] : ['muro', 'jauria', 'pinza', 'falange', 'anillo'].filter(q => q !== V.last);
+      f = f || L[Math.random() * L.length | 0]; const ok = [0, 1, 2, 3].filter(s => { const E = hvEdge(s); return inOpen(E.x, E.y, 40); }), a = p.isMoving ? (Math.abs(p.lastAimX) > Math.abs(p.lastAimY) ? (p.lastAimX > 0 ? 1 : 3) : p.lastAimY > 0 ? 2 : 0) : -1, s = ok.includes(a) && Math.random() < 0.6 ? a : ok.length ? ok[Math.random() * ok.length | 0] : Math.random() * 4 | 0;   // casi siempre de frente al que escapa
+      const n = Math.round(Math.min(76, (10 + 34 * k) * (1 + 0.25 * u)) * ({ jauria: 0.75, falange: 0.85 }[f] || 1)), S = (HV_SIDES[f] || (q => [q]))(s), hud = document.getElementById('hud').getBoundingClientRect(), R = Math.random;
+      V.last = f; V.n++; V.w = { f, s, n, t: 0, go: 0, id: CUR_MAP.id, top: Math.max(0, hud.bottom) * canvas.width / innerWidth, dev, eyes: S.flatMap(q => { const m = Math.max(6, Math.min(24, Math.round((q % 2 ? canvas.height : canvas.width) / (S.length > 2 ? 150 : 105)))); return Array.from({ length: m }, (_, i) => ({ s: q, u: (i + 0.2 + R() * 0.6) / m, d: 16 + R() * 46, z: 0.65 + R() * 0.6, a: R() * 0.55, b: R() * 6 })); }), S };
+      if (V.n === 1 || S.length > 1 || f === 'falange') { sfx(87, 1.1, 'sawtooth', 0.055); sfx(131, 1.1, 'sawtooth', 0.035); setTimeout(() => { if (state.mode !== 'playing') return; sfx(98, 0.9, 'sawtooth', 0.045); sfx(147, 0.9, 'sawtooth', 0.03); }, 420); }   // cuerno para las grandes; gruñido para las demás
+      else { sfx(68, 0.7, 'sawtooth', 0.05); sfx(51, 0.8, 'square', 0.025); }
+    }
+    function updateHorde(dt) {
+      const p = state.player, V = state.hv || (state.hv = hvNew()), h = state.stats ? state.stats.hurt : 0;
+      V.dm = V.dm * Math.exp(-dt / 7) + Math.max(0, h - V.h0) / p.maxHp; V.h0 = h;   // daño de los últimos segundos, en vidas enteras
+      if (V.w) { const w = V.w; w.t += dt; if (w.dev ? cineLock() : !w.go && !hordeTime()) V.w = null; else if (!w.go && w.t > 1.1) { w.go = 1; HV_FORM[w.f](w.n, w.s); if (V.k >= 1.2 && w.f !== 'jauria' && w.f !== 'anillo' && !champAlive()) hvChamp(w.s); } else if (w.t > 2.1) V.w = null; }
+      if (state.time < HV_T0 || !hordeTime()) { V.t = Math.max(V.t, 5); return; }
+      const hp = p.hp / p.maxHp; V.k = Math.max(0, Math.min(V.mx, V.k + dt * (hp < 0.45 || V.dm > 0.24 ? -0.16 : hp > 0.7 && V.dm < 0.1 ? 0.03 : 0)));
+      if ((V.t -= dt) > 0 || V.w) return; if (V.k < 0.1) { V.t = 3; return; }
+      V.t = 24 - 6.5 * V.k; hvLaunch(V);
+    }
+    const hvDark = s => fxS('hvDk' + s, s % 2 ? 64 : 4, s % 2 ? 4 : 64, g => { g.fillStyle = mapLin(g, s === 1 ? 64 : 0, s === 2 ? 64 : 0, s === 3 ? 64 : 0, s === 0 ? 64 : 0, 'rgba(0,0,0,.92)', 'rgba(0,0,0,.6)', 'rgba(0,0,0,0)'); g.fillRect(0, 0, 64, 64); });   // un borde oscuro por lado, ya orientado: girarlo en cada cuadro costaba el doble
+    const hvEye = id => fxS('hvEy' + id, 56, 30, g => {   // un par de ojos encendidos, con el ceño fruncido
+      const c = HV_EYE[id] || HV_EYE.m1; g.translate(28, 15); [-1, 1].forEach(s => { const G = g.createRadialGradient(s * 9, 0, 0, s * 9, 0, 14); G.addColorStop(0, `rgba(${c},.75)`); G.addColorStop(1, `rgba(${c},0)`); g.fillStyle = G; g.fillRect(s * 9 - 14, -14, 28, 28); g.fillStyle = `rgb(${c})`; g.beginPath(); g.moveTo(s * 3.6, 2.6); g.quadraticCurveTo(s * 8, -3.4, s * 15, -4.6); g.quadraticCurveTo(s * 14, 3, s * 8.5, 4.2); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,252,236,.95)'; g.beginPath(); g.ellipse(s * 9.4, .3, 2.300, 1.700, -s * .4, 0, 6.3); g.fill(); });
+    });
+    function drawHvEyes() {
+      const w = state.hv && state.hv.w; if (!w || inScene()) return; const A = Math.min(1, w.t / 0.25) * Math.min(1, Math.max(0, (2.1 - w.t) / 0.6)), W = canvas.width, H = canvas.height, Z = Math.max(1, Math.min(1.7, Math.min(W, H) / 664)), D = (w.S.length > 2 ? 80 : 104) * Z, ey = hvEye(w.id);   // en pantallas grandes, ojos más grandes
+      ctx.save(); ctx.globalAlpha = A * 0.9; if (GQ > 0) w.S.forEach(s => { const im = hvDark(s); if (s % 2) ctx.drawImage(im, s === 1 ? W - D : 0, 0, D, H); else ctx.drawImage(im, 0, s ? H - D : w.top, W, D); });
+      for (const e of w.eyes) { const v = Math.min(1, Math.max(0, (w.t - e.a) / 0.12)) * (Math.sin(w.t * 5 + e.b) > 0.965 ? 0.1 : 1); if (v <= 0) continue; const d = (e.d + w.t * 9) * Z, z = e.z * Z, x = e.s === 1 ? W - d : e.s === 3 ? d : W * e.u, y = e.s === 0 ? w.top + d : e.s === 2 ? H - d : w.top + (H - w.top) * e.u; ctx.globalAlpha = A * v; ctx.drawImage(ey, x - 28 * z, y - 15 * z, 56 * z, 30 * z); }
+      ctx.restore();
+    }
+
+    // ===== v1.0.17: FURIA DEL MAPA (idea de Yoel: que al final no convenga quedarse parado). Desde el minuto 5, quedarse unos segundos en el mismo lugar despierta a la tierra ahí; cada mapa pega a su manera =====
+    const WR_T0 = 300, WR_R = 170, WR_HIT = 80, WR_WARN = 1.35;   // desde cuándo, radio del lugar, radio de cada golpe y aviso
+    const WRATH = {
+      m1: { rgb: '240, 138, 62', col: '#f08a3e', say: 'Los arqueros del bosque apuntan al que se detiene' },
+      m2: { rgb: '255, 96, 116', col: '#ff6074', say: 'Los hongos brotan bajo los pies del que se detiene' },
+      m3: { rgb: '232, 220, 180', col: '#e8dcb4', say: 'Los muertos buscan los pies del que se detiene' },
+      m4: { rgb: '255, 116, 44', col: '#ff742c', say: 'Las catapultas apuntan al que se detiene' },
+      m5: { rgb: '178, 126, 255', col: '#b27eff', say: 'La Corona Negra siente al que se detiene' }
+    };
+    const wrId = () => WRATH[CUR_MAP.id] ? CUR_MAP.id : 'm1', wrU = () => Math.max(0, Math.min(1, (state.time - WR_T0) / 240));
+    const wrBone = (g, L, w, c) => { for (const [k, col] of [[w + 2.6, MAP_OUT], [w, c || '#b9ae88'], [w * .42, 'rgba(255,250,226,.6)']]) { g.strokeStyle = col; g.lineWidth = k; g.beginPath(); L.forEach(([x, y], i) => i ? g.lineTo(x - (k < w ? w * .18 : 0), y) : g.moveTo(x - (k < w ? w * .18 : 0), y)); g.stroke(); } };
+    const wrArt = {
+      zone: id => fxRound('wz' + id, (g, R) => {   // el lugar que despertó
+        const c = WRATH[id].rgb, dk = { m1: '20,12,6', m2: '26,6,12', m3: '10,8,14', m4: '10,6,4', m5: '10,4,22' }[id];
+        fxRad(g, 120, [[0, `rgba(${dk},.12)`], [.55, `rgba(${dk},.42)`], [.93, `rgba(${dk},.6)`], [1, `rgba(${dk},0)`]]);
+        if (id === 'm1') for (let i = 0; i < 46; i++) { const a = R(0, 6.2832), r = R(14, 104); g.save(); g.translate(Math.cos(a) * r, Math.sin(a) * r); g.rotate(1.1 + R(-.12, .12)); g.fillStyle = `rgba(4,3,2,${R(.3, .6)})`; g.beginPath(); g.moveTo(-11, 0); g.lineTo(7, -1.1); g.lineTo(12, 0); g.lineTo(7, 1.1); g.fill(); g.restore(); }   // la sombra de la andanada
+        else if (id === 'm2') { for (const [w, al] of [[2.4, .22], [.9, .7]]) { const Q = mapRnd(5); g.strokeStyle = `rgba(255,214,206,${al})`; g.lineWidth = w; for (let i = 0; i < 20; i++) { let a = i / 20 * 6.2832 + Q(-.1, .1), x = 0, y = 0; g.beginPath(); g.moveTo(0, 0); for (let j = 0; j < 9; j++) { a += Q(-.5, .5); x += Math.cos(a) * 13; y += Math.sin(a) * 13; if (Math.hypot(x, y) > 112) break; g.lineTo(x, y); } g.stroke(); } } for (let i = 0; i < 26; i++) { const a = R(0, 6.2832), r = R(20, 106), s = R(1.6, 3.6); g.fillStyle = '#d9bfae'; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, s, 0, 6.3); g.fill(); g.fillStyle = 'rgba(190,20,40,.9)'; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, s * .4, 0, 6.3); g.fill(); } }
+        else if (id === 'm3') { for (let i = 0; i < 60; i++) { const a = R(0, 6.2832), r = R(6, 104); g.fillStyle = i % 3 ? `rgba(6,5,9,${R(.25, .6)})` : `rgba(112,98,84,${R(.2, .42)})`; g.beginPath(); g.ellipse(Math.cos(a) * r, Math.sin(a) * r, R(4, 14), R(2, 6), R(0, 3), 0, 6.3); g.fill(); } for (let i = 0; i < 9; i++) { let a = i * .7 + R(-.2, .2), x = Math.cos(a) * 22, y = Math.sin(a) * 22; g.strokeStyle = 'rgba(3,2,5,.8)'; g.lineWidth = R(2, 4.4); g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 6; j++) { a += R(-.55, .55); x += Math.cos(a) * 13; y += Math.sin(a) * 13; g.lineTo(x, y); } g.stroke(); } }
+        else if (id === 'm4') { for (let i = 0; i < 40; i++) { const a = R(0, 6.2832), r = R(6, 104); g.fillStyle = `rgba(4,3,3,${R(.3, .65)})`; g.beginPath(); g.ellipse(Math.cos(a) * r, Math.sin(a) * r, R(5, 18), R(3, 8), a, 0, 6.3); g.fill(); } for (let i = 0; i < 40; i++) { const a = R(0, 6.2832), r = R(10, 110); g.fillStyle = i % 2 ? 'rgba(255,150,60,.8)' : 'rgba(220,60,20,.75)'; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, R(.7, 1.9), 0, 6.3); g.fill(); } }
+        else fxCracks(g, R, 12, 112, '150,84,255');
+        for (let i = 0; i < 28; i++) { const a = i / 28 * 6.2832; g.strokeStyle = `rgba(${c},${i % 2 ? .75 : .3})`; g.lineWidth = i % 2 ? 2.6 : 1.4; g.beginPath(); g.arc(0, 0, 116, a + .03, a + .19); g.stroke(); }
+      }, 41),
+      mark: id => fxRound('wm' + id, (g, R) => {   // dónde va a caer el golpe: el borde es exacto
+        const c = WRATH[id].rgb; fxRad(g, 119, [[0, `rgba(${c},.34)`], [.5, `rgba(${c},.2)`], [.86, `rgba(${c},.34)`], [1, `rgba(${c},.5)`]]);
+        if (id === 'm3') { for (let i = 0; i < 24; i++) { const a = R(0, 6.2832), r = R(10, 100); g.fillStyle = `rgba(16,12,12,${R(.4, .75)})`; g.beginPath(); g.ellipse(Math.cos(a) * r, Math.sin(a) * r, R(6, 16), R(4, 9), R(0, 3), 0, 6.3); g.fill(); } } else if (id === 'm5') fxCracks(g, R, 10, 108, '196,150,255'); else if (id === 'm4') fxRad(g, 74, [[0, 'rgba(0,0,0,.62)'], [.7, 'rgba(0,0,0,.4)'], [1, 'rgba(0,0,0,0)']]);
+        g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 8; g.beginPath(); g.arc(0, 0, 116, 0, 6.3); g.stroke(); g.strokeStyle = `rgba(${c},1)`; g.lineWidth = 4.6; g.beginPath(); g.arc(0, 0, 117, 0, 6.3); g.stroke(); g.strokeStyle = 'rgba(255,250,236,.75)'; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, 118, 0, 6.3); g.stroke();
+      }, 43),
+      arrow: v => fxS('wrAr' + v, 72, 100, g => {   // flecha clavada
+        const fly = v > 2; g.translate(44, 92); if (!fly) { g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.ellipse(0, 1, 12, 4, 0, 0, 6.3); g.fill(); } g.save(); g.rotate(fly ? -.2 : [-.2, -.12, -.27][v]); if (fly) mapPoly(g, [[-3.6, 0], [0, 12], [3.6, 0], [0, -2]], '#aeb6bd', 1.4);
+        g.strokeStyle = MAP_OUT; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -80); g.stroke(); g.strokeStyle = mapLin(g, -2, 0, 2, 0, '#a27a4c', '#5b3f26', '#2c1c10'); g.lineWidth = 2.8; g.stroke();
+        [[-1, '#8f1d1d', '#4a0c0e'], [1, '#6b1416', '#2e0709']].forEach(([s, a, b]) => { g.beginPath(); g.moveTo(0, -56); g.lineTo(s * 8, -63); g.lineTo(s * 7.4, -70); g.lineTo(s * 8.4, -72); g.lineTo(s * 7.6, -86); g.lineTo(0, -78); g.closePath(); g.fillStyle = mapLin(g, 0, -56, s * 8, -86, a, b); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.5; g.stroke(); g.lineWidth = .7; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(0, -58 - i * 5.5); g.lineTo(s * 7.4, -65 - i * 5.5); g.stroke(); } });
+        g.strokeStyle = '#c9b48a'; g.lineWidth = 1.6; [-54, -52, -12].forEach(y => { g.beginPath(); g.moveTo(-1.8, y); g.lineTo(1.8, y - .6); g.stroke(); }); g.restore();
+        if (!fly) [[-8, 1, 4], [7, 2, 3.4], [-2, 3, 5], [3, -1, 3]].forEach(([x, y, r]) => { g.fillStyle = '#3a2a1a'; g.beginPath(); g.ellipse(x, y, r, r * .6, 0, 0, 6.3); g.fill(); g.fillStyle = 'rgba(150,118,78,.55)'; g.beginPath(); g.ellipse(x - .8, y - .9, r * .5, r * .25, 0, 0, 6.3); g.fill(); });
+      }),
+      shroom: v => fxS('wrSh' + v, 108, 116, g => {   // hongo sangrante: pálido, hinchado y con gotas rojas
+        const R = mapRnd(60 + v), w = [44, 36, 40][v], h = [62, 78, 50][v]; g.translate(54, 108); mapShadow(g, 0, 1, 34, 9);
+        mapShape(g, R, `M-15 1 Q-9 -16 -11 ${-h * .5} L11 ${-h * .5} Q9 -16 16 1 Q0 7 -15 1 Z`, mapLin(g, -14, 0, 15, 0, '#efe0cc', '#a8917c', '#4a3a33'), 2.2, () => { g.strokeStyle = 'rgba(70,40,36,.45)'; g.lineWidth = 1; for (let i = -10; i < 12; i += 4) { g.beginPath(); g.moveTo(i, -h * .5); g.quadraticCurveTo(i * .8, -14, i * 1.3, 2); g.stroke(); } });
+        g.fillStyle = '#3d0c14'; g.beginPath(); g.ellipse(0, -h * .48, w * .92, 11, 0, 0, 6.3); g.fill(); g.strokeStyle = 'rgba(255,170,160,.32)'; g.lineWidth = 1; for (let i = -9; i <= 9; i++) { g.beginPath(); g.moveTo(i * 1.2, -h * .5); g.lineTo(i * w * .1, -h * .48 + 9); g.stroke(); }
+        const cap = `M${-w} ${-h * .5} Q${-w * 1.08} ${-h * .98} ${-w * .3} ${-h * 1.24} Q${w * .3} ${-h * 1.34} ${w * .74} ${-h * 1.02} Q${w * 1.12} ${-h * .78} ${w} ${-h * .5} Q${w * .5} ${-h * .37} 0 ${-h * .4} Q${-w * .55} ${-h * .38} ${-w} ${-h * .5} Z`;
+        mapShape(g, R, cap, mapLin(g, -w * .7, -h * 1.2, w * .8, -h * .4, '#fff1df', '#dcb7a2', '#8e4a48'), 2.6, () => {
+          g.strokeStyle = 'rgba(150,34,44,.5)'; g.lineWidth = 1.4; for (let i = 0; i < 9; i++) { let x = R(-w, w), y = -h * .45; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += R(-7, 7) - x * .08; y -= R(6, 13); g.lineTo(x, y); } g.stroke(); }
+          g.fillStyle = 'rgba(70,14,24,.35)'; g.beginPath(); g.ellipse(w * .55, -h * .62, w * .6, h * .3, .3, 0, 6.3); g.fill(); });
+        for (let i = 0; i < 13; i++) { const u = R(-.82, .82), x = u * w, y = -h * (.58 + R(0, .5) * (1 - u * u)), r = R(2.4, 5.4); g.fillStyle = '#4a0610'; g.beginPath(); g.arc(x, y, r + 1, 0, 6.3); g.fill(); g.fillStyle = mapLin(g, x - r, y - r, x + r, y + r, '#ff5a66', '#b10f22', '#5c0612'); g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(x - r * .35, y - r * .4, r * .25, 0, 6.3); g.fill(); }
+        for (let i = 0; i < 5; i++) { const x = (i - 2) * w * .4 + R(-3, 3), l = R(6, 15); g.fillStyle = '#a50e20'; g.beginPath(); g.moveTo(x - 1.6, -h * .44); g.lineTo(x + 1.6, -h * .44); g.lineTo(x + .9, -h * .44 + l); g.arc(x, -h * .44 + l, 2.2, 0, 3.1416); g.fill(); }
+      }),
+      stump: () => fxS('wrSt', 60, 40, g => { const R = mapRnd(3); g.translate(30, 34); mapShape(g, R, 'M-14 1 L-12 -13 L-16 -20 L-8 -17 L-5 -25 L0 -16 L5 -24 L8 -15 L15 -19 L11 -10 L14 1 Q0 7 -14 1 Z', mapLin(g, -14, 0, 14, 0, '#e2cdb8', '#97766a', '#43302c'), 2, () => { g.fillStyle = 'rgba(160,16,34,.65)'; g.fillRect(-16, -26, 32, 13); }); }),
+      hand: v => fxS('wrHa' + v, 72, 104, g => {   // mano de muerto: v 0 abierta, 1 cerrada
+        g.translate(36, 100); const B = (L, w, c) => wrBone(g, L, w, c), J = (x, y, r) => { g.fillStyle = MAP_OUT; g.beginPath(); g.arc(x, y, r + 1.2, 0, 6.3); g.fill(); g.fillStyle = '#d3c9a4'; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); g.fillStyle = 'rgba(255,252,236,.7)'; g.beginPath(); g.arc(x - r * .3, y - r * .35, r * .35, 0, 6.3); g.fill(); };
+        B([[-6, 2], [-5, -44]], 6.4); B([[6, 2], [4.5, -44]], 5.2, '#a29670'); J(-5, -45, 3.6); J(4.500, -45, 3.2);
+        const K = [[-14, -62], [-5, -67], [5, -67], [13, -61]]; K.forEach(([x, y], i) => B([[-4 + i * 3, -48], [x, y]], 4.4));
+        const F = v ? [[[-14, -62], [-20, -74], [-10, -80], [-5, -71]], [[-5, -67], [-8, -82], [3, -86], [6, -76]], [[5, -67], [6, -82], [16, -83], [16, -73]], [[13, -61], [18, -73], [25, -71], [22, -62]]] : [[[-14, -62], [-22, -75], [-21, -88]], [[-5, -67], [-9, -84], [-5, -98]], [[5, -67], [8, -84], [6, -98]], [[13, -61], [21, -75], [20, -88]]];
+        F.forEach(L => { B(L, 4); L.slice(0, -1).forEach(([x, y]) => J(x, y, 2.5)); const [x, y] = L[L.length - 1], [a, b] = L[L.length - 2], t = Math.atan2(y - b, x - a); g.fillStyle = '#2a2118'; g.beginPath(); g.moveTo(x + Math.cos(t + 1.6) * 2.4, y + Math.sin(t + 1.6) * 2.4); g.lineTo(x + Math.cos(t) * 7, y + Math.sin(t) * 7); g.lineTo(x + Math.cos(t - 1.6) * 2.4, y + Math.sin(t - 1.6) * 2.4); g.fill(); });
+        const T = v ? [[-7, -50], [-20, -54], [-19, -66], [-9, -68]] : [[-7, -50], [-21, -56], [-30, -67]]; B(T, 4.2); J(T[1][0], T[1][1], 2.6);
+        g.fillStyle = mapLin(g, -14, -26, 14, 2, '#4a4456', '#262230', '#0f0d14'); g.beginPath(); g.moveTo(-14, 3); g.lineTo(-13, -20); g.lineTo(-9, -28); g.lineTo(-6, -19); g.lineTo(-2, -31); g.lineTo(2, -20); g.lineTo(6, -29); g.lineTo(9, -18); g.lineTo(13, -23); g.lineTo(14, 3); g.closePath(); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 2; g.stroke(); g.strokeStyle = 'rgba(150,140,175,.35)'; g.lineWidth = 1.1; [-8, -2, 5].forEach(x => { g.beginPath(); g.moveTo(x, 2); g.lineTo(x + .8, -16); g.stroke(); });
+        g.globalCompositeOperation = 'source-atop'; g.fillStyle = mapLin(g, 0, -100, 0, 0, 'rgba(120,150,110,0)', 'rgba(38,46,30,.42)'); g.fillRect(-36, -100, 72, 104);
+      }),
+      mound: () => fxS('wrMo', 60, 26, g => { const R = mapRnd(9); g.translate(30, 15); g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.ellipse(0, 3, 27, 8, 0, 0, 6.3); g.fill(); for (let i = 0; i < 20; i++) { const a = R(0, 3.1416), x = Math.cos(a) * R(8, 23), y = Math.sin(a) * R(2, 6.500), r = R(3, 6.5); g.fillStyle = ['#2b2420', '#3a312b', '#1b1613'][i % 3]; g.beginPath(); g.ellipse(x, y, r, r * .68, R(0, 3), 0, 6.3); g.fill(); g.fillStyle = 'rgba(148,132,116,.38)'; g.beginPath(); g.ellipse(x - r * .25, y - r * .28, r * .45, r * .22, 0, 0, 6.3); g.fill(); } }),
+      rock: () => fxS('wrRo', 92, 92, g => {   // piedra de catapulta con cadenas y brea encendida
+        const R = mapRnd(12); g.translate(46, 46); mapShape(g, R, 'M-36 6 L-31 -20 L-14 -35 L9 -37 L29 -24 L38 -2 L31 22 L11 36 L-15 34 L-31 23 Z', mapLin(g, -30, -30, 30, 32, '#8d8178', '#4a413b', '#17110f'), 3, () => { for (let i = 0; i < 70; i++) { g.fillStyle = i % 2 ? 'rgba(0,0,0,.22)' : 'rgba(255,236,210,.12)'; g.beginPath(); g.arc(R(-38, 38), R(-38, 38), R(1, 3.6), 0, 6.3); g.fill(); } });
+        [['rgba(234,88,12,.5)', 8], ['#fb923c', 3.6], ['#fff0c4', 1.3]].forEach(([k, w]) => { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); [[-29, -10, -14, -5, -7, -22, 4, -33], [-14, -5, -8, 14, -18, 30], [-8, 14, 12, 8, 32, 14], [12, 8, 18, -10, 32, -14]].forEach(l => { g.moveTo(l[0], l[1]); for (let i = 2; i < l.length; i += 2) g.lineTo(l[i], l[i + 1]); }); g.stroke(); });
+        [-.5, .9].forEach(a => { g.save(); g.rotate(a); for (let i = -5; i <= 5; i++) { const x = i * 7.4, y = Math.abs(i) * -.6; g.strokeStyle = MAP_OUT; g.lineWidth = 5; g.beginPath(); g.ellipse(x, y, i % 2 ? 4.4 : 3, i % 2 ? 2.8 : 4, 0, 0, 6.3); g.stroke(); g.strokeStyle = i % 2 ? '#9aa1a8' : '#5d646c'; g.lineWidth = 2.200; g.stroke(); } g.restore(); });
+      }),
+      spike: v => fxS('wrSp' + v, 60, 150, g => {   // púa de metal negro, el mismo de la Corona
+        g.translate(30, 144); const S = (d, x, h, w, l) => { const tip = [x + l, -h], mid = [x + l * .55 + w * .12, -h * .52]; mapPoly(g, [[x - w, 2], [x - w * .72 + l * .3, -h * .34], tip, mid, [x + w * .1, 3]], mapLin(g, x - w, 0, x, -h, '#130e20', '#33284f', '#6a55a0')); mapPoly(g, [[x + w * .1, 3], mid, tip, [x + w * .7 + l * .34, -h * .3], [x + w, 2]], mapLin(g, x, -h, x + w, 0, '#8f7ad0', '#2c2246', '#0b0813')); g.strokeStyle = MAP_OUT; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x - w, 2); g.lineTo(x - w * .72 + l * .3, -h * .34); g.lineTo(...tip); g.lineTo(x + w * .7 + l * .34, -h * .3); g.lineTo(x + w, 2); g.stroke();
+          g.strokeStyle = 'rgba(190,140,255,.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + w * .1, 1); g.lineTo(...mid); g.lineTo(...tip); g.stroke(); g.strokeStyle = 'rgba(240,225,255,.85)'; g.lineWidth = .8; g.beginPath(); g.moveTo(mid[0] + (tip[0] - mid[0]) * .35, mid[1] + (tip[1] - mid[1]) * .35); g.lineTo(...tip); g.stroke(); };
+        if (v === 0) { S(0, 14, 56, 9, 8); S(0, -14, 68, 10, -9); S(0, 0, 138, 16, 3); } else if (v === 1) { S(0, 12, 70, 11, 11); S(0, -5, 114, 15, -6); } else { S(0, -13, 50, 10, -10); S(0, 4, 126, 15, 9); }
+        g.globalCompositeOperation = 'lighter'; const G = g.createRadialGradient(0, 0, 0, 0, 0, 30); G.addColorStop(0, 'rgba(190,130,255,.75)'); G.addColorStop(1, 'rgba(120,60,255,0)'); g.fillStyle = G; g.fillRect(-30, -30, 60, 36);
+      })
+    };
+    const hasBoss = () => { let b = false; enemyPool.forEachActive(e => { if (e.type === 'miniboss' || e.type === 'finalboss') b = true; }); return b; };
+    const hordeTime = () => !state.lab && !state.mission && !state.mcd && !state.mpre && !state.arena && !state.pendArena && !state.duel && !state.duelCut && !state.bossDefeated && !state.finalBossSpawned && !state.dev.noSpawn && !(state.court && state.court.phase !== 'idle') && !cineLock() && !hasBoss();   // solo cuando no hay jefe, misión ni escena
+    const wrPct = () => (0.12 + 0.05 * wrU()) * D().dmg;   // parte de la vida máxima que saca cada golpe: la armadura no lo anula
+    const wrPts = (z, n, r0, r1, c) => z.pts || (z.pts = Array.from({ length: n }, (_, i) => { const a = z.sd + i * 2.4, u = (i * 0.618 + z.sd) % 1, r = c && !i ? 0 : z.r * (r0 + (r1 - r0) * Math.sqrt(u)); return { x: z.x + Math.cos(a) * r, y: z.y + Math.sin(a) * r, v: i % 3, s: c && !i ? 1.12 : 0.74 + ((i * 0.37 + z.sd) % 1) * 0.26, d: (i * 0.53 + z.sd) % 1 }; }));
+    const wrWarn = p => Math.max(WR_WARN, Math.min(2.4, 0.4 + (WR_HIT + 8) / Math.max(1, WORLD_SPEED_PX * (p.moveSpeed || 1) * (p.terrK === undefined ? 1 : p.terrK) * (p.slowT > 0 ? 0.7 : 1))));   // siempre alcanza para salir caminando, también en el barro o frenado
+    function wrStrike(x, y, t) {
+      const K = WRATH[wrId()], q = projectOpen(x, y, 20);
+      state.hazards.push({ x: q.x, y: q.y, r: WR_HIT, t, max: t, col: K.col, rgb: K.rgb, bcol: K.col, dmg: 1, mute: 1, keep: 1.15, wr: wrId(), sd: Math.random() * 6.28, pts: null });
+    }
+    function updateWrath(dt) {
+      const p = state.player, W = state.wr || (state.wr = { x: p.x, y: p.y, zx: 0, zy: 0, id: 'm1', t: 0, on: 0, k: 0, cd: 0, n: 0, said: 0 }), dev = state.dev.wr;
+      W.k = Math.max(0, Math.min(1, W.k + (W.on ? dt / 0.35 : -dt / 0.6)));
+      const live = (state.time >= WR_T0 && hordeTime()) || (dev && !cineLock() && !hasBoss());
+      if (!live || Math.hypot(p.x - W.x, p.y - W.y) > WR_R) { W.x = p.x; W.y = p.y; W.t = W.on = 0; return; }
+      const u = wrU(), K = WRATH[wrId()];
+      if (!W.on) {
+        W.t += dt; if (W.t < (dev ? 1.5 : 5 - 1.5 * u) || skyBusy()) return;
+        W.on = 1; W.zx = W.x; W.zy = W.y; W.id = wrId(); W.n = W.cd = 0; state.shake = Math.max(state.shake, 4); sfx(46, 1, 'sawtooth', 0.07); sfx(61, 0.8, 'square', 0.03); burst(p.x, p.y, 10, K.col, 150);
+        state.texts.push({ x: p.x, y: p.y - 52, v: '¡Muévete!', c: K.col, life: 1.3 }); if (!W.said) { W.said = 1; const N = save.wrS = save.wrS || {}, id = W.id; if ((N[id] || 0) < 3) { N[id] = (N[id] || 0) + 1; shout({ t: '¡NO TE QUEDES QUIETO!', s: K.say, secs: 3 }); } }   // el cartel, las tres primeras partidas de cada mapa
+      }
+      if ((W.cd -= dt) > 0 || skyBusy()) return;
+      W.n++; W.cd = 2 - 0.35 * u; if (state.catT !== undefined) state.catT = Math.max(state.catT, 3);   // las catapultas de siempre esperan
+      const w = wrWarn(p); wrStrike(p.x, p.y, w); sfx(74, 0.35, 'triangle', 0.05);
+      for (let i = 0, n = Math.min(2, W.n - 1), a = Math.random() * 6.28; i < n; i++) wrStrike(W.zx + Math.cos(a + i * 2.6) * 112, W.zy + Math.sin(a + i * 2.6) * 112, w + 0.3 * (i + 1));   // si sigues ahí, cada vez pega en más lados
+    }
+    function wrLand(z, p) {   // el golpe alcanza a todos: también a los enemigos que te siguen
+      if (Math.hypot(p.x - z.x, p.y - z.y) < z.r + 5) hurtPlayer(p.maxHp * wrPct(), false, true);
+      const s0 = SRC; SRC = null; enemyPool.forEachActive(e => { const ch = e.type === 'champion'; if ((!ch && !hordeMob(e)) || Math.hypot(e.x - z.x, e.y - z.y) > z.r + e.radius * 0.4) return; damageEnemy(e, e.maxHp * (ch ? 0.1 : 0.6)); if (e.active) e.stunT = Math.max(e.stunT || 0, 0.5); }); SRC = s0;
+      const id = z.wr; state.shake = Math.max(state.shake, id === 'm4' ? 9 : 6);
+      if (id === 'm1') { burst(z.x, z.y, 14, '#8a6a45', 190); sfx(190, 0.07, 'square', 0.05); sfx(150, 0.1, 'triangle', 0.06); sfx(230, 0.05, 'square', 0.03); }
+      else if (id === 'm2') { burst(z.x, z.y, 18, '#c81e3a', 240); burst(z.x, z.y, 8, '#f0d9c4', 180); state.rings.push({ x: z.x, y: z.y, r0: 12, r1: z.r * 1.1, life: 0.4, max: 0.4, c: '255, 96, 116', w: 8 }); sfx(118, 0.22, 'triangle', 0.09); sfx(66, 0.3, 'sawtooth', 0.05); }
+      else if (id === 'm3') { burst(z.x, z.y, 14, '#4b4038', 190); burst(z.x, z.y, 8, '#e8dcb4', 150); sfx(104, 0.12, 'square', 0.05); sfx(82, 0.3, 'sawtooth', 0.05); }
+      else if (id === 'm4') { state.decals.push({ x: z.x, y: z.y, r: z.r * 1.05, life: 1.2, max: 1.2 }); state.blasts.push({ x: z.x, y: z.y, radius: z.r, life: 0.4, c: '255, 130, 50' }); burst(z.x, z.y, 22, '#fb923c', 280); burst(z.x, z.y, 10, '#57504a', 240); sfx(52, 0.5, 'sawtooth', 0.1); sfx(88, 0.3, 'square', 0.06); }
+      else { burst(z.x, z.y, 18, '#a78bfa', 230); state.rings.push({ x: z.x, y: z.y, r0: 12, r1: z.r * 1.1, life: 0.35, max: 0.35, c: '178, 126, 255', w: 7 }); sfx(330, 0.18, 'sawtooth', 0.05); sfx(92, 0.35, 'square', 0.05); }
+    }
+    function drawWrZone() {   // el lugar que despertó: hay que salir de ahí
+      const W = state.wr; if (!W || W.k <= 0 || inScene() && state.mode === 'playing') return; const q = worldToScreen(W.zx, W.zy), k = W.k * W.k * (3 - 2 * W.k), pu = 0.5 + 0.5 * Math.sin(performance.now() / 170);
+      fxG(wrArt.zone(W.id), q.x, q.y, WR_R * (0.72 + 0.28 * k), 0, k * 0.92); ctx.strokeStyle = `rgba(${WRATH[W.id].rgb}, ${(0.22 + 0.2 * pu) * k})`; ctx.lineWidth = 6 + 3 * pu; ctx.beginPath(); ctx.ellipse(q.x, q.y, WR_R * (0.72 + 0.28 * k), WR_R * (0.72 + 0.28 * k) * ISO_TILT_Y, 0, 0, 6.2832); ctx.stroke();
+    }
+    function drawWrMark(z) {
+      const q = worldToScreen(z.x, z.y); if (cmOff(q, 130)) return; const k = Math.max(0, Math.min(1, 1 - z.t / z.max));
+      if (z.done) { fxG(wrArt.mark(z.wr), q.x, q.y, z.r, 0, 0.4 * Math.max(0, z.life / z.keep)); return; }
+      fxG(wrArt.mark(z.wr), q.x, q.y, z.r, 0, Math.min(1, (z.max - z.t) / 0.12) * (0.6 + 0.4 * k)); ctx.strokeStyle = `rgba(${z.rgb}, .95)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(q.x, q.y, Math.max(1, z.r * k), Math.max(1, z.r * k * ISO_TILT_Y), 0, 0, 6.2832); ctx.stroke();
+      if (z.wr === 'm1') { ctx.fillStyle = `rgba(4,3,2,${0.6 * k})`; wrPts(z, 15, 0.1, 0.92).forEach(o => { const s = worldToScreen(o.x, o.y), l = 34 * (1.5 - k); ctx.beginPath(); ctx.ellipse(s.x - (1 - k) * 60, s.y - (1 - k) * 26, l * 0.5, 2.4, 0.4, 0, 6.3); ctx.fill(); }); }   // las sombras de la andanada
+    }
+    const wrUp = (im, x, y, w, h, v, al) => { if (v <= 0.02 || al <= 0) return; v = Math.min(1, v); ctx.globalAlpha = al; ctx.drawImage(im, 0, 0, im.width, im.height * v, x - w / 2, y - h * v, w, h * v); ctx.globalAlpha = 1; };   // sale del piso: se ve solo lo que ya asomó
+    const wrBack = u => { u = Math.max(0, Math.min(1, u)) - 1; return u * u * (2.4 * u + 1.4) + 1; };
+    const WR_OBJ = {   // k: 0 a 1 hasta el golpe; u: segundos desde el golpe (negativo antes); al: se va apagando
+      m1(z, add, k, u, al) { wrPts(z, 15, 0.1, 0.92).forEach((o, i) => { const land = -0.1 + o.d * 0.2, h = (land - u) / 0.2; if (h > 1) return; add(o.y, () => {
+        const q = worldToScreen(o.x, o.y), w = 62 * o.s, H = 86 * o.s, L = Math.max(0, h) * 560; ctx.save(); ctx.globalAlpha = al; ctx.translate(q.x - L * 0.2, q.y - L * 0.98);
+        if (h > 0) { ctx.strokeStyle = 'rgba(255,226,180,.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-14 * o.s, -69 * o.s); ctx.lineTo(-42 * o.s, -206 * o.s); ctx.stroke(); } else ctx.rotate(Math.sin((u - land) * 70) * 0.09 * Math.exp(-(u - land) * 11));
+        ctx.drawImage(wrArt.arrow(h > 0 ? 3 : o.v), -w * 44 / 72, -H * 0.92, w, H); ctx.restore(); }); }); },
+      m2(z, add, k, u, al) { wrPts(z, 8, 0.5, 0.92).forEach((o, i) => add(o.y, () => {   // alrededor, sin tapar al héroe
+        const q = worldToScreen(o.x, o.y), os = o.s * (o.y > z.y + 6 ? 0.52 : 0.72);
+        if (u < 0) { const g = wrBack((k - o.d * 0.22) / 0.5), sw = Math.max(0, (k - 0.66) / 0.34), s = os * g * (1 + 0.16 * sw + 0.05 * sw * Math.sin(u * 46 + i)), w = 108 * s, h = 116 * s * (1 - 0.05 * sw * Math.sin(u * 46 + i)); if (s <= 0.02) return; ctx.drawImage(wrArt.shroom(o.v), q.x - w / 2, q.y - h * 0.93, w, h); if (sw > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = sw * (0.5 + 0.3 * Math.sin(u * 40)); ctx.drawImage(glowSpr('#ff2a44'), q.x - w * 0.62, q.y - h * 1.02, w * 1.24, w * 1.1); ctx.restore(); } return; }
+        const s = os; ctx.globalAlpha = al; ctx.drawImage(wrArt.stump(), q.x - 30 * s, q.y - 36 * s, 60 * s, 40 * s); ctx.globalAlpha = 1; const v = Math.min(1, u / 0.95), S = (70 + 130 * fxEase(v)) * s; fxA(fxTex.smoke(i % 2 ? '150,30,46' : '206,96,96'), q.x + Math.cos(o.d * 6.3) * u * 40, q.y - 34 * s - u * 44, S, S, o.d * 6 + u * 0.8, (1 - v) * 0.95); })); },
+      m3(z, add, k, u, al) { wrPts(z, 7, 0.3, 0.86, 1).forEach((o, i) => add(o.y, () => {
+        const q = worldToScreen(o.x, o.y), s = o.s * 0.98, v = u < 0 ? Math.max(0, k - o.d * 0.25) * 0.42 : Math.min(1, 0.4 + u / 0.09) * Math.min(1, z.life / 0.36), x = q.x + (u < 0 ? Math.sin(performance.now() / 34 + i * 2) * 1.6 * k : Math.sin(u * 34 + i) * 2.4 * Math.max(0, 1 - u * 2)); wrUp(wrArt.hand(u > 0.1 ? 1 : 0), x, q.y, 72 * s, 104 * s, v, 1); if (k > o.d * 0.25) { ctx.globalAlpha = Math.min(1, al * 1.5); ctx.drawImage(wrArt.mound(), q.x - 30 * s, q.y - 13 * s, 60 * s, 26 * s); ctx.globalAlpha = 1; } })); },
+      m4(z, add, k, u, al) { add(z.y, () => {
+        const q = worldToScreen(z.x, z.y), dir = z.sd > 3.14 ? 1 : -1;
+        if (u < 0) { const h = Math.min(1.15, -u / 0.6); if (h >= 1.15) return; const x = q.x + dir * h * 150, y = q.y - 26 - h * 700, a = Math.atan2(700, -dir * 150); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.rotate(a); for (let i = 0; i < 4; i++) { ctx.globalAlpha = 0.85; ctx.drawImage(ramFlame(), -190 - 26 * Math.sin(u * 50 + i * 2), -34 + i * 14, 200, 30); } ctx.globalAlpha = 0.8; ctx.drawImage(glowSpr('#ff7a1e'), -66, -66, 132, 132); ctx.restore(); fxA(wrArt.rock(), x, y, 84, 84, u * 9 * dir); return; }
+        if (al > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const a = z.sd + i * 1.26, r = i ? 40 : 0, f = 0.7 + 0.3 * Math.sin(u * 30 + i * 2); ctx.save(); ctx.translate(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r * ISO_TILT_Y); ctx.rotate(1.5708); ctx.globalAlpha = al * 0.85; ctx.drawImage(ramFlame(), -84 * f * al, -13, 84 * f * al, 26); ctx.restore(); } ctx.restore(); }
+        if (u < 0.7) for (let i = 0; i < 6; i++) { const a = z.sd + i * 1.05, v = u / 0.7, r = (46 + (i % 3) * 26) * fxEase(v), y = 70 * 4 * v * (1 - v) * (0.6 + (i % 2) * 0.5); fxA(MBS.chip(), q.x + Math.cos(a) * r, q.y + Math.sin(a) * r * ISO_TILT_Y - y, 24, 24, u * 9 + i, Math.min(1, (0.7 - u) / 0.2)); } }); },
+      m5(z, add, k, u, al) { wrPts(z, 9, 0.4, 0.86, 1).forEach((o, i) => add(o.y, () => {
+        const q = worldToScreen(o.x, o.y), t = u - o.d * 0.05, v = t < 0 ? Math.max(0, (k - 0.5 - o.d * 0.2) / 0.5) * 0.14 : Math.min(1, 0.14 + t / 0.06) * Math.min(1, z.life / 0.42), s = o.s * (i ? 0.86 : 1.05); wrUp(wrArt.spike(o.v), q.x + (t > 0 ? Math.sin(t * 60) * 2.4 * Math.exp(-t * 14) : 0), q.y + 4, 60 * s, 150 * s, v, 1); })); }
+    };
+    function wrItems(out) {   // van en el orden de profundidad del mundo, con el héroe y los enemigos
+      for (const z of state.hazards) { if (!z.wr || z.t > z.max || cmOff(worldToScreen(z.x, z.y), 260)) continue; WR_OBJ[z.wr](z, (y, d) => out.push({ y, kind: 'cm', obj: { d } }), Math.max(0, Math.min(1, 1 - z.t / z.max)), -z.t, z.done ? Math.max(0, Math.min(1, z.life / 0.32)) : 1); }
+    }
+    let wrWarmed = null;
+    const wrWarm = () => {   // sus dibujos se preparan de a uno antes del minuto 5
+      if (!state.player || state.time < 200 || (wrWarmed && wrWarmed.p === state.player && !wrWarmed.L.length)) return false;
+      if (!wrWarmed || wrWarmed.p !== state.player) { const id = wrId(), N = (f, n) => Array.from({ length: n }, (_, i) => () => f(i)); wrWarmed = { p: state.player, L: [() => wrArt.zone(id), () => wrArt.mark(id), ...({ m1: N(wrArt.arrow, 4), m2: [...N(wrArt.shroom, 3), wrArt.stump, () => fxTex.smoke('150,30,46'), () => fxTex.smoke('206,96,96')], m3: [...N(wrArt.hand, 2), wrArt.mound], m4: [wrArt.rock, ramFlame], m5: N(wrArt.spike, 3) }[id])] }; }
+      const f = wrWarmed.L.shift(); if (f) f(); return true;
+    };
 
     const BOSS_ARCH = {
       orc: { name: 'ORCO', fin: 'GRAN SEÑOR ORCO', hp: 1, spd: 0.88, filter: '', col: '#ef4444' },
@@ -8461,7 +8666,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     function bankCoins(win = false) {
       const pl = state.player || {}, mult = (pl.coinMult || 1) * D().coin * (pl.id && pl.id === goldHeroOfDay() ? 1.1 : 1);   // v264: héroe del día +10% de oro
-      const coins = Math.floor((Math.floor(state.kills / 60) + (state.endless ? Math.floor((state.time - state.endless.t0) / 60) * 8 : 0) + state.bossKills * 5 + state.missionsDone * (5 + (pl.missionCoin || 0)) + (win ? 25 : 0)) * mult) + (win ? state.vaultCoins || 0 : 0);
+      const coins = Math.floor((Math.floor((state.kills - (state.hvK || 0) * (1 - HV_XP)) / 60) + (state.endless ? Math.floor((state.time - state.endless.t0) / 60) * 8 : 0) + state.bossKills * 5 + state.missionsDone * (5 + (pl.missionCoin || 0)) + (win ? 25 : 0)) * mult) + (win ? state.vaultCoins || 0 : 0);
       save.coins += coins; if (!devRun()) aN('co', coins);
       persist();
       return coins;
@@ -9183,7 +9388,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function useDash() {
       const p = state.player;
       if (state.mode !== 'playing' || p.dashCd > 0 || cineLock()) return;
-      p.dashCd = 4 * p.cdMult * (p.dashMult || 1); p.dashT = 0.18; p.inv = p.key && p.key.longDash ? 0.6 : 0.4;
+      p.dashCd = 4 * p.cdMult * (p.dashMult || 1); p.dashT = 0.18; p.inv = p.key && p.key.longDash ? 0.6 : 0.4; p.dashSafe = (state.simT || 0) + p.inv;
       sfx(440, 0.15, 'sine', 0.06); if (state.ach) state.ach.dash++;
       if (p.id === 'rogue') rogueDash(p);
       modDash(p); if (state.pact) pactDash(p);
@@ -13418,11 +13623,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         SRC = 'sword'; damageEnemy(e, amount); applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('sword', e, amount);
       });
     }
-    function hurtPlayer(amount, soft) {
+    function hurtPlayer(amount, soft, pure) {   // pure: la Furia del mapa. No la anulan la armadura, el esquive por suerte ni el parpadeo de un golpe chico; la esquivada del jugador, sí
       const pl = state.player; if (!Number.isFinite(amount) || amount <= 0) return;   // v314: un daño inválido nunca deja la vida en NaN
       if (!Number.isFinite(pl.hp)) pl.hp = pl.maxHp;
-      if ((soft ? pl.inv > 1 : pl.inv > 0) || state.dev.godMode || state.mode === 'gameover' || state.dying) return;
-      if (!soft && Math.random() * 100 < (finLim() ? Math.min(FIN_LIM.dodge, pl.dodge) : statNow(pl, 'dodge'))) {
+      if ((pure ? pl.inv > IFRAMES || (state.simT || 0) < (pl.dashSafe || 0) : soft ? pl.inv > 1 : pl.inv > 0) || state.dev.godMode || state.mode === 'gameover' || state.dying) return;
+      if (!soft && !pure && Math.random() * 100 < (finLim() ? Math.min(FIN_LIM.dodge, pl.dodge) : statNow(pl, 'dodge'))) {
         pl.inv = 0.2; pl.counterT = 3; if (state.stats) { state.stats.dod = (state.stats.dod || 0) + amount; state.stats.dodN = (state.stats.dodN || 0) + 1; }
         state.texts.push({ x: pl.x, y: pl.y, v: 'Esquivado +daño', c: '#7dd3fc', life: 0.6 });
         return;
@@ -13431,7 +13636,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!soft) { pl.hurtT = 0.25; if (hasU('sword', 'reflect')) { swordReflect(); amount *= 0.8; } state.fury = Math.floor((state.fury || 0) / 2); state.stormT = 0; }
       if (PK_HIT[state.pact]) amount *= PK_HIT[state.pact];
       if (state.mission && !state.mission.waiting) amount *= [0.5, 0.75][state.missionIdx] || 1;   // misiones 1 y 2: el héroe todavía es débil, recibe menos daño mientras dura
-      let taken = soft ? amount : Math.max(1, amount - Math.min(finLim() || vorgOn() ? Math.min(pl.armour, FIN_LIM.armour) : statNow(pl, 'armour'), amount * 0.75));
+      let taken = soft || pure ? amount : Math.max(1, amount - Math.min(finLim() || vorgOn() ? Math.min(pl.armour, FIN_LIM.armour) : statNow(pl, 'armour'), amount * 0.75));
       { const ea = state.elements.earth; if (ea) taken = Math.max(1, taken * (ea >= 4 ? 0.84 : ea >= 2 ? 0.89 : 0.94)); }
       if (vorgOn() && !soft) taken = Math.max(taken, pl.maxHp * 0.2 * Math.min(1, amount / (dmgFor('boss') * 1.25 * (state.wlDmg || 1) * 0.6)));   // v341: Vorgath mata en unos 5 golpes por más vida y armadura que tengas (Yoel); los proyectiles chicos, un poco menos
       if (pl.faith > 0) { const ab = Math.min(pl.faith, taken); pl.faith -= ab; taken -= ab; if (state.stats && taken < 0.5) state.stats.mit = (state.stats.mit || 0) + amount; if (taken < 0.5) { state.texts.push({ x: pl.x, y: pl.y, dx: 22, v: 'Escudo', c: '#fde047', life: 0.6 }); return; } }
@@ -13919,7 +14124,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           z.done = true; z.life = z.keep || 0.35;
           if (!z.mute) state.blasts.push({ x: z.x, y: z.y, radius: z.r, life: 0.35, c: z.rgb || (z.slow ? '103, 232, 249' : '251, 146, 60') });
           if (!z.mute) burst(z.x, z.y, 14, z.bcol || (z.slow ? '#a5f3fc' : '#fb923c'), 200); state.shake = Math.max(state.shake, 5);
-          if (z.dmg > 0 && hazHit(z, p)) { (z.poi ? venomHit : hurtPlayer)(z.dmg); if (z.slow) p.slowT = 1.6; }
+          if (z.wr) wrLand(z, p); else if (z.dmg > 0 && hazHit(z, p)) { (z.poi ? venomHit : hurtPlayer)(z.dmg); if (z.slow) p.slowT = 1.6; }
         }
         if (z.done) z.life -= dt;
       });
@@ -13927,8 +14132,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (p.slowT > 0) { if (!p.slowV) state.texts.push({ x: p.x, y: p.y - 34, v: '¡Frenado!', c: '#9cc4e8', life: 0.9 }); p.slowV = Math.min(1, (p.slowV || 0) + dt * 7); p.slowT -= dt; } else if (p.slowV) p.slowV = Math.max(0, p.slowV - dt * 5); venomTick(dt);
     }
     function drawHazards() {
+      drawWrZone();
 
       state.hazards.forEach(z => {
+        if (z.wr) { drawWrMark(z); return; }
         if (z.done || z.t > z.max || z.swp) return;
         const pos = worldToScreen(z.x, z.y), k = Math.max(0, Math.min(1, 1 - z.t / z.max)), rgb = z.rgb || (z.slow ? '103, 232, 249' : '251, 146, 60');
         if (z.safe) {   // v339: Eclipse: oscuridad en todo el salón menos los círculos de luz
@@ -15902,6 +16109,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         B(g, '30 orbes de experiencia', () => { for (let i = 0; i < 30; i++) { const o = xpPool.acquire(), a = i * 2.4, r = 130 + i * 5; Object.assign(o, { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, value: [3, 15, 60][i % 3], big: false, radius: 6, magnetized: false }); } closeDev(); });
         B(g, 'Aliado al azar', () => { const L = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h)); spawnAlly(L[Math.floor(Math.random() * L.length)], p.x + 70, p.y); closeDev(); });
         B(g, 'Cofre de recompensa', () => { T('Se gana al terminar la partida'); }, { keep: true });
+        B(g, 'Furia del mapa: ' + (state.dev.wr ? 'SÍ' : 'NO'), () => { state.dev.wr = !state.dev.wr; }, { on: state.dev.wr, re: true, full: true });
+        [['muro', 'Oleada: muro'], ['pinza', 'Oleada: pinza'], ['anillo', 'Oleada: anillo'], ['jauria', 'Oleada: jauría'], ['falange', 'Oleada: falange']].forEach(([k, l]) => B(g, l, () => { hvLaunch(state.hv || (state.hv = hvNew()), k, 1); closeDev(); }));
       } else if (key === '4.tiempo') {
         const g = grid();
         const clk = () => Math.floor(state.time / 60) + ':' + String(Math.floor(state.time % 60)).padStart(2, '0');
@@ -16207,7 +16416,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.hatch && Math.hypot(state.hatch.x - p.x, state.hatch.y - p.y) < 58) { finishMatch(true); return; }
       updateEndless(dt); if (CUR_MAP.catapult) updateCatapults(dt);
       updateAltar(dt);
-      updateHazards(troSlow(dt)); updateMbo(troSlow(dt)); updateTrophies(dt);
+      updateHazards(troSlow(dt)); updateMbo(troSlow(dt)); updateWrath(dt); updateHorde(dt); updateTrophies(dt);
       updateAllies(dt);
       updateHeroMods(dt);
       updateZones(dt);
@@ -16354,7 +16563,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.spawnTimer <= 0) {
         if ((!state.bossDefeated || state.endless) && !state.duel && !state.arena && !state.pendArena && !(state.court && state.court.phase !== 'idle') && !state.dev.noSpawn) {
           let bossOn = false; enemyPool.forEachActive(e => { if (e.type === 'miniboss' || e.type === 'finalboss') bossOn = true; });
-          if ((!bossOn || Math.random() < BOSS_SPAWN_K) && (!state.mission || Math.random() < ([0.5, 0.75][state.missionIdx] || 1))) { spawnEnemy(); if (state.pact === 'horda') spawnEnemy(); if (state.endless && Math.random() < Math.min(0.9, 0.25 + state.endless.wave * 0.1)) spawnEnemy(); }   // con un jefe en el mapa el spawn baja
+          if ((!bossOn || Math.random() < BOSS_SPAWN_K) && (!state.mission || Math.random() < ([0.5, 0.75][state.missionIdx] || 1))) { hordeSpawn(); if (state.pact === 'horda') hordeSpawn(); if (state.endless && Math.random() < Math.min(0.9, 0.25 + state.endless.wave * 0.1)) hordeSpawn(); }   // con un jefe en el mapa el spawn baja
         }
         state.spawnTimer = spawnInterval;
       }
@@ -16623,7 +16832,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (e.contactCd > 0) e.contactCd -= dt;
         if (dist <= e.radius + p.radius && e.contactCd <= 0) {
           e.contactCd = finDuel(e) ? 1.1 : (e.type === 'miniboss' || e.type === 'finalboss') ? btOf(e).contactCd : 0.65;
-          { const d0 = enemyDamage(e) * (finDuel(e) ? 0.6 : 1), inPZ = pzAt(p.x, p.y), d = inPZ ? d0 * 0.5 : d0; if (inPZ && d0 > 0) { damageEnemy(e, Math.max(d0 * 3, p.damage) * (inPZ.k || 1)); burst(e.x, e.y, 6, '#fde047', 140); }   // v259: dentro del Bastión el golpe rebota
+          { const d0 = enemyDamage(e) * (e.wave || 1) * (finDuel(e) ? 0.6 : 1), inPZ = pzAt(p.x, p.y), d = inPZ ? d0 * 0.5 : d0; if (inPZ && d0 > 0) { damageEnemy(e, Math.max(d0 * 3, p.damage) * (inPZ.k || 1)); burst(e.x, e.y, 6, '#fde047', 140); }   // v259: dentro del Bastión el golpe rebota
             if (d > 0) { (e.vorgath ? venomHit : hurtPlayer)(d); if (finDuel(e)) { const kd = Math.hypot(p.x - e.x, p.y - e.y) || 1; p.x += (p.x - e.x) / kd * 80; p.y += (p.y - e.y) / kd * 80; } } }
         }
       });
@@ -18248,7 +18457,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       { const A = state.arena || (state.pendArena && CUR_MAP.id === 'm4' ? Object.assign({ sq: 1 }, state.pendArena) : null); if (A && A.sq) for (let k = 0; k < 4; k++) [0, 0.25, 0.5, 0.75].forEach((f, i) => { const o = arSide(A, k + f, A.R + 6), x = o.x, y = o.y; renderables.push({ y, kind: 'cm', obj: { d: () => { const q = worldToScreen(x, y); if (cmOff(q, 60)) return; itD(ctx, mxPost(), q.x, q.y, i ? 1 : 1.35); if (i !== 1 && i !== 3) drawFlame(q.x, q.y - (i ? 50 : 68), i ? 22 : 34, A.phase === 'in' ? 'red' : '', k * 4 + i); } } }); }); }   // v376: postes de hierro con fuego en el borde del cuadrado
       const p = state.player;
       if (p && state.mode !== 'select') {
-        renderables.push({ y: p.y, kind: 'hero', obj: p }); ramItems(renderables, p);
+        renderables.push({ y: p.y, kind: 'hero', obj: p }); ramItems(renderables, p); wrItems(renderables);
       }
       if (ms && CM_TXT[ms.type]) cmRender(ms, renderables);
       crownEndItems(renderables);
@@ -18508,6 +18717,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     function drawOverlay(hurt) {
       if (!drawLight() && vignette && GQ > 0) ctx.drawImage(vignette, 0, 0);
+      drawHvEyes();
       if (state.dying) drawDeathFx();
       if (state.endWhite) {   // destello al agarrar el cofre
         const a = state.endT > 0 ? Math.max(0, Math.min(1, (2 - state.endT) / 0.35)) : Math.max(0, 1 - (performance.now() - state.endFade) / 700);
