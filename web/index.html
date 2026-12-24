@@ -1065,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.19</div>
+    <div id="titleVer">v1.0.20</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1086,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.19 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.20 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -3742,7 +3742,7 @@
       whirl: ['Torbellino', 'Cada 6 s las espadas giran a toda velocidad y crecen durante 3 s.', 'warrior'],
       throw: ['Espada lanzada', 'Cada tanto lanzas una espada gigante que atraviesa todo.', 'warrior'],
       fury: ['Furia de hierro', 'Cada baja te da 1% más de daño, hasta 30%. Si te golpean, pierdes la mitad.', 'warrior'],
-      reflect: ['Filo de reflejo', 'Los golpes te hacen 20% menos daño y tus espadas contraatacan alrededor.', 'warrior'],
+      reflect: ['Filo de reflejo', 'Los enemigos comunes te hacen 20% menos daño; los jefes, no. Tus espadas contraatacan cada golpe.', 'warrior'],
       comet: ['Cometa', 'Cada tanto cae un meteoro gigante.', 'mage'],
       nova: ['Nova arcana', 'Cada 6 s sueltas una onda que hace el doble de tu daño y aleja a los enemigos.', 'mage'],
       mark: ['Marca del cazador', 'Tus flechas marcan: los marcados reciben 30% más daño de tus flechas.', 'archer'],
@@ -13631,14 +13631,18 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         SRC = 'sword'; damageEnemy(e, amount); applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('sword', e, amount);
       });
     }
-    const GJ_MIN = 0.15;   // v1.0.19 (Yoel): en la pelea final cada golpe del gran jefe saca como mínimo el 15% de tu vida, por más vida y armadura que tengas
-    let COM = 0, comS = 0, comH = 0;   // COM: el golpe es de un enemigo común que levantó el jefe; esos siguen pegando lo suyo
-    function comNext(e) {   // marca los disparos y zonas que deja cada común mientras dura el duelo
-      if (COM) { for (let i = comS; i < state.shots.length; i++) state.shots[i].com = 1; for (let i = comH; i < state.hazards.length; i++) state.hazards[i].com = 1; }
-      COM = e && state.duel && e.type !== 'finalboss' && e.type !== 'miniboss' ? 1 : 0; if (COM) { comS = state.shots.length; comH = state.hazards.length; }
+    // v1.0.20 (Yoel): en la pelea final cada golpe del gran jefe saca del 15% de tu vida para arriba, por más vida y armadura que tengas:
+    // 15% un proyectil o si te roza caminando, 16 a 21% un golpe normal y GJ_MAX uno especial (caída del salto, mazazo, explosión, mordida, suelo helado, lluvia, habilidad del héroe). Si lo que pega de verdad es más, vale eso
+    const GJ_MIN = 0.15, GJ_MAX = 0.25;
+    let ROCE = 0;   // 1: el jefe te tocó caminando
+    const gjMin = raw => vorgOn() || ROCE ? GJ_MIN : GJ_MIN + (GJ_MAX - GJ_MIN) * Math.max(0, Math.min(1, (raw / (dmgFor('boss') * (state.wlDmg || 1)) - 0.4) / 0.55));   // fuerza del golpe: 0,38 un proyectil, 0,72 una línea en el piso, 0,96 uno entero
+    let COM = 0, JEFE = 0, comS = 0, comH = 0;   // COM: el golpe es de un enemigo común que levantó el jefe; esos siguen pegando lo suyo. JEFE: es de un jefe, en cualquier momento de la partida
+    function comNext(e) {   // marca los disparos y zonas que deja cada uno: los de un jefe siempre, los de un común mientras dura el duelo
+      const k = COM ? 'com' : JEFE ? 'jefe' : ''; if (k) { for (let i = comS; i < state.shots.length; i++) state.shots[i][k] = 1; for (let i = comH; i < state.hazards.length; i++) state.hazards[i][k] = 1; }
+      JEFE = e && (e === 1 || e.type === 'finalboss' || e.type === 'miniboss') ? 1 : 0; COM = e && state.duel && !JEFE ? 1 : 0; comS = state.shots.length; comH = state.hazards.length;
     }
     function hurtPlayer(amount, soft, pure) {   // pure: la Furia del mapa. No la anulan la armadura, el esquive por suerte ni el parpadeo de un golpe chico; la esquivada del jugador, sí
-      const pl = state.player; if (!Number.isFinite(amount) || amount <= 0) return;   // v314: un daño inválido nunca deja la vida en NaN
+      const pl = state.player, raw = amount, deJefe = !pure && (JEFE || (state.duel && !state.bossDefeated && !COM)); if (!Number.isFinite(amount) || amount <= 0) return;   // v314: un daño inválido nunca deja la vida en NaN
       if (!Number.isFinite(pl.hp)) pl.hp = pl.maxHp;
       if ((pure ? pl.inv > IFRAMES || (state.simT || 0) < (pl.dashSafe || 0) : soft ? pl.inv > 1 : pl.inv > 0) || state.dev.godMode || state.mode === 'gameover' || state.dying) return;
       if (!soft && !pure && Math.random() * 100 < (finLim() ? Math.min(FIN_LIM.dodge, pl.dodge) : statNow(pl, 'dodge'))) {
@@ -13647,13 +13651,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         return;
       }
       if (!soft) amount *= troScream();
-      if (!soft) { pl.hurtT = 0.25; if (hasU('sword', 'reflect')) { swordReflect(); amount *= 0.8; } state.fury = Math.floor((state.fury || 0) / 2); state.stormT = 0; }
+      if (!soft) { pl.hurtT = 0.25; if (hasU('sword', 'reflect')) { swordReflect(); if (!deJefe) amount *= 0.8; } state.fury = Math.floor((state.fury || 0) / 2); state.stormT = 0; }
       if (PK_HIT[state.pact]) amount *= PK_HIT[state.pact];
       if (state.mission && !state.mission.waiting) amount *= [0.5, 0.75][state.missionIdx] || 1;   // misiones 1 y 2: el héroe todavía es débil, recibe menos daño mientras dura
       let taken = soft || pure ? amount : Math.max(1, amount - Math.min(finLim() || vorgOn() ? Math.min(pl.armour, FIN_LIM.armour) : statNow(pl, 'armour'), amount * 0.75));
       { const ea = state.elements.earth; if (ea) taken = Math.max(1, taken * (ea >= 4 ? 0.84 : ea >= 2 ? 0.89 : 0.94)); }
       if (vorgOn() && !soft) taken = Math.max(taken, pl.maxHp * 0.2 * Math.min(1, amount / (dmgFor('boss') * 1.25 * (state.wlDmg || 1) * 0.6)));   // v341: Vorgath mata en unos 5 golpes por más vida y armadura que tengas (Yoel); los proyectiles chicos, un poco menos
-      if (state.duel && !state.bossDefeated && !soft && !pure && !COM) taken = Math.max(taken, pl.maxHp * GJ_MIN);
+      if (state.duel && !state.bossDefeated && !soft && !pure && !COM) taken = Math.max(taken, pl.maxHp * gjMin(raw));
       if (pl.faith > 0) { const ab = Math.min(pl.faith, taken); pl.faith -= ab; taken -= ab; if (state.stats && taken < 0.5) state.stats.mit = (state.stats.mit || 0) + amount; if (taken < 0.5) { state.texts.push({ x: pl.x, y: pl.y, dx: 22, v: 'Escudo', c: '#fde047', life: 0.6 }); return; } }
       if (pact('cristal') && !soft) taken = Math.max(taken, pl.maxHp * 0.2);
       if (taken >= pl.hp && hasU('minion', 'bond') && !(state.bondCd > 0)) {   // v337: un esqueleto muere en tu lugar
@@ -14139,7 +14143,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           z.done = true; z.life = z.keep || 0.35;
           if (!z.mute) state.blasts.push({ x: z.x, y: z.y, radius: z.r, life: 0.35, c: z.rgb || (z.slow ? '103, 232, 249' : '251, 146, 60') });
           if (!z.mute) burst(z.x, z.y, 14, z.bcol || (z.slow ? '#a5f3fc' : '#fb923c'), 200); state.shake = Math.max(state.shake, 5);
-          if (z.wr) wrLand(z, p); else if (z.dmg > 0 && hazHit(z, p)) { COM = z.com || 0; (z.poi ? venomHit : hurtPlayer)(z.dmg); COM = 0; if (z.slow) p.slowT = 1.6; }
+          if (z.wr) wrLand(z, p); else if (z.dmg > 0 && hazHit(z, p)) { COM = z.com || 0; JEFE = z.jefe || 0; (z.poi ? venomHit : hurtPlayer)(z.dmg); COM = JEFE = 0; if (z.slow) p.slowT = 1.6; }
         }
         if (z.done) z.life -= dt;
       });
@@ -16431,7 +16435,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.hatch && Math.hypot(state.hatch.x - p.x, state.hatch.y - p.y) < 58) { finishMatch(true); return; }
       updateEndless(dt); if (CUR_MAP.catapult) updateCatapults(dt);
       updateAltar(dt);
-      updateHazards(troSlow(dt)); updateMbo(troSlow(dt)); updateWrath(dt); updateHorde(dt); updateTrophies(dt);
+      updateHazards(troSlow(dt)); comNext(1); updateMbo(troSlow(dt)); comNext(null); updateWrath(dt); updateHorde(dt); updateTrophies(dt);
       updateAllies(dt);
       updateHeroMods(dt);
       updateZones(dt);
@@ -16848,7 +16852,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (dist <= e.radius + p.radius && e.contactCd <= 0) {
           e.contactCd = finDuel(e) ? 1.1 : (e.type === 'miniboss' || e.type === 'finalboss') ? btOf(e).contactCd : 0.65;
           { const d0 = enemyDamage(e) * (e.wave || 1) * (finDuel(e) ? 0.6 : 1), inPZ = pzAt(p.x, p.y), d = inPZ ? d0 * 0.5 : d0; if (inPZ && d0 > 0) { damageEnemy(e, Math.max(d0 * 3, p.damage) * (inPZ.k || 1)); burst(e.x, e.y, 6, '#fde047', 140); }   // v259: dentro del Bastión el golpe rebota
-            if (d > 0) { (e.vorgath ? venomHit : hurtPlayer)(d); if (finDuel(e)) { const kd = Math.hypot(p.x - e.x, p.y - e.y) || 1; p.x += (p.x - e.x) / kd * 80; p.y += (p.y - e.y) / kd * 80; } } }
+            if (d > 0) { ROCE = bossRush(e) ? 0 : 1; (e.vorgath ? venomHit : hurtPlayer)(d); ROCE = 0; if (finDuel(e)) { const kd = Math.hypot(p.x - e.x, p.y - e.y) || 1; p.x += (p.x - e.x) / kd * 80; p.y += (p.y - e.y) / kd * 80; } } }
         }
       });
 
@@ -16966,7 +16970,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         }
         const bz = b.life > 0 && pzAt(b.x, b.y); if (bz) { b.refl = 1; b.rk = bz.k || 1; b.c = '#fde047'; b.vx *= -1; b.vy *= -1; b.life = 1.4; burst(b.x, b.y, 4, '#fde047', 90); return; }
         if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + 26 + (b.r || 7) && cloakStop(b)) return;   // v371: Capa viva
-        if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + (b.r || 7)) { b.life = 0; COM = b.com || 0; (b.poi ? venomHit : hurtPlayer)(b.dmg || dmgFor('shooter')); COM = 0; if (b.slow) p.slowT = 1.3; }
+        if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + (b.r || 7)) { b.life = 0; COM = b.com || 0; JEFE = b.jefe || 0; (b.poi ? venomHit : hurtPlayer)(b.dmg || dmgFor('shooter')); COM = JEFE = 0; if (b.slow) p.slowT = 1.3; }
       });
       state.shots = state.shots.filter(b => b.life > 0);
       state.zaps.forEach(z => z.life -= dt);
