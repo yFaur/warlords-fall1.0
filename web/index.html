@@ -1065,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.18</div>
+    <div id="titleVer">v1.0.19</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1086,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.18 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.19 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -3425,7 +3425,10 @@
     const BT_BASE = { dmg: 1, cap: 0.03, capMul: 1, helpMax: 18, helpMul: 1, rate: 1, gap: 0, rush: 999, entryHeal: 0, cdmg: 1, contactCd: 0.65 };
     const BT_MINI = { dmg: 0.75, cap: 0.06, helpMax: 6, helpMul: 2, rate: 1.5, gap: 2.2, rush: 40, entryHeal: 0.6, cdmg: 0.6, contactCd: 0.9 };
     const BTUNE = { 1: Object.assign({}, BT_MINI), 2: Object.assign({}, BT_MINI, { dmg: 0.65, helpMax: 5, rate: 1.6 }), 3: Object.assign({}, BT_MINI), 4: Object.assign({}, BT_MINI), 5: { dmg: 1.2, rate: 0.8, gap: 0.8 } };
-    const btOf = e => Object.assign({}, BT_BASE, BTUNE[e && e.bi] || {});
+    const ownMb = e => e.type === 'miniboss' && !e.custodio && !e.summoned, mbN = e => Math.max(1, Math.min(4, e.bi || 1));   // los 4 minijefes de la partida
+    const mbMin = e => 15 + gearK() * (9 + 4 * (mbN(e) - 1));   // v1.0.19 (Yoel): segundos que aguanta como mínimo, del 1.º al 4.º: 24, 28, 32 y 36 con todo el equipo y el árbol; sin nada siguen siendo 15, como antes
+    const bossRes = e => e.summoned ? 1 : ownMb(e) ? 3 : 1.5;   // segundos de tope que se juntan mientras no le pegas
+    const btOf = e => Object.assign({}, BT_BASE, BTUNE[e && (ownMb(e) ? mbN(e) : e.bi)] || {});
     let BK = 1;
     function dmgFor(kind) { return DMG[kind] * (1 + state.time / DMG_GROWTH) * D().dmg * BK * (kind === 'boss' && state.pact === 'marca' ? 1.5 : 1); }
     const bossDmg = e => dmgFor('boss') * (e && e.type === 'finalboss' ? (state.wlDmg || 1) : 1) * (e && e.vorgath ? 1.25 : 1);   // v308: Vorgath pega 25% más   // v304: el castigo por misiones falladas sube también los ataques especiales
@@ -3758,7 +3761,6 @@
       night: ['Noche eterna', 'Cada 20 s cae la noche durante 5 s: los murciélagos vuelan y muerden el doble de rápido.', 'count'],
       swarm: ['Enjambre', 'Cada oleada suma un murciélago más.', 'count'],
       rabid: ['Colmillos rabiosos', 'Las mordidas de los murciélagos hacen sangrar.', 'count'],
-      guard: ['Guardia de hierro', 'Tus espadas empujan a los enemigos y te dan armadura.', 'warrior'],
       hole: ['Agujero negro', 'Los meteoros atraen a los enemigos antes de caer.', 'mage'],
       embers: ['Brasas', 'Los meteoros dejan el piso ardiendo.', 'mage'],
       mana: ['Maná robado', 'Matar con meteoros recarga tu habilidad. Contra los jefes, alcanza con golpearlos.', 'mage'],
@@ -6922,7 +6924,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     let SRC = null, NO_NITRO = false;
     function devRun() { return !!(state.dev && (state.dev.godMode || state.devUsed)); }   // v302: partida tocada con DEV: no cuenta para logros, historia, tronos ni el próximo Warlord
-    function bossCapR(e) { const b = btOf(e); if (e.summoned) return e.maxHp * 0.10;   /* v303: minijefe de Zorath: máximo 10% de su vida por segundo */ return e.maxHp * (e.type === 'finalboss' ? (state.duel ? 0.018 : 0.027) * (e.mbs && e.mbs.k === 'oven' ? 2 : 1) * b.capMul   /* v302: tope más alto (antes 1,2%/1,8%): pelea mínima ~50 s en vez de ~80 s */ : b.cap * (e.mbs && e.mbs.k === 'oven' ? 2 : 1)); }
+    function bossCapR(e) { const b = btOf(e); if (e.summoned) return e.maxHp * 0.10;   /* v303: minijefe de Zorath: máximo 10% de su vida por segundo */ if (ownMb(e)) return e.maxHp / ((e.mbT || (e.mbT = mbMin(e))) + 3) * (e.mbs && e.mbs.k === 'oven' ? 2 : 1); return e.maxHp * (e.type === 'finalboss' ? (state.duel ? 0.018 : 0.027) * (e.mbs && e.mbs.k === 'oven' ? 2 : 1) * b.capMul   /* v302: tope más alto (antes 1,2%/1,8%): pelea mínima ~50 s en vez de ~80 s */ : b.cap * (e.mbs && e.mbs.k === 'oven' ? 2 : 1)); }
     function damageEnemy(enemy, amount, show = true) {
       if (enemy.type === 'hunter' && !enemy.weak) return;
       if (!enemy.active || enemy.hp <= 0 || enemy.dormant || enemy.sh) return;   // sh: portaestandarte protegido por su guardia
@@ -6939,7 +6941,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       // Jefes: tope de daño por segundo (un % de su vida), así una build muy fuerte no los derrite en segundos
       if ((enemy.type === 'finalboss' || enemy.type === 'miniboss') && !enemy.dummy) {
 
-        if (enemy.bk === undefined) enemy.bk = bossCapR(enemy) * (enemy.summoned ? 1 : 1.5);
+        if (enemy.bk === undefined) enemy.bk = bossCapR(enemy) * bossRes(enemy);
+        if (ownMb(enemy)) { const F = Math.max(0, enemy.bk - (enemy.capR || bossCapR(enemy)) * 0.75), q = enemy.bk - F; if (amount > F) amount = F + q * (1 - Math.exp(-(amount - F) / q)); }   // v1.0.19: cerca del tope todos los golpes entran más chicos, en vez de que unos entren enteros y otros en cero
         amount = Math.min(amount, enemy.bk); enemy.bk -= amount; if (amount <= 0) return;
       }
       if (enemy.type === 'nest' && enemy.bell === 'spore') {   // v376 (Yoel): los hongos aguantan 5 golpes como mínimo
@@ -7361,7 +7364,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const b = enemyPool.acquire();
       b.x = pos.x;
       b.y = pos.y;
-      b.corrupt = null; b.custodio = 0; b.cg = 0; b.awake = 1; b.rage = 0; b.shT = 9; b.summoned = 0; b.mixK = ''; b.elite = 0; b.vorgath = 0; b.descend = 0; b.seat = 0; b.lp = null; b.sw = null; b.axOut = 0; b.vBag = null; b.vNext = null; b.vLast = ''; b.hq = []; b.hcCd = 0; b.sum30 = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.blinkCd = 2; b.blinkFx = 0; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
+      b.corrupt = null; b.custodio = 0; b.cg = 0; b.awake = 1; b.rage = 0; b.shT = 9; b.summoned = 0; b.mixK = ''; b.elite = 0; b.vorgath = 0; b.descend = 0; b.seat = 0; b.lp = null; b.sw = null; b.axOut = 0; b.vBag = null; b.vNext = null; b.vLast = ''; b.hq = []; b.hcCd = 0; b.sum30 = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.blinkCd = 2; b.blinkFx = 0; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : labelOverride && labelOverride !== 'summon' ? Math.max(1, Math.min(4, Math.round(state.time / 120))) : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
 
       const scaleByTime = 1 + state.time / 90;
       if (!state.bossPlan || !state.bossPlan.length) state.bossPlan = shuffleArch();
@@ -7393,7 +7396,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       b.atk = 3; b.wind = 0; b.dash = 0; b.atkType = ''; b.fuse = 0; b.flash = 0; b.yoCd = 0;
       b.walkPhase = 0;
       b.facing = 1;
-      b.contactCd = 0; b.potStage = 0; b._ap = undefined; b.bk = undefined;
+      b.contactCd = 0; b.potStage = 0; b._ap = undefined; b.bk = undefined; b.capR = 0; b.mbT = 0;
       b.dormant = false; b.burnTimer = 0; b.burnDps = 0; b.burnHops = 0; b.spreadCd = 0;
       b.chillTimer = 0; b.chillSlow = 0; b.freezeTimer = 0; b.freezeCd = 0; b.reactCd = 0; b.lastT = 0; b.lastW = '';
       b.pushT = 0; b.poisonT = 0; b.poisonStk = 0; b.poisonDps = 0; b.bleedT = 0; b.bleedDps = 0; b.nitroN = 0; b.nitroT = 0; b.nitroHit = 0; b.bx = undefined; b.shockAt = 0; b.wetT = 0; b.markT = 0; b.tangleT = 0; b.charmT = 0; b.fogT = 0; b.smokeT = 0; b.stuckT = 0; b.curseT = 0; b.holyT = 0; b.acidT = 0; b.stunT = 0; b.stunCd = 0; b.splashAt = 0; b.dummy = false; b.nvG = null; b.nvT = 0; b.nvB = 0; b.slide = 0; b.sx = undefined; b.sT = 0; b.helper = false; b.rush = false;
@@ -9610,7 +9613,6 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         SRC = w; damageEnemy(e, e.hp * 2 + 1, false); killed = !e.active;
         if (killed) { burst(e.x, e.y - 14, 5, '#ef4444', 190); if (Math.random() < 0.5) say(e, '¡Verdugo!', '#fca5a5'); }
       }
-      if (!killed && w === 'sword' && u.includes('guard') && e.active && !['miniboss', 'finalboss', 'hunter', 'gold', 'nest'].includes(e.type)) { const d = Math.hypot(e.x - p.x, e.y - p.y) || 1; e.x += (e.x - p.x) / d * 24; e.y += (e.y - p.y) / d * 24; }
       if (!killed && C.has('rompehielos') && (e.chillTimer > 0 || e.freezeTimer > 0)) {
         damageEnemy(e, amount * 0.5, false); killed = !e.active;
         if (Math.random() < 0.3) say(e, 'Quiebre', '#a5f3fc');
@@ -9735,7 +9737,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!pool.length) return;
       const owner = pool[Math.floor(Math.random() * pool.length)], nw = HERO_DEFS[owner].weapon;
       const mods = state.wu[oldW] || [], nMods = mods.length;
-      if (mods.includes('guard')) p.armour -= 15; if (mods.includes('ward')) p.armour -= 20;
+      if (mods.includes('ward')) p.armour -= 20;
       delete state.wu[oldW];
       p.weapons[0] = nw; state.almaW = nw; state.almaOwner = owner;
       { const A = HERO_DEFS[p.id], B = HERO_DEFS[owner]; p.damage *= B.damage / A.damage * Math.pow((TRO_K[p.id] || 1) / (TRO_K[owner] || 1), 0.55); if (!['scythe', 'bat'].includes(nw) && !['scythe', 'bat'].includes(oldW)) p.attackSpeed *= B.attackSpeed / A.attackSpeed; }   // v368: el arma rinde como en manos de su dueño
@@ -13381,7 +13383,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       'u:brutal': K => { K.burst('239,68,68', 12, 46); K.S('M-14 2 Q-18 -20 -6 -20 L16 -20 Q24 -18 22 -4 L18 12 Q10 20 -4 16 Z', K.L(-14, -20, 20, 16, ...IRON), 2.2, () => { [-6, 2, 10].forEach(x => K.line('rgba(0,0,0,.6)', 1.800, [x, -20], [x + 1, 0])); }); [-10, -2, 6, 14].forEach(x => K.S(`M${x - 3} -19 L${x} -30 L${x + 3} -19 Z`, K.L(0, -30, 0, -19, ...STEEL), 1.3)); K.S('M-10 14 L14 14 L20 38 L-16 38 Z', K.L(-14, 0, 18, 0, '#8b5a34', '#3a2110'), 2); K.S('M-13 14 H17 V20 H-13 Z', K.L(0, 14, 0, 20, ...GOLD), 1.4); },
       // guerrero
       'u:whirl': K => { K.rings('203,213,225', 40); for (let i = 0; i < 4; i++) K.at(0, 0, 1, i * 1.5708, () => { K.arc(33, -.9, .1, 'rgba(226,232,240,.35)', 9); K.sword(23, 6, .36, .5); }); },
-      'u:throw': K => { K.speed('251,191,36', -.6); K.glow('251,191,36', 40, .35); K.sword(6, -4, .82, -.6); }, 'u:fury': K => { K.flame(0, -4, 2.1); K.sword(0, 2, .7, -1.5708); }, 'u:reflect': K => { K.shield(-6, 0, 1.15, '127,29,29'); K.sword(12, -2, .62, -.9); K.burst('255,250,235', 8, 13); }, 'u:guard': K => { K.sword(0, 0, .72, -2.25); K.sword(0, 0, .72, -.9); K.plate(null, .88); },
+      'u:throw': K => { K.speed('251,191,36', -.6); K.glow('251,191,36', 40, .35); K.sword(6, -4, .82, -.6); }, 'u:fury': K => { K.flame(0, -4, 2.1); K.sword(0, 2, .7, -1.5708); }, 'u:reflect': K => { K.shield(-6, 0, 1.15, '127,29,29'); K.sword(12, -2, .62, -.9); K.burst('255,250,235', 8, 13); },
       // mago
       'u:comet': K => { K.glow('249,115,22', 46, .5); K.meteor(10, 13, .8); }, 'u:nova': K => { K.rings('167,139,250', 42, 30); K.burst('167,139,250', 12, 36); K.orb('167,139,250', 0, 0, 1); },
       'u:hole': K => { K.glow('139,92,246', 46, .5); for (let i = 0; i < 9; i++) K.at(0, 0, 1, i * .698, () => { K.g.strokeStyle = `rgba(${i % 2 ? '196,181,253' : '249,115,22'},.8)`; K.g.lineWidth = 3; K.g.beginPath(); K.g.arc(12, 0, 28, -2.6, -.9); K.g.stroke(); }); K.g.fillStyle = '#030207'; K.g.beginPath(); K.g.arc(0, 0, 17, 0, 6.3); K.g.fill(); K.arc(17, 0, 6.3, '#c4b5fd', 2.4); K.meteor(27, -25, .24, 2.300); },
@@ -13614,7 +13616,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       showCards(lvl ? `¡Nivel ${state.level}! Elige un mod para tu arma` : '¡Misión cumplida! Mejora tu arma',
         `Ranura de mod ${used + 1} de ${cap} · una vez llenas no puedes cambiarlas. Algunos mods, juntos o con trofeos, hacen cosas que nadie te cuenta`,
         all.slice(0, 3).map(({ w, u }) => ({ r: lvl ? 'epic' : 'legendary', tag: 'Mod de arma', t: UPS[u][0], d: UPS[u][1], w, u })),
-        o => { (state.wu[o.w] = state.wu[o.w] || []).push(o.u); if (o.u === 'guard') gain(p, 'armour', 15); if (o.u === 'ward') gain(p, 'armour', 20); if (lvl) state.pendingMod -= 1; else state.pendingWU -= 1; if (state.infRoll > 0) state.infRoll -= 1; refreshCombos(); afterCards(); },
+        o => { (state.wu[o.w] = state.wu[o.w] || []).push(o.u); if (o.u === 'ward') gain(p, 'armour', 20); if (lvl) state.pendingMod -= 1; else state.pendingWU -= 1; if (state.infRoll > 0) state.infRoll -= 1; refreshCombos(); afterCards(); },
         state.infRoll > 0 ? -2 : lvl ? 0 : rerollCostNow());
       state.rollKind = kind;
       return true;
@@ -13628,6 +13630,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const { amount, isCrit } = rollDamage(p.damage * 2 * furyM(), p);
         SRC = 'sword'; damageEnemy(e, amount); applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('sword', e, amount);
       });
+    }
+    const GJ_MIN = 0.15;   // v1.0.19 (Yoel): en la pelea final cada golpe del gran jefe saca como mínimo el 15% de tu vida, por más vida y armadura que tengas
+    let COM = 0, comS = 0, comH = 0;   // COM: el golpe es de un enemigo común que levantó el jefe; esos siguen pegando lo suyo
+    function comNext(e) {   // marca los disparos y zonas que deja cada común mientras dura el duelo
+      if (COM) { for (let i = comS; i < state.shots.length; i++) state.shots[i].com = 1; for (let i = comH; i < state.hazards.length; i++) state.hazards[i].com = 1; }
+      COM = e && state.duel && e.type !== 'finalboss' && e.type !== 'miniboss' ? 1 : 0; if (COM) { comS = state.shots.length; comH = state.hazards.length; }
     }
     function hurtPlayer(amount, soft, pure) {   // pure: la Furia del mapa. No la anulan la armadura, el esquive por suerte ni el parpadeo de un golpe chico; la esquivada del jugador, sí
       const pl = state.player; if (!Number.isFinite(amount) || amount <= 0) return;   // v314: un daño inválido nunca deja la vida en NaN
@@ -13645,6 +13653,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       let taken = soft || pure ? amount : Math.max(1, amount - Math.min(finLim() || vorgOn() ? Math.min(pl.armour, FIN_LIM.armour) : statNow(pl, 'armour'), amount * 0.75));
       { const ea = state.elements.earth; if (ea) taken = Math.max(1, taken * (ea >= 4 ? 0.84 : ea >= 2 ? 0.89 : 0.94)); }
       if (vorgOn() && !soft) taken = Math.max(taken, pl.maxHp * 0.2 * Math.min(1, amount / (dmgFor('boss') * 1.25 * (state.wlDmg || 1) * 0.6)));   // v341: Vorgath mata en unos 5 golpes por más vida y armadura que tengas (Yoel); los proyectiles chicos, un poco menos
+      if (state.duel && !state.bossDefeated && !soft && !pure && !COM) taken = Math.max(taken, pl.maxHp * GJ_MIN);
       if (pl.faith > 0) { const ab = Math.min(pl.faith, taken); pl.faith -= ab; taken -= ab; if (state.stats && taken < 0.5) state.stats.mit = (state.stats.mit || 0) + amount; if (taken < 0.5) { state.texts.push({ x: pl.x, y: pl.y, dx: 22, v: 'Escudo', c: '#fde047', life: 0.6 }); return; } }
       if (pact('cristal') && !soft) taken = Math.max(taken, pl.maxHp * 0.2);
       if (taken >= pl.hp && hasU('minion', 'bond') && !(state.bondCd > 0)) {   // v337: un esqueleto muere en tu lugar
@@ -14130,7 +14139,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           z.done = true; z.life = z.keep || 0.35;
           if (!z.mute) state.blasts.push({ x: z.x, y: z.y, radius: z.r, life: 0.35, c: z.rgb || (z.slow ? '103, 232, 249' : '251, 146, 60') });
           if (!z.mute) burst(z.x, z.y, 14, z.bcol || (z.slow ? '#a5f3fc' : '#fb923c'), 200); state.shake = Math.max(state.shake, 5);
-          if (z.wr) wrLand(z, p); else if (z.dmg > 0 && hazHit(z, p)) { (z.poi ? venomHit : hurtPlayer)(z.dmg); if (z.slow) p.slowT = 1.6; }
+          if (z.wr) wrLand(z, p); else if (z.dmg > 0 && hazHit(z, p)) { COM = z.com || 0; (z.poi ? venomHit : hurtPlayer)(z.dmg); COM = 0; if (z.slow) p.slowT = 1.6; }
         }
         if (z.done) z.life -= dt;
       });
@@ -16696,10 +16705,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       // Orcos y Bosses (sin knockback)
       let activeBoss = null; const dtU = dt;
       enemyPool.forEachActive(e => {
-        const dt = troDt(e, dtU);
+        comNext(e); const dt = troDt(e, dtU);
         if (e.type === 'miniboss' || e.type === 'finalboss') {
           if (!e.dormant || state.duelCut) activeBoss = e;
-          if (!e.dummy) { const R = bossCapR(e), RK = e.summoned ? 1 : 1.5; e.bk = Math.min(R * RK, (e.bk === undefined ? R * RK : e.bk) + R * dtU); } // el tope se recarga con dt real (state.time se congela en misiones/minijefes)
+          if (!e.dummy) { const R = bossCapR(e), RK = bossRes(e); e.bk = Math.min(R * RK, (e.bk === undefined ? R * RK : e.bk) + R * dtU); e.capR = R; } // el tope se recarga con dt real (state.time se congela en misiones/minijefes)
           if (!e.p2 && e.hp < e.maxHp * 0.5) {
             e.p2 = true; e.speedMult *= 1.2; e.spCd = 2.5; if (!e.vorgath && !e.dummy) e.angP = .001;
             showToast(`¡${e.bossLabel} se enfurece!`); state.shake = Math.max(state.shake, 14); sfx(70, 0.5, 'sawtooth', 0.1);
@@ -16843,6 +16852,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         }
       });
 
+      comNext(null);
       const bossBarWrap = document.getElementById('bossBarWrap');
       if (activeBoss) {
         bossBarWrap.style.display = 'block'; bossBarLook(activeBoss); bossBarWrap.classList.toggle('warlord', !!activeBoss.vorgath);   // v307: barra del verdadero Warlord con brillo y destellos
@@ -16956,7 +16966,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         }
         const bz = b.life > 0 && pzAt(b.x, b.y); if (bz) { b.refl = 1; b.rk = bz.k || 1; b.c = '#fde047'; b.vx *= -1; b.vy *= -1; b.life = 1.4; burst(b.x, b.y, 4, '#fde047', 90); return; }
         if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + 26 + (b.r || 7) && cloakStop(b)) return;   // v371: Capa viva
-        if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + (b.r || 7)) { b.life = 0; (b.poi ? venomHit : hurtPlayer)(b.dmg || dmgFor('shooter')); if (b.slow) p.slowT = 1.3; }
+        if (b.life > 0 && Math.hypot(b.x - p.x, b.y - p.y) < p.radius + (b.r || 7)) { b.life = 0; COM = b.com || 0; (b.poi ? venomHit : hurtPlayer)(b.dmg || dmgFor('shooter')); COM = 0; if (b.slow) p.slowT = 1.3; }
       });
       state.shots = state.shots.filter(b => b.life > 0);
       state.zaps.forEach(z => z.life -= dt);
@@ -19103,9 +19113,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       { let n = Object.values(state.elements || {}).reduce((a, v) => a + (v || 0), 0); state.elements = ALL_ELS(); state.trophies = state.trophies || {}; const L = Object.keys(TROPHY).filter(k => !troLv(k)).sort(() => Math.random() - 0.5); for (; n > 0 && L.length; n--) state.trophies[L.pop()] = 1; refreshCombos(); }   // v346: elementos de una partida vieja pasan a trofeos
       P.inv = Math.max(P.inv || 0, 2); P.hurtT = 0; P.dashT = 0;
       for (const w in state.wu) {   // v337: mods que ya no existen: pasan al que los reemplaza o te devuelven la elección
-        const L = []; (state.wu[w] || []).forEach(u => { const k = { mirror: 'aegis', hunger: 'bloodmoon', toxic: 'acid' }[u] || u; if (UPS[k] && !L.includes(k)) L.push(k); else state.pendingMod = (state.pendingMod || 0) + 1; }); state.wu[w] = L;
+        const L = []; (state.wu[w] || []).forEach(u => { const k = { mirror: 'aegis', hunger: 'bloodmoon', toxic: 'acid' }[u] || u; if (UPS[k] && !L.includes(k)) L.push(k); else { if (u === 'guard') P.armour = Math.max(0, P.armour - 15); state.pendingMod = (state.pendingMod || 0) + 1; } }); state.wu[w] = L;
       }
-      (R.bosses || []).forEach(t => { try { spawnBoss(t, null); } catch (e) {} });
+      (R.bosses || []).forEach(t => { if (t === 'miniboss' && state.mbCount > 0) state.mbCount--; try { spawnBoss(t, null); } catch (e) {} });
       if (state.mission) state.mission = null; misBarOff();
       try { syncHud(); } catch (e) {}
       state.mode = 'playing'; $('pauseBtn').click();
