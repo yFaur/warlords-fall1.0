@@ -1035,7 +1035,7 @@
       <div id="titleHint">Toca para comenzar</div>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.7</div>
+    <div id="titleVer">v1.0.8</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1056,7 +1056,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.7 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.8 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -11939,6 +11939,25 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const T = m.tower, p = state.player; let n = 0; enemyPool.forEachActive(e => { if (!e.dummy && !e.dormant && e.type !== 'nest' && !(e.stunT > 0) && Math.hypot(e.x - T.x, e.y - T.y) < ESC.hold) n++; }); m.ring = n; m.held = n >= 2;
       T.kick = (T.kick === undefined ? 7 : T.kick) - dt; if (T.kick <= 0 && n >= 2) { T.kick = 7; state.rings.push({ x: T.x, y: T.y, r0: 16, r1: 135, life: .4, max: .4, c: '74, 222, 128', w: 7 }); sfx(300, .14, 'triangle', .05); enemyPool.forEachActive(e => { const dx = e.x - T.x, dy = e.y - T.y, d = Math.hypot(dx, dy) || 1; if (d > 135 || troBig(e)) return; e.pushX = dx / d; e.pushY = dy / d; e.pushT = PUSH_T; e.stunT = Math.max(e.stunT || 0, 1.3); }); }   // cada 7 s se los saca de encima solo
     }
+    // v1.0.8 (Yoel: el aliado iba a los saltitos): camina de verdad, con velocidad suave y por un camino calculado al empezar; ya no prueba rumbos a cada paso ni salta de lugar cuando se traba
+    function escPath(T, D) {   // A* en celdas de 40 y después se quitan las vueltas de más
+      const C = 40, R = 25, K = 4096, free = (i, j) => { const x = T.x + i * C, y = T.y + j * C; return !blockedAt(x, y, R) && inOpen(x, y, 30); }, gi = Math.round((D.x - T.x) / C), gj = Math.round((D.y - T.y) / C), H = (i, j) => Math.hypot(i - gi, j - gj);
+      const id = (i, j) => (i + 2048) * K + j + 2048, G = new Map([[id(0, 0), 0]]), from = new Map(), done = new Set(), ok = new Map(), Q = [[H(0, 0), 0, 0]], fr = (i, j) => { const k = id(i, j); let v = ok.get(k); if (v === undefined) ok.set(k, v = free(i, j)); return v; };
+      const push = n => { let a = Q.length; Q.push(n); while (a) { const b = (a - 1) >> 1; if (Q[b][0] <= n[0]) break; Q[a] = Q[b]; a = b; } Q[a] = n; }, pop = () => { const t = Q[0], n = Q.pop(); if (Q.length) { let a = 0; for (;;) { let b = a * 2 + 1; if (b >= Q.length) break; if (b + 1 < Q.length && Q[b + 1][0] < Q[b][0]) b++; if (Q[b][0] >= n[0]) break; Q[a] = Q[b]; a = b; } Q[a] = n; } return t; };
+      let end = null, lim = 9000; while (Q.length && lim--) { const [, i, j] = pop(), k = id(i, j); if (done.has(k)) continue; done.add(k); if (Math.abs(i - gi) <= 1 && Math.abs(j - gj) <= 1) { end = k; break; }
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const u = i + a, v = j + b, q = id(u, v); if (done.has(q) || !fr(u, v) || (a && b && (!fr(i + a, j) || !fr(i, j + b)))) continue; const g = G.get(k) + (a && b ? 1.414 : 1); if (g < (G.get(q) ?? 1e9)) { G.set(q, g); from.set(q, k); push([g + H(u, v), u, v]); } } }
+      if (end === null) return null;
+      const P = [{ x: D.x, y: D.y }]; for (let k = end; k !== undefined; k = from.get(k)) P.push({ x: T.x + (Math.floor(k / K) - 2048) * C, y: T.y + (k % K - 2048) * C }); P.reverse();
+      const see = (a, b) => { const d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.ceil(d / 14); for (let i = 1; i < n; i++) { const x = a.x + (b.x - a.x) * i / n, y = a.y + (b.y - a.y) * i / n; if (blockedAt(x, y, R - 1) || !inOpen(x, y, 28)) return false; } return true; };
+      const O = []; let i = 0; while (i < P.length - 1) { let j = i + 1; for (let k = Math.min(P.length - 1, i + 30); k > j; k--) if (see(P[i], P[k])) { j = k; break; } O.push(P[j]); i = j; } return O;
+    }
+    function escWalk(m, T, dt) {
+      if (!T.path) { T.path = escPath(T, m.dest) || [{ x: m.dest.x, y: m.dest.y }]; T.pi = 0; }
+      while (T.pi < T.path.length - 1 && Math.hypot(T.path[T.pi].x - T.x, T.path[T.pi].y - T.y) < 12) T.pi++;
+      const q = T.path[T.pi], d = Math.hypot(q.x - T.x, q.y - T.y) || 1, go = T.mv ? ESC.v : 0, k = 1 - Math.exp(-dt * 9);
+      T.vx = (T.vx || 0) + (q.x - T.x) / d * go * k - (T.vx || 0) * k; T.vy = (T.vy || 0) + (q.y - T.y) / d * go * k - (T.vy || 0) * k; if (go) { const v = Math.hypot(T.vx, T.vy); if (v > go) { T.vx *= go / v; T.vy *= go / v; } }
+      T.x += T.vx * dt; T.y += T.vy * dt; const v = Math.hypot(T.vx, T.vy); T.wk = v > (T.wk ? 10 : 22); T.ph += v * dt * 0.11; if (Math.abs(T.vx) > 14) T.face = T.vx > 0 ? 1 : -1;
+    }
     const escLimit = m => Math.round(m.d0 / ESC.v * 1.55 + mxI([26, 24], 22));
     // jaulas, llave, herrero
     const cageSp = f => IT('mxCag' + f, 140, 160, 70, 134, (g, R, L) => {   // f: 0 fondo, 1 reja cerrada, 2 reja abierta
@@ -12578,29 +12597,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (m.type === 'escort' && !m.waiting) {
         const T = m.tower; T.flash = Math.max(0, T.flash - dt);
         const dd = Math.hypot(m.dest.x - T.x, m.dest.y - T.y), dp = Math.hypot(p.x - T.x, p.y - T.y);
-        escTick(m, dt); T.mv = dp < 380 && dd > 40 && !m.held;
-        if (T.mv) {
-          const base = Math.atan2(m.dest.y - T.y, m.dest.x - T.x), st = ESC.v * dt, side = T.side || 1;
-          let ux = 0, uy = 0, ok = false;
-          for (const off of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2.2, -2.2]) {
-            const a = base + off * side, cx = Math.cos(a), cy = Math.sin(a);
-            if (!blockedAt(T.x + cx * 46, T.y + cy * 46, 22) && !blockedAt(T.x + cx * st, T.y + cy * st, 22) && inOpen(T.x + cx * 46, T.y + cy * 46, 30)) { ux = cx; uy = cy; ok = true; if (off < 0) T.side = -side; break; }
-          }
-          if (ok) { T.x += ux * st; T.y += uy * st; T.ph += dt * 9; if (Math.abs(ux) > 0.1) T.face = ux > 0 ? 1 : -1; }
-          // anti-atasco: si casi no avanza, busca un hueco libre cercano (el más cercano al destino) y salta ahí
-          const mvd = Math.hypot(T.x - (T.lx === undefined ? T.x : T.lx), T.y - (T.ly === undefined ? T.y : T.ly));
-          T.lx = T.x; T.ly = T.y;
-          T.idle = mvd < st * 0.3 ? (T.idle || 0) + dt : Math.max(0, (T.idle || 0) - dt * 2);
-          if (T.idle > 1.6) {
-            T.idle = 0; let best = null, bd = 1e9;
-            for (let ang = 0; ang < 6.283; ang += 0.4) for (const rr of [70, 110, 160, 220]) {
-              const cx = T.x + Math.cos(ang) * rr, cy = T.y + Math.sin(ang) * rr;
-              if (blockedAt(cx, cy, 26) || !inOpen(cx, cy, 30)) continue;
-              const d = Math.hypot(m.dest.x - cx, m.dest.y - cy); if (d < bd) { bd = d; best = { x: cx, y: cy }; }
-            }
-            if (best) { burst(T.x, T.y - 10, 8, '#e2e8f0', 120); T.x = best.x; T.y = best.y; burst(T.x, T.y - 10, 8, '#e2e8f0', 120); }
-          }
-        }
+        escTick(m, dt); T.mv = dp < (T.mv ? 410 : 380) && dd > 40 && !m.held; escWalk(m, T, dt);
         m.spawnT -= dt;
         if (m.spawnT <= 0) { m.spawnT = 1.3 / missionEase(); let n = 0; enemyPool.forEachActive(e => { if (e.tw) n++; }); if (n < 14) spawnTowerEnemy(T); }
         if (dd <= 40) { showToast('¡Tu aliado llegó a salvo!'); return endMission(true); }
@@ -17500,7 +17497,6 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function drawEscort(T) {
       if (!T.alive || T.freed) return;
       const pos = worldToScreen(T.x, T.y); if (pos.x < -80 || pos.x > canvas.width + 80 || pos.y < -80 || pos.y > canvas.height + 340) return;
-      const bob = T.mv ? Math.abs(Math.sin(T.ph)) * 4 : 0;
       ctx.save(); ctx.translate(pos.x + (T.flash > 0 ? (Math.random() - 0.5) * 3 : 0), pos.y);
       const tp = performance.now() / 1000, pz = 0.5 + 0.5 * Math.sin(tp * 4);
       { const g = ctx.createLinearGradient(0, -260, 0, 0); g.addColorStop(0, 'rgba(74,222,128,0)'); g.addColorStop(1, `rgba(74,222,128,${0.35 + 0.2 * pz})`);   // haz de luz verde que se ve de lejos
@@ -17509,9 +17505,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -14, 70, 0, 6.3); ctx.fill(); }
       ctx.strokeStyle = `rgba(134,239,172,${0.7 + 0.3 * pz})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, 4, 34 + pz * 8, 15 + pz * 4, 0, 0, 6.3); ctx.stroke();
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 4, 20, 8, 0, 0, 6.3); ctx.fill();
-      ctx.translate(0, -bob); ctx.scale(T.face * 1.4, 1.4);
+      ctx.scale(T.face * 1.4, 1.4);
       ctx.shadowColor = '#4ade80'; ctx.shadowBlur = 16 + pz * 8;
-      const img = heroFrame(allyArt(T.hero), -1) || SPRITES[allyArt(T.hero)]; if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -24, -40, 48, 48);
+      const img = heroFrame(allyArt(T.hero), T.wk ? Math.floor(T.ph * 0.5 / (Math.PI / 4)) % 8 : -1) || SPRITES[allyArt(T.hero)]; if (img && img.complete && (img.naturalWidth || img.width) > 0) ctx.drawImage(img, -24, -40, 48, 48);
       ctx.shadowBlur = 0;
       if (T.flash > 0) { ctx.globalAlpha = 0.4; ctx.fillStyle = '#fff'; ctx.fillRect(-14, -36, 28, 40); }
       ctx.restore();
@@ -18108,7 +18104,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (mi && mi.type === 'shrink' && mi.c) targets.push({ x: mi.c.x, y: mi.c.y, col: '#a78bfa', k: 'shrink', mk: true, hh: 60 });
       if (mi && mi.type === 'escort' && mi.tower) {   // primero solo el casco del aliado; al llegar con él aparece la bandera (más grande) y el aliado se achica
         if (!mi.waiting) targets.push({ x: mi.dest.x, y: mi.dest.y, col: '#22c55e', k: 'flag', mk: true, hh: 80, s: 1.3 });
-        targets.push({ x: mi.tower.x, y: mi.tower.y, col: '#4ade80', k: 'ally', mk: true, hh: 135, fix: true, s: mi.waiting ? 1.15 : 0.9, so: 1.6 });
+        targets.push({ x: mi.tower.x, y: mi.tower.y, col: '#4ade80', k: 'ally', mk: true, hh: 172, fix: true, s: mi.waiting ? 1.15 : 0.9, so: 1.6 });
       }
       if (mi && mi.type === 'gold' && mi.mon && mi.mon.active) {
         const gp = worldToScreen(mi.mon.x, mi.mon.y), gw = 90, gf = Math.max(0, mi.mon.hp / mi.mon.maxHp);
