@@ -753,6 +753,18 @@
     #playBtn:active{transform:translateY(2px) scale(.98);filter:brightness(.95)}
     @keyframes playPulse{0%,100%{box-shadow:0 0 0 2px #6b3f0a,0 0 22px rgba(255,170,50,.4),0 8px 18px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -4px 0 rgba(120,60,0,.45)}50%{box-shadow:0 0 0 2px #6b3f0a,0 0 40px rgba(255,190,70,.85),0 8px 18px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -4px 0 rgba(120,60,0,.45)}}
     @media (min-aspect-ratio:1/1){#titleCrown{display:none}#titleName{font-size:clamp(24px,8.6vh,70px)}#titleName small{margin-top:.25em}}
+    #legendBtn{background:rgba(12,8,18,.55);border:1px solid rgba(214,180,106,.55);border-radius:9px;color:#ecd9ad;font:700 13px Georgia,serif;letter-spacing:.04em;padding:7px 16px;cursor:pointer;margin-bottom:-14px}
+    #legend{position:fixed;inset:0;z-index:400;background:#000;transition:opacity .4s;cursor:pointer;user-select:none;-webkit-user-select:none;animation:lgIn .4s}
+    @keyframes lgIn{from{opacity:0}}
+    #legend canvas{position:absolute;inset:0;width:100%;height:100%}
+    #legend .lgB{position:absolute;left:0;right:0;bottom:0;padding:70px 22px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(3,2,5,0),rgba(3,2,5,.86) 34%,rgba(3,2,5,.96));display:flex;flex-direction:column;align-items:center;gap:14px}
+    #legend .lgH{font:800 18px Georgia,serif;color:#f3c766;letter-spacing:.03em}#legend .lgH:empty{display:none}
+    #legend .lgT{max-width:620px;font:500 clamp(18px,2.6vmin + 9px,24px)/1.5 Georgia,serif;color:#f4e8cf;text-align:center;text-shadow:0 2px 6px #000;text-wrap:balance}#legend .lgT span+span{opacity:0}
+    #legend .lgF{display:flex;align-items:center;justify-content:space-between;width:min(620px,100%);gap:14px}
+    #legend .lgD{display:flex;gap:7px}#legend .lgD i{width:8px;height:8px;border-radius:50%;background:rgba(236,217,173,.28)}#legend .lgD i.on{background:#f3c766}
+    #legend .lgN{padding:10px 24px;min-width:130px;opacity:.45;transition:opacity .3s}#legend.ok .lgN{opacity:1}
+    #legend .lgX{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:2;background:rgba(12,8,18,.6);border:1px solid rgba(236,217,173,.4);border-radius:9px;color:#ecd9ad;font:700 14px Georgia,serif;padding:10px 16px;cursor:pointer}
+    @media (max-height:480px){#legend .lgB{padding:44px 22px 10px;gap:8px}#legend .lgT{font-size:17px;line-height:1.35}#legendBtn{padding:4px 12px;font-size:12px;margin-bottom:0}}
     #titleHint{font-size:12px;color:#c9b48a;letter-spacing:.12em;text-shadow:0 1px 4px #000;opacity:.85}
 
     /* ===== Tema medieval: selección de héroe y menús ===== */
@@ -1033,9 +1045,10 @@
     <div id="titleBottom">
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
+      <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.9</div>
+    <div id="titleVer">v1.0.10</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1056,7 +1069,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.9 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.10 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -9488,7 +9501,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         return `<div class="thr${t ? ' has' : ''}"><div class="fr" style="${t ? '' : 'opacity:.6;filter:grayscale(.7)'}">${throneI()}${head}</div><div style="min-width:0"><div style="color:#cdb98a;font-size:11.5px">${M ? uiI(m) + ' ' + M.name : 'Mapa 5'}</div>${info}</div></div>`;
       }).join('');
       const n = THRONE_MAPS.filter(m => T[m]).length;
-      ov.innerHTML = `<div class="ironPan" style="width:min(470px,100%);max-height:94vh;display:flex;flex-direction:column;padding:4px;color:#e9dcc0"><div class="bk-h"><b>${uiI('crown')} Salón de los Tronos</b><span>${n}/5</span><button class="thX muX" aria-label="Cerrar">✕</button></div><div style="overflow:auto;display:flex;flex-direction:column;gap:6px">${cards}</div></div>`;
+      ov.innerHTML = `<div class="ironPan" style="width:min(470px,100%);max-height:94vh;display:flex;flex-direction:column;padding:4px;color:#e9dcc0"><div class="bk-h"><b>${uiI('crown')} Salón de los Tronos</b><span>${n}/5</span><button class="thX muX" aria-label="Cerrar">✕</button></div><div style="overflow:auto;display:flex;flex-direction:column;gap:6px">${cards}</div><button class="btn-primary thL" style="margin:8px auto 4px;padding:9px 22px">Ver la historia</button></div>`;
+      ov.querySelector('.thL').onclick = () => Legend.open();
       ov.querySelector('.thX').onclick = () => ov.remove();
       document.body.appendChild(ov);
     }
@@ -18663,12 +18677,102 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     Cover.start(() => { const u = Cover.snap(); if (u) $('selBg').style.backgroundImage = 'url(' + u + ')'; if (Music.enabled) setTimeout(() => Music.start(), 60); });
     // dentro de un visor interno (WhatsApp, otras apps) conviene avisar que se abra con un navegador
     // v251: sin el aviso de "ábrelo en Chrome" (en la app de Android ya es pantalla completa)
+    // v1.0.10 (Yoel): la historia del juego. Sale sola la primera vez que se toca JUGAR y se vuelve a ver desde la portada o el Salón de los Tronos; al volver a verla suma lo que ya pasó en cada mapa.
+    // No cuenta de más: ni quién es el Warlord ni que cada jefe es solo un general (eso se descubre jugando).
+    const LEGEND = [
+      ['star', 'Hace mucho tiempo, un metal negro cayó del cielo. Con él, los orcos forjaron la Corona de Hierro.'],
+      ['lord', 'Quien la llevaba se convertía en el Warlord. El último esclavizó a todo el reino.'],
+      ['break', 'Hasta que la corona se partió. Sus pedazos se perdieron, y nadie volvió a ver al Warlord.'],
+      ['fire', 'Ahora los orcos marchan otra vez. Las aldeas arden, y dicen que su jefe lleva un trozo de la corona.'],
+      ['hero', 'Alguien tiene que detenerlos. Reúne los pedazos y acaba con el Warlord... antes de que la corona te cambie a ti.']
+    ];
+    const Legend = (() => {
+      let ov = null, raf = 0, W, H, D, g, pages, i, t0, txt, txtT, C, last, onEnd;
+      const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, cl = u => Math.max(0, Math.min(1, u)), ez = u => { u = cl(u); return u * u * (3 - 2 * u); };
+      const keep = (k, f) => C[k] || (C[k] = f());
+      const shade = (im, rim, a, b) => { const n = im.width, q = mk(n, n), h = q.getContext('2d'); h.drawImage(im, 0, 0); h.globalCompositeOperation = 'source-in'; const G = h.createLinearGradient(0, 0, 0, n); G.addColorStop(0, a || '#0b0610'); G.addColorStop(1, b || '#020103'); h.fillStyle = G; h.fillRect(0, 0, n, n); const o = mk(n, n), k = o.getContext('2d'); k.filter = `drop-shadow(0 0 ${Math.max(1.5, n / 80)}px ${rim})`; k.drawImage(q, 0, 0); return o; };
+      const glow = (c, x, y, r, a, ry) => { g.globalCompositeOperation = 'lighter'; g.globalAlpha = cl(a); g.drawImage(glowSpr(c), x - r, y - (ry || r), r * 2, (ry || r) * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; };
+      const lay = (k, f) => g.drawImage(keep(k, () => { const c = mk(W, H); f(c.getContext('2d')); return c; }), 0, 0);
+      const sky = (h, ...S) => { const G = h.createLinearGradient(0, 0, 0, H); S.forEach((c, j) => G.addColorStop(j / (S.length - 1), c)); h.fillStyle = G; h.fillRect(0, 0, W, H); };
+      const ridge = (h, y, a, c, sd, n = 16) => { const R = mapRnd(sd); h.fillStyle = c; h.beginPath(); h.moveTo(0, H); for (let j = 0; j <= n; j++) h.lineTo(W * j / n, y - R(0, a) * (j % 2 ? 1 : .35)); h.lineTo(W, H); h.fill(); };
+      const stars = (h, sd, m) => { const R = mapRnd(sd); for (let j = 0; j < 90; j++) { h.fillStyle = `rgba(255,245,225,${R(.15, .8)})`; const s = R(.6, 1.7) * D * .8; h.fillRect(R(0, W), R(0, m), s, s); } };
+      const sparks = (t, c, n, y0, y1, up) => { g.fillStyle = c; for (let j = 0; j < n; j++) { const f = (j * .618 + t * (.05 + (j % 5) * .014)) % 1, x = ((j * .377) % 1 + Math.sin(t * .8 + j) * .02) * W, y = up ? y1 + (y0 - y1) * f : y0 + (y1 - y0) * f; g.globalAlpha = Math.sin(f * 3.14) * .8; g.beginPath(); g.arc(x, y, (1 + j % 3) * D * .7, 0, 6.3); g.fill(); } g.globalAlpha = 1; };
+      const crown = (x, y, z) => g.drawImage(ironCrown(), x - 40 * z, y - 38 * z, 80 * z, 80 * z);
+      const eyes = (id, x, y, z, c, s) => { const u = z / 128; (BOSS_EYES[id] || []).forEach(q => { const ex = x + s * (-z / 2 + q[0] * u), ey = y - z * .955 + q[1] * u; glow(c, ex, ey, 11 * u, .9); glow(c, ex, ey, 18 * u, .7, 4 * u); g.fillStyle = '#fff3d6'; g.beginPath(); g.ellipse(ex, ey, 2.4 * u, 1.3 * u, 0, 0, 6.3); g.fill(); }); };
+      const put = (im, x, y, z, s) => { g.save(); g.translate(x, y); g.scale(s || 1, 1); g.drawImage(im, -z / 2, -z * .955, z, z); g.restore(); };
+      const S = {
+        star(t, k, cx, cy, gy) {
+          lay('s0', h => { sky(h, '#07060f', '#171232', '#3b1c3f', '#120a14'); stars(h, 5, gy); ridge(h, gy, 70 * k, '#1a1224', 3); ridge(h, gy + 34 * k, 40 * k, '#0b0710', 9); });
+          const u = cl((t - .5) / 1.7), e = u * u, x0 = cx + W * .55, y0 = -H * .06, x1 = cx - 10 * k, y1 = gy - 14 * k, x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e;
+          if (u < 1) { if (u > 0) { const a = Math.atan2(y1 - y0, x1 - x0); g.save(); g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'lighter'; [[190, 17, '#7c3aed', .8], [130, 10, '#fb7a24', .9], [70, 5, '#fff0c9', 1]].forEach(([l, w, c, al]) => { g.globalAlpha = al; g.drawImage(glowSpr(c), -l * 2 * k, -w * k, (l * 2 + w) * k, w * 2 * k); }); g.restore(); g.globalAlpha = 1; glow('#ffb566', x, y, 40 * k, 1); } }
+          else { const v = t - 2.2, b = Math.max(0, 1 - v / .9); glow('#fb7a24', x1, y1, (90 + 190 * ez(v * 2)) * k, .35 + b * .65); glow('#a855f7', x1, y1, 170 * k, .4 + .1 * Math.sin(t * 3)); if (b > 0) { g.globalAlpha = b * .7; g.fillStyle = '#ffe7c2'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+            const c = ez((v - .7) / 1.6); if (c > 0) { const yy = y1 + (cy - y1) * c; glow('#fbbf24', cx, yy, 150 * k, c * .55); glow('#7c3aed', cx, yy, 210 * k, c * .4); g.globalAlpha = c; crown(cx, yy + Math.sin(t * 1.4) * 4 * k, 2.6 * k * (.5 + .5 * c)); g.globalAlpha = 1; } }
+          lay('s1', h => ridge(h, gy + 60 * k, 26 * k, '#050307', 21, 22)); sparks(t, '#ffb35c', 22, gy + 40 * k, gy - 180 * k, 0);
+        },
+        lord(t, k, cx, cy, gy) {
+          lay('l0', h => { sky(h, '#12040c', '#3d0a16', '#7a1d18', '#14060a'); ridge(h, gy, 60 * k, '#23090d', 14); });
+          const z = 330 * k, y = gy + 26 * k, im = keep('lv', () => shade(enemyCanvas('vorgath', Math.min(900, Math.round(z)), null), '#c084fc')), u = ez(t / 1.6), p = .5 + .5 * Math.sin(t * 1.7);
+          glow('#9333ea', cx, y - z * .5, z * (.72 + .05 * p), .95 * u); glow('#e8107a', cx, y - z * .55, z * .4, .3 * u); g.globalAlpha = u; put(im, cx, y, z * (.94 + .06 * u)); g.globalAlpha = 1;
+          const o = ez((t - 1.3) / .8); [[-.045, .507 - .03], [.1, .505 - .03]].forEach(([a, c]) => { const X = cx + z * a, Y = y - z * c; glow('#e8107a', X, Y, 17 * k * (1 + .2 * p), o); glow('#e8107a', X, Y, 34 * k, o * .8, 6 * k); glow('#ffd9ea', X, Y, 6 * k, o); });
+          const f = keep('lf', () => ['folk0', 'folk1', 'folk2'].map((q, j) => shade(folkFrame(j, -1), 'rgba(255,120,60,.8)'))), n = W > H ? 9 : 5; for (let j = 0; j < n; j++) { const q = 92 * k, x = W * (j + .5) / n; put(f[j % 3], x, gy + (72 + (j % 2) * 16) * k + Math.sin(t * 1.5 + j) * k, q, j < n / 2 ? 1 : -1); }   // el reino, arrodillado a sus pies
+          sparks(t, '#ff8a4a', 26, H * .1, gy + 60 * k, 1);
+        },
+        break(t, k, cx, cy, gy) {
+          lay('b0', h => { sky(h, '#05040b', '#1b1338', '#2b1a3c', '#0a0710'); stars(h, 31, gy); ridge(h, gy, 80 * k, '#17112a', 41); ridge(h, gy + 40 * k, 34 * k, '#0a0712', 42); });
+          const v = t - 1.3, z = 2.7 * k, sh = v < 0 ? (Math.random() - .5) * 5 * k * cl(t / 1.3) : 0, P = crownPieces();
+          glow('#fbbf24', cx, cy, 150 * k, v < 0 ? .4 + .4 * cl(t / 1.3) : Math.max(.12, 1 - v)); if (v < 0) glow('#ff7a22', cx, cy, 90 * k * cl(t / 1.3), .7);
+          const dir = [[-1.05, -.35], [-.42, -1], [.5, -.95], [1.05, -.25]], sp = Math.min(W * .2, 170 * k), up = W > H ? 42 : 95; CRP_O.forEach(([ox, oy], j) => { const e = v < 0 ? 0 : 1 - Math.pow(1 - cl(v / 2.6), 3), x = cx + ox * z + dir[j][0] * sp * e + sh, y = cy + oy * z + dir[j][1] * up * k * e + Math.sin(t * 1.2 + j * 1.7) * 7 * k * e, s = z * (1 - .15 * e); if (e > 0) glow('#ff9a3c', x, y, 58 * k, .55); g.save(); g.translate(x, y); g.rotate(e * (j - 1.5) * .45 + Math.sin(t * .8 + j) * .08 * e); g.drawImage(P[j], -25 * s, -33.33 * s, 50 * s, 66.67 * s); g.restore(); });
+          if (v > 0 && v < .5) { g.globalAlpha = (1 - v * 2) * .8; g.fillStyle = '#fff1cf'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } sparks(t, '#c4a5ff', 20, H * .1, gy, 0);
+        },
+        fire(t, k, cx, cy, gy) {
+          const hut = [[-.34, 6, 1], [.05, -14, .8], [.36, 10, 1.05]];
+          lay('f0', h => { sky(h, '#0b0509', '#3a0f10', '#a3401a', '#1a0a08'); ridge(h, gy - 10 * k, 60 * k, '#2a0f0e', 71); h.fillStyle = '#120807'; h.fillRect(0, gy, W, H); hut.forEach(([u, dy, s]) => { const x = cx + u * W, y = gy + dy * k; s *= k; h.fillStyle = '#0d0605'; h.beginPath(); h.moveTo(x - 46 * s, y); h.lineTo(x - 46 * s, y - 44 * s); h.lineTo(x - 62 * s, y - 40 * s); h.lineTo(x, y - 98 * s); h.lineTo(x + 62 * s, y - 40 * s); h.lineTo(x + 46 * s, y - 44 * s); h.lineTo(x + 46 * s, y); h.fill(); h.fillStyle = '#ff9d3a'; h.fillRect(x - 32 * s, y - 34 * s, 15 * s, 15 * s); h.fillRect(x + 17 * s, y - 34 * s, 15 * s, 15 * s); }); });
+          hut.forEach(([u, dy, s], q) => { const x = cx + u * W, y = gy + dy * k; glow('#ff6a1a', x, y - 80 * k * s, 120 * k * s, .5 + .12 * Math.sin(t * 6 + q)); [[-26, -52, .8], [2, -86, 1.1], [30, -50, .75]].forEach(([a, b, f], j) => { const z = 74 * k * s * f, hh = z * (1.15 + .14 * Math.sin(t * 9 + j * 2 + q)); g.drawImage(flameArt(false), x + a * k * s - z / 2, y + b * k * s - hh * .72, z, hh); }); });
+          lay('f1', h => { h.fillStyle = '#080403'; h.fillRect(0, gy + 60 * k, W, H); });
+          const im = keep('fo', () => shade(enemyCanvas('orc', Math.round(150 * k), null), 'rgba(255,130,50,.9)')), bg = keep('fb', () => shade(enemyCanvas('orcLord', Math.round(230 * k), null), 'rgba(255,130,50,.95)')), n = W > H ? 8 : 5, m = ez(t / 2.5);
+          for (let j = 0; j < n; j++) { const u = (j + .5) / n; if (Math.abs(u - .5) < .09) continue; put(im, W * u + (1 - m) * (u < .5 ? -80 : 80) * k, gy + (92 + (j % 2) * 12) * k - Math.abs(Math.sin(t * 3.4 + j)) * 5 * k, 122 * k, u < .5 ? 1 : -1); }
+          const by = gy + 112 * k; put(bg, cx, by, 215 * k * (.9 + .1 * m)); eyes('orcLord', cx, by, 215 * k * (.9 + .1 * m), '#ff5a1e', 1); const pc = CRP_O[2], pz = 1.05 * k, px = cx + 66 * k, py = by - 196 * k + Math.sin(t * 2) * 4 * k; glow('#fbbf24', px, py, 44 * k, ez((t - 1.6) / .8)); g.globalAlpha = ez((t - 1.6) / .8); g.drawImage(crownPieces()[2], px - 25 * pz, py - 33 * pz, 50 * pz, 66.7 * pz); g.globalAlpha = 1;
+          sparks(t, '#ffb35c', 40, H * .06, gy + 60 * k, 1);
+        },
+        hero(t, k, cx, cy, gy) {
+          lay('h0', h => { sky(h, '#0d1730', '#3a3a63', '#c07a45', '#2a1a1c'); stars(h, 8, H * .2); ridge(h, gy, 90 * k, '#3a2a3c', 51); ridge(h, gy + 20 * k, 50 * k, '#221a28', 52); h.fillStyle = '#100c10'; h.beginPath(); h.ellipse(cx, gy + 150 * k, Math.max(W * .8, 420 * k), 120 * k, 0, 0, 6.3); h.fill(); h.fillRect(0, gy + 150 * k, W, H); });
+          const sel = HERO_DEFS[save.heroSel] && HERO_ART[save.heroSel] && heroUnlocked(save.heroSel) ? save.heroSel : 'warrior', u = ez(t / 1.6), y = gy + 66 * k, z = 190 * k; glow('#ffd08a', cx, gy - 30 * k, 250 * k, .8 * u);
+          const R = H_ORDER.filter(h => h !== sel && HERO_ART[h]).slice(0, W > H ? 8 : 4), n = R.length; R.forEach((id, j) => { const s = j % 2 ? 1 : -1, r = Math.floor(j / 2) + 1, im = keep('hr' + id, () => shade(heroCanvas(id, Math.round(125 * k), null, false), 'rgba(255,200,120,.9)', '#1a1118')); g.globalAlpha = ez((t - 1 - r * .4) / .8); put(im, cx + s * (W > H ? 96 : 84) * r * k, y - (6 - r * 9) * k, 122 * k, -s); }); g.globalAlpha = 1;
+          put(keep('hs', () => heroCanvas(sel, Math.round(z), null, false)), cx, y + 12 * k + Math.sin(t * 1.6) * 1.5 * k, z);
+          const c = ez((t - 2.6) / 1.2), Y = y - 235 * k + Math.sin(t * 1.3) * 5 * k; if (c > 0) { glow('#a855f7', cx, Y, 95 * k, c * (.6 + .2 * Math.sin(t * 2.4))); g.globalAlpha = c * .92; crown(cx, Y, 1.25 * k); g.globalAlpha = 1; } sparks(t, '#ffe0a3', 24, H * .1, gy + 60 * k, 1);
+        },
+        map(t, k, cx, cy, gy, m) {
+          const won = (save.mapWins || {})[m] > 0, id = { m1: 'orcLord', m2: 'gobKing', m3: 'skKing', m4: 'irLord', m5: 'vorgath' }[m], col = { m1: '#b6e36a', m2: '#5adfa0', m3: '#b9b4f0', m4: '#ff7a2e', m5: '#a855f7' }[m];
+          lay('m0' + m, h => { sky(h, '#0a0709', '#1d1418', '#120c0e', '#070506'); }); const im = keep('mi' + m, () => { const q = new Image(); q.src = mapScene(m); return q; }), w = Math.min(W * .94, 470 * k), hh = w * .24 * 1.5, y = gy + (W > H ? -34 : 34) * k; glow(col, cx, cy, 260 * k, .4);
+          if (im.complete && im.naturalWidth) { g.save(); g.beginPath(); g.roundRect(cx - w / 2, y - hh, w, hh, 10 * k); g.clip(); g.drawImage(im, cx - w * .75, y - hh, w * 1.5, hh); g.restore(); g.strokeStyle = '#b8862f'; g.lineWidth = 3 * k; g.beginPath(); g.roundRect(cx - w / 2, y - hh, w, hh, 10 * k); g.stroke(); }
+          const z = 235 * k, src = keep('mb' + m, () => { const c = enemyCanvas(id, Math.round(z), null); return won ? c : shade(c, col); }), u = ez(t / 1.2); g.globalAlpha = u; put(src, cx, y + 8 * k, z); g.globalAlpha = 1; if (!won && m !== 'm5') eyes(id, cx, y + 8 * k, z, '#ff5a1e', 1); sparks(t, col, 20, H * .1, gy, 1);
+        }
+      };
+      function size() { D = Math.min(2, devicePixelRatio || 1); W = Math.round(innerWidth * D); H = Math.round(innerHeight * D); const c = ov.querySelector('canvas'); c.width = W; c.height = H; g = c.getContext('2d'); C = {}; }
+      function draw(now) { const p = pages[i], t = (now - t0) / 1000, land = W > H, k = Math.min(W / 400, H / (land ? 560 : 800)) * (land ? 1.08 : 1); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; S[p.k](t, k, W / 2, H * (land ? .3 : .34), H * (land ? .6 : .56), p.m); const f = 1 - cl(t / .5); if (f > 0) { g.globalAlpha = f; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } }
+      function tick(ms) { if (!ov) return; raf = requestAnimationFrame(tick); if (document.hidden || ms - last < 30) return; last = ms; const now = performance.now(); draw(now);
+        const n = Math.floor(Math.max(0, now - t0 - 450) / 34); if (n !== txt && txt < pages[i].s.length) { txt = Math.min(n, pages[i].s.length); show(); if (txt >= pages[i].s.length) txtT = now; } }
+      function show() { const s = pages[i].s, a = ov.querySelector('.lgT').children; a[0].textContent = s.slice(0, txt); a[1].textContent = s.slice(txt); ov.classList.toggle('ok', txt >= s.length); }
+      function go(n) { if (n >= pages.length) return close(); i = n; t0 = performance.now(); txt = 0; const p = pages[i]; ov.querySelector('.lgH').textContent = p.h || ''; ov.querySelector('.lgD').innerHTML = pages.map((q, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join(''); ov.querySelector('.lgN').textContent = i === pages.length - 1 ? (onEnd ? 'Comenzar' : 'Cerrar') : 'Seguir'; show(); sfx(i ? 262 : 196, .5, 'sine', .035); }
+      function next() { if (!ov) return; if (performance.now() - t0 < 250) return; if (txt < pages[i].s.length) { txt = pages[i].s.length; show(); } else go(i + 1); }
+      function key(e) { if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); } else if (['Space', 'Enter', 'ArrowRight', 'NumpadEnter'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) next(); } }
+      function close() { if (!ov) return; const o = ov, f = onEnd; ov = null; onEnd = null; cancelAnimationFrame(raf); removeEventListener('keydown', key, true); removeEventListener('resize', size); C = {}; o.style.opacity = 0; o.style.pointerEvents = 'none'; setTimeout(() => o.remove(), 420); if (!save.intro) { save.intro = 1; persist(); } legendLink(); if (f) f(); }
+      function open(end) {   // end: primera vez, al terminar sigue al menú
+        if (ov) return; onEnd = end || null; pages = LEGEND.map(([k, s]) => ({ k, s }));
+        if (!end) MAP_ORDER.forEach(m => { const w = (save.mapWins || {})[m] > 0, q = STORY[m]; if (q && (w || (save.story || {})[m])) pages.push({ k: 'map', m, h: MAPS[m].name, s: w ? q.win : q.in[1] }); });
+        ov = document.createElement('div'); ov.id = 'legend'; ov.innerHTML = '<canvas></canvas><button class="lgX">Saltar</button><div class="lgB"><div class="lgH"></div><div class="lgT"><span></span><span></span></div><div class="lgF"><div class="lgD"></div><button class="btn-primary lgN">Seguir</button></div></div>';
+        document.body.appendChild(ov); size(); last = 0; addEventListener('resize', size); addEventListener('keydown', key, true); ov.querySelector('.lgX').onclick = e => { e.stopPropagation(); close(); }; ov.onclick = next; go(0); draw(performance.now()); raf = requestAnimationFrame(tick);
+      }
+      return { open, close, get on() { return !!ov; }, next };
+    })();
+    function legendLink() { const b = document.getElementById('legendBtn'); if (b) b.style.display = save.intro ? '' : 'none'; }
+    document.getElementById('legendBtn').onclick = e => { e.stopPropagation(); Music.start(); Legend.open(); }; legendLink();
     $('playBtn').onclick = () => {
       Music.start(); sfx(520, 0.08, 'triangle', 0.06);
       if (!fsEl()) fsToggle();   // el toque en JUGAR sirve de permiso para entrar en pantalla completa
       const t = $('titleScreen'); if (t.classList.contains('zoom')) return;
       Warm.hold(1600); Cover.leave(); t.classList.add('zoom');   // v380 (Yoel): zoom más largo, hasta los ojos de Vorgath; otro toque lo saltea
-      let fin = 0; const end = () => { if (fin) return; fin = 1; t.classList.add('out'); Warm.hold(400); setTimeout(() => { t.style.display = 'none'; Cover.stop(); }, 420); };
+      let fin = 0; const end = () => { if (fin) return; fin = 1; if (!save.intro) Legend.open(() => {}); t.classList.add('out'); Warm.hold(400); setTimeout(() => { t.style.display = 'none'; Cover.stop(); }, 420); };
       setTimeout(end, 1080); setTimeout(() => t.addEventListener('pointerdown', end, { once: true }), 250);
     };
     window.addEventListener('pointerdown', () => Music.start(), { once: true });
