@@ -1065,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.17</div>
+    <div id="titleVer">v1.0.18</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1086,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.17 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.18 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -7002,7 +7002,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         {
           const pc = (finFight() || enemy.custodio) ? 0 : enemy.type === 'miniboss' ? 1 : enemy.type === 'champion' ? 0.3 : enemy.type === 'brute' ? 0.03 : (enemy.type === 'gold' || enemy.type === 'hunter' || enemy.type === 'finalboss') ? 0 : 0.012;
           const near2 = L => L.filter(q => Math.hypot(q.x - state.player.x, q.y - state.player.y) < 750).length >= 2;
-          if (state.pots && !near2(state.pots) && Math.random() < (enemy.type === 'miniboss' ? pc : pc * 0.6)) { if (state.pots.length >= 5) dropFarthest(state.pots); state.pots.push({ x: enemy.x + (enemy.type === 'miniboss' ? 50 : 0), y: enemy.y, t: 0 }); }   // máx. 5 en el mapa: si cae otra, se borra la más lejana
+          if (state.pots && !near2(state.pots) && Math.random() < (enemy.type === 'miniboss' ? pc : pc * 0.6)) { if (state.pots.length >= 5) dropFarthest(state.pots); state.pots.push(enemy.type === 'miniboss' ? bossPot(enemy) : { x: enemy.x, y: enemy.y, t: 0 }); }   // máx. 5 en el mapa: si cae otra, se borra la más lejana
         }
 
         if (enemy.type === 'miniboss' || enemy.type === 'finalboss') {
@@ -7041,6 +7041,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
     }
 
+    function bossPot(e) {   // v1.0.18 (Yoel): cae del lado del héroe, fuera del cráter y del arma, y nunca detrás de un árbol
+      const s = state.player.x < e.x ? -1 : 1, free = (x, y) => { const o = projectOpen(x, y, 45); return Math.hypot(o.x - x, o.y - y) < 2; }, hid = (x, y) => (state.obstacles || []).some(o => Math.abs(o.x - x) < 44 + (o.r || 20) && o.y > y - 30 - (o.r || 20) && o.y < y + 135);
+      const q = [[122, 26], [-122, 26], [88, 98], [-88, 98], [0, 124], [122, 62], [-122, 62], [150, -30], [-150, -30], [50, 130], [-50, 130], [165, 40], [-165, 40]].map(([x, y]) => ({ x: e.x + x * s, y: e.y + y })).find(o => free(o.x, o.y) && !hid(o.x, o.y)) || projectOpen(e.x + (free(e.x + s * 122, e.y) ? s : -s) * 122, e.y + 26, 45);
+      return { x: q.x, y: q.y, t: 0, fx: e.x, fy: e.y };
+    }
+    const potFly = pt => pt.fx === undefined ? 1 : Math.min(1, pt.t / 0.6);   // 0 a 1: el salto desde el jefe
     function addScar(e) {   // v333: cráter con grietas al color del jefe y su arma clavada
       const S = state.scars = state.scars || [], fin = e.type === 'finalboss', r = Math.random();
       const wp = e.vorgath ? 'vaxe' : e.custodio ? 'halberd' : e.corrupt ? 'sword' : FB_SPR[e.arch] ? e.arch : e.arch === 'mage' ? 'staff' : e.arch === 'bone' ? 'bone' : e.arch === 'troll' ? 'ice' : e.arch === 'spider' ? 'sword' : r < 0.55 ? 'axe' : 'hammer';
@@ -16510,7 +16516,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.magnetActiveTimer > 0) state.magnetActiveTimer -= dt;
       for (let i = (state.pots || []).length - 1; i >= 0; i--) {
         const pt = state.pots[i]; pt.t += dt;
-        if (p.hp < p.maxHp && Math.hypot(p.x - pt.x, p.y - pt.y) <= p.radius + 34) {
+        if (p.hp < p.maxHp && potFly(pt) >= 1 && Math.hypot(p.x - pt.x, p.y - pt.y) <= p.radius + 34) {
           state.pots.splice(i, 1);
           const h = Math.min(250, p.maxHp - p.hp); p.hp += h;
           state.texts.push({ x: p.x, y: p.y - 30, v: '+' + Math.round(h), c: '#4ade80', life: 1.1 });
@@ -18359,6 +18365,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         ctx.restore();
       });
 
+      drawBreaks(); drawScars();   // v1.0.18 (Yoel): debajo de todo lo que se junta; antes el arma clavada tapaba la poción
       xpPool.forEachActive(o => {
         const pos = worldToScreen(o.x, o.y);
         if (pos.x < -40 || pos.x > canvas.width + 40 || pos.y < -40 || pos.y > canvas.height + 40) return;
@@ -18372,14 +18379,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
       state.magnets.forEach(drawMagnet25D);
       (state.pots || []).forEach(pt => {
-        const pos = worldToScreen(pt.x, pt.y);
+        const j = potFly(pt), up = 340 * j * (1 - j), pos = j < 1 ? worldToScreen(pt.fx + (pt.x - pt.fx) * j, pt.fy + (pt.y - pt.fy) * j) : worldToScreen(pt.x, pt.y);
         if (pos.x < -40 || pos.x > canvas.width + 40 || pos.y < -40 || pos.y > canvas.height + 40) return;
         const bob = Math.sin(pt.t * 4) * 3;
-        ctx.save(); ctx.translate(pos.x, pos.y);
-        { const sh = 1 + bob / 14; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.ellipse(0, 4, 16 * sh, 7.5 * sh, 0, 0, 6.3); ctx.fill(); }   // sombra en el piso que se achica cuando la poción flota
+        ctx.save(); ctx.translate(pos.x, pos.y - up);
+        { const sh = 1 + bob / 14 - up / 170; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.ellipse(0, 4 + up, 16 * sh, 7.5 * sh, 0, 0, 6.3); ctx.fill(); }   // sombra en el piso que se achica cuando la poción flota
         { const t = pt.t || 0, pu = .5 + .5 * Math.sin(t * 3.4), k = (t * .7) % 1;   // v364: luz roja, aro en el piso, filo claro y cruces que suben
           ctx.globalAlpha = .8 + .2 * pu; ctx.drawImage(glowSpr('#ff2f45'), -58 - 6 * pu, -66 - 6 * pu, 116 + 12 * pu, 108 + 12 * pu); ctx.globalAlpha = .55; ctx.drawImage(glowSpr('#ffd9c9'), -26, -40, 52, 52);
-          ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#ff8a94'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(0, 4, 16 + 26 * k, (16 + 26 * k) * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke();
+          ctx.globalAlpha = j < 1 ? 0 : 1 - k; ctx.strokeStyle = '#ff8a94'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(0, 4, 16 + 26 * k, (16 + 26 * k) * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke();
           for (let i = 0; i < 3; i++) { const u = (t * .5 + i / 3) % 1, x = Math.sin(i * 2.4 + t * 1.3) * 17, y = -4 - u * 46; ctx.globalAlpha = Math.sin(u * 3.1416); ctx.fillStyle = '#ffe3dc'; ctx.fillRect(x - 1.2, y - 4, 2.4, 8); ctx.fillRect(x - 4, y - 1.2, 8, 2.4); }
           ctx.globalAlpha = 1; }
         itD(ctx, potSp(), 0, bob - 1, 1);
@@ -18390,7 +18397,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.tower && !state.tower.pow) { towerDeco(state.tower, false); drawTower25D(state.tower); towerDeco(state.tower, true); }
       drawAllies();
 
-      drawBreaks(); drawScars(); drawBanner();
+      drawBanner();
       drawNWGround(); drawMdGround();
       state.zones.forEach(drawZone);
       state.decals.forEach(d => { const q = worldToScreen(d.x, d.y); fxG(fxTex.scorch(), q.x, q.y, d.r * 1.1, d.x % 6, d.life / 1.2); });
