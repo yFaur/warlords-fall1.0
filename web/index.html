@@ -260,9 +260,11 @@
     .pz-vol input[type=range] { width: 100%; accent-color: #fbbf24; height: 28px; margin: 0; }
     #volScreen .pz-sec { font-size: 12px; color: #94a3b8; margin: 4px 0 6px; text-align: left; letter-spacing: .04em; text-transform: uppercase; }
     #pauseScreen .pz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;line-height:1.2}
-    .st-tile{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:4px;padding:6px 8px;border:1px solid #5b4520;border-radius:8px;background:#17110b;text-align:left;font-size:12.5px}
-    .st-tile .st-ic{font-size:15px;text-align:center}.st-tile .st-k{color:#b9a67c}.st-tile b{color:#fde68a;font-size:13.5px}
+    .st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;line-height:1.2;margin:0 -4px}
+    .st-tile{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:3px;padding:6px 5px;border:1px solid #5b4520;border-radius:8px;background:#17110b;text-align:left;font-size:12px}
+    .st-tile .st-ic{font-size:15px;text-align:center}.st-tile .st-k{color:#b9a67c}.st-tile b{color:#fde68a;font-size:13px}
+    @media (max-width:383px){.st-tile{font-size:11px}.st-tile b{font-size:12px}}
+    @media (max-width:345px){.st-tile .st-ic{grid-row:1/3}.st-tile b{grid-column:2}.st-tile{row-gap:0}}
     .st-list{margin-top:8px;text-align:left;font-size:12.5px;line-height:1.45;color:#e9dcc0}.st-list>div{padding:4px 2px;border-top:1px solid #2e2414}.st-list span{color:#b9a67c;font-weight:700}
     #pauseScreen .pz-grid .setBtn { margin: 0; padding: 8px 8px; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.15; width: 100%; }
     .pvB { display: block; position: relative; width: 66px; height: 10px; margin: 3px auto 2px; border-radius: 4px; background: rgba(0,0,0,.35); overflow: hidden; border: 1px solid rgba(0,0,0,.4); }
@@ -1060,7 +1062,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.12</div>
+    <div id="titleVer">v1.0.13</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1081,7 +1083,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.12 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.13 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -16996,7 +16998,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         #bossBarWrap.rage .boss-hp-track::before { content: ''; position: absolute; z-index: 1; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: #0a0b0d; box-shadow: 1px 0 0 rgba(255,255,255,.35); }
         body:not(.ui-edit) #skills button#pauseFab, body:not(.ui-edit) #skills button#speedBtn { border: 0 !important; background: url(${disc('b', 60)}) center / 100% 100% no-repeat !important; font-family: Georgia, serif !important; color: #f3e3c6 !important; text-shadow: 0 2px 3px #000; opacity: .88; }
         #joystickBase { border: 0; background: url(${disc('base', 150)}) center / 100% 100% no-repeat; opacity: .72; } #joystickKnob { border: 0; background: url(${knob}) center / 100% 100% no-repeat; box-shadow: 0 4px 8px rgba(0,0,0,.55); }
-        .setBtn2 img.ui, .setBtn img.ui, .btn-primary img.ui { width: 21px; height: 21px; vertical-align: -5px; margin-right: 3px; } .st-ic img.ui { width: 22px; height: 22px; display: block; margin: -3px 0; } .gsI img.ui { width: 19px; height: 19px; vertical-align: -4px; }`;
+        .setBtn2 img.ui, .setBtn img.ui, .btn-primary img.ui { width: 21px; height: 21px; vertical-align: -5px; margin-right: 3px; } .st-ic img.ui { width: 20px; height: 20px; display: block; margin: -3px 0; } .gsI img.ui { width: 19px; height: 19px; vertical-align: -4px; }`;
       document.head.appendChild(css);
     }
     function bossBarLook(e) {   // cada jefe con su color; la muesca marca la mitad, donde se enfurece
