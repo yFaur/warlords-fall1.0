@@ -1030,7 +1030,7 @@
       <div id="titleHint">Toca para comenzar</div>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.2</div>
+    <div id="titleVer">v1.0.3</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1051,7 +1051,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.2 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.3 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -16203,23 +16203,35 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       return Object.entries(st.dmg || {}).filter(e => e[1] > 0).map(([k, v]) => [k, v, v / Math.max(8, end - (T0[k] === undefined ? 0 : T0[k]))]).sort((a, b) => b[2] - a[2]);
     }
     const fmtDps = v => v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + ' mil/s' : Math.round(v) + '/s';
-    // v1.0.2 (Yoel): jefes enfrentados y qué pasó con cada golpe que te tiraron
+    // v1.0.3 (Yoel): el detalle del historial ordenado en columnas, para que en el celular vertical no quede apilado
+    const hSec = (t, body, sub) => `<div class="hsT">${t}${sub ? `<small>${sub}</small>` : ''}</div>${body}`;
+    const hGrid = L => `<div class="hsG">${L.map(([n, v]) => `<div><span>${n}</span><strong>${v}</strong></div>`).join('')}</div>`;
+    const hBar = (w, c) => `<div class="hsB"><div style="width:${w}%;background:${c}"></div></div>`;
+    const fmtTot = v => v >= 1e6 ? (v / 1e6).toFixed(2).replace('.', ',') + ' M' : v >= 1e4 ? Math.round(v / 1000) + ' mil' : Math.round(v).toLocaleString('es-AR');
+    function detHtml(det) {   // el resumen se guarda como texto: acá se separa, y así también quedan ordenadas las partidas viejas
+      const m = /^<b>Personaje<\/b><br>(.*?)<br><br><b>Armas<\/b><br>(.*?)<br><b>Trofeos<\/b>: (.*?)<br><b>Combos<\/b>: (.*?)(?:<br><b>Monedas ganadas<\/b>: (\d+))?$/.exec(det || '');
+      if (!m) return det ? det + '<br>' : '';
+      const st = m[1].split(' · ').map(q => { const i = q.indexOf(': '); return [q.slice(0, i).replace('Vel. movimiento', 'Movimiento').replace('Regeneración', 'Regenera'), q.slice(i + 2).replace(/<\/?b>/g, '').replace(/(\d)\.(\d)(?!\d)/, '$1,$2')]; });
+      const ws = m[2].split('; ').filter(Boolean).map(w => { const i = w.indexOf(' ('); return i < 0 ? [w, ''] : [w.slice(0, i), w.slice(i + 2, -1)]; });
+      return hSec('Personaje', hGrid(st)) + (ws.length ? hSec('Armas', ws.map(([n, u]) => `<div class="hsR"><div>${n}${u ? `<small>${u}</small>` : ''}</div></div>`).join('')) : '') +
+        hSec('Botín', [['Trofeos', m[3]], ['Combos', m[4]], ...(m[5] !== undefined ? [['Monedas', '+' + m[5]]] : [])].map(([n, v]) => `<div class="hsR"><span>${n}</span><div class="r">${v}</div></div>`).join(''));
+    }
     function bossHtml(st) {
       if (!(st.bosses || []).length) return '';
-      return '<b>Jefes enfrentados</b>' + st.bosses.map(b => { const t = b.a === 'v' ? 'Warlord' : b.a === 'k' ? 'Guardián del trono' : b.a[1] === ':' ? 'Gran Jefe corrompido' : capF(bossNm(b.a)[b.f ? 1 : 0]); return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:2px 0"><span>${b.f ? uiI('crown') + ' ' : ''}${b.n}<br><small style="color:#6b4a1c">${t}</small></span><strong class="${b.k ? 'wn' : 'ls'}">${b.k ? 'Vencido' : 'No vencido'}</strong></div>`; }).join('') + '<br>';
+      return hSec('Jefes enfrentados', st.bosses.map(b => { const t = b.a === 'v' ? 'Warlord' : b.a === 'k' ? 'Guardián del trono' : b.a[1] === ':' ? 'Gran Jefe corrompido' : capF(bossNm(b.a)[b.f ? 1 : 0]); return `<div class="hsR"><div>${b.f ? uiI('crown') + ' ' : ''}${b.n}<small>${t}</small></div><strong class="${b.k ? 'wn' : 'ls'}">${b.k ? 'Vencido' : 'No vencido'}</strong></div>`; }).join(''));
     }
     function defHtml(st) {
-      const f = v => Math.round(v || 0).toLocaleString('es-AR'), h = st.hurt || 0;
-      if (st.mit === undefined) return `<br><b>Daño recibido</b>: ${f(h)}`;   // partidas viejas
+      const f = v => Math.round(v || 0).toLocaleString('es-AR'), h = st.hurt || 0, pot = ['Pociones usadas', st.pots || 0];
+      if (st.mit === undefined) return hSec('Defensa', hGrid([['Daño recibido', f(h)], pot]));   // partidas viejas
       const L = [['Recibido', h, '#b91c1c', st.hits ? st.hits + (st.hits === 1 ? ' golpe' : ' golpes') : ''], ['Mitigado', st.mit, '#64748b', 'armadura y escudos'], ['Esquivado', st.dod, '#2563eb', st.dodN ? st.dodN + (st.dodN === 1 ? ' golpe' : ' golpes') : '']], T = L.reduce((a, q) => a + (q[1] || 0), 0) || 1;
-      return '<br><b>Defensa</b>' + L.map(([n, v, c, x]) => `<div style="margin:3px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>${n}${x ? ' <small style="color:#6b4a1c">· ' + x + '</small>' : ''}</span><span><b>${f(v)}</b> · ${Math.round((v || 0) / T * 100)}%</span></div><div style="height:7px;background:#1e293b;border-radius:4px"><div style="height:7px;width:${Math.max(v > 0 ? 2 : 0, (v || 0) / T * 100)}%;background:${c};border-radius:4px"></div></div></div>`).join('');
+      return hSec('Defensa', L.map(([n, v, c, x]) => `<div class="hsD"><div class="n">${n}${x ? `<small>${x}</small>` : ''}</div><strong>${f(v)}</strong><i>${Math.round((v || 0) / T * 100)}%</i></div>${hBar(Math.max(v > 0 ? 2 : 0, (v || 0) / T * 100), c)}`).join('') + hGrid([pot]));
     }
     function statsHtml(st, win) {
-      const dm = st.t0 ? dpsList(st).map(e => [e[0], e[1], e[2]]) : Object.entries(st.dmg || {}).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]), tot = dm.reduce((a, e) => a + e[1], 0) || 1, top = dm.length ? (dm[0][2] || dm[0][1]) : 1;
-      const bars = dm.map(([k, v, ps]) => `<div style="margin:3px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>${srcLabel(k)}</span><span>${ps ? '<b>' + fmtDps(ps) + '</b> · ' : ''}${Math.round(v).toLocaleString('es-AR')} · ${Math.round(v / tot * 100)}%</span></div><div style="height:7px;background:#1e293b;border-radius:4px"><div style="height:7px;width:${Math.max(2, (ps || v) / top * 100)}%;background:${srcCol(k)};border-radius:4px"></div></div></div>`).join('') || '<small>Sin datos</small>';
-      const ks = Object.entries(st.kills || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${KILL_NAMES[k] || k} <b>${v}</b>`).join(' · ') || '—';
-      const ms = (st.miss || []).map(m => `${m.ok ? '✅' : '❌'} ${CM_TXT[m.t] ? CM_TXT[m.t][3] : MIS_SHORT[m.t] || m.t}`).join(' · ') || '—';
-      return `<b>Daño por fuente</b> <small style="color:#6b4a1c">(por segundo, desde que empezó a pegar · total ${Math.round(tot).toLocaleString('es-AR')})</small>${bars}<br>${bossHtml(st)}<b>Bajas por tipo</b><br>${ks}<br><br><b>Misiones</b>: ${ms}<br>${defHtml(st)}<br>Pociones: <b>${st.pots || 0}</b>`;
+      const dm = st.t0 ? dpsList(st) : Object.entries(st.dmg || {}).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]), tot = dm.reduce((a, e) => a + e[1], 0) || 1, top = dm.length ? (dm[0][2] || dm[0][1]) : 1;
+      const bars = dm.map(([k, v, ps]) => `<div class="hsD t"><div class="n">${srcLabel(k)}</div><strong>${ps ? fmtDps(ps) : ''}</strong><i>${fmtTot(v)}</i><i>${Math.round(v / tot * 100)}%</i></div>${hBar(Math.max(2, (ps || v) / top * 100), srcCol(k))}`).join('') || '<small>Sin datos</small>';
+      const ks = Object.entries(st.kills || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [KILL_NAMES[k] || k, v.toLocaleString('es-AR')]);
+      const ms = (st.miss || []).map(m => `<div class="hsR"><div>${CM_TXT[m.t] ? CM_TXT[m.t][3] : MIS_SHORT[m.t] || m.t}</div><strong class="${m.ok ? 'wn' : 'ls'}">${m.ok ? 'Cumplida' : 'Fallida'}</strong></div>`).join('');
+      return hSec('Daño por fuente', bars, 'por segundo, total y parte del daño') + bossHtml(st) + (ms ? hSec('Misiones', ms) : '') + defHtml(st) + (ks.length ? hSec('Bajas por tipo', hGrid(ks)) : '');
     }
     function runDetail(coins) {
       const p = state.player;
@@ -17298,6 +17310,16 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       .bk-h{display:flex;align-items:center;margin:0 4px 8px;color:#f3d58a;font:900 20px Georgia,serif;text-shadow:0 2px 0 #1d0604,0 2px 6px #000}.bk-h b{flex:1}.bk-h span{font:700 13px system-ui,sans-serif;color:#e0c48c;margin-right:10px}
       .muX{width:38px;height:38px;border:0;background:var(--discB) center/100% 100% no-repeat;color:#f0dfb8;font:900 16px/38px system-ui,sans-serif;padding:0;flex:none}
       #histList .pch,#comboList .pch,#comboList .slt{padding-right:46px}
+      @media (orientation:portrait){#histScreen>.card-panel{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:10px;overflow:hidden!important}#histScreen>.card-panel>*{grid-column:1/-1}#histScreen .pX{grid-row:1;justify-self:end;align-self:start;float:none!important;margin:0!important;z-index:3}#histScreen h2{grid-row:1}#histSum{grid-row:2}}@media (orientation:portrait) and (max-width:380px){#histScreen h2{font-size:19px!important}}@media (orientation:portrait){#histList{grid-row:3;min-height:0;overflow-y:auto;overscroll-behavior:contain}#histScreen #histClear{grid-area:4/1;width:100%;margin:10px 0 0!important}#histScreen #histClose{grid-area:4/2;width:100%;margin:10px 0 0!important}#histList .pch{padding-right:16px}}
+      .hsX{margin-top:4px;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+      .hsT{margin:14px 0 5px;padding-bottom:3px;border-bottom:2px solid rgba(107,74,28,.55);font:800 15px Georgia,serif;color:#5b1a10}
+      .hsX small{display:block;font:500 11.5px/1.3 system-ui,sans-serif;color:#6b4a1c}
+      .hsG{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));column-gap:14px}
+      .hsG>div,.hsR{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(107,74,28,.22)}
+      .hsG strong,.hsD strong{font-variant-numeric:tabular-nums;white-space:nowrap;color:#5b1a10}.hsR .r{text-align:right}.hsR strong{white-space:nowrap}
+      .hsD{display:grid;grid-template-columns:minmax(0,1fr) auto 38px;gap:6px;align-items:end;margin-top:7px}.hsD.t{grid-template-columns:minmax(0,1fr) 64px 56px 34px}
+      .hsD strong,.hsD i{text-align:right;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+      .hsB{height:7px;margin-top:3px;background:#1e293b;border-radius:4px}.hsB>div{height:7px;border-radius:4px}
       .pX{position:sticky;top:0;float:right;margin:-4px -2px -40px 0;width:42px;height:42px;line-height:42px;text-align:center;z-index:6;cursor:pointer;filter:drop-shadow(0 2px 4px #000)}
       .bk-tabs{display:flex;gap:3px;padding:0 6px;align-items:flex-end}.bk-tabs button{flex:1 1 0;min-width:0;border:0;padding:8px 0 5px;font:700 9.2px/1.15 system-ui,sans-serif;letter-spacing:-.3px;color:#e6cfa0;background:${tab('#6a3322', '#3a150e', 'rgba(217,167,58,.5)')} center top/100% 100% no-repeat;overflow-wrap:anywhere}.bk-tabs button.on{color:#3b1c0a;background-image:${tab('#ead7a8', '#dcc694', 'rgba(120,74,28,.6)')};padding-bottom:11px}.bk-tabs .ui{width:22px;height:22px}
       .bk-pg{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-content:start;gap:2px 18px;padding:12px 12px 14px;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(96,56,20,.45)),linear-gradient(#e4d0a0,#d3bb86);box-shadow:inset 0 0 22px rgba(90,50,16,.6),0 0 0 1px #4a2a10;border-radius:3px;color:#2b1a0b}
@@ -18631,14 +18653,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     $('comboClose').onclick = () => $('comboScreen').classList.add('hidden');
     let histOpen = -1, histClr = 0;
     function renderHist() {
-      const h = save.history || [], box = $('histList'); box.innerHTML = '';
+      const h = save.history || [], box = $('histList'), sc = box.scrollTop; box.innerHTML = ''; requestAnimationFrame(() => { box.scrollTop = sc; });
       const w = h.filter(x => x.res === 'win').length, best = h.filter(x => x.res === 'win').reduce((a, x) => Math.min(a, x.time), 1e9), kills = h.reduce((a, x) => a + x.kills, 0);
       $('histSum').textContent = h.length ? `${h.length} ${h.length === 1 ? "partida" : "partidas"} · ${w} ${w === 1 ? "victoria" : "victorias"} · ${kills.toLocaleString('es-AR')} bajas` + (w ? ` · mejor victoria ${formatTime(best)}` : '') : 'Todavía no jugaste ninguna partida.';
       const RES = { win: ['Victoria', 'wn'], loss: ['Derrota', 'ls'], quit: ['Abandonó', 'qt'] };
       h.forEach((x, i) => {
         const d = document.createElement('div'), r = RES[x.res] || RES.loss;
         d.className = 'pch hs';
-        d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>${x.name}</b><strong class="${r[1]}">${r[0]}</strong></div><div style="font-size:12px;color:#6b4a1c">${new Date(x.ts).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${formatTime(x.time)} · Nv. ${x.lvl} · ${x.kills} bajas · ${x.mis}/4 misiones</div>` + (histOpen === i ? `<div style="margin-top:8px;font-size:13px;line-height:1.5">${x.det ? x.det + '<br><br>' : ''}${statsHtml(Object.assign({}, x.st, { end: (x.st || {}).end || x.time }), x.res === 'win')}</div>` : '');
+        d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>${x.name}</b><strong class="${r[1]}">${r[0]}</strong></div><div style="font-size:12px;color:#6b4a1c">${new Date(x.ts).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}<br>${formatTime(x.time)} · Nv. ${x.lvl} · ${x.kills} bajas · ${x.mis}/4 misiones</div>` + (histOpen === i ? `<div class="hsX">${detHtml(x.det)}${statsHtml(Object.assign({}, x.st, { end: (x.st || {}).end || x.time }), x.res === 'win')}</div>` : '');
         d.onclick = () => { histOpen = histOpen === i ? -1 : i; renderHist(); };
         box.appendChild(d);
       });
