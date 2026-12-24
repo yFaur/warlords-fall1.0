@@ -1065,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.15</div>
+    <div id="titleVer">v1.0.16</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1086,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.15 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.16 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -4155,7 +4155,7 @@
     // ---- Combos secretos: dos piezas (mod 'm:' o elemento 'e:') que juntas hacen algo nuevo ----
     const COMBOS = [
       { id: 'metralla', name: 'Metralla', a: 'm:explode', b: 'm:split', desc: 'Los fragmentos se duplican (6) y explotan al impactar.', hint: 'Lo que estalla... ¿y si además se rompiera en pedazos?' },
-      { id: 'coloso', name: 'Coloso desbocado', a: 'm:big', b: 't:tusk', desc: 'La estampida es mucho más ancha y pega 50% más.', hint: 'Algo enorme que además embiste.' },
+      { id: 'coloso', name: 'Coloso desbocado', a: 'm:big', b: 't:tusk', desc: 'La embestida es mucho más ancha y pega 50% más.', hint: 'Algo enorme que además embiste.' },
       { id: 'rompehielos', name: 'Rompehielos', a: 'm:fast', b: 't:frost', desc: '+50% de daño contra enemigos ralentizados o congelados.', hint: 'La prisa y el frío rompen cosas.' },
       { id: 'ecoardiente', name: 'Eco arcano', a: 'm:echo', b: 't:orb', desc: 'Cada eco dispara además un orbe del hechicero.', hint: 'Un hechizo que se repite solo.' },
       { id: 'detonacion', name: 'Doble detonación', a: 'm:echo', b: 'm:explode', desc: 'El eco también explota, con todo el daño.', hint: 'Que lo que explota, explote dos veces.' },
@@ -9186,7 +9186,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       p.dashCd = 4 * p.cdMult * (p.dashMult || 1); p.dashT = 0.18; p.inv = p.key && p.key.longDash ? 0.6 : 0.4;
       sfx(440, 0.15, 'sine', 0.06); if (state.ach) state.ach.dash++;
       if (p.id === 'rogue') rogueDash(p);
-      troDash(p); modDash(p); if (state.pact) pactDash(p);
+      modDash(p); if (state.pact) pactDash(p);
       if (p.key && p.key.shadow) { p.inv = Math.max(p.inv, 1); state.shadowNext = true; if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 40, v: '¡Sombra!', c: '#cbd5e1', life: 0.8 }); }   // v287: Manto de Sombra
       if (p.key && p.key.dashBlast) { areaHit(p.x, p.y, fitR(150 * p.area, 300), p.damage * 2); state.rings.push({ x: p.x, y: p.y, r0: 10, r1: fitR(150 * p.area, 300) * 1.1, life: 0.35, max: 0.35, c: '74, 222, 128', w: 7 }); }
       state.rings.push({ x: p.x, y: p.y, r0: 10, r1: 70, life: 0.3, max: 0.3, c: '125, 211, 252', w: 4 }); burst(p.x, p.y, 8, '#e2e8f0', 140);
@@ -13236,7 +13236,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       'tr:frost': K => { K.glow('103,232,249', 46, .45); [[-24, 22, .6], [0, 4, .85], [24, -18, .6]].forEach(([x, y, s]) => K.at(x, y, s, 0, () => { for (let i = 0; i < 6; i++) { K.g.save(); K.g.rotate(i * 1.0472); K.S('M-3 0 L-2 -26 L-9 -33 L-1.500 -31 L0 -42 L1.500 -31 L9 -33 L2 -26 L3 0 Z', K.L(0, -42, 0, 0, '#f0fdff', '#67d3ee'), 1.4); K.g.restore(); } })); },
       'tr:web': K => { K.glow('250,204,21', 46, .3); K.g.drawImage(troWebTex(), -47, -47, 94, 94); K.at(2, 4, 1, .5, () => { [[-1, 1], [1, 1]].forEach(([s]) => [[-9, 24, -18], [-3, 27, -4], [3, 27, 10], [8, 22, 22]].forEach(([y, x, e]) => { K.line('#0b080d', 5, [s * 6, y], [s * x * .7, y - 7], [s * x, e]); K.line('#4a3a1c', 2.6, [s * 6, y], [s * x * .7, y - 7], [s * x, e]); })); K.S('M0 -4 Q15 0 13 15 Q9 28 0 28 Q-9 28 -13 15 Q-15 0 0 -4 Z', K.L(-10, 0, 12, 26, '#6b5426', '#2c2110', '#0d0905'), 2); K.S('M0 -16 Q9 -15 8 -5 Q5 1 0 1 Q-5 1 -8 -5 Q-9 -15 0 -16 Z', K.L(-6, -14, 7, 0, '#59461f', '#1c1408'), 1.8); K.S('M-4 6 L4 6 L0 12 L5 20 H-5 L0 12 Z', '#facc15', .8); K.star(-3, -10, 2.2, '#ef4444'); K.star(3, -10, 2.2, '#ef4444'); }); },
       'tr:bones': K => { K.arc(37, 0, 6.3, 'rgba(231,229,228,.35)', 3); for (let i = 0; i < 3; i++) { const a = i * 2.0944 - 1.2; K.at(Math.cos(a) * 33, Math.sin(a) * 33, 1.25, 0, () => K.bone(0, 0, 13, a + 1.57)); } K.skull(0, 0, 17); },
-      'tr:tusk': K => { K.glow('251,146,60', 46, .5); K.speed('251,146,60', 0); K.g.drawImage(enemyCanvas('mbBoar', 320, null), -40, -50, 92, 92); },
+      'tr:tusk': K => { K.glow('251,146,60', 46, .5); K.speed('251,146,60', 0); K.g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) K.g.drawImage(ramFlame(), -50, -30 + i * 13, 52, 13); K.g.globalCompositeOperation = 'source-over'; K.g.drawImage(ramHead(), -36, -44, 84, 84); },
       'tr:quake': K => { K.glow('251,191,36', 46, .4); K.at(0, 26, 1, 0, () => { K.line('#fbbf24', 7, [0, -4], [-18, 2], [-28, -4], [-42, 6]); K.line('#fbbf24', 7, [0, -4], [16, 4], [30, -2], [43, 8]); K.line('#fff3c4', 2.4, [0, -4], [-18, 2], [-28, -4], [-42, 6]); K.line('#fff3c4', 2.4, [0, -4], [16, 4], [30, -2], [43, 8]); }); K.S('M-24 -34 L20 -38 L27 -16 L23 12 L10 24 L-14 24 L-26 8 L-29 -14 Z', K.L(-20, -36, 20, 24, '#b3a78f', '#6a604f', '#25201a'), 2.3); K.line('rgba(12,9,6,.8)', 2.6, [-13, 24], [-14, 2]); K.line('rgba(12,9,6,.8)', 2.6, [0, 24], [-1, 1]); K.line('rgba(12,9,6,.8)', 2.6, [12, 23], [11, 1]); K.line('rgba(12,9,6,.8)', 2.6, [-27, -4], [-6, -1], [26, -6]); K.line('#fbbf24', 3, [-16, -26], [-6, -16], [6, -26], [14, -16]); },
       'tr:hook': K => { K.glow('244,63,94', 46, .4); [[-38, -38], [-29, -29], [-20, -20], [-11, -11]].forEach(([x, y], i) => K.at(x, y, 1, .785, () => { if (i % 2) K.g.scale(1, .5); K.g.drawImage(MBS.link(), -13, -7, 26, 14); })); K.at(10, 12, 1, .785, () => K.g.drawImage(MBS.hook(), -40, -40, 80, 80)); K.drop(26, 34, 4, '190,18,60'); },
       'tr:gale': K => { K.glow('96,165,250', 46, .45); K.g.drawImage(MBS.torn('96,165,250'), -40, -50, 80, 100); K.arc(36, 3.5, 5.2, 'rgba(219,234,254,.8)', 3); K.arc(36, .4, 2, 'rgba(219,234,254,.8)', 3); K.at(-30, 18, .55, .6, () => K.g.drawImage(MBS.fea(), -48, -16, 96, 32)); K.at(32, -12, .5, -.8, () => K.g.drawImage(MBS.fea(), -48, -16, 96, 32)); }
@@ -14833,7 +14833,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       frost: { arch: 'troll', name: 'Rastro de escarcha', color: '#67e8f9', d: ['Dejas hielo por donde caminas: frena y daña a quien lo pisa.', 'El rastro es más ancho y hace más daño.', 'Frena mucho más y dura más tiempo.', 'Congela por un momento a los que lo pisan.'] },
       web: { arch: 'spider', name: 'Telaraña', color: '#facc15', d: ['Cada 5 segundos una telaraña atrapa a un grupo y lo lastima.', 'La telaraña es más grande y hace más daño.', 'Lanzas dos telarañas.', 'Los atrapados quedan más tiempo y reciben más daño.'] },
       bones: { arch: 'bone', name: 'Huesos guardianes', color: '#e5e7eb', d: ['3 huesos giran a tu alrededor: golpean y frenan disparos.', '4 huesos que pegan más fuerte.', '5 huesos que giran más rápido.', '6 huesos en un círculo más grande.'] },
-      tusk: { arch: 'boar', name: 'Estampida', color: '#fb923c', d: ['Al esquivar atropellas enemigos y un jabalí fantasma sigue de largo.', 'El atropello pega más fuerte y cada golpeado acorta la espera del esquive.', 'Salen tres jabalíes en abanico.', 'Los jabalíes dan la vuelta y arrasan otra vez.'] },
+      tusk: { arch: 'boar', name: 'Embestida', color: '#fb923c', d: ['Corre 3 segundos y una cabeza de jabalí embiste delante de ti. Al frenar, sale contra el grupo más grande.', 'Junta fuerza en 2 segundos y pega mucho más fuerte.', 'La cabeza es más grande y, al frenar, salen tres.', 'Al frenar sale una manada entera.'] },   // v1.0.16
       quake: { arch: 'golem', name: 'Puño de piedra', color: '#d6a85a', d: ['Cada 2,4 segundos tu golpe parte el piso: daña y aturde en línea.', 'La grieta es más larga y pega más fuerte.', 'El piso se parte en tres direcciones.', 'Las grietas salen más seguido y pegan más fuerte.'] },
       hook: { arch: 'hang', name: 'Gancho del verdugo', color: '#f43f5e', d: ['Cada 3 segundos una cadena engancha al más fuerte, golpea a los que cruza y lo ejecuta si le queda poca vida.', 'Pega más fuerte y ejecuta con más vida.', 'Lanzas dos cadenas.', 'Los ejecutados estallan y dañan a los de alrededor.'] },
       gale: { arch: 'harpy', name: 'Tornado', color: '#60a5fa', d: ['Cada 7 segundos un tornado junta enemigos y los lastima.', 'El tornado es más grande y pega más fuerte.', 'Dura más y sale más seguido.', 'Salen dos tornados.'] },
@@ -14857,13 +14857,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const TRO_K = { archer: .18, wolf: .12, rogue: .29, count: .36, necro: .5, cleric: 1.25, jester: 1.1, alchemist: 1.15 };
     function addTrophy(k) { if (!TROPHY[k] || troLv(k) >= 4) return; state.trophies = state.trophies || {}; state.trophies[k] = troLv(k) + (!troLv(k) && pact('elemental') ? 2 : 1); refreshCombos(); showToast(`${TROPHY[k].name} ${ROM[troLv(k)]}`); }
     const troList = () => Object.keys(TROPHY).filter(troLv).map(k => `${TROPHY[k].name} ${ROM[troLv(k)]}`).join(', ') || 'Ninguno';
-    const TX = () => state.tfx || (state.tfx = { orbT: 0.5, bolts: [], trail: [], trT: 0, tkT: 0, webT: 1.5, webs: [], bA: 0, tusk: [], qT: 0, qq: [], cr: [], hkT: 1.5, hooks: [], gT: 2, torn: [], dash: 0, waves: [], scT: 0, sc2: 0, kegT: 1.2, kegs: [], vq: [], hxT: 1, hexs: [], gzT: 1.5, cones: [], brk: [], shd: [], ckT: 6, stop: 0, stM: 1, sk: 0.35, blN: 0, bls: [] });
+    const TX = () => state.tfx || (state.tfx = { orbT: 0.5, bolts: [], trail: [], trT: 0, tkT: 0, webT: 1.5, webs: [], bA: 0, tusk: [], em: 0, emOn: 0, emK: 0, emA: 0, emS: 0, emQ: 0, emN: 0, emP: 0, emG: 0, emW: 1e12, emT: 0.88, qT: 0, qq: [], cr: [], hkT: 1.5, hooks: [], gT: 2, torn: [], dash: 0, waves: [], scT: 0, sc2: 0, kegT: 1.2, kegs: [], vq: [], hxT: 1, hexs: [], gzT: 1.5, cones: [], brk: [], shd: [], ckT: 6, stop: 0, stM: 1, sk: 0.35, blN: 0, bls: [] });
     const troBase = p => p.damage * (TRO_K[p.id] || 1) * Math.sqrt(Math.max(0.3, p.attackSpeed / (HERO_DEFS[p.id].attackSpeed || 1))) * (1 + 0.1 * (p.extraProjectiles || 0));
     const troFree = e => e.active && e.hp > 0 && !e.dormant && !(e.charmT > 0) && !(e.type === 'hunter' && !e.weak), troBig = e => e.type === 'miniboss' || e.type === 'finalboss' || e.type === 'nest' || e.type === 'hunter';
     function troHit(e, k, m) { if (!troFree(e)) return; const s0 = SRC, r = rollDamage(troBase(state.player) * TRO_W[k] * TRO_M[troLv(k)] * TRO_F[k][troLv(k)] * m, state.player); SRC = 'tr:' + k; damageEnemy(e, r.amount); SRC = s0; }
     const TRO_W = { orb: .42, frost: .33, web: .32, bones: 3.2, tusk: 1.6, quake: 1.6, hook: 5, gale: .2 };
     // v345: ajuste por nivel, medido contra la vida real de los enemigos en los minutos 4 y 8:30 (bal345.js)
-    const TRO_F = { orb: [0, 2.2, 2.8, 2.6, 1.8], frost: [0, .8, 1.1, 1.25, 1.4], web: [0, .8, 1.3, 1.35, 1.3], bones: [0, .8, 1.1, 1.35, 1.6], tusk: [0, 1.6, 2.2, 2.2, 2.3], quake: [0, 1.4, 1.9, 1.7, 1.8], hook: [0, 1.6, 2, 2.4, 2.6], gale: [0, 1.1, 1.5, 1.3, 1.1] };
+    const TRO_F = { orb: [0, 2.2, 2.8, 2.6, 1.8], frost: [0, .8, 1.1, 1.25, 1.4], web: [0, .8, 1.3, 1.35, 1.3], bones: [0, .8, 1.1, 1.35, 1.6], tusk: [0, 1.3, 1.8, 2, 2.1], quake: [0, 1.4, 1.9, 1.7, 1.8], hook: [0, 1.6, 2, 2.4, 2.6], gale: [0, 1.1, 1.5, 1.3, 1.1] };
     // ===== v366: patrones nuevos de los Grandes Jefes de los mapas 1 a 4 (dos por cada uno; los minijefes no los usan) =====
     const gjOpen = (x, y, r) => { const A = state.arena; if (A && A.R && A.R < 5000 && A.phase !== 'out') { const q = arClamp(A, x, y, A.R - 40); x = q.x; y = q.y; } return projectOpen(x, y, r); };
     const FIN_X = { orc: ['banners', 'recall'], bone: ['jaws', 'rotor'], troll: ['lances', 'crystals'], mage: ['sweep', 'portals'] };
@@ -15393,7 +15393,68 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const p = state.player, L = []; enemyPool.forEachActive(e => { if (troFree(e) && Math.hypot(e.x - p.x, e.y - p.y) < max) L.push(e); }); if (!L.length) return null; let b = null, bn = -1;
       for (let i = 0; i < Math.min(14, L.length); i++) { const c = L[Math.floor(Math.random() * L.length)]; if (not && Math.hypot(c.x - not.x, c.y - not.y) < R) continue; let n = 0; L.forEach(o => { if (Math.abs(o.x - c.x) < R && Math.hypot(o.x - c.x, o.y - c.y) < R) n += troBig(o) ? 3 : 1; }); if (n > bn) { bn = n; b = c; } } return b && { x: b.x, y: b.y, n: bn };
     }
-    function troDash(p) { if (!troLv('tusk')) return; const T = TX(), lv = troLv('tusk'), a = Math.atan2(p.lastAimY || 0, p.lastAimX === undefined ? p.facing : p.lastAimX || (p.lastAimY ? 0 : p.facing)); T.dash++; const n = lv >= 3 ? 3 : 1; for (let i = 0; i < n; i++) T.tusk.push({ x: p.x, y: p.y, a: a + (i - (n - 1) / 2) * 0.42, d: 0, L: 760, id: ++T.dash }); sfx(110, 0.3, 'sawtooth', 0.06); }
+    // ===== v1.0.16 (Yoel: rework del trofeo del jabalí, eligió "Embestida"): caminar sin frenar junta fuerza; al máximo, una cabeza de jabalí de energía va adelante, embiste y aparta =====
+    const RAM_NEED = [0, 3, 2, 2, 2], RAM_HIT = [0.8, 1.2, 0.9],   // segundos hasta tener la fuerza; golpe de la cabeza, golpe al salir disparada y cada cuánto vuelve a pegarle al mismo
+      ramR = lv => fitR((lv >= 3 ? 84 : 66) * Math.sqrt(state.player.area || 1) * (state.combos.has('coloso') ? 1.4 : 1), 150);
+    const ramD = (a, R) => { const s = Math.sin(a); return 28 + R * 0.95 + (s > 0 ? s * Math.max(12, R * 0.85 - 38) : -s * 28); }, ramRot = a => Math.atan2(Math.sin(a) * ISO_TILT_Y, Math.cos(a));   // a qué distancia va la cabeza (sin tapar al héroe) y su dirección en pantalla
+    const angLerp = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * Math.min(1, k);
+    const ramHead = () => fxS('ramHead', 300, 300, g => {   // la cabeza del jabalí de guerra, hecha de energía (mira a la derecha)
+      const S = 400, N = 300, a = document.createElement('canvas'); a.width = a.height = N; const q = a.getContext('2d', { willReadFrequently: true }), X = -148, Y = -22; q.drawImage(enemyCanvas('mbBoar', S, null), X, Y, S, S);
+      q.globalCompositeOperation = 'destination-in'; const M = q.createRadialGradient(150, 158, 0, 150, 158, 150); M.addColorStop(0, '#000'); M.addColorStop(.7, '#000'); M.addColorStop(.97, 'rgba(0,0,0,0)'); q.fillStyle = M; q.fillRect(0, 0, N, N); const V = q.createLinearGradient(0, 258, 0, 284); V.addColorStop(0, '#000'); V.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = V; q.fillRect(0, 0, N, N);
+      const D = q.getImageData(0, 0, N, N), d = D.data, R = [[0, 96, 18, 0, .5], [.22, 196, 58, 4, .74], [.5, 251, 130, 30, .92], [.78, 255, 205, 110, 1], [1, 255, 250, 228, 1]];   // de sombra a luz: brasa, naranja, oro y blanco
+      for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const l = Math.min(1, (d[i] * .35 + d[i + 1] * .5 + d[i + 2] * .15) / 215); let j = 1; while (R[j][0] < l) j++; const A = R[j - 1], B = R[j], u = (l - A[0]) / (B[0] - A[0]); d[i] = A[1] + (B[1] - A[1]) * u; d[i + 1] = A[2] + (B[2] - A[2]) * u; d[i + 2] = A[3] + (B[3] - A[3]) * u; d[i + 3] *= A[4] + (B[4] - A[4]) * u; } q.putImageData(D, 0, 0);
+      g.filter = 'drop-shadow(0 0 5px #ffb45e) drop-shadow(0 0 13px #f97316)'; g.drawImage(a, 0, 0); g.filter = 'none';
+      g.globalCompositeOperation = 'lighter'; [[104, 168], [166, 166]].forEach(([x, y]) => { const r = g.createRadialGradient(x, y, 0, x, y, 30); r.addColorStop(0, 'rgba(255,255,235,1)'); r.addColorStop(.3, 'rgba(255,200,100,.6)'); r.addColorStop(1, 'rgba(255,120,20,0)'); g.fillStyle = r; g.fillRect(x - 30, y - 30, 60, 60); });
+    });
+    const ramFlame = () => fxS('ramFlame', 200, 56, g => { g.globalCompositeOperation = 'lighter'; for (const [k, c] of [[1, 'rgba(234,88,12,.5)'], [.62, 'rgba(251,146,60,.65)'], [.3, 'rgba(255,237,200,.85)']]) { g.fillStyle = c; g.beginPath(); g.moveTo(200 - 60 * (1 - k), 28); g.quadraticCurveTo(190, 28 - 27 * k, 130, 28 - 22 * k); g.quadraticCurveTo(70, 28 - 12 * k, 200 - 198 * (.55 + .45 * k), 28); g.quadraticCurveTo(80, 28 + 8 * k, 130, 28 + 18 * k); g.quadraticCurveTo(190, 28 + 24 * k, 200 - 60 * (1 - k), 28); g.fill(); } });   // una llama de la crin, hacia la izquierda
+    const ramBow = () => fxS('ramBow', 160, 256, g => { for (const [w, c, bl] of [[44, 'rgba(234,88,12,.35)', 9], [26, 'rgba(251,146,60,.6)', 4], [9, 'rgba(255,244,220,.95)', 1]]) { g.filter = `blur(${bl}px)`; g.fillStyle = c; g.beginPath(); g.moveTo(40, 14); g.bezierCurveTo(120, 60, 120, 196, 40, 242); g.bezierCurveTo(120 - w, 196, 120 - w, 60, 40, 14); g.fill(); } g.filter = 'none'; });   // la proa: media luna que empuja adelante
+    function troTrample(e, m, a) {
+      troHit(e, 'tusk', m * (state.combos.has('coloso') ? 1.5 : 1)); if (!troBig(e) && e.active) { e.pushX = Math.cos(a); e.pushY = Math.sin(a); e.pushT = PUSH_T; e.stunT = Math.max(e.stunT || 0, 0.6); }
+      burst(e.x, e.y, 4, '#fdba74', 180); if (Math.random() < 0.3) sfx(130, 0.06, 'square', 0.03);
+    }
+    function ramLaunch(p, T, lv) {   // al frenar, la fuerza junta sale disparada contra el grupo más grande que haya cerca
+      const n = [0, 1, 1, 3, 5][lv], g = troCrowd(150, 620), a = g ? Math.atan2(g.y - p.y, g.x - p.x) : T.emA, c = Math.cos(a), s = Math.sin(a), R0 = ramR(lv), R = R0 * (n > 1 ? 0.92 : 1), sp = Math.min(R * 1.35, (332 - R) / 2), D = Math.cos(a - T.emA) > 0.5 ? ramD(a, R0) : 34;   // la manada nunca es más ancha que la pantalla de un celular
+      const S = new Set(); for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * sp, b = Math.abs(i - (n - 1) / 2) * 38; T.tusk.push({ x: p.x + c * (D - b) - s * o, y: p.y + s * (D - b) + c * o, a, d: 0, L: 760 + b, S, R, m: RAM_HIT[1], w: i * 1.7 }); }
+      state.rings.push({ x: p.x + c * D, y: p.y + s * D, r0: 14, r1: 120, life: 0.35, max: 0.35, c: '251, 146, 60', w: 9 }); state.shake = Math.max(state.shake, 3 + lv); sfx(96, 0.4, 'sawtooth', 0.08); sfx(58, 0.5, 'square', 0.05); if (n > 1) sfx(140, 0.3, 'sawtooth', 0.05);
+    }
+    function updateRam(dt, p, T, F) {
+      const lv = troLv('tusk'), nw = performance.now(), gap = nw - T.emW > 400, mv = !gap && (p.isMoving || p.dashT > 0) && !(p.stoneT > 0) && !(p.rootT > 0); T.emQ += dt; if (gap) T.emG = 1.2; T.emW = nw;   // al volver de una carta o de la pausa hay un momento para seguir corriendo
+      if (cineLock()) { T.em = 0; T.emOn = 0; }
+      else if (mv) {
+        const a = Math.atan2(p.lastAimY || 0, p.lastAimX || (p.lastAimY ? 0 : p.facing || 1)); T.emS = T.emG = 0; T.emA = T.em > 0.04 ? angLerp(T.emA, a, dt * 7) : a; T.em = Math.min(1, T.em + dt / RAM_NEED[lv]);
+        if (T.em >= 1 && !T.emOn) { T.emOn = 1; T.emN++; const D = ramD(T.emA, ramR(lv)), x = p.x + Math.cos(T.emA) * D, y = p.y + Math.sin(T.emA) * D; burst(x, y, 16, '#fb923c', 220); burst(x, y, 6, '#fff1d6', 160); state.rings.push({ x, y, r0: 10, r1: 92, life: 0.3, max: 0.3, c: '251, 146, 60', w: 7 }); sfx(104, 0.26, 'sawtooth', 0.06); sfx(70, 0.3, 'square', 0.035); sfx(168, 0.12, 'sawtooth', 0.03); }
+      } else if (T.emG > 0) T.emG -= dt;
+      else if ((T.emS += dt) > 0.16) { if (T.emOn) ramLaunch(p, T, lv); T.em = 0; T.emOn = 0; }   // cruzar el dedo por el medio del joystick no la corta
+      T.emK = T.emOn ? Math.min(1, T.emK + dt / 0.16) : Math.max(0, T.emK - dt / 0.12);
+      if (T.emOn) {
+        const c = Math.cos(T.emA), s = Math.sin(T.emA), R = ramR(lv), D = ramD(T.emA, R), x = p.x + c * D, y = p.y + s * D;
+        let big = 0; F(e => { if (troBig(e) && Math.abs(e.x - p.x) < 700 && Math.abs(e.y - p.y) < 900) big = 1; if (e.rdI === T.emN && Math.abs(T.emQ - e.rdH) < RAM_HIT[2]) return; const ex = e.x - p.x, ey = e.y - p.y, u = Math.max(D * 0.45, Math.min(D, ex * c + ey * s)), dx = ex - c * u, dy = ey - s * u, r = R * (u < D ? 0.8 : 1) + e.radius; if (dx * dx + dy * dy > r * r) return; e.rdI = T.emN; e.rdH = T.emQ; troTrample(e, RAM_HIT[0], T.emA + (c * ey - s * ex >= 0 ? 0.8 : -0.8)); });
+        T.emT += ((big ? 0.6 : 0.88) - T.emT) * Math.min(1, dt * 5);   // con un jefe cerca se ve a través, para no tapar sus marcas en el piso
+        if ((T.emP -= dt) <= 0) { T.emP = 0.05; if (state.parts.length < 165) state.parts.push({ x: x - c * 30 + (Math.random() - 0.5) * R, y: y - s * 30 + (Math.random() - 0.5) * R * 0.7, z: 14 + Math.random() * 34, vx: -c * 120, vy: -s * 80, vz: 20, life: 0.45, max: 0.45, c: Math.random() < 0.5 ? 'rgba(251, 146, 60, 0.95)' : 'rgba(255, 226, 170, 0.95)', r: 2.6 }); }
+      }
+      for (let i = T.tusk.length - 1; i >= 0; i--) { const b = T.tusk[i], v = 820 * dt; b.d += v; b.x += Math.cos(b.a) * v; b.y += Math.sin(b.a) * v; if (b.d >= b.L) { T.tusk.splice(i, 1); continue; } F(e => { if (b.S.has(e) || Math.hypot(e.x - b.x, e.y - b.y) > b.R + e.radius) return; b.S.add(e); const q = -Math.sin(b.a) * (e.x - b.x) + Math.cos(b.a) * (e.y - b.y); troTrample(e, b.m, b.a + (q >= 0 ? 0.6 : -0.6)); }); if (Math.random() < 0.5) burst(b.x, b.y, 2, '#fdba74', 130); }
+    }
+    function drawRamBack(x, y, a, R, k, al, w) {   // crin de fuego: siempre hacia atrás de la marcha
+      const q = worldToScreen(x, y), t = performance.now() / 1000 + (w || 0), S = R * 2 * (0.35 + 0.65 * k), f = ramFlame(), herd = state.tfx.tusk.length > 2, n = herd || GQ < 1 ? 4 : 6;   // la manada va con menos llamas por cabeza: es un segundo y son cinco
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(q.x, q.y - R * 0.42); ctx.rotate(ramRot(a));
+      for (let i = 0; i < n; i++) { const v = i / (n - 1) - 0.5, L = S * (0.66 + 0.16 * Math.sin(t * 15 + i * 2.1)) * (1 - Math.abs(v) * 0.35); ctx.save(); ctx.translate(-S * 0.14 - Math.abs(v) * S * 0.1, v * S * 0.64); ctx.rotate(-v * 0.35 + 0.06 * Math.sin(t * 11 + i)); ctx.globalAlpha = al * 0.8; ctx.drawImage(f, -L, -S * 0.52 / n, L, S * 1.04 / n); ctx.restore(); }
+      ctx.restore();
+    }
+    function drawRamHead(x, y, a, R, k, al, w) {   // x, y: punto del piso; R: radio con que pega
+      const q = worldToScreen(x, y), t = performance.now() / 1000 + (w || 0), S = R * 2 * (0.35 + 0.65 * k) * (1 + 0.025 * Math.sin(t * 21));
+      ctx.save(); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(q.x, q.y - R * 0.3); ctx.scale(1, 0.8); ctx.rotate(ramRot(a)); ctx.globalAlpha = al * (0.75 + 0.2 * Math.sin(t * 17)); ctx.drawImage(ramBow(), R * 0.42, -R * 1.02, R, R * 2.04); ctx.restore();   // la proa apunta hacia donde vas
+      ctx.translate(q.x, q.y - R * 0.42); ctx.scale(Math.cos(a) >= 0 ? 1 : -1, 1); ctx.rotate(Math.sin(a) * 0.36); ctx.globalAlpha = al * state.tfx.emT; ctx.drawImage(ramHead(), -S * 0.5, -S * 0.52, S, S); ctx.restore();
+    }
+    function ramItems(out, p) {   // la cabeza va en el orden de profundidad del mundo: si corres hacia arriba queda detrás de ti
+      const T = state.tfx, lv = T ? troLv('tusk') : 0; if (!lv) return; if (state.duelCut || state.vCine || state.vWake || state.ending || state.betrayal || state.dying || noArms()) { T.em = T.emOn = T.emK = 0; T.tusk.length = 0; return; } if (!(T.emK > 0 || T.em > 0.2)) return; const c = Math.cos(T.emA), s = Math.sin(T.emA);
+      if (T.emK > 0) { const R = ramR(lv), D = ramD(T.emA, R), x = p.x + c * D, y = p.y + s * D; out.push({ y: Math.min(y, p.y) - 1, kind: 'cm', obj: { d: () => drawRamBack(x, y, T.emA, R, T.emK, T.emK) } }, { y: s < -0.15 ? y : Math.max(y, p.y) + 1, kind: 'cm', obj: { d: () => drawRamHead(x, y, T.emA, R, T.emK, T.emK) } }); }
+      else if (!inScene()) out.push({ y: p.y + s * 34 + (s < -0.15 ? -1 : 1), kind: 'cm', obj: { d: () => { const u = (T.em - 0.2) / 0.8, q = worldToScreen(p.x + c * 36, p.y + s * 36), r = 26 + 24 * u; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.15 + 0.65 * u * u; ctx.translate(q.x, q.y - 14); ctx.scale(1, 0.8); ctx.rotate(ramRot(T.emA)); ctx.drawImage(ramBow(), -r * 0.35, -r, r, r * 2); ctx.restore(); } } });   // mientras junta fuerza, la proa se va marcando
+    }
+    function drawRamRing(T, p) {   // aro a los pies: se cierra a medida que junta fuerza
+      const al = 1 - T.emK; if (!(T.em > 0.05) || al <= 0 || inScene()) return; const q = worldToScreen(p.x, p.y), h = Math.PI * T.em; ctx.save(); ctx.translate(q.x, q.y + 3); ctx.scale(1, ISO_TILT_Y); ctx.lineCap = 'round';
+      for (const [w, c, k] of [[7, '249, 115, 22', 0.32], [2.6, '255, 205, 130', 0.85]]) { ctx.strokeStyle = `rgba(${c}, ${k * al * (0.45 + 0.55 * T.em)})`; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, 31, T.emA - h, T.emA + h); ctx.stroke(); } ctx.restore();
+    }
+    function drawRam(T) { T.tusk.forEach(b => { const k = Math.min(1, 0.7 + b.d / 200), al = Math.min(1, (b.L - b.d) / 220); drawRamBack(b.x, b.y, b.a, b.R, k, al, b.w); drawRamHead(b.x, b.y, b.a, b.R, k, al, b.w); }); }
     function troOnHit(e) { if (e && troLv('venom')) troVenom(e, 1); const T = state.tfx; if (!troLv('quake') || !T || T.qT > 0 || !e) return; const lv = troLv('quake'), p = state.player; T.qT = lv >= 4 ? 1.7 : 2.4; T.qq.push({ x: e.x, y: e.y, a: Math.atan2(e.y - p.y, e.x - p.x) }); }
     function updateTrophies(dt) {
       if (!state.trophies || !troSum()) return; if (noArms()) { state.tfx = null; return; } const p = state.player, T = TX(), ar = Math.sqrt(p.area || 1), F = f => enemyPool.forEachActive(e => { if (troFree(e)) f(e); }), dur = p.key && p.key.statusLong ? 1.5 : 1;
@@ -15428,9 +15489,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         F(e => { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d > R + e.radius + 26 || d < R - e.radius - 34 || state.time - (e.troB === undefined ? -9 : e.troB) < 0.3) return; for (const q of B) if (Math.hypot(e.x - q[0], e.y - q[1]) < e.radius + 26) { e.troB = state.time; troHit(e, 'bones', 1); return; } });
         state.shots.forEach(b => { if (b.refl || b.life <= 0) return; for (const q of B) if (Math.abs(b.x - q[0]) < 24 && Math.abs(b.y - q[1]) < 24) { b.life = 0; burst(b.x, b.y, 5, '#e7e5e4', 130); return; } });
       }
-      lv = troLv('tusk'); const cb = state.combos.has('coloso');
-      if (lv && p.dashT > 0) F(e => { if (e.troD === T.dash || Math.hypot(e.x - p.x, e.y - p.y) > 74 * ar + e.radius) return; e.troD = T.dash; troTrample(e, lv, 1); });
-      for (let i = T.tusk.length - 1; i >= 0; i--) { const b = T.tusk[i], s = 820 * dt; b.d += s; b.x += Math.cos(b.a) * s; b.y += Math.sin(b.a) * s; b.S = b.S || new Set(); if (b.d >= b.L) { if (lv >= 4 && !b.bk) { b.bk = 1; b.d = 0; b.a += 3.1416; b.S.clear(); } else { T.tusk.splice(i, 1); continue; } } F(e => { if (b.S.has(e) || Math.hypot(e.x - b.x, e.y - b.y) > 78 * ar * (cb ? 1.5 : 1) + e.radius) return; b.S.add(e); troTrample(e, lv, cb ? 1.2 : 0.8, b.a); }); if (Math.random() < 0.5) burst(b.x, b.y, 2, '#d6b48a', 120); }
+      if (troLv('tusk')) updateRam(dt, p, T, F);
       if (troLv('quake')) {
         T.qT -= dt; lv = troLv('quake'); const L = (lv >= 2 ? 400 : 300) * ar;
         while (T.qq.length) { const q = T.qq.shift(), as = lv >= 3 ? [q.a, q.a + 0.7, q.a - 0.7] : [q.a], S = new Set(); as.forEach(a => T.cr.push({ x: q.x, y: q.y, a, L, t: 0, T: 1.1, c: '#fbbf24', sd: Math.random() * 1e4 })); state.shake = Math.max(state.shake, 4); sfx(72, 0.22, 'square', 0.06);
@@ -15457,12 +15516,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       updateTrophies2(dt, p, T, ar, F, dur); updateTrophies3(dt, p, T, ar, F, dur); updateTrophies4(dt, p, T, ar, F, dur);
     }
-    function troTrample(e, lv, m, a) { troHit(e, 'tusk', m * (lv >= 4 ? 1.2 : 1)); const p = state.player; if (lv >= 2 && p.dashCd > 0) p.dashCd = Math.max(0.6, p.dashCd - 0.18); if (!troBig(e) && e.active) { const q = a === undefined ? Math.atan2(e.y - p.y, e.x - p.x) : a; e.pushX = Math.cos(q); e.pushY = Math.sin(q); e.pushT = PUSH_T; e.stunT = Math.max(e.stunT || 0, 0.5); } burst(e.x, e.y, 4, '#fdba74', 170); }
     const troOrbPos = (p, T, i, n) => { const a = (T.orbA || 0) + i * 3.1416; return { x: p.x + Math.cos(a) * 52, y: p.y + Math.sin(a) * 34 - 30 }; };
     const troWebTex = () => fxRound('trWeb', (g, R) => { mapGlow(g, 0, 0, 120, '250,230,150', .16); g.lineCap = 'round'; const n = 11, A = []; for (let i = 0; i < n; i++) A.push(i * 6.2832 / n + R(-.1, .1)); const L = A.map(() => R(104, 120)); for (const [c, w] of [['rgba(20,16,8,.55)', 5], ['rgba(244,240,226,.92)', 2.2]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); A.forEach((a, i) => { g.moveTo(0, 0); g.lineTo(Math.cos(a) * L[i], Math.sin(a) * L[i]); }); for (let q = 1; q <= 6; q++) A.forEach((a, i) => { const j = (i + 1) % n, b = A[j] + (j ? 0 : 6.2832), r = L[i] * q / 6.6, s = L[j] * q / 6.6, m = (a + b) / 2, k = (r + s) / 2 * .8; g.moveTo(Math.cos(a) * r, Math.sin(a) * r); g.quadraticCurveTo(Math.cos(m) * k, Math.sin(m) * k, Math.cos(b) * s, Math.sin(b) * s); }); g.stroke(); } });
     const troIceTex = () => fxRound('trIce', (g, R) => { fxRad(g, 112, [[0, 'rgba(150,225,250,.5)'], [.7, 'rgba(90,185,225,.34)'], [1, 'rgba(90,185,225,0)']]); g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = i * .698 + R(-.2, .2), r = R(66, 100); g.strokeStyle = 'rgba(235,252,255,.75)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, 0); let x = 0, y = 0; for (let j = 1; j < 5; j++) { x = Math.cos(a + R(-.16, .16)) * r * j / 4; y = Math.sin(a + R(-.16, .16)) * r * j / 4; g.lineTo(x, y); } g.stroke(); g.fillStyle = 'rgba(224,250,255,.9)'; g.strokeStyle = 'rgba(12,74,110,.7)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y - 15); g.lineTo(x + 6, y); g.lineTo(x, y + 7); g.lineTo(x - 6, y); g.closePath(); g.fill(); g.stroke(); } });
     function drawTroGround() {
-      const T = state.tfx; if (!T || !troSum() || noArms()) return; drawTroGround2(T); drawTroGround3(T, state.player); drawTroGround4(T, state.player); T.trail.forEach(z => { const q = worldToScreen(z.x, z.y); fxG(troIceTex(), q.x, q.y, z.r, z.ro, Math.min(0.62, z.t * 0.6, (z.T - z.t) * 4)); });
+      const T = state.tfx; if (!T || !troSum() || noArms()) return; if (troLv('tusk')) drawRamRing(T, state.player); drawTroGround2(T); drawTroGround3(T, state.player); drawTroGround4(T, state.player); T.trail.forEach(z => { const q = worldToScreen(z.x, z.y); fxG(troIceTex(), q.x, q.y, z.r, z.ro, Math.min(0.62, z.t * 0.6, (z.T - z.t) * 4)); });
       T.webs.forEach(w => { if (w.t < 0) return; const q = worldToScreen(w.x, w.y); fxG(troWebTex(), q.x, q.y, w.R * Math.min(1, 0.4 + w.t * 5), w.ro, Math.min(0.95, (w.T - w.t) * 2.5)); });
       T.cr.forEach(m => drawCrack(m, Math.min(1, (m.T - m.t) * 2.5), Math.min(1, m.t / 0.12))); if (troLv('bones')) troBones(T, false);
     }
@@ -15474,7 +15532,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (troLv('orb')) { const n = troLv('orb') >= 3 ? 2 : 1; for (let i = 0; i < n; i++) { const o = troOrbPos(p, T, i, n), q = worldToScreen(o.x, o.y), y = q.y - 26 + Math.sin(now * 3 + i) * 4; ctx.globalAlpha = 0.7; ctx.drawImage(glowSpr('#a78bfa'), q.x - 34, y - 34, 68, 68); ctx.globalAlpha = 1; ctx.drawImage(SHOT.orb('167,139,250'), q.x - 21, y - 21, 42, 42); } }
       T.bolts.forEach(b => { const q = worldToScreen(b.x, b.y), y = q.y - 22; ctx.save(); ctx.translate(q.x, y); ctx.rotate(b.an || 0); ctx.globalAlpha = 0.85; ctx.drawImage(SHOT.tail('167,139,250'), -46, -8, 46, 16); ctx.restore(); ctx.globalAlpha = 1; ctx.drawImage(SHOT.orb('167,139,250'), q.x - 13, y - 13, 26, 26); });
       T.webs.forEach(w => { if (w.t >= 0) return; const u = 1 + w.t / 0.4, q = worldToScreen(w.x0 + (w.x - w.x0) * u, w.y0 + (w.y - w.y0) * u); fxA(SHOT.web(), q.x, q.y - 20 - 260 * u * (1 - u), 44, 44, u * 6); });
-      T.tusk.forEach(b => { const q = worldToScreen(b.x, b.y), im = enemyFrame('mbBoar', Math.floor(b.d / 26) % 8, false); if (!im) return; ctx.save(); ctx.globalAlpha = 0.8 * Math.min(1, (b.L - b.d) / 160); ctx.translate(q.x, q.y); ctx.drawImage(glowSpr('#fb923c'), -58, -76, 116, 110); ctx.scale(Math.cos(b.a) >= 0 ? 1 : -1, 1); ctx.drawImage(im, -42, -76, 84, 84); ctx.restore(); });
+      if (troLv('tusk')) drawRam(T);
       T.hooks.forEach(h => { const a = worldToScreen(p.x, p.y), b = worldToScreen(h.x, h.y); a.y -= 26; b.y -= 22; const u = Math.min(1, h.t / 0.18); ctx.globalAlpha = h.t > 0.6 ? Math.max(0, 1 - (h.t - 0.6) / 0.15) : 1; drawChainTo(a, { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }, 40); ctx.globalAlpha = 1; });
       T.torn.forEach(g => { const q = worldToScreen(g.x, g.y); drawTorn(q.x, q.y, (troLv('gale') >= 2 ? 1.35 : 1.1) * Math.sqrt(p.area || 1), '96,165,250', now + g.w, Math.min(1, g.t * 4, (g.T - g.t) * 2.5)); });
     }
@@ -18190,7 +18248,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       { const A = state.arena || (state.pendArena && CUR_MAP.id === 'm4' ? Object.assign({ sq: 1 }, state.pendArena) : null); if (A && A.sq) for (let k = 0; k < 4; k++) [0, 0.25, 0.5, 0.75].forEach((f, i) => { const o = arSide(A, k + f, A.R + 6), x = o.x, y = o.y; renderables.push({ y, kind: 'cm', obj: { d: () => { const q = worldToScreen(x, y); if (cmOff(q, 60)) return; itD(ctx, mxPost(), q.x, q.y, i ? 1 : 1.35); if (i !== 1 && i !== 3) drawFlame(q.x, q.y - (i ? 50 : 68), i ? 22 : 34, A.phase === 'in' ? 'red' : '', k * 4 + i); } } }); }); }   // v376: postes de hierro con fuego en el borde del cuadrado
       const p = state.player;
       if (p && state.mode !== 'select') {
-        renderables.push({ y: p.y, kind: 'hero', obj: p });
+        renderables.push({ y: p.y, kind: 'hero', obj: p }); ramItems(renderables, p);
       }
       if (ms && CM_TXT[ms.type]) cmRender(ms, renderables);
       crownEndItems(renderables);
@@ -19309,7 +19367,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       function scene(t) { const p = pages[i]; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingQuality = 'high'; S[p.k](t, p.m); }
       function draw(now) { const t = (now - t0) / 1000; scene(t); flash(1 - t / .5, '#000'); }
-      function tick(ms) { if (!ov) return; raf = requestAnimationFrame(tick); if (document.hidden || ms - last < 30) return; last = ms; const now = performance.now(); draw(now);
+      function tick(ms) { if (!ov) return; raf = requestAnimationFrame(tick); if (document.hidden || ms - last < 14) return; last = ms; const now = performance.now(); draw(now);
         const p = pages[i], n = Math.floor(Math.max(0, now - t0 - 450) / (p.v || 34)); if (n !== txt && txt < p.s.length) { txt = Math.min(n, p.s.length); show(); } }
       function show() { const s = pages[i].s, a = ov.querySelector('.lgT').children; a[0].textContent = s.slice(0, txt); a[1].textContent = s.slice(txt); ov.classList.toggle('ok', txt >= s.length); }
       function go(n) {
