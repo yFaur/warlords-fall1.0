@@ -1,12 +1,17 @@
 package ar.yoel.warlordsfall;
 
 import android.app.Activity;
+import android.content.ContentUris;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.provider.OpenableColumns;
+import android.util.AtomicFile;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -17,6 +22,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -74,21 +81,62 @@ public class MainActivity extends Activity {
     class AppBridge {
         @JavascriptInterface public void exit() { runOnUiThread(() -> closeAll()); }
         // Versión de la "cáscara": el juego la compara para avisar si hay que bajar la app nueva. Subirla solo cuando cambie esta parte.
-        @JavascriptInterface public int shell() { return 4; }
+        @JavascriptInterface public int shell() { return 5; }
         @JavascriptInterface public void openUrl(String u) { runOnUiThread(() -> openOutside(u)); }
         // app-8: partida guardada en un archivo que elige la persona (en el teléfono, Drive, OneDrive...). Responde con window.onAppFile(operación, salió, texto)
         @JavascriptInterface public void fileNew(String name) { runOnUiThread(() -> pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/plain").putExtra(Intent.EXTRA_TITLE, name), PICK_NEW)); }
         @JavascriptInterface public void fileOpen() { runOnUiThread(() -> pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), PICK_OPEN)); }
-        @JavascriptInterface public void filePut(String text) { disk.execute(() -> { boolean ok = false; try { ok = write(Uri.parse(place()), text); } catch (Exception e) {} answer("filePut", ok, ""); }); }
-        @JavascriptInterface public void fileGet() { disk.execute(() -> { String t = null; try { t = read(Uri.parse(place())); } catch (Exception e) {} answer("fileGet", t != null, t); }); }
+        @JavascriptInterface public void filePut(String text) { disk.execute(() -> { boolean ok = false; try { ok = write(live(), text); } catch (Exception e) {} answer("filePut", ok, ""); }); }
+        @JavascriptInterface public void fileGet() { disk.execute(() -> { String t = null; try { t = read(live()); } catch (Exception e) {} answer("fileGet", t != null, t); }); }
         @JavascriptInterface public String filePlace() { return place().isEmpty() ? "" : getPreferences(0).getString("info", ""); }
         @JavascriptInterface public void fileForget() { forget(); }
+        // app-9: copia del progreso en la carpeta privada de la app. Se escribe en el momento: el navegador tarda un rato y un cierre de golpe podía perder lo último
+        @JavascriptInterface public void keep(String k, String t) { copies.execute(() -> { AtomicFile f = copy(k); FileOutputStream o = null; try { o = f.startWrite(); o.write(t.getBytes(StandardCharsets.UTF_8)); f.finishWrite(o); } catch (Exception e) { if (o != null) f.failWrite(o); } }); }
+        @JavascriptInterface public String kept(String k) { try { return copies.submit(() -> new String(copy(k).readFully(), StandardCharsets.UTF_8)).get(3, TimeUnit.SECONDS); } catch (Exception e) { return ""; } }
+        // app-9: crea sola la carpeta Documentos/<dir> y guarda ahí, sin selector ni permisos (Android 10 o más nuevo)
+        @JavascriptInterface public boolean canAuto() { return Build.VERSION.SDK_INT >= 29; }
+        @JavascriptInterface public void fileAuto(String dir, String name) { disk.execute(() -> { boolean ok = false; try { ok = canAuto() && own(dir, name) != null; } catch (Exception e) {} answer("fileAuto", ok, ""); }); }
     }
 
     static final int PICK_NEW = 41, PICK_OPEN = 42, MAX_FILE = 5000000;
     final ExecutorService disk = Executors.newSingleThreadExecutor();
 
+    final ExecutorService copies = Executors.newSingleThreadExecutor();
+
+    AtomicFile copy(String k) { return new AtomicFile(new File(getFilesDir(), "run".equals(k) ? "copia-run.json" : "copia-save.json")); }
+
     String place() { return getPreferences(0).getString("place", ""); }
+
+    // Busca el archivo que ya creó la app en Documentos/<dir>; si no está, lo crea. Nunca toca un archivo ajeno.
+    Uri own(String dir, String name) throws Exception {
+        if (Build.VERSION.SDK_INT < 29) return null;
+        Uri all = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), u = null;
+        String path = Environment.DIRECTORY_DOCUMENTS + "/" + dir + "/";
+        try (Cursor c = getContentResolver().query(all, new String[]{"_id"}, "relative_path=? AND owner_package_name=?", new String[]{path, getPackageName()}, "date_modified DESC")) {
+            if (c != null && c.moveToFirst()) u = ContentUris.withAppendedId(all, c.getLong(0));
+        }
+        if (u == null) {
+            ContentValues v = new ContentValues();
+            v.put("_display_name", name); v.put("mime_type", "text/plain"); v.put("relative_path", path);
+            u = getContentResolver().insert(all, v);
+            // crea el archivo vacío en el disco: hasta que no se escribe, leerlo da error
+            if (u != null) try (OutputStream o = getContentResolver().openOutputStream(u, "w")) { o.flush(); } catch (Exception e) { getContentResolver().delete(u, null, null); throw e; }
+        }
+        if (u == null) return null;
+        String old = place(), info = new JSONObject().put("name", name(u)).put("auth", "media").put("dir", dir).put("file", name).toString();
+        getPreferences(0).edit().putString("place", u.toString()).putString("info", info).commit();
+        if (!old.isEmpty() && !old.equals(u.toString())) try { getContentResolver().releasePersistableUriPermission(Uri.parse(old), RW); } catch (Exception e) {}
+        return u;
+    }
+
+    // Dónde está la partida ahora. Si la persona borró la carpeta automática, la vuelve a crear.
+    Uri live() throws Exception {
+        Uri u = Uri.parse(place());
+        if (!"media".equals(u.getAuthority())) return u;
+        try (Cursor c = getContentResolver().query(u, new String[]{"_id"}, null, null, null)) { if (c != null && c.moveToFirst()) return u; }
+        JSONObject i = new JSONObject(getPreferences(0).getString("info", "{}"));
+        return own(i.getString("dir"), i.getString("file"));
+    }
 
     void forget() {
         try { getContentResolver().releasePersistableUriPermission(Uri.parse(place()), RW); } catch (Exception e) {}
@@ -151,7 +199,7 @@ public class MainActivity extends Activity {
         try { web.loadUrl("about:blank"); web.onPause(); web.removeAllViews(); web.destroy(); } catch (Exception e) {}
         finishAndRemoveTask();
         new Thread(() -> {   // si se estaba escribiendo la partida, espera a que termine
-            try { disk.shutdown(); Thread.sleep(300); disk.awaitTermination(5, TimeUnit.SECONDS); } catch (Exception e) {}
+            try { disk.shutdown(); Thread.sleep(300); disk.awaitTermination(5, TimeUnit.SECONDS); copies.shutdown(); copies.awaitTermination(3, TimeUnit.SECONDS); } catch (Exception e) {}
             android.os.Process.killProcess(android.os.Process.myPid());
         }).start();
     }
