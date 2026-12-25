@@ -4,11 +4,13 @@ import android.app.Activity;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.ProviderInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.AtomicFile;
@@ -104,7 +106,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void fileOpen() { runOnUiThread(() -> pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), PICK_OPEN)); }
         @JavascriptInterface public void filePut(String text) { disk.execute(() -> { boolean ok = false; try { ok = write(live(), text); } catch (Exception e) {} answer("filePut", ok, ""); }); }
         @JavascriptInterface public void fileGet() { disk.execute(() -> { String t = null; try { t = read(live()); } catch (Exception e) {} answer("fileGet", t != null, t); }); }
-        @JavascriptInterface public String filePlace() { return place().isEmpty() ? "" : getPreferences(0).getString("info", ""); }
+        @JavascriptInterface public String filePlace() { return place().isEmpty() ? "" : detail(); }
         @JavascriptInterface public void fileForget() { forget(); }
         // app-9: copia del progreso en la carpeta privada de la app. Se escribe en el momento: el navegador tarda un rato y un cierre de golpe podía perder lo último
         @JavascriptInterface public void keep(String k, String t) { copies.execute(() -> { AtomicFile f = copy(k); FileOutputStream o = null; try { o = f.startWrite(); o.write(t.getBytes(StandardCharsets.UTF_8)); f.finishWrite(o); } catch (Exception e) { if (o != null) f.failWrite(o); } }); }
@@ -182,6 +184,20 @@ public class MainActivity extends Activity {
             } catch (Exception e) {}
             answer("fileNew", ok, "");
         });
+    }
+
+    // Datos del sitio elegido para mostrarle a la persona dónde se guarda: app (Mega, Drive...) y, si es del teléfono, la carpeta
+    String detail() {
+        String info = getPreferences(0).getString("info", "");
+        try {
+            Uri u = Uri.parse(place()); JSONObject o = new JSONObject(info); String a = u.getAuthority();
+            if (!"media".equals(a)) {
+                ProviderInfo p = getPackageManager().resolveContentProvider(a, 0);
+                if (p != null) o.put("app", p.applicationInfo.loadLabel(getPackageManager()).toString());
+                o.put("doc", DocumentsContract.getDocumentId(u));
+            }
+            return o.toString();
+        } catch (Exception e) { return info; }
     }
 
     String name(Uri u) {

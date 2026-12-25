@@ -1065,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.25</div>
+    <div id="titleVer">v1.0.26</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1086,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.25 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.26 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -19268,9 +19268,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const saveVacia = s => { const a = avance(s); return !a.k && !a.c && !a.p && !(s.history || []).length; };
     const huella = (s, run) => { let t = 0; try { t = run ? JSON.parse(run).st.time : 0; } catch (e) {} const a = avance(s); return JSON.stringify([a, (s.inv || []).map(i => i.id + ':' + i.r), s.equip, (s.chests || []).length, s.tree2, s.mapOwned, s.unlocked, s.mapWins, (s.history || []).length, s.ach && s.ach.c, t]); };
     // copias dentro del dispositivo: las 5 últimas guardadas a mano y las 3 últimas que se reemplazaron al cargar otra
+    const mismo = c => { const o = saveOpen(c); return o ? JSON.stringify([{ ...o.save, sq: 0 }, o.run]) : c; };   // el mismo progreso guardado dos veces no se repite en la lista
     async function puntoAdd(tipo, code) {
       const a = lsPut(tipo === 'antes' ? ANTES : PUNTO, code); let b = false;
-      try { let L = await Boveda.leer('puntos'); L = (Array.isArray(L) ? L : []).filter(x => x && x.code !== code); L.unshift({ at: Date.now(), tipo, code }); const n = {}; L = L.filter(x => (n[x.tipo] = (n[x.tipo] || 0) + 1) <= (x.tipo === 'antes' ? 3 : 5)); b = await Boveda.guardar('puntos', L); } catch (e) {}
+      try { let L = await Boveda.leer('puntos'); const ya = mismo(code); L = (Array.isArray(L) ? L : []).filter(x => x && x.code !== code && !(x.tipo === tipo && mismo(x.code) === ya)); L.unshift({ at: Date.now(), tipo, code }); const n = {}; L = L.filter(x => (n[x.tipo] = (n[x.tipo] || 0) + 1) <= (x.tipo === 'antes' ? 3 : 5)); b = await Boveda.guardar('puntos', L); } catch (e) {}
       return a || b;
     }
     async function puntosLista() {
@@ -19288,9 +19289,17 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       async function casa(crear) { if (dir.name === CARP) return dir; try { await dir.getFileHandle(FILE_N); suelto = true; return dir; } catch (e) { if (!e || e.name !== 'NotFoundError') throw e; } suelto = false; return dir.getDirectoryHandle(CARP, { create: !!crear }); }
       window.onAppFile = (op, ok, data) => { const f = esp[op]; delete esp[op]; if (f) f({ ok: !!ok, data }); };
       const app = (op, ms, ...a) => new Promise(r => { if (esp[op]) esp[op]({ ok: false }); esp[op] = r; if (ms) setTimeout(() => { if (esp[op] === r) { delete esp[op]; r({ ok: false }); } }, ms); try { WFApp[op](...a); } catch (e) { delete esp[op]; r({ ok: false }); } });
-      const NUBES = [[/docs\.storage/, 'Google Drive'], [/skydrive|onedrive/i, 'OneDrive'], [/dropbox/i, 'Dropbox'], [/box\.android/i, 'Box'], [/mega/i, 'MEGA']];
+      const NUBES = [[/docs\.storage/, 'Google Drive'], [/skydrive|onedrive/i, 'OneDrive'], [/dropbox/i, 'Dropbox'], [/box\.android/i, 'Box'], [/mega/i, 'Mega'], [/pcloud/i, 'pCloud'], [/nextcloud/i, 'Nextcloud'], [/owncloud/i, 'ownCloud'], [/yandex/i, 'Yandex Disk'], [/amazon/i, 'Amazon Drive'], [/proton/i, 'Proton Drive']];
+      const CARPS = { Download: 'Descargas', Documents: 'Documentos', Pictures: 'Imágenes', Music: 'Música', Movies: 'Películas' };
+      function donde(p) {   // nombre del sitio elegido en la app, tal como lo conoce la persona
+        const a = String(p.auth || ''), d = String(p.doc || ''), tel = t => ({ n: t + ' (este teléfono)', nube: false, tel: 1, f: p.name });
+        if (a === 'com.android.providers.downloads.documents') return tel('Descargas');
+        if (a === 'com.android.externalstorage.documents') { const i = d.indexOf(':'), v = d.slice(0, i), r = d.slice(i + 1).split('/').slice(0, -1); if (i < 0) return tel('la memoria'); if (r.length && v === 'primary') r[0] = CARPS[r[0]] || r[0]; if (v === 'home') r.unshift('Documentos'); else if (v !== 'primary') r.unshift('Tarjeta SD'); return tel(r.join(' / ') || 'Memoria interna'); }
+        if (a.startsWith('com.android.providers.')) return tel('la memoria');
+        const c = NUBES.find(x => x[0].test(a)); return { n: c ? c[1] : p.app || 'la app que elegiste', nube: true, f: p.name };
+      }
       function lugar() {   // null = solo en este dispositivo
-        if (appFiles()) { try { const p = JSON.parse(WFApp.filePlace() || 'null'); if (!p) return null; if (p.auth === 'media') return { n: 'Documentos / ' + CARP + ' (este teléfono)', nube: false, tel: 1, f: p.name }; const c = NUBES.find(x => x[0].test(p.auth)); return { n: c ? c[1] : 'un archivo de este teléfono', nube: !!c, f: p.name }; } catch (e) { return null; } }
+        if (appFiles()) { try { const p = JSON.parse(WFApp.filePlace() || 'null'); if (!p) return null; if (p.auth === 'media') return { n: 'Documentos / ' + CARP + ' (este teléfono)', nube: false, tel: 1, f: p.name }; return donde(p); } catch (e) { return null; } }
         return dir ? { n: 'la carpeta «' + dir.name + (dir.name === CARP || suelto ? '' : ' / ' + CARP) + '»', nube: false, f: FILE_N } : null;
       }
       const puede = () => appFiles() || (!enApp() && !enMarco && typeof window.showDirectoryPicker === 'function');
@@ -19318,7 +19327,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       async function quitar() { if (appFiles()) { try { WFApp.fileForget(); } catch (e) {} } else { dir = null; await Boveda.guardar('sitio', null); } }
       const abrir = async () => { const r = await app('fileOpen', 0); return r.ok ? String(r.data || '') : null; };
       if (!enApp()) Boveda.leer('sitio').then(h => { if (h && h.queryPermission && !dir) { dir = h; h.queryPermission({ mode: 'readwrite' }).then(q => { if (q === 'granted') return casa(); }).catch(() => {}); } }).catch(() => {});
-      return { lugar, puede, leer, escribir, elegir, quitar, abrir, auto, hayAuto };
+      let fila = Promise.resolve(); const turno = f => (...a) => { const p = fila.then(() => f(...a)); fila = p.catch(() => {}); return p; };   // de a una: dos guardados a la vez se pisaban la respuesta
+      return { lugar, puede, leer: turno(leer), escribir: turno(escribir), elegir, quitar, abrir, auto, hayAuto };
     })();
     // se guarda solo también en ese sitio: en el menú si algo cambió (como mucho una vez por minuto) y al salir de la app
     let sitT = 0, sitH = '', sitOc = false, sitFallo = false;
