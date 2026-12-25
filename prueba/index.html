@@ -19317,7 +19317,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       sitOc = true; sitT = Date.now(); try { const q = await Sitio.escribir(saveCode(), false); if (q.r === 'ok') { sitH = h; Boveda.sucio = false; } } catch (e) {} sitOc = false;
     }
     setInterval(() => { if (state.mode !== 'playing' && Date.now() - sitT > 6e4) sitioAuto(); }, 15000);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) setTimeout(sitioAuto, 0); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) sitioAuto(); });
 
     // ---- carteles ----
     const uiBig = k => `<img class="pgBig" src="${cdUrl('ub' + k, 150, 150, g => { g.translate(75, 75); g.scale(1.55, 1.55); cdUi[k](cdKit(g)); })}" alt="">`;
