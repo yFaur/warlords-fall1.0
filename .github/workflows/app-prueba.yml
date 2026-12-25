@@ -8,7 +8,8 @@ jobs:
   probar:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    env: { GH_TOKEN: '${{ github.token }}' }
+    strategy: { fail-fast: false, matrix: { modo: [carpeta, cortes] } }
+    env: { GH_TOKEN: '${{ github.token }}', MODO: '${{ matrix.modo }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -16,13 +17,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.9' }
+        with: { gradle-version: "${{ matrix.modo == 'cortes' && '8.13' || '8.9' }}" }
       - name: Armar
         env: { KS_B64: '${{ secrets.KS_B64 }}', KS_PASS: '${{ secrets.KS_PASS }}', VERSION_CODE: '900', VERSION_NAME: prueba }
         run: |
+          D=$([ $MODO = cortes ] && echo play || echo android)
           echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/warlords.jks"
-          KS_FILE="$RUNNER_TEMP/warlords.jks" gradle -p android assembleRelease --no-daemon
-          rm "$RUNNER_TEMP/warlords.jks"; cp android/app/build/outputs/apk/release/app-release.apk nueva.apk
+          KS_FILE="$RUNNER_TEMP/warlords.jks" gradle -p $D assembleRelease --no-daemon
+          rm "$RUNNER_TEMP/warlords.jks"; cp $D/app/build/outputs/apk/release/app-release.apk nueva.apk
           curl -sSfL -o amigos.apk https://github.com/yFaur/warlords-fall1.0/releases/latest/download/WarlordsFall.apk
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
@@ -41,4 +43,4 @@ jobs:
       - if: always()
         run: |
           mkdir -p fotos; tar czf fotos.tgz fotos; cat fotos/registro.txt || true
-          gh release create "prueba-${{ github.run_number }}" fotos.tgz --prerelease --latest=false --target "$GITHUB_SHA" --title "Prueba de la app ${{ github.run_number }}" --notes "Capturas de la prueba automática. No es para instalar."
+          gh release create "prueba-${{ github.run_number }}-$MODO" fotos.tgz --prerelease --latest=false --target "$GITHUB_SHA" --title "Prueba de la app ${{ github.run_number }}" --notes "Capturas de la prueba automática. No es para instalar."

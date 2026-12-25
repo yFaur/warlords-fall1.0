@@ -8622,6 +8622,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       return false;
     }
     const saveRead = raw => { try { const o = JSON.parse(raw); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; } };
+    const appKeep = (k, v) => { try { if (window.WFApp && WFApp.keep) WFApp.keep(k, JSON.stringify(v)); } catch (e) {} }, appKept = k => { try { return window.WFApp && WFApp.kept ? saveRead(WFApp.kept(k)) : null; } catch (e) { return null; } };
+    try {
+      const S = appKept('save'), n = S && saveRead(S.j), o = saveRead(lsGet('horde-save')); let toma = false;
+      if (n && (+n.sq || 0) > (o ? +o.sq || 0 : -1) && (+(n.prog || {}).kills || 0) >= (o ? +(o.prog || {}).kills || 0 : 0) && lsPut('horde-save', S.j)) { toma = true; if (!o) saveMsgIni = 'Tu progreso se recuperó de la copia automática'; }
+      const R = appKept('run'), lr = lsGet('horde-run'); let at = 0; try { at = +JSON.parse(lr).at || 0; } catch (e) {}
+      if (R && (lr ? R.at > at : R.j && toma && !o)) { if (R.j) lsPut('horde-run', R.j); else localStorage.removeItem('horde-run'); }
+    } catch (e) {}
     {
       const raw = lsGet('horde-save'); sinPrin = !saveRead(raw); const ver = (document.getElementById('titleVer') || {}).textContent || ''; let o = saveRead(raw);
       if (o) {
@@ -8662,7 +8669,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const Boveda = (() => {
       let db = null, listo = false, abre; const cola = {}, lista = new Promise(r => { abre = r; });
       const raw = (k, v) => { try { let t; try { t = db.transaction('kv', 'readwrite', { durability: 'strict' }); } catch (e) { t = db.transaction('kv', 'readwrite'); } t.objectStore('kv').put(v, k); } catch (e) {} };
-      const put = (k, v) => { if (db && listo) raw(k, v); else cola[k] = v; };
+      const put = (k, v) => { appKeep(k, v); if (db && listo) raw(k, v); else cola[k] = v; };
       const soltar = () => { listo = true; if (db) for (const k in cola) { raw(k, cola[k]); delete cola[k]; } abre(); };
       const espera = p => Promise.race([lista.then(p), new Promise(r => setTimeout(r, 4000))]);
       const leer = k => espera(() => new Promise(r => { try { const q = db.transaction('kv', 'readonly').objectStore('kv').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(); } catch (e) { r(); } }));

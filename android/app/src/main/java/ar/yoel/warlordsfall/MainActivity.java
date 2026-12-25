@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
+import android.util.AtomicFile;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -21,6 +22,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -87,6 +90,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void fileGet() { disk.execute(() -> { String t = null; try { t = read(live()); } catch (Exception e) {} answer("fileGet", t != null, t); }); }
         @JavascriptInterface public String filePlace() { return place().isEmpty() ? "" : getPreferences(0).getString("info", ""); }
         @JavascriptInterface public void fileForget() { forget(); }
+        // app-9: copia del progreso en la carpeta privada de la app. Se escribe en el momento: el navegador tarda un rato y un cierre de golpe podía perder lo último
+        @JavascriptInterface public void keep(String k, String t) { copies.execute(() -> { AtomicFile f = copy(k); FileOutputStream o = null; try { o = f.startWrite(); o.write(t.getBytes(StandardCharsets.UTF_8)); f.finishWrite(o); } catch (Exception e) { if (o != null) f.failWrite(o); } }); }
+        @JavascriptInterface public String kept(String k) { try { return copies.submit(() -> new String(copy(k).readFully(), StandardCharsets.UTF_8)).get(3, TimeUnit.SECONDS); } catch (Exception e) { return ""; } }
         // app-9: crea sola la carpeta Documentos/<dir> y guarda ahí, sin selector ni permisos (Android 10 o más nuevo)
         @JavascriptInterface public boolean canAuto() { return Build.VERSION.SDK_INT >= 29; }
         @JavascriptInterface public void fileAuto(String dir, String name) { disk.execute(() -> { boolean ok = false; try { ok = canAuto() && own(dir, name) != null; } catch (Exception e) {} answer("fileAuto", ok, ""); }); }
@@ -94,6 +100,10 @@ public class MainActivity extends Activity {
 
     static final int PICK_NEW = 41, PICK_OPEN = 42, MAX_FILE = 5000000;
     final ExecutorService disk = Executors.newSingleThreadExecutor();
+
+    final ExecutorService copies = Executors.newSingleThreadExecutor();
+
+    AtomicFile copy(String k) { return new AtomicFile(new File(getFilesDir(), "run".equals(k) ? "copia-run.json" : "copia-save.json")); }
 
     String place() { return getPreferences(0).getString("place", ""); }
 
@@ -189,7 +199,7 @@ public class MainActivity extends Activity {
         try { web.loadUrl("about:blank"); web.onPause(); web.removeAllViews(); web.destroy(); } catch (Exception e) {}
         finishAndRemoveTask();
         new Thread(() -> {   // si se estaba escribiendo la partida, espera a que termine
-            try { disk.shutdown(); Thread.sleep(300); disk.awaitTermination(5, TimeUnit.SECONDS); } catch (Exception e) {}
+            try { disk.shutdown(); Thread.sleep(300); disk.awaitTermination(5, TimeUnit.SECONDS); copies.shutdown(); copies.awaitTermination(3, TimeUnit.SECONDS); } catch (Exception e) {}
             android.os.Process.killProcess(android.os.Process.myPid());
         }).start();
     }

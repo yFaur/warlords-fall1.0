@@ -18,8 +18,13 @@ const sx = c => { try { return execFileSync('adb', ['shell', c], { timeout: 3000
 const COP = '(async () => JSON.stringify({ m: save.coins, sq: save.sq, principal: (JSON.parse(localStorage.getItem("horde-save") || "{}")).coins, boveda: await Promise.race([Boveda.leer("save").then(x => x && JSON.parse(typeof x === "string" ? x : JSON.stringify(x)).coins), new Promise(r => setTimeout(r, 9000, "tarde"))]) }))()';
 const lista = async c => { for (let i = 0; i < 20; i++) { if (await c.ej('1+1') === 2) break; } };
 (async () => {
-  await z(20000); di('instalar amigos', sh('adb install amigos.apk', 120000)); let c = await abre(); await lista(c); await z(8000);
-  let m = 1000; for (const w of [300, 1500, 3000, 6000, 300, 1500, 3000]) { m += 11; await c.ej(`save.coins = ${m}; save.prog.kills = ${m}; save.intro = 2; persist(); 1`); await z(w); c.fin(); sh(`adb shell am force-stop ${P}`); await z(800); c = await abre(); await lista(c); di(`corte a los ${w} ms (${m})`, await c.ej(COP)); await z(4000); }
+  await z(15000); let c;
+  if (process.env.MODO === 'cortes') {
+    di('instalar', sh('adb install nueva.apk', 120000)); c = await abre(); await lista(c); await z(6000); foto('menu'); let m = 1000;
+    for (const w of [300, 150, 600, 300, 1500]) { m += 11; await c.ej(`save.coins = ${m}; save.prog.kills = ${m}; save.intro = 2; persist(); 1`); await z(w); c.fin(); sh(`adb shell am force-stop ${P}`); await z(800); c = await abre(); await lista(c); di(`corte a los ${w} ms (${m})`, await c.ej(COP)); await z(3000); }
+    await c.ej('localStorage.clear(); window.__noSave = 1; new Promise(r => { const q = indexedDB.open("warlords-fall", 1); q.onsuccess = () => { const t = q.result.transaction("kv", "readwrite"); t.objectStore("kv").clear(); t.oncomplete = () => r(1); }; })'); await z(7000); c.fin(); sh(`adb shell am force-stop ${P}`); c = await abre(); await lista(c); di('SE BORRÓ TODO EL NAVEGADOR (' + m + ')', await c.ej(COP)); di('errores', sh('adb logcat -d -b crash | tail -15')); process.exit(0);
+  }
+  di('instalar amigos', sh('adb install amigos.apk', 120000)); c = await abre(); await lista(c); await z(8000);
   await c.ej('save.coins = 4321; save.prog.kills = 4321; for (let i = 0; i < 3; i++) makeItem(i, 1); persist(); 1'); await z(2500); di('ANTES', await c.ej(DAT)); c.fin();
   di('actualizar la app encima', sh('adb install -r nueva.apk', 120000)); c = await abre(); await lista(c); di('DESPUÉS DE ACTUALIZAR (4321, 4321, 3)', await c.ej(DAT)); di('copias', await c.ej(COP)); await nueva(c); await lista(c);
   await c.ej('document.getElementById("menuSaveBtn").click(); document.getElementById("pgSitio").click();1'); await z(800); foto('donde'); await c.ej('[...document.querySelectorAll(".pgAsk button")].find(b => /En este/.test(b.innerText)).click();1'); await z(2500); di('AUTO CARTEL', await c.ej(CART)); foto('auto-listo'); di('AUTO SITIO', await c.ej(DAT)); di('AUTO CARPETA', DOC()); di('AUTO ARCHIVO (4321)', arA());
