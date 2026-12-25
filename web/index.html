@@ -1065,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.22</div>
+    <div id="titleVer">v1.0.23</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1086,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.22 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.23 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -8615,7 +8615,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     let save = { coins: 0 };
     // v1.0.22 (Yoel): el progreso no se pierde. 'horde-save' es el principal; 'horde-copia' una copia automática; 'horde-ant' como estaba antes de la última actualización.
     // Si el principal falta o está dañado se usa la copia, y lo dañado se guarda aparte en 'horde-mal' en vez de pisarlo
-    let saveMsgIni = '', saveFail = 0, copiaT = Date.now();
+    let saveMsgIni = '', saveFail = 0, copiaT = Date.now(), sq0 = 0, kills0 = 0, sinPrin = false;
     const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     function lsPut(k, v) {   // si la memoria está llena hace lugar con lo que no hace falta y prueba otra vez
       try { localStorage.setItem(k, v); return true; } catch (e) {}
@@ -8624,7 +8624,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     const saveRead = raw => { try { const o = JSON.parse(raw); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; } };
     {
-      const raw = lsGet('horde-save'), ver = (document.getElementById('titleVer') || {}).textContent || ''; let o = saveRead(raw);
+      const raw = lsGet('horde-save'); sinPrin = !saveRead(raw); const ver = (document.getElementById('titleVer') || {}).textContent || ''; let o = saveRead(raw);
       if (o) {
         if (lsGet('horde-ver') !== ver && lsPut('horde-ant', raw)) lsPut('horde-ver', ver);
         if (lsGet('horde-copia') !== raw) lsPut('horde-copia', raw);
@@ -8636,7 +8636,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (o) {   // un dato suelto con forma rara no puede impedir que el juego abra
         ['inv', 'chests', 'history', 'tree', 'tree2'].forEach(k => { if (o[k] != null && !Array.isArray(o[k])) delete o[k]; });
         ['mapOwned', 'mapWins', 'best', 'endlessBest', 'combos', 'equip', 'set', 'ctl', 'unlocked', 'daily', 'prog', 'ach', 'story', 'thrones', 'mbk'].forEach(k => { if (k in o && (!o[k] || typeof o[k] !== 'object')) delete o[k]; });
-        o.coins = Number.isFinite(+o.coins) ? +o.coins : 0; save = o;
+        o.coins = Number.isFinite(+o.coins) ? +o.coins : 0; save = o; sq0 = +o.sq || 0; kills0 = +(o.prog || {}).kills || 0;
       }
     }
     try { if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); } catch (e) {}   // le pide al navegador que no borre lo guardado (Firefox lo pregunta con un cartel: ahí no)
@@ -8658,8 +8658,46 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     var CTL_DEF = { kv: 'KeyB', pv: 10, kU: 'KeyW', kDn: 'KeyS', kL: 'KeyA', kR: 'KeyD', kp: 'KeyP', k2: 'KeyQ', k3: 'KeyE', km: 'KeyM', kf: 'KeyF', kr: 'KeyR', pp: 9, p2: 4, p3: 6 };   // teclas y botones configurables (v208)
     save.ctl = Object.assign({ kd: 'Space', ks: 'KeyX', pd: 1, ps: 0, ac: 0, av: 3 }, CTL_DEF, save.ctl || {});
     if ((save.ctl.v || 0) < 3) { save.ctl.v = 3; if (save.ctl.ks === 'KeyC' || save.ctl.ks === 'AltLeft' || save.ctl.ks === 'AltRight') save.ctl.ks = 'KeyX'; }   // valor por defecto de la habilidad: X (ALT+flecha era Atrás del navegador)   // controles: teclado y mando   // ajustes de calidad de vida
+    // v1.0.23: segunda copia en IndexedDB. El navegador puede tardar hasta un minuto en pasar localStorage al disco; esto se escribe enseguida.
+    // save.sq sube con cada guardado: al abrir gana el más nuevo. Si la copia es más nueva (cierre de golpe) o el principal se perdió, se repone y se recarga
+    const Boveda = (() => {
+      let db = null, listo = false; const cola = {};
+      const raw = (k, v) => { try { let t; try { t = db.transaction('kv', 'readwrite', { durability: 'strict' }); } catch (e) { t = db.transaction('kv', 'readwrite'); } t.objectStore('kv').put(v, k); } catch (e) {} };
+      const put = (k, v) => { if (db && listo) raw(k, v); else cola[k] = v; };
+      const soltar = () => { listo = true; for (const k in cola) { raw(k, cola[k]); delete cola[k]; } };
+      const at = j => { try { return +JSON.parse(j).at || 0; } catch (e) { return 0; } };
+      function comparar(S, R) {
+        if (window.__noSave) return;
+        const o = S && saveRead(S.j); let cambia = false; const lr = lsGet('horde-run');
+        if (o && S.sq > sq0 && (S.kills || 0) >= kills0) {
+          const antes = lsGet('horde-save');
+          if (lsPut('horde-save', S.j) && lsGet('horde-save') === S.j) { cambia = true; if (!sinPrin && antes) lsPut('horde-ant', antes); if (sinPrin) try { sessionStorage.setItem('horde-rec', '1'); } catch (e) {} }
+        }
+        if (R && !cola.run) {
+          if (lr ? R.at > at(lr) : R.j && sinPrin && cambia) { try { if (R.j) { if (lsPut('horde-run', R.j)) cambia = true; } else { localStorage.removeItem('horde-run'); cambia = true; } } catch (e) {} }
+        }
+        if (cambia) { window.__noSave = 1; location.reload(); return; }
+        if (!cola.save && lsGet('horde-save')) cola.save = { sq: +save.sq || 0, kills: +(save.prog || {}).kills || 0, j: JSON.stringify(save) };
+        if (!cola.run && lr) cola.run = { at: at(lr), j: lr };
+        soltar();
+      }
+      try {
+        const q = indexedDB.open('warlords-fall', 1);
+        q.onupgradeneeded = () => { q.result.createObjectStore('kv'); };
+        q.onsuccess = () => { db = q.result; db.onversionchange = () => { db.close(); db = null; };
+          try { const t = db.transaction('kv', 'readonly').objectStore('kv'), a = t.get('save'), b = t.get('run'); b.onsuccess = () => { try { comparar(a.result, b.result); } catch (e) { soltar(); } }; b.onerror = soltar; } catch (e) { soltar(); } };
+        q.onerror = () => {};
+      } catch (e) {}
+      return { put };
+    })();
+    try { if (sessionStorage.getItem('horde-rec')) { sessionStorage.removeItem('horde-rec'); saveMsgIni = 'Tu progreso se recuperó de la copia automática'; } } catch (e) {}
+    // reemplazar todo el progreso a propósito (cargar un código, DEV): queda como lo más nuevo
+    function savePisar(o) { o.sq = (+save.sq || 0) + 1; const j = JSON.stringify(o); if (!lsPut('horde-save', j)) return false; Boveda.put('save', { sq: o.sq, kills: +(o.prog || {}).kills || 0, j }); return true; }
+    // el juego abierto en dos pestañas: cada una toma lo que guardó la otra, así ninguna pisa el progreso con datos viejos
+    addEventListener('storage', e => { if (e.key !== 'horde-save' || !e.newValue || window.__noSave) return; const o = saveRead(e.newValue); if (!o || (+o.sq || 0) < (+save.sq || 0)) return; for (const k in save) if (!(k in o)) delete save[k]; Object.assign(save, o); });
     function persist() {
-      if (window.__noSave) return; let j; try { j = JSON.stringify(save); } catch (e) { return; }
+      if (window.__noSave) return; save.sq = (+save.sq || 0) + 1; let j; try { j = JSON.stringify(save); } catch (e) { return; }
+      Boveda.put('save', { sq: save.sq, kills: +(save.prog || {}).kills || 0, j });
       if (!lsPut('horde-save', j)) { if (!saveFail) { saveFail = 1; saveTell('Este equipo no deja guardar: tu progreso se pierde al cerrar'); } return; }
       saveFail = 0; if (Date.now() - copiaT > 6e4 && !midRun()) { copiaT = Date.now(); lsPut('horde-copia', j); }
     }
@@ -16197,8 +16235,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         B(g2, 'Logros: la mitad', () => { devBakUp(); achDev(.5); rankBtnUpd(); T('Logros a la mitad: ábrelos en el menú'); }, { re: true }); B(g2, 'Logros: todos', () => { devBakUp(); achDev(1); rankBtnUpd(); T('Todos listos para reclamar'); }, { re: true });
         B(g2, 'Logros: empezar de cero', () => { devBakUp(); save.ach = { n: {}, x: {}, m: {}, v: {}, c: {} }; persist(); rankBtnUpd(); T('Logros en cero'); }, { re: true, full: true });
         B(g2, 'Ver la portada ahora', () => { saveRun(); devReload(); }, { full: true, keep: true });
-        B(g2, 'Reiniciar el juego desde cero', () => ask('¿Empezar el juego desde cero?<br><small style="color:#b9a67c">Se borran personajes, mapas, monedas, equipo, habilidades e historial. Antes se guarda una copia y después la recuperas desde este mismo menú.</small>', 'Empezar de cero', () => { devBakUp(); try { localStorage.setItem('horde-save', JSON.stringify({ set: save.set, ctl: save.ctl, devFab: 1 })); } catch (e) {} devReload(true); }), { full: true, keep: true });
-        if (bak) B(g2, 'Recuperar mi progreso', () => ask(`¿Volver a tu progreso guardado?<br><small style="color:#b9a67c">Monedas: ${bak.save.coins || 0} · Piezas: ${(bak.save.inv || []).length} · Copia del ${new Date(bak.at).toLocaleString('es-AR')}<br>Reemplaza lo que hiciste después.</small>`, 'Recuperar', () => { try { localStorage.setItem('horde-save', JSON.stringify(bak.save)); localStorage.removeItem('horde-bak'); } catch (e) { return; } devReload(true); }), { full: true, keep: true });
+        B(g2, 'Reiniciar el juego desde cero', () => ask('¿Empezar el juego desde cero?<br><small style="color:#b9a67c">Se borran personajes, mapas, monedas, equipo, habilidades e historial. Antes se guarda una copia y después la recuperas desde este mismo menú.</small>', 'Empezar de cero', () => { devBakUp(); savePisar({ set: save.set, ctl: save.ctl, devFab: 1 }); devReload(true); }), { full: true, keep: true });
+        if (bak) B(g2, 'Recuperar mi progreso', () => ask(`¿Volver a tu progreso guardado?<br><small style="color:#b9a67c">Monedas: ${bak.save.coins || 0} · Piezas: ${(bak.save.inv || []).length} · Copia del ${new Date(bak.at).toLocaleString('es-AR')}<br>Reemplaza lo que hiciste después.</small>`, 'Recuperar', () => { try { if (!savePisar(bak.save)) return; localStorage.removeItem('horde-bak'); } catch (e) { return; } devReload(true); }), { full: true, keep: true });
         note('Bloquear también pone en cero los objetivos de desbloqueo, así no se vuelven a abrir solos. El menú DEV queda a mano después de reiniciar.');
       } else if (key === '4.cof') {   // v343 (Yoel): cofres cuando quieras
         const add = c => { save.chests.push(c); persist(); updEquipBadge(); T('Cofre guardado: tienes ' + save.chests.length); };
@@ -19121,7 +19159,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     let wakeLock = null;
     async function keepAwake() { try { if (navigator.wakeLock && !document.hidden && state.mode !== 'select' && state.mode !== 'gameover' && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) { wakeLock = null; } }
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { if (state.mode === 'playing') $('pauseBtn').click(); saveRun(); try { if (audio && audio.state === 'running') audio.suspend(); } catch (e) {} }   // v257: sin sonido con la app en segundo plano
+      if (document.hidden) { if (state.mode === 'playing') $('pauseBtn').click(); saveRun(); persist(); try { if (audio && audio.state === 'running') audio.suspend(); } catch (e) {} }   // v257: sin sonido con la app en segundo plano
       else { keepAwake(); try { if (audio && audio.state === 'suspended') audio.resume(); } catch (e) {} }
     });
     window.addEventListener('pointerdown', keepAwake, { passive: true });
@@ -19144,16 +19182,17 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           try { const j = JSON.stringify(v, runRep); if (j !== undefined) pl[k] = JSON.parse(j); } catch (e) {} }
         if (state.wolfF) pl.moveSpeed /= WOLF_MS; if (state.hungerOn) pl.moveSpeed /= 1.15;   // v338: la forma de lobo no se guarda, su velocidad tampoco
         const bosses = []; enemyPool.items.forEach(e => { if (e.active && (e.type === 'miniboss' || e.type === 'finalboss')) bosses.push(e.type); });
-        lsPut(RUN_KEY, JSON.stringify({ v: 1, hero: state.player.id, map: CUR_MAP.id, st, pl, bosses, at: Date.now() }, runRep));
+        const at = Date.now(), j = JSON.stringify({ v: 1, hero: state.player.id, map: CUR_MAP.id, st, pl, bosses, at }, runRep); Boveda.put('run', { at, j }); lsPut(RUN_KEY, j);
       } catch (e) {}
     }
     function saveRun() { for (const _ of saveRunG()); }
     let runJob = null; const saveRunStep = () => { if (!runJob) return; const t = performance.now(); try { do { if (runJob.next().done) { runJob = null; break; } } while (performance.now() - t < 1); } catch (e) { runJob = null; } };
-    function clearRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) {} }
+    function clearRun() { Boveda.put('run', { at: Date.now(), j: null }); try { localStorage.removeItem(RUN_KEY); } catch (e) {} }
+    function runBack(raw) { try { const o = JSON.parse(raw); o.at = Date.now(); const j = JSON.stringify(o); Boveda.put('run', { at: o.at, j }); lsPut(RUN_KEY, j); } catch (e) { lsPut(RUN_KEY, raw); } }   // repone la partida tal cual, como la más nueva
     function loadRun() { try { const R = JSON.parse(localStorage.getItem(RUN_KEY) || 'null', runRev); return R && R.v === 1 && HERO_DEFS[R.hero] ? R : null; } catch (e) { return null; } }
     function resumeRun() {
       const R = loadRun(), raw = lsGet(RUN_KEY); if (!R) return;
-      devMapPick = MAPS[R.map] ? R.map : null; startGame(R.hero); lsPut(RUN_KEY, raw);   // startGame la borra: se repone hasta que se vuelva a guardar
+      devMapPick = MAPS[R.map] ? R.map : null; startGame(R.hero); runBack(raw);   // startGame la borra: se repone hasta que se vuelva a guardar
       for (const k in R.st) { if (RUN_SKIP.has(k)) continue; const v = R.st[k], cur = state[k];
         if (cur instanceof Set) { cur.clear(); (v instanceof Set ? v : []).forEach(x => cur.add(x)); } else state[k] = v; }
       const P = state.player; for (const k in R.pl) P[k] = R.pl[k];
@@ -19176,7 +19215,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       $('runScreen').classList.remove('hidden');
     }
     $('runGo').onclick = () => { $('runScreen').classList.add('hidden'); const raw = lsGet(RUN_KEY);
-      try { resumeRun(); } catch (e) { reportErr('seguir partida', e); window.__noSave = 1; lsPut(RUN_KEY, raw); try { sessionStorage.setItem('horde-runerr', '1'); } catch (x) {} location.reload(); } };
+      try { resumeRun(); } catch (e) { reportErr('seguir partida', e); window.__noSave = 1; runBack(raw); try { sessionStorage.setItem('horde-runerr', '1'); } catch (x) {} location.reload(); } };
     $('runDrop').onclick = () => { if ($('runDrop').dataset.c !== '1') { $('runDrop').dataset.c = '1'; $('runDrop').textContent = 'Toca de nuevo: se pierde la partida'; $('runDrop').style.background = '#dc2626'; $('runDrop').style.color = '#fff'; return; } clearRun(); $('runScreen').classList.add('hidden'); };
     let runN = 0; setInterval(() => { if (state.mode === 'paused') { runN = 0; saveRun(); } else if (state.mode === 'playing' && ++runN * 8 >= 60) { runN = 0; runJob = runJob || saveRunG(); } }, 8000);   // v382 (Yoel): cada 1 minuto jugando, cada 8 s en pausa y nunca al elegir carta; al minimizar o cerrar guarda siempre
     window.addEventListener('pagehide', saveRun);
@@ -19216,7 +19255,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       try { if (!txt.startsWith(SAVE_TAG)) throw 0; o = JSON.parse(decodeURIComponent(escape(atob(txt.slice(SAVE_TAG.length))))); if (!o || !o.save || typeof o.save !== 'object' || !Array.isArray(o.save.inv)) throw 0; } catch (e) { saveMsg('Ese código no es válido', true); return; }
       const s = o.save;
       confirmBox(`¿Cargar esta partida?<br><small style="color:#b9a67c">Monedas: ${s.coins || 0} · Piezas: ${s.inv.length} · Cofres: ${(s.chests || []).length}<br>Reemplaza tu progreso actual.</small>`, 'Cargar', () => {
-        try { localStorage.setItem('horde-save', JSON.stringify(s)); if (o.ui) localStorage.setItem('horde-ui', JSON.stringify(o.ui)); } catch (e) { saveMsg('No se pudo guardar en este navegador', true); return; }
+        try { if (!savePisar(s)) throw 0; window.__noSave = 1; if (o.ui) localStorage.setItem('horde-ui', JSON.stringify(o.ui)); } catch (e) { saveMsg('No se pudo guardar en este navegador', true); return; }
         location.reload();
       });
     };
