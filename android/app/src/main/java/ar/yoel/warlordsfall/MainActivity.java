@@ -109,6 +109,8 @@ public class MainActivity extends Activity {
             ContentValues v = new ContentValues();
             v.put("_display_name", name); v.put("mime_type", "text/plain"); v.put("relative_path", path);
             u = getContentResolver().insert(all, v);
+            // crea el archivo vacío en el disco: hasta que no se escribe, leerlo da error
+            if (u != null) try (OutputStream o = getContentResolver().openOutputStream(u, "w")) { o.flush(); } catch (Exception e) { getContentResolver().delete(u, null, null); throw e; }
         }
         if (u == null) return null;
         String old = place(), info = new JSONObject().put("name", name(u)).put("auth", "media").put("dir", dir).put("file", name).toString();
