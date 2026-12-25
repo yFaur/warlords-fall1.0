@@ -1065,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.21</div>
+    <div id="titleVer">v1.0.22</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1086,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.21 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.22 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -6083,13 +6083,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }), 240);
 
     let toastTimeout = null;
-    function showToast(msg) {
+    function showToast(msg, ms = 2600) {
       if (state.mode !== 'select') return;   // v219: en partida no hay mensajitos abajo
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => { el.style.display = 'none'; }, 2600);
+      toastTimeout = setTimeout(() => { el.style.display = 'none'; }, ms);
     }
 
     // =========================================================================
@@ -8613,7 +8613,33 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     ];
     const COSTS_V2 = [15, 30, 50, 80, 120, 250], COSTS = [50, 100, 180, 290, 450, 900];   // v272: ~7900 en total, unas 50 partidas en Normal (Yoel)
     let save = { coins: 0 };
-    try { save = JSON.parse(localStorage.getItem('horde-save')) || save; } catch (e) {}
+    // v1.0.22 (Yoel): el progreso no se pierde. 'horde-save' es el principal; 'horde-copia' una copia automática; 'horde-ant' como estaba antes de la última actualización.
+    // Si el principal falta o está dañado se usa la copia, y lo dañado se guarda aparte en 'horde-mal' en vez de pisarlo
+    let saveMsgIni = '', saveFail = 0, copiaT = Date.now();
+    const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    function lsPut(k, v) {   // si la memoria está llena hace lugar con lo que no hace falta y prueba otra vez
+      try { localStorage.setItem(k, v); return true; } catch (e) {}
+      for (const x of ['horde_lasterr', 'horde-mal', 'horde-ant', 'horde-copia']) { if (x === k) continue; try { localStorage.removeItem(x); localStorage.setItem(k, v); return true; } catch (e) {} }
+      return false;
+    }
+    const saveRead = raw => { try { const o = JSON.parse(raw); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; } };
+    {
+      const raw = lsGet('horde-save'), ver = (document.getElementById('titleVer') || {}).textContent || ''; let o = saveRead(raw);
+      if (o) {
+        if (lsGet('horde-ver') !== ver && lsPut('horde-ant', raw)) lsPut('horde-ver', ver);
+        if (lsGet('horde-copia') !== raw) lsPut('horde-copia', raw);
+      } else {
+        if (raw && raw !== 'null') lsPut('horde-mal', raw);
+        o = saveRead(lsGet('horde-copia')) || saveRead(lsGet('horde-ant'));
+        if (o) { lsPut('horde-save', JSON.stringify(o)); saveMsgIni = 'Tu progreso estaba dañado y se recuperó de la copia automática'; }
+      }
+      if (o) {   // un dato suelto con forma rara no puede impedir que el juego abra
+        ['inv', 'chests', 'history', 'tree', 'tree2'].forEach(k => { if (o[k] != null && !Array.isArray(o[k])) delete o[k]; });
+        ['mapOwned', 'mapWins', 'best', 'endlessBest', 'combos', 'equip', 'set', 'ctl', 'unlocked', 'daily', 'prog', 'ach', 'story', 'thrones', 'mbk'].forEach(k => { if (k in o && (!o[k] || typeof o[k] !== 'object')) delete o[k]; });
+        o.coins = Number.isFinite(+o.coins) ? +o.coins : 0; save = o;
+      }
+    }
+    try { if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); } catch (e) {}   // le pide al navegador que no borre lo guardado (Firefox lo pregunta con un cartel: ahí no)
     save.mapOwned = save.mapOwned || { m1: 1 }; save.mapWins = save.mapWins || {}; save.best = save.best || {}; { const c = save.ach && save.ach.n && save.ach.n.cust; if (c && !(save.best.m5 || {}).custodio) (save.best.m5 = save.best.m5 || {}).custodio = c; } save.endlessBest = save.endlessBest || {}; save.mapSel = save.mapSel || 'm1';
     if (save.mapWins.m1 === undefined) save.mapWins.m1 = (save.history || []).filter(x => x.res === 'win').length;
     save.combos = save.combos || {}; save.chests = save.chests || []; save.inv = save.inv || []; save.equip = save.equip || {}; save.nid = save.nid || 1;
@@ -8632,7 +8658,16 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     var CTL_DEF = { kv: 'KeyB', pv: 10, kU: 'KeyW', kDn: 'KeyS', kL: 'KeyA', kR: 'KeyD', kp: 'KeyP', k2: 'KeyQ', k3: 'KeyE', km: 'KeyM', kf: 'KeyF', kr: 'KeyR', pp: 9, p2: 4, p3: 6 };   // teclas y botones configurables (v208)
     save.ctl = Object.assign({ kd: 'Space', ks: 'KeyX', pd: 1, ps: 0, ac: 0, av: 3 }, CTL_DEF, save.ctl || {});
     if ((save.ctl.v || 0) < 3) { save.ctl.v = 3; if (save.ctl.ks === 'KeyC' || save.ctl.ks === 'AltLeft' || save.ctl.ks === 'AltRight') save.ctl.ks = 'KeyX'; }   // valor por defecto de la habilidad: X (ALT+flecha era Atrás del navegador)   // controles: teclado y mando   // ajustes de calidad de vida
-    function persist() { if (window.__noSave) return; try { localStorage.setItem('horde-save', JSON.stringify(save)); } catch (e) {} }
+    function persist() {
+      if (window.__noSave) return; let j; try { j = JSON.stringify(save); } catch (e) { return; }
+      if (!lsPut('horde-save', j)) { if (!saveFail) { saveFail = 1; saveTell('Este equipo no deja guardar: tu progreso se pierde al cerrar'); } return; }
+      saveFail = 0; if (Date.now() - copiaT > 6e4 && !midRun()) { copiaT = Date.now(); lsPut('horde-copia', j); }
+    }
+    const midRun = () => { try { return state.mode === 'playing'; } catch (e) { return false; } };
+    function saveTell(t) {   // el aviso espera a que la portada se vaya
+      const f = () => { let ok = false; try { ok = state.mode === 'select' && getComputedStyle($('titleScreen')).display === 'none' && $('runScreen').classList.contains('hidden'); } catch (e) {} if (ok) showToast(t, 7000); else setTimeout(f, 700); }; setTimeout(f, 700);
+    }
+    if (saveMsgIni) saveTell(saveMsgIni);
     save.unlocked = save.unlocked || {};
     if (save.prog && save.prog.win4el && !save.prog.win4n) save.prog.win4n = 1;   // v262: el Alquimista ahora pide 3 victorias con 4 elementos
     // v259: cofre diario. Cada día, jugar 1 partida con el héroe del día da un cofre de equipo; el 7.º cofre trae una pieza Excelente segura.
@@ -19109,7 +19144,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           try { const j = JSON.stringify(v, runRep); if (j !== undefined) pl[k] = JSON.parse(j); } catch (e) {} }
         if (state.wolfF) pl.moveSpeed /= WOLF_MS; if (state.hungerOn) pl.moveSpeed /= 1.15;   // v338: la forma de lobo no se guarda, su velocidad tampoco
         const bosses = []; enemyPool.items.forEach(e => { if (e.active && (e.type === 'miniboss' || e.type === 'finalboss')) bosses.push(e.type); });
-        localStorage.setItem(RUN_KEY, JSON.stringify({ v: 1, hero: state.player.id, map: CUR_MAP.id, st, pl, bosses, at: Date.now() }, runRep));
+        lsPut(RUN_KEY, JSON.stringify({ v: 1, hero: state.player.id, map: CUR_MAP.id, st, pl, bosses, at: Date.now() }, runRep));
       } catch (e) {}
     }
     function saveRun() { for (const _ of saveRunG()); }
@@ -19117,8 +19152,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function clearRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) {} }
     function loadRun() { try { const R = JSON.parse(localStorage.getItem(RUN_KEY) || 'null', runRev); return R && R.v === 1 && HERO_DEFS[R.hero] ? R : null; } catch (e) { return null; } }
     function resumeRun() {
-      const R = loadRun(); if (!R) return;
-      devMapPick = MAPS[R.map] ? R.map : null; startGame(R.hero);
+      const R = loadRun(), raw = lsGet(RUN_KEY); if (!R) return;
+      devMapPick = MAPS[R.map] ? R.map : null; startGame(R.hero); lsPut(RUN_KEY, raw);   // startGame la borra: se repone hasta que se vuelva a guardar
       for (const k in R.st) { if (RUN_SKIP.has(k)) continue; const v = R.st[k], cur = state[k];
         if (cur instanceof Set) { cur.clear(); (v instanceof Set ? v : []).forEach(x => cur.add(x)); } else state[k] = v; }
       const P = state.player; for (const k in R.pl) P[k] = R.pl[k];
@@ -19137,9 +19172,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const R = loadRun(); if (!R) return;
       const t = Math.floor((R.st.time || 0) / 60) + ':' + String(Math.floor((R.st.time || 0) % 60)).padStart(2, '0');
       $('runInfo').innerHTML = `${HERO_DEFS[R.hero].name} · nivel ${R.st.level || 1} · ${t} min<br>${(MAPS[R.map] && MAPS[R.map].name) || ''}`;
+      try { if (sessionStorage.getItem('horde-runerr')) { sessionStorage.removeItem('horde-runerr'); $('runInfo').innerHTML += '<br><span style="color:#fbbf24">No se pudo abrir, pero sigue guardada. Prueba de nuevo.</span>'; } } catch (e) {}
       $('runScreen').classList.remove('hidden');
     }
-    $('runGo').onclick = () => { $('runScreen').classList.add('hidden'); resumeRun(); };
+    $('runGo').onclick = () => { $('runScreen').classList.add('hidden'); const raw = lsGet(RUN_KEY);
+      try { resumeRun(); } catch (e) { reportErr('seguir partida', e); window.__noSave = 1; lsPut(RUN_KEY, raw); try { sessionStorage.setItem('horde-runerr', '1'); } catch (x) {} location.reload(); } };
     $('runDrop').onclick = () => { if ($('runDrop').dataset.c !== '1') { $('runDrop').dataset.c = '1'; $('runDrop').textContent = 'Toca de nuevo: se pierde la partida'; $('runDrop').style.background = '#dc2626'; $('runDrop').style.color = '#fff'; return; } clearRun(); $('runScreen').classList.add('hidden'); };
     let runN = 0; setInterval(() => { if (state.mode === 'paused') { runN = 0; saveRun(); } else if (state.mode === 'playing' && ++runN * 8 >= 60) { runN = 0; runJob = runJob || saveRunG(); } }, 8000);   // v382 (Yoel): cada 1 minuto jugando, cada 8 s en pausa y nunca al elegir carta; al minimizar o cerrar guarda siempre
     window.addEventListener('pagehide', saveRun);
