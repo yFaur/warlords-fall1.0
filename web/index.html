@@ -1065,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.20</div>
+    <div id="titleVer">v1.0.21</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1086,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.20 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.21 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -13638,7 +13638,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const gjMin = raw => vorgOn() || ROCE ? GJ_MIN : GJ_MIN + (GJ_MAX - GJ_MIN) * Math.max(0, Math.min(1, (raw / (dmgFor('boss') * (state.wlDmg || 1)) - 0.4) / 0.55));   // fuerza del golpe: 0,38 un proyectil, 0,72 una línea en el piso, 0,96 uno entero
     let COM = 0, JEFE = 0, comS = 0, comH = 0;   // COM: el golpe es de un enemigo común que levantó el jefe; esos siguen pegando lo suyo. JEFE: es de un jefe, en cualquier momento de la partida
     function comNext(e) {   // marca los disparos y zonas que deja cada uno: los de un jefe siempre, los de un común mientras dura el duelo
-      const k = COM ? 'com' : JEFE ? 'jefe' : ''; if (k) { for (let i = comS; i < state.shots.length; i++) state.shots[i][k] = 1; for (let i = comH; i < state.hazards.length; i++) state.hazards[i][k] = 1; }
+      const k = COM ? 'com' : JEFE ? 'jefe' : '', vs = JEFE ? prisa().vs : 1; if (k) { for (let i = comS; i < state.shots.length; i++) { const b = state.shots[i]; b[k] = 1; if (vs > 1 && !b.own && !b.vg) { b.vx *= vs; b.vy *= vs; b.life /= vs; if (b.ret > 0) b.ret /= vs; } } for (let i = comH; i < state.hazards.length; i++) state.hazards[i][k] = 1; }
       JEFE = e && (e === 1 || e.type === 'finalboss' || e.type === 'miniboss') ? 1 : 0; COM = e && state.duel && !JEFE ? 1 : 0; comS = state.shots.length; comH = state.hazards.length;
     }
     function hurtPlayer(amount, soft, pure) {   // pure: la Furia del mapa. No la anulan la armadura, el esquive por suerte ni el parpadeo de un golpe chico; la esquivada del jugador, sí
@@ -14398,6 +14398,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         let first = true; enemyPool.forEachActive(o => { if (first && o !== e && BIGS[o.type] && o.tq0 < e.tq0 && turnClk - o.tqL < 0.1) first = false; }); if (!first) return false;
       } else enemyPool.forEachActive(o => { if (o !== e && BIGS[o.type] && turnClk - o.tqL < 0.1) o.tq0 = Math.max(o.tq0, turnClk - 4.2); });   // si se cansó de esperar, los demás no salen todos juntos con él
       e.tq0 = undefined; return true;
+    }
+    // v1.0.21 (Yoel): según la dificultad los jefes atacan más seguido. Se acortan las pausas entre ataques (pz; Vorgath, pv) y vuelan más rápido los proyectiles (vs; los de Vorgath no).
+    // Los avisos en el piso NO se acortan y myTurn sigue pidiendo turno: siempre se puede salir caminando
+    const PRISA = [{ pz: 1, pv: 1, vs: 1 }, { pz: 1.6, pv: 1.4, vs: 1.1 }, { pz: 2.6, pv: 2, vs: 1.2 }], prisa = () => PRISA[state.diff | 0] || PRISA[0];
+    const PAUSAS = ['gcd', 'atk', 'fGap', 'cGap', 'vGap', 'elCd', 'spCd', 'xCd', 'blinkCd'];
+    function bossPrisa(e, dt) {
+      const k = (e.vorgath ? prisa().pv : prisa().pz) - 1; if (k <= 0 || e.dummy || midAtk(e)) return;
+      for (const c of PAUSAS) if (e[c] > 0) e[c] = Math.max(0, e[c] - dt * k);
     }
     function enemyAbility(e, dt, dx, dy, dist) {
       const boss = e.type === 'miniboss' || e.type === 'finalboss' || e.type === 'champion' || e.type === 'charger';
@@ -16826,7 +16834,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           e._ap = e.atk;
         }
         const isB = e.type === 'miniboss' || e.type === 'finalboss', bt = isB ? btOf(e) : null;
-        const bm0 = isB && !e.vorgath ? bossMarks() : null; if (isB) { BK = bt.dmg; bossElemAttack(e, dt); }
+        const bm0 = isB && !e.vorgath ? bossMarks() : null; if (isB) { bossPrisa(e, dt); BK = bt.dmg; bossElemAttack(e, dt); }
         const a0 = e.atk; let abil; BK = isB ? bt.dmg : 1; const vh0 = e.vorgath ? state.hazards.length : 0, vs0 = e.vorgath ? state.shots.length : 0; abil = enemyAbility(e, dt, dx, dy, dist); BK = 1; if (bm0) bossPaint(e, bm0);
         if (e.vorgath) { for (let i = vh0; i < state.hazards.length; i++) if (!state.hazards[i].own) Object.assign(state.hazards[i], { rgb: '91, 33, 182', bcol: '#4c1d95', col: '#6d28d9', vg: 1 }); for (let i = vs0; i < state.shots.length; i++) if (!state.shots[i].own) Object.assign(state.shots[i], { c: '#5b21b6', vg: 1 }); }   // v308: todo lo de Vorgath en violeta oscuro
         if (isB && a0 <= 0.1 && e.atk > 0.5) e.gcd = bt.gap + (e.type === 'finalboss' ? 0.5 : 0);   // pausa mínima entre dos habilidades seguidas
@@ -19186,7 +19194,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function renderDiffBar() {
       const d = DIFFS[save.diff], f = v => String(v).replace('.', ',');
       $('diffBar').innerHTML = `<div class="df-row">${DIFFS.map((x, i) => `<button class="df-btn${i === save.diff ? ' on' : ''}" data-d="${i}" style="--c:${x.col}"><span>${uiI(['shield', 'swords', 'skull'][i])}</span><b>${x.n}</b></button>`).join('')}</div>`
-        + `<div class="df-sub">${['Experiencia estándar.', 'Más dificultad, más recompensa.', 'Solo para los más valientes.'][save.diff] || ''}</div>`;
+        + `<div class="df-sub">${['Experiencia estándar.', 'Jefes más rápidos, más recompensa.', 'Jefes aún más rápidos. Solo para los más valientes.'][save.diff] || ''}</div>`;
       $('diffBar').querySelectorAll('.df-btn').forEach(b => b.onclick = () => { save.diff = +b.dataset.d; persist(); renderDiffBar(); });
     }
     // v355: dibuja de a poquito, mientras estás en la portada o el menú, lo que antes se dibujaba recién al abrir cada pantalla (por eso la primera vez tardaba)
