@@ -1,11 +1,15 @@
 package ar.yoel.warlordsfall;
 
 import android.app.Activity;
+import android.content.ContentUris;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.view.View;
 import android.view.Window;
@@ -95,16 +99,48 @@ public class MainActivity extends Activity {
         // app-8: partida guardada en un archivo que elige la persona (en el teléfono, Drive, OneDrive...). Responde con window.onAppFile(operación, salió, texto)
         @JavascriptInterface public void fileNew(String name) { runOnUiThread(() -> pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/plain").putExtra(Intent.EXTRA_TITLE, name), PICK_NEW)); }
         @JavascriptInterface public void fileOpen() { runOnUiThread(() -> pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), PICK_OPEN)); }
-        @JavascriptInterface public void filePut(String text) { disk.execute(() -> { boolean ok = false; try { ok = write(Uri.parse(place()), text); } catch (Exception e) {} answer("filePut", ok, ""); }); }
-        @JavascriptInterface public void fileGet() { disk.execute(() -> { String t = null; try { t = read(Uri.parse(place())); } catch (Exception e) {} answer("fileGet", t != null, t); }); }
+        @JavascriptInterface public void filePut(String text) { disk.execute(() -> { boolean ok = false; try { ok = write(live(), text); } catch (Exception e) {} answer("filePut", ok, ""); }); }
+        @JavascriptInterface public void fileGet() { disk.execute(() -> { String t = null; try { t = read(live()); } catch (Exception e) {} answer("fileGet", t != null, t); }); }
         @JavascriptInterface public String filePlace() { return place().isEmpty() ? "" : getPreferences(0).getString("info", ""); }
         @JavascriptInterface public void fileForget() { forget(); }
+        // app-9: crea sola la carpeta Documentos/<dir> y guarda ahí, sin selector ni permisos (Android 10 o más nuevo)
+        @JavascriptInterface public boolean canAuto() { return Build.VERSION.SDK_INT >= 29; }
+        @JavascriptInterface public void fileAuto(String dir, String name) { disk.execute(() -> { boolean ok = false; try { ok = canAuto() && own(dir, name) != null; } catch (Exception e) {} answer("fileAuto", ok, ""); }); }
     }
 
     static final int PICK_NEW = 41, PICK_OPEN = 42, MAX_FILE = 5000000;
     final ExecutorService disk = Executors.newSingleThreadExecutor();
 
     String place() { return getPreferences(0).getString("place", ""); }
+
+    // Busca el archivo que ya creó la app en Documentos/<dir>; si no está, lo crea. Nunca toca un archivo ajeno.
+    Uri own(String dir, String name) throws Exception {
+        if (Build.VERSION.SDK_INT < 29) return null;
+        Uri all = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), u = null;
+        String path = Environment.DIRECTORY_DOCUMENTS + "/" + dir + "/";
+        try (Cursor c = getContentResolver().query(all, new String[]{"_id"}, "relative_path=? AND owner_package_name=?", new String[]{path, getPackageName()}, "date_modified DESC")) {
+            if (c != null && c.moveToFirst()) u = ContentUris.withAppendedId(all, c.getLong(0));
+        }
+        if (u == null) {
+            ContentValues v = new ContentValues();
+            v.put("_display_name", name); v.put("mime_type", "text/plain"); v.put("relative_path", path);
+            u = getContentResolver().insert(all, v);
+        }
+        if (u == null) return null;
+        String old = place(), info = new JSONObject().put("name", name(u)).put("auth", "media").put("dir", dir).put("file", name).toString();
+        getPreferences(0).edit().putString("place", u.toString()).putString("info", info).commit();
+        if (!old.isEmpty() && !old.equals(u.toString())) try { getContentResolver().releasePersistableUriPermission(Uri.parse(old), RW); } catch (Exception e) {}
+        return u;
+    }
+
+    // Dónde está la partida ahora. Si la persona borró la carpeta automática, la vuelve a crear.
+    Uri live() throws Exception {
+        Uri u = Uri.parse(place());
+        if (!"media".equals(u.getAuthority())) return u;
+        try (Cursor c = getContentResolver().query(u, new String[]{"_id"}, null, null, null)) { if (c != null && c.moveToFirst()) return u; }
+        JSONObject i = new JSONObject(getPreferences(0).getString("info", "{}"));
+        return own(i.getString("dir"), i.getString("file"));
+    }
 
     void forget() {
         try { getContentResolver().releasePersistableUriPermission(Uri.parse(place()), RW); } catch (Exception e) {}
