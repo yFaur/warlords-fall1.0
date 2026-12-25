@@ -2,11 +2,11 @@ package ar.yoel.warlordsfall;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
+import android.provider.OpenableColumns;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -20,8 +20,16 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import org.json.JSONObject;
 
 // Versión para Play Store. El juego viene adentro de la app y se actualiza solo por Play Store.
 // Usa la misma dirección que el APK anterior (sin conectarse) para conservar el progreso guardado.
@@ -84,12 +92,83 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void exit() { runOnUiThread(() -> closeAll()); }
         @JavascriptInterface public int shell() { return 1000; }   // siempre al día: nunca ofrece bajar un APK
         @JavascriptInterface public void openUrl(String u) { runOnUiThread(() -> openOutside(u)); }
+        // app-8: partida guardada en un archivo que elige la persona (en el teléfono, Drive, OneDrive...). Responde con window.onAppFile(operación, salió, texto)
+        @JavascriptInterface public void fileNew(String name) { runOnUiThread(() -> pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/plain").putExtra(Intent.EXTRA_TITLE, name), PICK_NEW)); }
+        @JavascriptInterface public void fileOpen() { runOnUiThread(() -> pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), PICK_OPEN)); }
+        @JavascriptInterface public void filePut(String text) { disk.execute(() -> { boolean ok = false; try { ok = write(Uri.parse(place()), text); } catch (Exception e) {} answer("filePut", ok, ""); }); }
+        @JavascriptInterface public void fileGet() { disk.execute(() -> { String t = null; try { t = read(Uri.parse(place())); } catch (Exception e) {} answer("fileGet", t != null, t); }); }
+        @JavascriptInterface public String filePlace() { return place().isEmpty() ? "" : getPreferences(0).getString("info", ""); }
+        @JavascriptInterface public void fileForget() { forget(); }
+    }
+
+    static final int PICK_NEW = 41, PICK_OPEN = 42, MAX_FILE = 5000000;
+    final ExecutorService disk = Executors.newSingleThreadExecutor();
+
+    String place() { return getPreferences(0).getString("place", ""); }
+
+    void forget() {
+        try { getContentResolver().releasePersistableUriPermission(Uri.parse(place()), RW); } catch (Exception e) {}
+        getPreferences(0).edit().clear().commit();
+    }
+
+    static final int RW = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+
+    void pick(Intent i, int code) {
+        try { startActivityForResult(i.addCategory(Intent.CATEGORY_OPENABLE).addFlags(RW | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION), code); }
+        catch (Exception e) { answer(code == PICK_NEW ? "fileNew" : "fileOpen", false, ""); }
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != PICK_NEW && code != PICK_OPEN) return;
+        final Uri u = result == RESULT_OK && data != null ? data.getData() : null;
+        if (u == null) { answer(code == PICK_NEW ? "fileNew" : "fileOpen", false, ""); return; }
+        disk.execute(() -> {
+            if (code == PICK_OPEN) { String t = null; try { t = read(u); } catch (Exception e) {} answer("fileOpen", true, t == null ? "" : t); return; }
+            boolean ok = false;
+            try {
+                getContentResolver().takePersistableUriPermission(u, RW);   // el permiso sigue después de cerrar la app
+                String old = place(), info = new JSONObject().put("name", name(u)).put("auth", u.getAuthority()).toString();
+                getPreferences(0).edit().putString("place", u.toString()).putString("info", info).commit(); ok = true;
+                if (!old.isEmpty() && !old.equals(u.toString())) getContentResolver().releasePersistableUriPermission(Uri.parse(old), RW);
+            } catch (Exception e) {}
+            answer("fileNew", ok, "");
+        });
+    }
+
+    String name(Uri u) {
+        try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) { if (c != null && c.moveToFirst()) return c.getString(0); } catch (Exception e) {}
+        return "";
+    }
+
+    String read(Uri u) throws Exception {
+        try (InputStream in = getContentResolver().openInputStream(u)) {
+            if (in == null) return null;
+            ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; int n;
+            while ((n = in.read(b)) > 0) { o.write(b, 0, n); if (o.size() > MAX_FILE) return ""; }
+            return new String(o.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    boolean write(Uri u, String text) throws Exception {
+        OutputStream o; try { o = getContentResolver().openOutputStream(u, "wt"); } catch (Exception e) { o = getContentResolver().openOutputStream(u, "w"); }   // no todas las nubes aceptan "wt"
+        if (o == null) return false;
+        try (OutputStream x = o) { x.write(text.getBytes(StandardCharsets.UTF_8)); x.flush(); }
+        return true;
+    }
+
+    void answer(String op, boolean ok, String text) {
+        final String js = "window.onAppFile && onAppFile('" + op + "'," + ok + "," + JSONObject.quote(text == null ? "" : text) + ")";
+        runOnUiThread(() -> { try { web.evaluateJavascript(js, null); } catch (Exception e) {} });
     }
 
     void closeAll() {
         try { web.loadUrl("about:blank"); web.onPause(); web.removeAllViews(); web.destroy(); } catch (Exception e) {}
         finishAndRemoveTask();
-        new Handler(Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
+        new Thread(() -> {   // si se estaba escribiendo la partida, espera a que termine
+            try { disk.shutdown(); Thread.sleep(300); disk.awaitTermination(5, TimeUnit.SECONDS); } catch (Exception e) {}
+            android.os.Process.killProcess(android.os.Process.myPid());
+        }).start();
     }
 
     void openOutside(String u) { if (u.startsWith("https://")) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) {} }
