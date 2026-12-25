@@ -7840,6 +7840,62 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         s2.connect(g2); g2.connect(sfxBus()); s2.start(t); s2.stop(t + 0.4);
       }
     }
+    // ===== v1.0.26 (Yoel): sonidos de la fusión. Todo el ritual se agenda de una vez en el reloj del audio, así va clavado con la animación =====
+    const FUS = (() => {
+      let bus = null, ruido = null;
+      const on = () => { if (muted || save.set.vs === 0) return 0; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return 0; audio = audio || new AC({ latencyHint: 'balanced' }); return save.set.vs === undefined ? 1 : save.set.vs; };
+      function salida() {   // canal propio: más brillo y más sala que los efectos de combate
+        if (bus && bus.context === audio) return bus;
+        bus = audio.createGain(); const lp = audio.createBiquadFilter(), c = audio.createDynamicsCompressor(); lp.type = 'lowpass'; lp.frequency.value = 9500; c.threshold.value = -16; c.knee.value = 14; c.ratio.value = 3.5; c.attack.value = 0.004; c.release.value = 0.22;
+        bus.connect(lp); const m = audio.createGain(); m.gain.value = 0.55; lp.connect(c); c.connect(m); m.connect(audio.destination);
+        try { const cv = audio.createConvolver(), w = audio.createGain(); cv.buffer = makeIR(audio, 2.2, 2.6); w.gain.value = 0.3; lp.connect(cv); cv.connect(w); w.connect(c); } catch (e) { /* sin eco también suena */ }
+        ruido = audio.createBuffer(1, audio.sampleRate, audio.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return bus;
+      }
+      const kit = (dst, v) => {
+        const env = (g, t, a, x, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(x * v, t + a); g.gain.exponentialRampToValueAtTime(0.0003, t + d); };
+        const tono = (f, t, d, x, o = {}) => { const n = audio.createOscillator(), g = audio.createGain(); let q = n; n.type = o.w || 'sine'; n.frequency.setValueAtTime(f, t); if (o.to) n.frequency.exponentialRampToValueAtTime(o.to, t + (o.td || d)); if (o.det) n.detune.value = o.det;
+          if (o.lp) { const F = audio.createBiquadFilter(); F.type = 'lowpass'; F.Q.value = o.q || 0.7; F.frequency.setValueAtTime(o.lp, t); if (o.lpTo) F.frequency.exponentialRampToValueAtTime(o.lpTo, t + d); n.connect(F); q = F; } env(g, t, o.a || 0.004, x, d); q.connect(g); g.connect(dst); n.start(t); n.stop(t + d + 0.05); };
+        const aire = (t, d, f0, f1, x, a, Q = 1.2, ft = 'bandpass') => { const s = audio.createBufferSource(), F = audio.createBiquadFilter(), g = audio.createGain(); s.buffer = ruido; s.loop = true; F.type = ft; F.Q.value = Q; F.frequency.setValueAtTime(f0, t); F.frequency.exponentialRampToValueAtTime(f1, t + d); env(g, t, a || 0.003, x, d); s.connect(F); F.connect(g); g.connect(dst); s.start(t, Math.random() * 0.8); s.stop(t + d + 0.05); };
+        const metal = (f, t, d, x) => [[1, 1], [2.76, 0.55], [5.4, 0.34], [8.93, 0.16], [0.5, 0.35]].forEach(([k, a]) => tono(f * k, t, d / Math.sqrt(k + 0.2), x * a));   // barra de hierro golpeada
+        const camp = (f, t, d, x) => [[1, 1], [2, 0.42], [3.01, 0.22], [4.2, 0.1]].forEach(([k, a]) => tono(f * k, t, d / Math.sqrt(k), x * a));   // campana limpia
+        const bombo = (t, x, f = 120) => { tono(f, t, 0.75, x, { to: 34, td: 0.3 }); tono(f * 2.1, t, 0.12, x * 0.4, { to: 60, w: 'triangle' }); };
+        const bronce = (f, t, d, x) => [-7, 6].forEach(z => tono(f, t, d, x, { w: 'sawtooth', det: z, a: 0.03, lp: 700, lpTo: 2600 }));
+        return { tono, aire, metal, camp, bombo, bronce };
+      };
+      const corre = fn => { try { const v = on(); if (!v) return null; const b = salida(), g = audio.createGain(); g.connect(b); fn(kit(g, v), audio.currentTime + 0.02); return g; } catch (e) { return null; } };   // un sonido nunca frena la fusión
+      return {
+        // T: caída de cada pieza, giro, choque en el centro y revelación (segundos)
+        ritual(T) {
+          const g = corre((k, t) => {
+            T.cae.forEach((L, i) => { const x = t + L; k.aire(x - 0.3, 0.3, 500, 2400, 0.1, 0.24); k.bombo(x, 0.3, 105 + i * 12); k.metal([294, 349, 440][i], x, 1.5, 0.12); k.aire(x, 0.07, 5200, 2200, 0.16); });   // re, fa, la: cada pieza suma su nota
+            const o = t + T.gira, c = t + T.choca, r = t + T.fin, dg = T.choca - T.gira;
+            k.tono(73.4, t + T.cae[2], T.fin - T.cae[2], 0.16, { w: 'sawtooth', a: 1.4, lp: 160, lpTo: 900 }); k.tono(36.7, t + T.cae[2], T.fin - T.cae[2], 0.2, { a: 1.2 });
+            [0, 5, -6].forEach((z, i) => k.tono([147, 220, 294][i], o, dg + 0.05, 0.05, { w: 'sawtooth', det: z, to: [294, 440, 587][i], a: dg * 0.85, lp: 400, lpTo: 4200, q: 2 }));
+            for (let i = 0, x = 0; x < dg; i++) { k.aire(o + x, 0.22, 700 + x * 1500, 1800 + x * 2600, 0.09 + x * 0.09, 0.09); x += Math.max(0.07, 0.3 - i * 0.032); }   // las piezas giran cada vez más rápido
+            k.bombo(c, 0.42, 95); k.aire(c, 0.35, 3600, 300, 0.2); k.metal(147, c, 1.1, 0.07);
+            const L = T.fin - T.choca; let ant = null;   // el núcleo duda entre las dos rarezas: dos notas que se alternan al mismo ritmo que la luz
+            for (let x = 0; x < L - 0.09; x += 0.008) { const h = x / L, s = Math.sin(h * h * 46) > 0; if (s !== ant) { ant = s; k.camp(s ? 784 : 622, c + x, 0.24, 0.05 + h * 0.05); k.tono(s ? 98 : 78, c + x, 0.14, 0.12 + h * 0.1, { w: 'triangle' }); } }
+            k.aire(c + 0.1, L - 0.14, 500, 7000, 0.2, L - 0.2, 0.8);
+          });
+          return () => { if (!g) return; const t = audio.currentTime; g.gain.setValueAtTime(1, t); g.gain.linearRampToValueAtTime(0.0001, t + 0.07); setTimeout(() => { try { g.disconnect(); } catch (e) { /* ya estaba suelto */ } }, 200); };
+        },
+        // subió de rareza: golpe abierto y acorde mayor que trepa; cuanto más rara la pieza, más grande
+        sube: r => corre((k, t) => {
+          k.bombo(t, 0.5, 130); k.aire(t, 1.5, 9000, 4200, 0.13, 0.004, 0.5); k.aire(t, 0.18, 2400, 700, 0.22); k.metal(294, t, 1.8, 0.07);
+          const N = [294, 370, 440, 587, 740, 880, 1175].slice(0, 3 + r); N.forEach((f, i) => { const x = t + 0.05 + i * 0.085; k.camp(f, x, 1.5, 0.13); k.tono(f / 2, x, 0.5, 0.05, { w: 'triangle' }); });
+          const a = t + 0.08 + N.length * 0.085; [147, 220, 294, 370].forEach(f => k.bronce(f, a, 1.5 + r * 0.15, 0.042)); k.bombo(a, 0.28, 90); k.camp(N[N.length - 1], a, 2.2, 0.12);
+          for (let i = 0; i < 4 + r * 3; i++) k.camp([1175, 1480, 1760, 2349, 2960][i * 2 % 5], a + 0.15 + i * 0.075, 0.5, 0.028);   // chispas
+          if (r > 3) { [587, 740, 880].forEach(f => k.tono(f, a + 0.1, 2.6, 0.04, { a: 0.7 })); k.bombo(a + 0.5, 0.34, 80); k.bronce(440, a + 0.5, 1.6, 0.05); }
+        }),
+        // falló: hierro que se raja, la pieza rebota dos veces, tres notas que caen y el vapor
+        falla: () => corre((k, t) => {
+          k.bombo(t, 0.5, 90); k.aire(t, 0.12, 2600, 900, 0.26); [139, 147, 208].forEach(f => k.tono(f, t, 0.5, 0.08, { w: 'square', lp: 1100, lpTo: 200 }));
+          k.metal(185, t + 0.23, 0.35, 0.09); k.aire(t + 0.23, 0.05, 1800, 900, 0.12); k.metal(165, t + 0.7, 0.28, 0.06); k.aire(t + 0.7, 0.05, 1500, 800, 0.08);
+          [[220, 0.3], [175, 0.52], [139, 0.76]].forEach(([f, x], i) => { const d = i < 2 ? 0.34 : 1.1; k.tono(f, t + x, d, 0.24, { w: 'triangle', a: 0.02, to: f * (i < 2 ? 0.98 : 0.9) }); k.tono(f * 2, t + x, d * 0.7, 0.05, { a: 0.02 }); k.tono(f / 2, t + x, d, 0.09, { w: 'sawtooth', a: 0.02, lp: 480 }); });
+          k.aire(t + 0.12, 1.5, 4200, 1100, 0.1, 0.12, 0.5);
+        })
+      };
+    })();
     // ===== v360: sonidos del armado de la Corona Negra =====
     const CRS = (() => {
       const on = f => { if (muted || !f && hush() || !save.set.vs && save.set.vs !== undefined) return 0; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return 0; audio = audio || new AC({ latencyHint: 'balanced' }); return save.set.vs === undefined ? 1 : save.set.vs; };
@@ -7936,7 +7992,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         epic:  [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.9, 1.3]
       };
       let ac = null, out = null, comp = null, lay = {}, noiseBuf = null, timer = null, step = 0, nextT = 0, cur = 0, lastCtl = 0, failed = false;
-      const M = { enabled: true, force: null, intensity: 0 };
+      const M = { enabled: true, force: null, intensity: 0, get vol() { return out ? out.gain.value : 0; } };
 
       function init(ctxOverride) {
         if (ac) return true;
@@ -8571,7 +8627,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (w !== cur) setLevels(w, tc);
         const vict = state.mode === 'gameover' && state.silence;   // victoria final: vuelve la música del menú de a poco
         const calm = throneLock() && state.mode !== 'select' && state.mode !== 'gameover', duck = hush() ? 0 : calm ? (state.custodio === 'gate' ? 0 : 0.1) : state.mode === 'playing' ? 1 : (state.mode === 'select' || vict) ? 0.85 : 0.45;
-        out.gain.setTargetAtTime(M.enabled && !muted ? 0.62 * (state.mode !== 'select' && state.player && CUR_MAP.id === 'm5' ? 1.15 : 1) * (cur >= 7 ? 1.15 : cur >= 6 ? 1.08 : 1) * duck * save.set.vm : 0, ac.currentTime, vict ? 2.2 : calm ? 0.9 : 0.25);
+        out.gain.setTargetAtTime(M.enabled && !muted ? 0.62 * (state.mode !== 'select' && state.player && CUR_MAP.id === 'm5' ? 1.15 : 1) * (cur >= 7 ? 1.15 : cur >= 6 ? 1.08 : 1) * duck * (bajaEl && bajaEl.isConnected ? 0.2 : 1) * save.set.vm : 0, ac.currentTime, vict ? 2.2 : calm ? 0.9 : bajaEl ? 0.18 : 0.25);
       }
       function schedule(until) { while (nextT < until) { playStep(step % 256, nextT); nextT += SD; step++; } }
       function tick() {
@@ -8584,6 +8640,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           if (now - lastCtl > 0.4) { lastCtl = now; control(); }
         } catch (e) { /* la música nunca debe romper el juego */ }
       }
+      let bajaEl = null; M.baja = el => { bajaEl = el; try { control(); } catch (e) { /* la música nunca debe romper el juego */ } };   // la música queda bajita mientras esa ventana esté abierta
       M.start = function (ctxOverride) {
         if (!init(ctxOverride) || timer) return;
         nextT = ac.currentTime + 0.12; step = 0; setLevels(0, 0.01); control(0.01); if (legK) M.story(legK);
@@ -8940,7 +8997,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(4,2,1,.85);display:flex;align-items:center;justify-content:center;padding:14px';
       const bx = document.createElement('div'); bx.className = 'ironPan'; bx.style.cssText = 'width:min(400px,100%);max-height:92vh;overflow:auto;padding:8px;color:#e9dcc0;box-shadow:0 10px 30px rgba(0,0,0,.8);line-height:1.4;text-align:center';
       ov.appendChild(bx); document.body.appendChild(ov);
-      const close = () => { ov.remove(); eqSel = null; renderEquip(); };
+      const close = () => { ov.remove(); Music.baja(null); eqSel = null; renderEquip(); };
       ov.onclick = e => { if (e.target === ov && !busy) close(); };
       const btn = (t, st, fn, dis) => { const b = document.createElement('button'); b.className = 'btn-primary ' + (st || ''); b.textContent = t; b.style.cssText = 'margin:0;padding:10px 12px;flex:1;'; if (dis) { b.disabled = true; b.style.opacity = '.4'; } else b.onclick = fn; return b; };
       const fuseAnim = (used, ok, it, done) => {   // v336: ritual de fusión en un lienzo: runas, órbita, carga y revelación (tocar = saltar)
@@ -9008,10 +9065,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
             if (q < .3) { g.globalAlpha = (1 - q / .3) * (up ? 1 : .55); g.fillStyle = up ? '#fff' : '#ffb27a'; g.fillRect(-12, -12, W + 24, H + 24); g.globalAlpha = 1; }
           }
         };
-        const snd = [...T_LAND.map((L, i) => [L, () => { sfx(150 + i * 45, .16, 'square', .05); sfx(620 + i * 160, .22, 'triangle', .06); }]), [T_ORB, () => sfx(180, 1.0, 'sawtooth', .025)], [1.8, () => sfx(270, .6, 'sawtooth', .03)], [T_IN, () => { sfx(90, .5, 'square', .06); sfx(420, .7, 'triangle', .05); }], [2.85, () => sfx(640, .4, 'triangle', .06)],
-          [T_REV, () => { if (up) { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => sfx(f, .45, 'triangle', .08), i * 85)); sfx(70, .5, 'square', .07); } else { sfx(130, .4, 'sawtooth', .06); setTimeout(() => sfx(85, .45, 'square', .06), 110); } }]];
+        const corta = FUS.ritual({ cae: T_LAND, gira: T_ORB, choca: T_IN, fin: T_REV }), snd = [[T_REV, () => { corta(); if (up) FUS.sube(it.r); else FUS.falla(); }]];
         let t0 = performance.now(), si = 0, over = false;
-        const end = () => { if (over) return; over = true; done(); };
+        const end = () => { if (over) return; over = true; if (si < snd.length) { si = snd.length; corta(); } done(); };
         cv.onclick = () => { const t = (performance.now() - t0) / 1000; if (t < T_REV) { t0 = performance.now() - T_REV * 1000; si = snd.length - 1; } else if (t > T_REV + .35) end(); };
         const step = () => { if (over) return; if (!cv.isConnected) return end(); const t = (performance.now() - t0) / 1000; while (si < snd.length && t >= snd[si][0]) snd[si++][1](); if (t >= T_END) return end(); draw(t); requestAnimationFrame(step); };
         step(); setTimeout(end, T_END * 1000 + 1500);   // por si el cuadro no corre
@@ -9026,7 +9082,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           bx.insertAdjacentHTML('beforeend', `<div style="font-size:15px"><b style="color:${RCOL[it.r]}">${it.name}</b></div><div style="font-size:12.5px;color:#b9a67c;margin-bottom:12px">Grado: ${RARITY[it.r]}<br>${gearLine(it)}</div>`);
           const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px';
           row.appendChild(btn('Cerrar', 'bIron', close));
-          row.appendChild(btn('Fusionar otra vez', 'bBro', () => { result = null; sel = new Set(); const okR = [0, 1, 2, 3].find(r => eligible(r).length >= FUSE_N); if (eligible(fr).length < FUSE_N && okR !== undefined) fr = okR; render(); }));
+          row.appendChild(btn('Fusionar otra vez', 'bBro', () => { Music.baja(null); result = null; sel = new Set(); const okR = [0, 1, 2, 3].find(r => eligible(r).length >= FUSE_N); if (eligible(fr).length < FUSE_N && okR !== undefined) fr = okR; render(); }));
           bx.appendChild(row); return;
         }
         bx.insertAdjacentHTML('beforeend', `<div class="muT">Fusionar piezas</div><div style="font-size:12px;color:#b9a67c;margin:4px 0 10px">Elige ${FUSE_N} piezas de la misma rareza (pueden ser de partes distintas). Obtienes 1 pieza de <b>cualquier parte</b>, de la misma rareza o de una mayor.</div>`);
@@ -9064,7 +9120,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           let it;
           if (nr === 4) it = randExc();
           else it = makeItem(Math.floor(Math.random() * 9), nr);
-          persist(); const res = { it, from: fr }; sel = new Set(); busy = true; fuseAnim(used, nr > fr, it, () => { busy = false; result = res; render(); });
+          persist(); const res = { it, from: fr }; sel = new Set(); busy = true; Music.baja(ov); fuseAnim(used, nr > fr, it, () => { busy = false; result = res; render(); });
         };
         row.appendChild(btn(`Fusionar (${sel.size}/${FUSE_N})`, 'bBro', () => doFuse(items.filter(i => sel.has(i.id))), sel.size !== FUSE_N));
         const arow = document.createElement('div'); arow.style.cssText = 'display:flex;margin-bottom:8px';

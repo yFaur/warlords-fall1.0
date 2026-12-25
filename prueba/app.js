@@ -18,16 +18,9 @@ const sx = c => { try { return execFileSync('adb', ['shell', c], { timeout: 3000
 const COP = '(async () => JSON.stringify({ m: save.coins, sq: save.sq, principal: (JSON.parse(localStorage.getItem("horde-save") || "{}")).coins, boveda: await Promise.race([Boveda.leer("save").then(x => x && JSON.parse(typeof x === "string" ? x : JSON.stringify(x)).coins), new Promise(r => setTimeout(r, 9000, "tarde"))]) }))()';
 const lista = async c => { for (let i = 0; i < 20; i++) { if (await c.ej('1+1') === 2) break; } };
 (async () => {
-  await z(15000); let c;
-  if (process.env.MODO === 'cortes') {
-    di('instalar', sh('adb install nueva.apk', 120000)); c = await abre(); await lista(c); await z(6000); foto('menu'); let m = 1000;
-    for (const w of [300, 150, 600, 300, 1500]) { m += 11; await c.ej(`save.coins = ${m}; save.prog.kills = ${m}; save.intro = 2; persist(); 1`); await z(w); c.fin(); sh(`adb shell am force-stop ${P}`); await z(800); c = await abre(); await lista(c); di(`corte a los ${w} ms (${m})`, await c.ej(COP)); await z(3000); }
-    await c.ej('localStorage.clear(); window.__noSave = 1; new Promise(r => { const q = indexedDB.open("warlords-fall", 1); q.onsuccess = () => { const t = q.result.transaction("kv", "readwrite"); t.objectStore("kv").clear(); t.oncomplete = () => r(1); }; })'); await z(7000); c.fin(); sh(`adb shell am force-stop ${P}`); c = await abre(); await lista(c); di('SE BORRÓ TODO EL NAVEGADOR (' + m + ')', await c.ej(COP)); di('errores', sh('adb logcat -d -b crash | tail -15')); process.exit(0);
-  }
-  di('instalar amigos', sh('adb install amigos.apk', 120000)); c = await abre(); await lista(c); await z(8000);
-  await nueva(c); await lista(c); await c.ej('save.coins = 4321; save.prog.kills = 4321; save.intro = 2; for (let i = 0; i < 3; i++) makeItem(i, 1); persist(); document.getElementById("menuSaveBtn").click(); document.getElementById("pgSitio").click();1'); await z(800);
-  await c.ej('[...document.querySelectorAll(".pgAsk button")].find(b => /Elegir yo/.test(b.innerText)).click();1'); di('tocó SAVE', await busca(/^(save|guardar)$/i, 'elegir')); await z(3500); di('CON LA APP DE HOY', await c.ej(CART)); di('crudo', await c.ej('WFApp.filePlace()')); await z(6000); c.fin();
-  di('actualizar encima', sh('adb install -r nueva.apk', 120000)); c = await abre(); await nueva(c); await lista(c); di('DESPUÉS (4321, 4321, 3)', await c.ej(DAT)); di('crudo', await c.ej('WFApp.filePlace()')); await c.ej('document.getElementById("menuSaveBtn").click(); document.getElementById("gSaveBtn").click();1'); await z(2200); di('GUARDAR', await c.ej(CART)); foto('guardar'); di('ARCHIVO', archivo());
-  await c.ej('document.querySelectorAll(".pgCart,.pgAsk").forEach(x => x.remove()); document.getElementById("pgSitio").click();1'); await z(800); await c.ej('[...document.querySelectorAll(".pgAsk button")].find(b => /En este/.test(b.innerText)).click();1'); await z(3000); di('AUTO', await c.ej(CART)); di('crudo', await c.ej('WFApp.filePlace()')); di('AUTO ARCHIVO', arA());
+  let c; sh('adb shell settings put global hide_error_dialogs 1'); await z(5000); di('instalar', sh('adb install nueva.apk', 120000)); c = await abre(); await nueva(c); await lista(c);
+  await c.ej('save.coins = 4321; save.prog.kills = 4321; save.intro = 2; persist(); document.getElementById("menuSaveBtn").click(); document.getElementById("pgSitio").click();1'); await z(1200);
+  await c.ej('[...document.querySelectorAll(".pgAsk button")].find(b => /Elegir yo/.test(b.innerText)).click();1'); await z(4000); foto('selector'); di('tocó SAVE', await busca(/^(save|guardar)$/i, 'elegir')); await z(3500); foto('listo'); di('ELEGIDO', await c.ej(CART)); di('crudo', await c.ej('WFApp.filePlace()')); di('SITIO', await c.ej(DAT)); di('ARCHIVO', archivo());
+  await c.ej('document.getElementById("gSaveBtn").click();1'); await z(1500); foto('guardar'); di('GUARDAR', await c.ej(CART));
   di('errores', sh(`adb logcat -d -b crash | tail -15`)); process.exit(0);
 })().catch(e => { foto('fallo'); console.log('FALLO', e.stack); console.log(sh('adb logcat -d -b crash | tail -40')); process.exit(1); });
