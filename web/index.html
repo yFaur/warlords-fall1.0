@@ -1106,7 +1106,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.59</div>
+    <div id="titleVer">v1.0.60</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1127,7 +1127,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.59</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.60</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -10344,7 +10344,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     let eqSel = null;   // id de la pieza seleccionada
     // ---- Fusión: 3 piezas de la misma rareza (cualquier parte) -> 1 pieza de cualquier parte, igual rareza o la siguiente ----
-    const FUSE_N = 3, FUSE_UP = [0.80, 0.50, 0.10, 0.05];   /* v285: Yoel (antes 48/42/30/10) */   // chance de subir de rareza según la rareza de las piezas
+    const FUSE_N = 3, FUSE_UP = [0.80, 0.60, 0.30, 0.05];   /* v1.0.60: Yoel (antes 80/50/10/5) */   // chance de subir de rareza según la rareza de las piezas
     function openFuse() {
       const eligible = r => save.inv.filter(i => i.r === r && !isOn(i));
       let fr = [0, 1, 2, 3].find(r => eligible(r).length >= FUSE_N); if (fr === undefined) fr = 0;
