@@ -1065,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.26</div>
+    <div id="titleVer">v1.0.27</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1086,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.26 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.27 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -4189,7 +4189,7 @@
     function discoverCombo(c) {
       state.banner = { name: c.name, desc: c.desc, t: 3.4 }; state.flash = 0.6; state.shake = Math.max(state.shake, 6);
       [659, 784, 988, 1319].forEach((f, i) => setTimeout(() => sfx(f, 0.28, 'triangle', 0.07), i * 85));
-      if (!state.devTouched && !save.combos[c.id]) { save.combos[c.id] = 1; persist(); }
+      if (!state.devTouched && !devRun() && !save.combos[c.id]) { save.combos[c.id] = 1; persist(); }
     }
     function refreshCombos() {
       if (!state.player) return;
@@ -6394,7 +6394,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const achRank = (p = achPts()) => { let r = 0; while (r < 27 && p >= rkNeed(r + 1)) r++; return r; };
     const achPend = () => { const C = achS().c; return ACH.reduce((s, a) => s + Math.max(0, achLv(a) - (C[a.id] || 0)), 0); };
     function achSeed() {   // la primera vez: se cuenta todo lo que ya jugaste
-      const S = save.ach = { n: {}, x: {}, m: {}, v: {}, c: {} }, P = save.prog || {}, H = (save.history || []).filter(h => h.res !== 'quit' && HERO_DEFS[h.hero]), B = save.best || {}, n = S.n;
+      const S = save.ach = { n: {}, x: {}, m: {}, v: {}, c: {} }, P = save.prog || {}, H = (save.history || []).filter(h => !h.dev && h.res !== 'quit' && HERO_DEFS[h.hero]), B = save.best || {}, n = S.n;
       n.k = P.kills || 0; n.w = P.wins || 0; n.mi = P.misOk || 0; n.runs = Math.max(H.length, P.wins || 0); n.day = Math.min(30, (save.daily && save.daily.days) || 0); if (P.nohitFinal) n.nhf = 1;
       Object.keys(save.mapWins || {}).forEach(m => { n['w:' + m] = save.mapWins[m]; });
       Object.keys(B).forEach(m => Object.keys(B[m]).forEach(t => { const v = B[m][t]; if (t === 'corrupt') { aIn(n, 'fb:corr', v); aIn(n, 'fb', v); } else if (t === 'finalboss') { aIn(n, 'fb', v); if (m === 'm5') aIn(n, 'fb:vorg', v); } else aIn(n, 'k:' + t, v); }));
@@ -6589,10 +6589,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const def = HERO_DEFS[heroId];
       setMap(devMapPick || (save.mapOwned && save.mapOwned[save.mapSel] ? save.mapSel : 'm1')); devMapPick = null;
       state.mode = 'playing';
-      if (state.lab) { state.dev.labOn = 1; state.dev.noSpawn = true; state.dev.godMode = true; } else if (state.dev.labOn) { state.dev.labOn = 0; state.dev.noSpawn = false; state.dev.godMode = false; }   // v376
+      if (state.lab) { state.dev.labOn = 1; state.dev.noSpawn = true; state.dev.godMode = true; } else { state.dev.labOn = 0; state.dev.noSpawn = false; state.dev.godMode = false; }   // v376; 1.0.27: Modo Dios y Spawn pausado no pasan a la partida siguiente
       state.tut = !state.lab && (save.tutForce || (!save.tut && !(save.history && save.history.length))) ? { i: 0 } : null; if (!state.lab) save.tutForce = 0;   // v279: tutorial corto en la primera partida
       state.court = null; state.vThrone = null; state.vPath = null; state.grates = []; state.btraps = []; _hallBake = null;   // v332: el salón del mapa 5 no pasa a la partida siguiente (en el mapa 1 quedaba dibujado y no salían enemigos)
-      warmEnemies(); state.devUsed = false; state.vWake = null; state.vCine = null; state.vBroken = false; state.vDark = false; state.custodio = null; state.custT = 0; { const F = pickFinal(); state.corrupt = F.corr; state.finArch0 = F.arch; }   /* v327: la primera vez en cada mapa nunca sale el corrompido; v370: pickFinal reparte */ state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
+      warmEnemies(); state.devUsed = state.devIni = false; state.vWake = null; state.vCine = null; state.vBroken = false; state.vDark = false; state.custodio = null; state.custT = 0; { const F = pickFinal(); state.corrupt = F.corr; state.finArch0 = F.arch; }   /* v327: la primera vez en cada mapa nunca sale el corrompido; v370: pickFinal reparte */ state.betrayal = null; state.betrayFall = 0; state.betrayed = false; state.elder = null;   // v277: el Warlord de esta partida queda fijo
       state.time = 0; state.rcd = {};
       state.kills = 0; state.hvK = 0;
       state.level = 1;
@@ -6922,6 +6922,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
 
     let SRC = null, NO_NITRO = false;
+    function devStart(id) { startGame(id); state.devUsed = state.devIni = true; }   // 1.0.27: partida empezada desde DEV (puede ser un héroe o mapa bloqueado): nunca cuenta
     function devRun() { return !!(state.dev && (state.dev.godMode || state.devUsed)); }   // v302: partida tocada con DEV: no cuenta para logros, historia, tronos ni el próximo Warlord
     function bossCapR(e) { const b = btOf(e); if (e.summoned) return e.maxHp * 0.10;   /* v303: minijefe de Zorath: máximo 10% de su vida por segundo */ if (ownMb(e)) return e.maxHp / ((e.mbT || (e.mbT = mbMin(e))) + 3) * (e.mbs && e.mbs.k === 'oven' ? 2 : 1); return e.maxHp * (e.type === 'finalboss' ? (state.duel ? 0.018 : 0.027) * (e.mbs && e.mbs.k === 'oven' ? 2 : 1) * b.capMul   /* v302: tope más alto (antes 1,2%/1,8%): pelea mínima ~50 s en vez de ~80 s */ : b.cap * (e.mbs && e.mbs.k === 'oven' ? 2 : 1)); }
     function damageEnemy(enemy, amount, show = true) {
@@ -8704,7 +8705,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     try { if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); } catch (e) {}   // le pide al navegador que no borre lo guardado (Firefox lo pregunta con un cartel: ahí no)
     save.mapOwned = save.mapOwned || { m1: 1 }; save.mapWins = save.mapWins || {}; save.best = save.best || {}; { const c = save.ach && save.ach.n && save.ach.n.cust; if (c && !(save.best.m5 || {}).custodio) (save.best.m5 = save.best.m5 || {}).custodio = c; } save.endlessBest = save.endlessBest || {}; save.mapSel = save.mapSel || 'm1';
-    if (save.mapWins.m1 === undefined) save.mapWins.m1 = (save.history || []).filter(x => x.res === 'win').length;
+    if (save.mapWins.m1 === undefined) save.mapWins.m1 = (save.history || []).filter(x => !x.dev && x.res === 'win').length;
     save.combos = save.combos || {}; save.chests = save.chests || []; save.inv = save.inv || []; save.equip = save.equip || {}; save.nid = save.nid || 1;
     if (!save.tree2) {   // migración: se devuelven las monedas gastadas en el árbol viejo
       const old = save.tree || [0, 0, 0], oc = [20, 40, 80, 150, 250, 400];
@@ -8807,15 +8808,16 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     if (!save.prog) {   // migración: se reconstruye el progreso desde el historial guardado
       save.prog = { maxTime: 0, kills: 0, bossTotal: 0, maxBossRun: 0, wins: 0, winHeroes: {}, hardWin: 0 };
-      (save.history || []).forEach(x => { if (x.res !== 'quit') addProg(x); });
-      (save.history || []).forEach(x => { if (x.hero && HERO_DEFS[x.hero] && !HERO_DEFS[x.hero].devOnly) save.unlocked[x.hero] = 1; });
+      (save.history || []).forEach(x => { if (!x.dev && x.res !== 'quit') addProg(x); });
+      (save.history || []).forEach(x => { if (!x.dev && x.hero && HERO_DEFS[x.hero] && !HERO_DEFS[x.hero].devOnly) save.unlocked[x.hero] = 1; });
       checkUnlocks(true); persist();
     }
 
     function bankCoins(win = false) {
+      if (devRun()) { persist(); return 0; }   // 1.0.27 (Yoel): las partidas DEV no dan oro, cofres, combos ni suben el % de Excelente
       const pl = state.player || {}, mult = (pl.coinMult || 1) * D().coin * (pl.id && pl.id === goldHeroOfDay() ? 1.1 : 1);   // v264: héroe del día +10% de oro
       const coins = Math.floor((Math.floor((state.kills - (state.hvK || 0) * (1 - HV_XP)) / 60) + (state.endless ? Math.floor((state.time - state.endless.t0) / 60) * 8 : 0) + state.bossKills * 5 + state.missionsDone * (5 + (pl.missionCoin || 0)) + (win ? 25 : 0)) * mult) + (win ? state.vaultCoins || 0 : 0);
-      save.coins += coins; if (!devRun()) aN('co', coins);
+      save.coins += coins; aN('co', coins);
       persist();
       return coins;
     }
@@ -8909,6 +8911,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function makeItem(slot, r) { const it = { id: save.nid++, slot, r, name: GEAR_NAMES[slot][r] }; save.inv.push(it); if (save.equip[slot] === undefined) save.equip[slot] = it.id; else if (slot === 5 && save.equip[9] === undefined) save.equip[9] = it.id; if (r === 3) aN('g3'); return it; }
     const isOn = it => save.equip[it.slot] === it.id || (it.slot === 5 && save.equip[9] === it.id);
     function rollReward(win, p) {
+      if (devRun()) return [];
       if (win && !state.bigOpened) return [];   // ganaste pero dejaste el cofre del jefe
       if (!win && state.time < 300) return [];
       if (!win && Math.random() > 0.5) return [];
@@ -16037,7 +16040,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const devToggleBtn = document.getElementById('devToggleBtn');
     const devDrawer = document.getElementById('devDrawer');
     const devBody = document.getElementById('devBody');
-    devBody.addEventListener('pointerdown', ev => { if (ev.target.closest('button') && document.getElementById('selectScreen').classList.contains('hidden')) state.devUsed = true; }, true);   // v302: cualquier botón DEV en partida marca la partida
+    ['pointerdown', 'click'].forEach(t => devBody.addEventListener(t, ev => { if (ev.target.closest('button') && document.getElementById('selectScreen').classList.contains('hidden')) state.devUsed = true; }, true));   // v302: cualquier botón DEV en partida marca la partida (1.0.27: también con el teclado)
 
     function closeDev() { state.dev.open = false; devDrawer.style.display = 'none'; if (state.mode === 'playing') lastTs = performance.now(); }
     devToggleBtn.onclick = () => {
@@ -16139,11 +16142,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       } else if (key === '0.heroe') {
         const g = grid();
         B(g, 'Desbloquear todos los personajes', () => { save.unlocked = save.unlocked || {}; HEROES.forEach(h => { save.unlocked[h.id] = 1; }); persist(); renderHeroSel(); T('Personajes desbloqueados'); }, { full: true });
-        Object.values(HERO_DEFS).filter(hd => hd.id !== 'fabi').forEach(hd => B(g, (HERO_NM[hd.id] ? HERO_NM[hd.id][0] + ' (' + hd.name + ')' : hd.name) + (hd.devOnly ? ' (solo DEV)' : SOON.has(hd.id) ? ' (próximamente)' : ''), () => { recordRun('quit'); closeDev(); startGame(hd.id); T('Nueva partida como ' + hd.name); }, { full: true }));
+        Object.values(HERO_DEFS).filter(hd => hd.id !== 'fabi').forEach(hd => B(g, (HERO_NM[hd.id] ? HERO_NM[hd.id][0] + ' (' + hd.name + ')' : hd.name) + (hd.devOnly ? ' (solo DEV)' : SOON.has(hd.id) ? ' (próximamente)' : ''), () => { recordRun('quit'); closeDev(); devStart(hd.id); T('Nueva partida como ' + hd.name); }, { full: true }));
       } else if (key === '4.mapa') {
         const g = grid();
-        B(g, '🧪 Mapa de pruebas' + (state.lab ? ' (actual)' : ''), () => { const hid = state.player.id, id = CUR_MAP.id; recordRun('quit'); closeDev(); devMapPick = 'lab:' + id; startGame(hid); T('Mapa de pruebas: invoca lo que quieras desde DEV'); }, { full: true });
-        MAP_ORDER.forEach(id => { const m = MAPS[id]; B(g, m.icon + ' ' + m.name + (m.id === CUR_MAP.id && !state.lab ? ' (actual)' : ''), () => { const hid = state.player.id; recordRun('quit'); closeDev(); devMapPick = m.id; startGame(hid); T('Nueva partida en ' + m.name); }, { full: true }); });
+        B(g, '🧪 Mapa de pruebas' + (state.lab ? ' (actual)' : ''), () => { const hid = state.player.id, id = CUR_MAP.id; recordRun('quit'); closeDev(); devMapPick = 'lab:' + id; devStart(hid); T('Mapa de pruebas: invoca lo que quieras desde DEV'); }, { full: true });
+        MAP_ORDER.forEach(id => { const m = MAPS[id]; B(g, m.icon + ' ' + m.name + (m.id === CUR_MAP.id && !state.lab ? ' (actual)' : ''), () => { const hid = state.player.id; recordRun('quit'); closeDev(); devMapPick = m.id; devStart(hid); T('Nueva partida en ' + m.name); }, { full: true }); });
         B(g, 'Desbloquear todos los mapas', () => { MAP_ORDER.forEach(id => { save.mapOwned[id] = 1; }); persist(); renderMapBar(); T('Mapas desbloqueados'); }, { full: true });
         note('Elegir un mapa reinicia la partida con el mismo héroe. Los mapas 2 a 5 se compran en el menú principal tras 10 victorias en el anterior.');
       } else if (key === '0.stats') {
@@ -17199,8 +17202,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       achCommit(result); if (state.stats) state.stats.end = state.time;   // v1.0.2: sin esto el historial calculaba el daño por segundo con el reloj del menú
       state.recorded = true;
       save.history = save.history || [];
-      save.history.unshift({ ts: Date.now(), hero: state.player.id, name: state.player.name, res: result, map: state.mapId, time: Math.round(state.time), lvl: state.level, kills: state.kills, boss: state.bossKills, diff: state.diff | 0, mis: state.missionsDone, det: runDetail(coins), st: JSON.parse(JSON.stringify(state.stats)) });
-      if (save.history.length > 40) save.history.length = 40;
+      save.history.unshift({ ts: Date.now(), hero: state.player.id, name: state.player.name, res: result, map: state.mapId, time: Math.round(state.time), lvl: state.level, kills: state.kills, boss: state.bossKills, diff: state.diff | 0, mis: state.missionsDone, det: runDetail(coins), st: JSON.parse(JSON.stringify(state.stats)), ...(devRun() ? { dev: 1 } : {}) });
+      { let a = 0, b = 0; save.history = save.history.filter(h => h.dev ? ++b <= 10 : ++a <= 40); }   // 1.0.27: las 40 últimas normales y las 10 últimas DEV, cada una con su lugar
       state.newUnlocks = [];
       if (result !== 'quit' && !devRun()) { addProg({ hero: state.player.id, res: result, time: Math.round(state.time), kills: state.kills, boss: state.bossKills, diff: state.diff, heal: Math.round(state.healRun || 0), nohit: state.noHitBoss ? 1 : 0, nohitF: state.noHitFinal ? 1 : 0, mis: state.stats ? state.stats.miss.filter(m => m.ok).length : 0, els: Object.values(state.trophies || {}).filter(v => v > 0).length, luck: state.player.luck || 0 }); state.newUnlocks = checkUnlocks(); dailyAfterRun(); }
       persist();
@@ -17217,7 +17220,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       let endTxt = '';
       if (state.endless) { const et = Math.max(0, state.time - state.endless.t0), old = save.endlessBest[p.id] || 0, rec = et > old; if (rec && !devRun()) save.endlessBest[p.id] = et;
         endTxt = `<div style="margin:8px 0;padding:8px;border:1px solid #7c3aed;border-radius:10px;background:rgba(124,58,237,.18);color:#e9d5ff;font-size:13px">♾️ Modo sin fin: aguantaste <b>${formatTime(et)}</b> y ${state.endless.wave} ${state.endless.wave === 1 ? 'oleada' : 'oleadas'}.<br>${rec && old ? '¡Nuevo récord de ' + heroFull(p.id) + '!' : rec ? 'Primer récord de ' + heroFull(p.id) + '.' : 'Récord de ' + heroFull(p.id) + ': ' + formatTime(old)}</div>`; }   // v277: el próximo Warlord (traicionado: vuelve el orco)
-      save.exc = Math.min(25, Math.round(((save.exc || 0) + (victory ? 0.5 : 0.1)) * 10) / 10);   // chance de pieza Excelente: +0,5% por victoria, +0,1% por derrota (abandonar no cuenta)
+      if (!devRun()) save.exc = Math.min(25, Math.round(((save.exc || 0) + (victory ? 0.5 : 0.1)) * 10) / 10);   // chance de pieza Excelente: +0,5% por victoria, +0,1% por derrota (abandonar no cuenta)
       if (victory && !devRun()) {
         const mid = state.mapId || 'm1', before = save.mapWins[mid] || 0;
         save.mapWins[mid] = before + 1; if (!before && STORY[mid]) state.storyWin = STORY[mid].win;
@@ -17244,6 +17247,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     function renderReward(items, win) {
       const box = document.getElementById('rewardBox'); box.innerHTML = '';
+      if (devRun()) { box.innerHTML = '<div style="margin-bottom:10px;padding:10px;border:2px solid #64748b;border-radius:12px;background:rgba(100,116,139,.15);color:#cbd5e1;font-size:13px"><b>Partida de prueba (DEV)</b><br>No suma oro, cofres, combos, logros ni victorias.</div>'; return; }
       if (!items.length) { box.innerHTML = '<div style="color:#94a3b8;font-size:13px;margin-bottom:8px">' + (win ? 'Te subiste al corcel sin llevarte el cofre del Gran Jefe: el equipo quedó en el campo.' : 'Sin cofre esta vez. Si pierdes, hay que aguantar al menos 5:00 y tener suerte.') + '</div>'; return; }
       box.innerHTML = `<div style="margin-bottom:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.1);color:#fde68a;font-weight:700">${items[0] && items[0].n > 1 ? '¡Cofre doble guardado! Trae ' + items[0].n + ' piezas (Fortuna Dorada)' : 'Cofre guardado'}</div>`;
     }
@@ -19110,10 +19114,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     };
 
     document.getElementById('retryBtn').onclick = () => {   // misma partida de nuevo: mismo héroe y mismo mapa
-      const hid = state.player.id, mid = state.mapId;
+      const hid = state.player.id, mid = state.mapId, dv = state.devIni;
       resetJoystick(); state.dev.open = false; devDrawer.style.display = 'none';
       document.getElementById('gameOverScreen').classList.add('hidden');
-      devMapPick = mid; startGame(hid);
+      devMapPick = mid; (dv ? devStart : startGame)(hid);
     };
     document.getElementById('rerollBtn').onclick = () => {
       if (document.getElementById('levelUpScreen').classList.contains('altarT')) { altarReroll(); return; }
@@ -20102,18 +20106,18 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     $('comboClose').onclick = () => $('comboScreen').classList.add('hidden');
     let histOpen = -1, histClr = 0;
     function renderHist() {
-      const h = save.history || [], box = $('histList'), sc = box.scrollTop; box.innerHTML = ''; requestAnimationFrame(() => { box.scrollTop = sc; });
+      const hT = save.history || [], h = hT.filter(x => !x.dev), box = $('histList'), sc = box.scrollTop; box.innerHTML = ''; requestAnimationFrame(() => { box.scrollTop = sc; });
       const w = h.filter(x => x.res === 'win').length, best = h.filter(x => x.res === 'win').reduce((a, x) => Math.min(a, x.time), 1e9), kills = h.reduce((a, x) => a + x.kills, 0);
-      $('histSum').textContent = h.length ? `${h.length} ${h.length === 1 ? "partida" : "partidas"} · ${w} ${w === 1 ? "victoria" : "victorias"} · ${kills.toLocaleString('es-AR')} bajas` + (w ? ` · mejor victoria ${formatTime(best)}` : '') : 'Todavía no jugaste ninguna partida.';
+      $('histSum').textContent = h.length ? `${h.length} ${h.length === 1 ? "partida" : "partidas"} · ${w} ${w === 1 ? "victoria" : "victorias"} · ${kills.toLocaleString('es-AR')} bajas` + (w ? ` · mejor victoria ${formatTime(best)}` : '') + (hT.length > h.length ? ` · ${hT.length - h.length} de prueba (DEV)` : '') : hT.length ? `${hT.length} de prueba (DEV), no cuentan` : 'Todavía no jugaste ninguna partida.';
       const RES = { win: ['Victoria', 'wn'], loss: ['Derrota', 'ls'], quit: ['Abandonó', 'qt'] };
-      h.forEach((x, i) => {
+      hT.forEach((x, i) => {
         const d = document.createElement('div'), r = RES[x.res] || RES.loss;
         d.className = 'pch hs';
-        d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>${x.name}</b><strong class="${r[1]}">${r[0]}</strong></div><div style="font-size:12px;color:#6b4a1c">${new Date(x.ts).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}<br>${formatTime(x.time)} · Nv. ${x.lvl} · ${x.kills} bajas · ${x.mis}/4 misiones</div>` + (histOpen === i ? `<div class="hsX">${detHtml(x.det)}${statsHtml(Object.assign({}, x.st, { end: (x.st || {}).end || x.time }), x.res === 'win')}</div>` : '');
+        d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>${x.name}${x.dev ? ' <span style="font:800 11px system-ui,sans-serif;background:#334155;color:#fff;border-radius:4px;padding:2px 6px;vertical-align:2px">DEV</span>' : ''}</b><strong class="${r[1]}">${r[0]}</strong></div><div style="font-size:12px;color:#6b4a1c">${new Date(x.ts).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}<br>${formatTime(x.time)} · Nv. ${x.lvl} · ${x.kills} bajas · ${x.mis}/4 misiones</div>` + (histOpen === i ? `<div class="hsX">${detHtml(x.det)}${statsHtml(Object.assign({}, x.st, { end: (x.st || {}).end || x.time }), x.res === 'win')}</div>` : '');
         d.onclick = () => { histOpen = histOpen === i ? -1 : i; renderHist(); };
         box.appendChild(d);
       });
-      $('histClear').style.display = h.length ? '' : 'none';
+      $('histClear').style.display = hT.length ? '' : 'none';
     }
     $('histBtn').onclick = () => { histOpen = -1; renderHist(); $('histScreen').classList.remove('hidden'); };
     $('histClose').onclick = () => $('histScreen').classList.add('hidden');
@@ -20138,9 +20142,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function resetRst() { rstT = 0; $('rstBtn').textContent = 'Reiniciar partida'; $('rstBtn').style.background = ''; $('rstBtn').style.color = ''; $('rstBtn').style.borderColor = ''; }
     $('rstBtn').onclick = () => {
       if (!rstT || performance.now() - rstT > 4000) { rstT = performance.now(); $('rstBtn').textContent = 'Toca de nuevo para confirmar'; $('rstBtn').style.background = '#dc2626'; $('rstBtn').style.color = '#fff'; $('rstBtn').style.borderColor = '#fecaca'; return; }
-      const id = state.player.id; recordRun('quit'); bankCoins(); resetRst();
+      const id = state.player.id, dv = state.devIni; recordRun('quit'); bankCoins(); resetRst();
       $('pauseScreen').classList.add('hidden'); closeDev(); if (uiEdit) uiSetEdit(false); resetJoystick();
-      startGame(id);
+      (dv ? devStart : startGame)(id);
     };
     // v275: botón Atrás del celular (app-6 en adelante). En partida pausa; en el menú cierra la ventana abierta o pregunta si querés salir.
     window.onAppBack = () => {
