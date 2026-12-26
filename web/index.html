@@ -1095,7 +1095,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.45</div>
+    <div id="titleVer">v1.0.46</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1116,7 +1116,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.45 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.46 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -8010,6 +8010,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const ARENA_R = 560, ARENA_R_MINI = 340;
     // v376 (Yoel): en el mapa 4 la arena es un cuadrado con pocos guardias. arClamp devuelve el punto metido adentro (redonda o cuadrada)
     const arClamp = (A, x, y, m) => { const dx = x - A.cx, dy = y - A.cy; if (A.sq) return { x: A.cx + Math.max(-m, Math.min(m, dx)), y: A.cy + Math.max(-m, Math.min(m, dy)) }; const d = Math.hypot(dx, dy); return d > m ? { x: A.cx + dx / d * m, y: A.cy + dy / d * m } : { x, y }; };
+    // v1.0.46 (Yoel): el cofre final va SIEMPRE dentro de la arena, en piso libre y cerca del héroe. a = hacia dónde se prefiere
+    function cofreLugar(a, d, ox, oy) {
+      const p = state.player, A = state.arena, M = A && A.R && A.R < 5000 ? A.R - 95 : 0;
+      const va = (x, y, r) => { if (M) { const q = arClamp(A, x, y, M); if (Math.hypot(q.x - x, q.y - y) > .5) return false; } const q = projectOpen(x, y, 60); return Math.hypot(q.x - x, q.y - y) < .5 && !blockedAt(x, y, r) && !(ox !== undefined && Math.hypot(x - ox, y - oy) < 62); };
+      for (const r of [40, 14]) for (const D of [d, d * .8, d * 1.25]) for (let i = 0; i <= 18; i++) { const b = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .349, x = p.x + Math.cos(b) * D, y = p.y + Math.sin(b) * D * .8; if (va(x, y, r)) return { x, y }; }
+      const dx = A ? A.cx - p.x : WORLD_WIDTH / 2 - p.x, dy = A ? A.cy - p.y : WORLD_HEIGHT / 2 - p.y, k = d / (Math.hypot(dx, dy) || 1); return { x: p.x + dx * k, y: p.y + dy * k };   // último recurso: hacia el centro
+    }
     const arSide = (A, u, r) => { const k = Math.floor(u) % 4, f = (u % 1) * 2 - 1; return k === 0 ? { x: A.cx + f * r, y: A.cy - r } : k === 1 ? { x: A.cx + r, y: A.cy + f * r } : k === 2 ? { x: A.cx - f * r, y: A.cy + r } : { x: A.cx - r, y: A.cy - f * r }; };
     // El jefe aparece lejos, fuera de pantalla, quieto. La arena se arma cuando el jugador llega al lugar.
     function pendArena(boss, mini) {
@@ -11317,7 +11324,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (E.t >= 2.2) {   // el heraldo es el espectador más cercano al héroe
           const CW = A ? A.crowd : []; if (CUR_MAP.id !== 'm5' && CW.filter(s => s.arrived && s.row === 0).length < 3) CW.forEach(s => { if (s.row === 0 && !s.arrived) { s.arrived = true; s.x = s.tx; s.y = s.ty; } });
           let best = null, bd = 1e9; CW.forEach(s => { if (!s.arrived || s.row !== 0) return; const d = Math.hypot(s.x - p.x, s.y - p.y) + (CUR_MAP.id === 'm5' && s.monk !== 'monkA' ? 1e6 : 0); if (d < bd) { bd = d; best = s; } });   // v339: en el salón va un monje encapuchado
-          if (!best) { if (CUR_MAP.id === 'm5') { E.ph = 'vdoor'; E.vt = 0; return; } state.ending = null; const q = projectOpen(p.x + 110, p.y, 30); state.chests.push({ x: q.x, y: q.y, bob: 0, isFinal: true, big: true, grounded: true }); return; }
+          if (!best) { if (CUR_MAP.id === 'm5') { E.ph = 'vdoor'; E.vt = 0; return; } state.ending = null; const q = cofreLugar(0, 120); state.chests.push({ x: q.x, y: q.y, bob: 0, isFinal: true, big: true, grounded: true }); return; }
           const dx = best.x - p.x, dy = best.y - p.y, d = Math.hypot(dx, dy) || 1; E.dir = { x: dx / d, y: dy / d };
           E.h = best; best.sc0 = best.sc; if (best.monk) E.monk = 1; else { best.elderK = 1; best.sc = (best.sc || 1) * 1.3; } E.hx = p.x + E.dir.x * 135; E.hy = p.y + E.dir.y * 135 * 0.8;
           p.facing = dx >= 0 ? 1 : -1; E.ph = 'come';
@@ -11338,7 +11345,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         E.kt += dt; E.h.kneel = Math.min(1, E.kt / 0.7);
         if (E.kt >= 1.5 && CUR_MAP.id === 'm5' && state.court && state.vThrone) { E.ph = 'vtalk'; E.vt = 0; return; }   // v357: el botín está en la sala del tesoro
         if (E.kt >= 1.9 && A) {
-          const a = Math.atan2(E.dir.y, E.dir.x) + 1.15, q = projectOpen(p.x + Math.cos(a) * 175, p.y + Math.sin(a) * 175 * 0.8, 40);
+          const a = Math.atan2(E.dir.y, E.dir.x) + 1.15, q = cofreLugar(a, 175, E.h.x, E.h.y);
           E.dx = q.x; E.dy = q.y;
           const cs = A.crowd.filter(s => s.arrived && s.row === 0 && s !== E.h).sort((u, v) => Math.hypot(u.x - E.dx, u.y - E.dy) - Math.hypot(v.x - E.dx, v.y - E.dy)).slice(0, 2);
           if (cs.length < 2) { state.chests.push(E.chest = { x: E.dx, y: E.dy, bob: 0, isFinal: true, big: true, grounded: true }); E.carriers = []; E.ph = 'back'; E.bt = 0; return; }
