@@ -1074,7 +1074,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.43</div>
+    <div id="titleVer">v1.0.44</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1095,7 +1095,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.43 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.44 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -3403,6 +3403,22 @@
     const finFight = () => !!state.duel || !!(state.arena && !state.arena.mini);   // pelea contra el Gran Jefe: lo que está en el piso se queda y no cae nada nuevo
     const vorgOn = () => !!(state.court && state.court.phase === 'vorgath' && state.duel && !state.bossDefeated);
     const finLim = () => state.duel && !state.bossDefeated && state.duelLim;   // v246: los topes del duelo entran recién después de la escena del 80%
+    function finBaja() {   // qué te baja la maldición del Gran Jefe, con los números de tu héroe
+      const p = state.player, m = [], a = Math.round(statNow(p, 'armour')), d = Math.round(statNow(p, 'dodge'));
+      if (a > FIN_LIM.armour) m.push(`Armadura ${a} → ${FIN_LIM.armour}`); if (d > FIN_LIM.dodge) m.push(`Esquiva ${d}% → ${FIN_LIM.dodge}%`); return m;
+    }
+    const DEBIL_T = 4;
+    function drawDebil() {   // v1.0.44 (Yoel): el aviso sale sobre el héroe, del mismo tamaño en cualquier pantalla
+      const D = state.debil, p = state.player; if (!D || !p) return; const t = D.t - .3; if (t <= 0) return;
+      const W = canvas.width, u = W / window.innerWidth, q = worldToScreen(p.x, p.y), a = Math.min(1, t / .15, (DEBIL_T - D.t) / .5), z = t < .3 ? 1.35 - .35 * easeIO(t / .3) : 1, baja = D.m.length > 0;
+      const T = baja ? '¡Tu héroe se ha debilitado!' : 'Tu héroe resiste la maldición', S = D.m.join('   ');
+      ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; const F = window.innerWidth < 500 ? 19 : 23, f1 = `900 ${F * u}px Georgia, serif`, f2 = `700 ${F * .68 * u}px system-ui`;
+      ctx.font = f1; const w = Math.max(ctx.measureText(T).width, (ctx.font = f2, S ? ctx.measureText(S).width : 0)) / 2 + 12 * u, x = Math.max(w, Math.min(W - w, q.x)), y = Math.max(canvas.height * .3, q.y - 92 - (S ? F * u : 0));
+      ctx.translate(x, y); ctx.scale(z, z); ctx.strokeStyle = 'rgba(8,2,3,.92)';
+      ctx.font = f1; ctx.lineWidth = 6 * u; ctx.strokeText(T, 0, 0); ctx.fillStyle = baja ? '#ff6b5e' : '#fde68a'; ctx.fillText(T, 0, 0);
+      if (S) { ctx.font = f2; ctx.lineWidth = 4.500 * u; ctx.strokeText(S, 0, F * 1.05 * u); ctx.fillStyle = '#ffe1d6'; ctx.fillText(S, 0, F * 1.05 * u); }
+      ctx.restore();
+    }
     function finMsg() {   // el aviso solo nombra lo que tu build realmente pasa de los topes del duelo
       const p = state.player, m = [];
       if (Math.min(p.armour, CAP.armour) > FIN_LIM.armour) m.push('quiebra tu armadura');
@@ -7142,7 +7158,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.scars = []; state.brk = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
       state.pact = null; state.swapFx = null; state.flag = null; state.bannerIn = false; state.almaW = null; state.noHealT = 0; state.alientoUsed = false; state.infRoll = 0; state.legNext = 0; state.swapTo = null;
       state.mission = null; state.missionIdx = 0; state.missionsDone = 0; state.mpre = null; shoutClear(); state.ann = new Set(); state.pickTot = 0;
-      state.silence = false; state.realT = 0; state.ending = null; state.vault = null; state.vDoor = 0; state.vBlack = 0; state.vaultCoins = 0; state.duelCut = null; state.duelLim = false; state.redK = 0; state.endT = 0; state.endWhite = false; state.bossDefeated = false; state.bossPlan = shuffleArch(); state.finalArch = state.finArch0; state.hazards = []; state.hatch = null; state.horse = null; state.bigOpened = false; state.hatchIn = 0; state.altar = null; state.altarCd = 0;
+      state.silence = false; state.realT = 0; state.ending = null; state.vault = null; state.vDoor = 0; state.vBlack = 0; state.vaultCoins = 0; state.duelCut = null; state.duelLim = false; state.redK = 0; state.debil = null; state.endT = 0; state.endWhite = false; state.bossDefeated = false; state.bossPlan = shuffleArch(); state.finalArch = state.finArch0; state.hazards = []; state.hatch = null; state.horse = null; state.bigOpened = false; state.hatchIn = 0; state.altar = null; state.altarCd = 0;
       state.missionOrder = makeMissionOrder();
       misBarOff();
       state.rolls = []; state.dashN = 0; state.backT = 0; state.ambN = 0; state.bondCd = 0; state.meteors = []; state.thrown = []; state.juggles = []; state.reapN = 0; state.ghostN = 0; state.flaskN = 0; state.smokes = []; state.stuck = []; state.shadeT = 0; state.fogs = []; state.batN = 0; state.nightCd = 8; state.nightT = 0; state.fogN = 0; state.manaN = 0; state.snipN = 0; state.fury = 0; state.stormT = 0; state.stormCd = 0; state.stormTick = 0; state.whirlT = 0; state.whirlCd = 3; state.novaCd = 4; state.throwCd = 1.5; state.metN = 0; state.yoN = 0; state.modCap = MOD_CAP;
@@ -8061,9 +8077,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         state.rings.push({ x: b.x, y: b.y, r0: 10, r1: 170, life: 0.6, max: 0.6, c: '239, 68, 68', w: 8 });
         state.rings.push({ x: p.x, y: p.y, r0: 60, r1: 10, life: 0.5, max: 0.5, c: '248, 113, 113', w: 6 });
         state.shake = Math.max(state.shake || 0, 9); sfx(90, 0.5, 'sawtooth', 0.09); sfx(55, 0.8, 'square', 0.06);
-        state.redK = 1;
+        state.redK = 1; state.debil = { t: 0, m: finBaja() };
       }
       if (state.redK > 0) state.redK = Math.max(0.22, state.redK - dt * 0.55);
+      if (state.debil) state.debil.t += dt;
       if (t >= T.end) {
         if (C.w) p.weapons = C.w; b.dormant = false;
         state.duelCut = null; state.duelLim = true; p.isMoving = false;
@@ -8072,7 +8089,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
     }
     function drawRedVow(p, pos) {   // luz roja sobre el héroe (como el haz del aliado de la escolta): fuerte al aparecer, después muy tenue
-      const k = state.duelCut && state.duelCut.t < DUEL_CUT.boom ? 0 : (finLim() || state.duelCut ? (state.redK || 0.22) : 0); if (k <= 0) return;
+      const k = state.duelCut && state.duelCut.t < DUEL_CUT.boom ? 0 : (finLim() || state.duelCut ? (state.redK || 0.22) : 0); if (k <= 0 || (!state.duelCut && !(state.redK > 0.22) && !finBaja().length)) return;
       const tp = performance.now() / 1000, pz = 0.5 + 0.5 * Math.sin(tp * 4);
       ctx.save(); ctx.translate(pos.x, pos.y);
       { const g = ctx.createLinearGradient(0, -260, 0, 0); g.addColorStop(0, 'rgba(239,68,68,0)'); g.addColorStop(1, `rgba(239,68,68,${(0.35 + 0.2 * pz) * k})`);
@@ -8431,25 +8448,25 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const COF = (() => {
       const V = new Set(); let L = null, reloj = 0, cerca = 0, cercaT = 0;   // L = el brillo que suena (uno solo, aunque haya varios cofres)
       function prende() {
-        const b = FUS.canal(); if (!b) return null; const g = audio.createGain(), N = [], t = audio.currentTime; g.gain.setValueAtTime(0.0001, t); g.connect(b);
+        const b = FUS.canal(); if (!b) return null; const g = audio.createGain(), F = audio.createBiquadFilter(), N = [], t = audio.currentTime; g.gain.setValueAtTime(0.0001, t); F.type = 'lowpass'; F.Q.value = 0.5; F.frequency.value = 900; g.connect(F); F.connect(b);
         const osc = (f, w, dst) => { const n = audio.createOscillator(); n.type = w || 'sine'; n.frequency.value = f; n.connect(dst); n.start(t); N.push(n); };
         // cinco notas de cristal; cada una respira a su propio ritmo, así nunca se repite igual
         [[293.7, .3, .11], [440, .24, .17], [587.3, .2, .23], [880, .1, .41], [1480, .045, .67], [2217, .022, 1.13]].forEach(([f, a, v]) => { const q = audio.createGain(), m = audio.createGain(); q.gain.value = a * .6; m.gain.value = a * .4; m.connect(q.gain); osc(v, 'sine', m); osc(f, 'sine', q); osc(f * 1.0035, 'sine', q); q.connect(g); });
-        return { g, N, v: 0 };
+        return { g, F, N, v: 0 };
       }
       function apaga() { const l = L; L = null; if (!l) return; const t = audio.currentTime; l.g.gain.cancelScheduledValues(t); l.g.gain.setTargetAtTime(0.0001, t, 0.12); l.N.forEach(n => { try { n.stop(t + 0.9); } catch (e) { /* ya estaba parado */ } }); setTimeout(() => { try { l.g.disconnect(); } catch (e) { /* ya estaba suelto */ } }, 1100); }
       const seVe = el => { const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) return false; const q = document.elementFromPoint(r.left + r.width / 2, Math.max(1, Math.min(innerHeight - 1, r.top + r.height / 2))); return !!q && (el.contains(q) || q.contains(el)); };
-      function mira() {   // cinco veces por segundo, y solo si hay un cofre: ¿se ve alguno?
+      function mira() {   // ocho veces por segundo, y solo si hay un cofre: ¿se ve alguno?
         let v = 0; V.forEach(o => { if (!o.el.isConnected) V.delete(o); else if (o.k > v && seVe(o.el)) v = o.k; });
         const hay = performance.now() - cercaT < 400; if (hay && state.mode === 'playing' && !(state.endT > 0)) v = Math.max(v, cerca);
         if (document.hidden) v = 0; v *= FUS.vol();
-        try { if (v > 0.001) { if (!L) L = prende(); if (L && Math.abs(L.v - v) > 0.01) { L.v = v; L.g.gain.setTargetAtTime(v * 0.17, audio.currentTime, 0.25); } } else apaga(); } catch (e) { L = null; }   // un sonido nunca frena el juego
+        try { if (v > 0.001) { if (!L) L = prende(); if (L && Math.abs(L.v - v) > 0.01) { L.v = v; L.g.gain.setTargetAtTime(v * 0.17, audio.currentTime, 0.12); L.F.frequency.setTargetAtTime(Math.min(9000, 450 + 5200 * v), audio.currentTime, 0.12); } } else apaga(); } catch (e) { L = null; }   // un sonido nunca frena el juego
         if (!V.size && !hay) { clearInterval(reloj); reloj = 0; apaga(); }
       }
-      const anda = () => { if (!reloj) reloj = setInterval(mira, 200); };
+      const anda = () => { if (!reloj) reloj = setInterval(mira, 120); };
       return {
         en(el, k) { V.add({ el, k }); anda(); },   // un cofre del menú
-        ve(d) { cerca = Math.max(0.14, 1 / (1 + (d / 230) * (d / 230))); cercaT = performance.now(); anda(); },   // un cofre de la partida: suena más cuanto más cerca está el héroe
+        ve(d) { cerca = 0.05 + 2.6 * Math.exp(-Math.max(0, d - 60) / 150); cercaT = performance.now(); anda(); },   // un cofre de la partida: suena más cuanto más cerca está el héroe
         suena: () => !!L,
         // r: la mejor rareza que salió. Cerrojo, soplo de luz y cristales que trepan; cuanto más raro, más largo
         destello(r) {
@@ -17403,6 +17420,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.vCine) { updateVCine(dt); return; }   // v315: escenas del Salón del Trono   // v307: Vorgath despierta: el mundo queda quieto
       if (state.duelCut && state.duelCut.t >= DUEL_CUT.wind) { updateDuelCut(dt); return; }   // v246: escena del Gran Jefe al 80%: el mundo queda quieto
       if (state.duelCut) windDuelCut(dt);   // v248: primeros 2 s: el juego sigue, sin armas ni movimiento, para que los efectos terminen solos
+      if (state.debil && (state.bossDefeated || (state.debil.t += dt / Math.max(1, state.speed || 1, state.padBoost || 0, state.kbBoost || 0)) >= DEBIL_T)) state.debil = null;
       if (state.redK > 0.22 && !state.duelCut) state.redK = Math.max(0.22, state.redK - dt * 0.55);
       if (state.duel && !state.duelLim && !state.duelCut && !state.bossDefeated && state.arena && state.arena.boss) { const fb = state.arena.boss; if (fb.active && fb.type === 'finalboss' && fb.hp > 0 && fb.hp <= fb.maxHp * 0.8) { startDuelCut(fb); return; } }
       if (!clockFrozen()) state.time += dt;
@@ -18499,18 +18517,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       if (!front) {
         ctx.scale(1, 0.38); ctx.strokeStyle = col; ctx.globalAlpha = 0.25 + 0.5 * k;
-        if (e.arch === 'orc') {
-          ctx.globalAlpha = 0.45 + 0.5 * k;
-          const pu = 0.75 + 0.25 * Math.sin(now * (on ? 14 : 4));
-          [['#b91c1c', 16], ['#fdba74', 6]].forEach(([c, lw]) => { ctx.strokeStyle = c; ctx.lineWidth = lw * pu; ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.2, l = rr * (0.85 + (i % 3) * 0.14) * (on ? 1.2 : 1); ctx.moveTo(Math.cos(a) * rr * 0.25, Math.sin(a) * rr * 0.25); ctx.lineTo(Math.cos(a + 0.14) * l * 0.6, Math.sin(a + 0.14) * l * 0.6); ctx.lineTo(Math.cos(a - 0.06) * l, Math.sin(a - 0.06) * l); } ctx.stroke(); });
+        if (e.arch === 'orc' || e.arch === 'boar' || e.arch === 'golem') { /* v1.0.44 (Yoel): sin grietas en los pies, no se entendía qué eran */
         } else if (e.arch === 'troll') {
           ctx.fillStyle = 'rgba(186,230,253,.22)'; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 6.3); ctx.fill(); ctx.lineWidth = 4; ctx.stroke(); ctx.rotate(now * (on ? 1.6 : 0.35)); ctx.lineWidth = 3.5; ctx.beginPath();
           for (let i = 0; i < 6; i++) { const a = i * 1.0472, c = Math.cos(a), s = Math.sin(a); ctx.moveTo(0, 0); ctx.lineTo(c * rr, s * rr); [0.45, 0.72].forEach(q => [0.6, -0.6].forEach(o => { ctx.moveTo(c * rr * q, s * rr * q); ctx.lineTo(c * rr * q + Math.cos(a + o) * rr * 0.22, s * rr * q + Math.sin(a + o) * rr * 0.22); })); } ctx.stroke();
         } else if (e.arch === 'spider') {
           ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * 0.7854; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * rr * 1.15, Math.sin(a) * rr * 1.15); }
           [0.4, 0.7, 1].forEach(q => { for (let i = 0; i < 8; i++) { const a = i * 0.7854, b = a + 0.7854, m = a + 0.3927; ctx.moveTo(Math.cos(a) * rr * q, Math.sin(a) * rr * q); ctx.quadraticCurveTo(Math.cos(m) * rr * q * 0.8, Math.sin(m) * rr * q * 0.8, Math.cos(b) * rr * q, Math.sin(b) * rr * q); } }); ctx.stroke();
-        } else if (e.arch === 'boar' || e.arch === 'golem') {
-          ctx.lineWidth = 5; ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.3, l = rr * (0.9 + (i % 3) * 0.13) * (on ? 1.2 : 1); ctx.moveTo(Math.cos(a) * rr * 0.4, Math.sin(a) * rr * 0.4); ctx.lineTo(Math.cos(a + 0.15) * l * 0.7, Math.sin(a + 0.15) * l * 0.7); ctx.lineTo(Math.cos(a - 0.05) * l, Math.sin(a - 0.05) * l); } ctx.stroke();
         } else if (e.arch === 'harpy') {
           ctx.lineWidth = 5; for (let i = 0; i < 5; i++) { const a = now * (on ? 7 : 2.6) + i * 1.257, r = rr * (0.6 + (i % 3) * 0.24); ctx.beginPath(); ctx.arc(0, 0, r, a, a + 1.5); ctx.stroke(); }
         } else if (FB_RING[e.arch]) { ctx.save(); FB_RING[e.arch](rr, now, on); ctx.restore(); }
@@ -19826,6 +19839,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       if (state.vBlack > 0) { ctx.fillStyle = `rgba(0,0,0,${state.vBlack})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
       if (state.duelCut) drawDuelCut();
+      if (state.debil) drawDebil();
       if (state.ending && state.ending.t < 2.4) { const et = state.ending.t, wa = et < 0.12 ? et / 0.12 : Math.max(0, 1 - (et - 0.12) / (state.ending.fq = state.ending.fq || (remL.length ? 0.4 : 2.2))); ctx.fillStyle = `rgba(255,255,255,${wa})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
       if (state.ending && state.ending.fl > 0) { ctx.fillStyle = `rgba(255,255,255,${state.ending.fl})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
       if (state.flash > 0) { ctx.fillStyle = `rgba(253, 224, 71, ${state.flash * 0.45})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
