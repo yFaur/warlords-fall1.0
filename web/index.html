@@ -1106,7 +1106,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.60</div>
+    <div id="titleVer">v1.0.61</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1127,7 +1127,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.60</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.61</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -8347,6 +8347,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         fxG(scarHole(sc.c, sc.v), q.x, q.y, 118 * k, sc.ro, 1);
         const pu = 0.3 + 0.14 * Math.sin(now * 1.7 + sc.ro), gl = glowSpr(`rgb(${sc.c})`); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = pu; ctx.drawImage(gl, q.x - 62 * k, q.y - 44 * k, 124 * k, 88 * k); ctx.restore();
         ctx.save(); if (sc.wp === 'vaxe' && state.ending && state.ending.V) ctx.globalAlpha = 1 - state.ending.V.a;   // la suya la tiene él hasta que se deshace
+        if (sc.tt !== undefined && sc.wp) { const m = (state.mbo || []).find(m => m.k === 'recoge'), u = m ? Math.min(1, m.t / 1.05) : 0; ctx.translate(Math.sin(now * 55) * 3 * u, -9 * u * u); sc.tilt = sc.tt + Math.sin(now * 34) * 0.12 * u; }   // el hermano hace fuerza para arrancarla
         ctx.translate(q.x, q.y + 6 * k); ctx.rotate(sc.tilt); ctx.scale(k * 0.86, k * 0.86); if (sc.wp) ctx.drawImage(scarImg(sc.wp), -51, -146, 102, 150); ctx.restore();
         ctx.drawImage(scarFront(), q.x - 36 * k, q.y - 12 * k, 72 * k, 27 * k);
         for (let i = 0; i < 4; i++) { const u = (now * 0.35 + i * 0.27 + sc.ro) % 1, a = i * 1.9 + sc.ro; ctx.globalAlpha = (1 - u) * 0.8; ctx.fillStyle = `rgb(${sc.c})`; ctx.beginPath(); ctx.arc(q.x + Math.cos(a) * 26 * k + Math.sin(now * 2 + i) * 4, q.y - u * 70 * k, 2.2 * (1 - u * 0.5), 0, 6.3); ctx.fill(); } ctx.globalAlpha = 1;
@@ -15391,7 +15392,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function hurtPlayer(amount, soft, pure) {   // pure: la Furia del mapa. No la anulan la armadura, el esquive por suerte ni el parpadeo de un golpe chico; la esquivada del jugador, sí
       const pl = state.player, raw = amount, deJefe = !pure && (JEFE || (state.duel && !state.bossDefeated && !COM)); if (!Number.isFinite(amount) || amount <= 0) return;   // v314: un daño inválido nunca deja la vida en NaN
       if (!Number.isFinite(pl.hp)) pl.hp = pl.maxHp;
-      if ((pure ? pl.inv > IFRAMES || (state.simT || 0) < (pl.dashSafe || 0) : soft ? pl.inv > 1 : pl.inv > 0) || state.dev.godMode || state.mode === 'gameover' || state.dying) return;
+      if ((pure ? pl.inv > IFRAMES || (state.simT || 0) < (pl.dashSafe || 0) : soft ? pl.inv > 1 : pl.inv > 0) || (state.dev.godMode && (soft || state.lab)) || state.mode === 'gameover' || state.dying) return;
       if (!soft && !pure && Math.random() * 100 < (finLim() ? Math.min(FIN_LIM.dodge, pl.dodge) : statNow(pl, 'dodge'))) {
         pl.inv = 0.2; pl.counterT = 3; if (state.stats) { state.stats.dod = (state.stats.dod || 0) + amount; state.stats.dodN = (state.stats.dodN || 0) + 1; }
         state.texts.push({ x: pl.x, y: pl.y, v: 'Esquivado +daño', c: '#7dd3fc', life: 0.6 });
@@ -15405,6 +15406,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       { const ea = state.elements.earth; if (ea) taken = Math.max(1, taken * (ea >= 4 ? 0.84 : ea >= 2 ? 0.89 : 0.94)); }
       if (vorgOn() && !soft) taken = Math.max(taken, pl.maxHp * 0.2 * Math.min(1, amount / (dmgFor('boss') * 1.25 * (state.wlDmg || 1) * 0.6)));   // v341: Vorgath mata en unos 5 golpes por más vida y armadura que tengas (Yoel); los proyectiles chicos, un poco menos
       if (state.duel && !state.bossDefeated && !soft && !pure && !COM) taken = Math.max(taken, pl.maxHp * gjMin(raw));
+      if (state.dev.godMode) { pl.inv = Math.max(pl.inv, IFRAMES); state.texts.push({ x: pl.x, y: pl.y, dx: 22, v: '-' + Math.round(taken) + ' (Dios)', c: '#fca5a5', life: 1 }); sfx(110, 0.15, 'sawtooth', 0.08); return; }   // v1.0.61: en Modo Dios se ve lo que te habrían pegado
       if (pl.faith > 0) { const ab = Math.min(pl.faith, taken); pl.faith -= ab; taken -= ab; if (state.stats && taken < 0.5) state.stats.mit = (state.stats.mit || 0) + amount; if (taken < 0.5) { state.texts.push({ x: pl.x, y: pl.y, dx: 22, v: 'Escudo', c: '#fde047', life: 0.6 }); return; } }
       if (pact('cristal') && !soft) taken = Math.max(taken, pl.maxHp * 0.2);
       if (taken >= pl.hp && hasU('minion', 'bond') && !(state.bondCd > 0)) {   // v337: un esqueleto muere en tu lugar
@@ -16653,6 +16655,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       tail(m) { const q = worldToScreen(m.x, m.y), u = m.t / m.T, a = u * 6.2832; ctx.save(); ctx.translate(q.x, q.y - 10); ctx.scale(1, ISO_TILT_Y); ctx.lineCap = 'round'; [['#0b080d', 30], ['#3f3118', 23], ['#a08c55', 8]].forEach(([c, w]) => { ctx.strokeStyle = c; for (let i = 0; i < 5; i++) { ctx.lineWidth = w * (1 - i * 0.17); ctx.globalAlpha = 1 - u * 0.5; ctx.beginPath(); ctx.arc(0, 0, m.r * (0.62 + i * 0.09), a - 1.1 + i * 0.26, a - 0.8 + i * 0.26); ctx.stroke(); } }); ctx.restore(); }
     };
     const MB_DA = {   // en el aire
+      recoge: m => {   // el arma del Custodio caído: tiembla clavada, sale del piso girando y baja a la mano del hermano
+        const z = 1.45 * 0.86, q = worldToScreen(m.x, m.y), g = glowSpr(CUST_C[m.w]), W = 150 * z; q.y -= 40; if (m.t >= REC_B || m.e.dosA) { const u = Math.max(0, m.t - REC_B) / (m.T - REC_B), h = worldToScreen(m.e.x, m.e.y), r = 120 + 160 * u; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8 * (1 - u); ctx.drawImage(g, h.x - r, h.y - 95 - r, r * 2, r * 2); ctx.restore(); return; }
+        if (m.t < REC_A) { const k = m.t / REC_A, r = 40 + 90 * k; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.5 * k; ctx.drawImage(g, q.x - r, q.y - 20 - r, r * 2, r * 2); ctx.restore(); return; }
+        const u = (m.t - REC_A) / (REC_B - REC_A), h = worldToScreen(m.e.x, m.e.y), x = q.x + (h.x - m.e.recF * 62 - q.x) * u, y = q.y + (h.y - 100 - q.y) * u - 210 * 4 * u * (1 - u) * 0.8, rot = 1.5708 + m.tilt * (1 - u) + (m.e.recF > 0 ? -1 : 1) * u * 9.42; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.75; ctx.drawImage(g, x - 110, y - 110, 220, 220); ctx.restore();
+        fxA(custArma(m.w), x, y, W, W * 74 / 126, rot, 1);
+      },
       souls(m) { const al = Math.min(1, m.t * 2.2, (m.T - m.t) * 4), im = MBS.soul(); for (let i = m.gap; i < m.n; i++) { const [x, y, a] = soulPos(m, i), q = worldToScreen(x, y), d = m.s > 0 ? a + 1.5708 : a - 1.5708, vx = Math.cos(d), f = vx >= 0 ? 1 : -1; fxA(SHOT.gnd(), q.x, q.y + 4, 40, 15, 0, 0.5 * al); ctx.save(); ctx.globalAlpha = al; ctx.translate(q.x, q.y - 22 + Math.sin(m.t * 6 + i) * 4); ctx.scale(f, 1); ctx.rotate(Math.atan2(Math.sin(d) * ISO_TILT_Y, Math.abs(vx)) * 0.7); ctx.drawImage(im, -44, -24, 66, 44); ctx.restore(); } },
       spec(m) { const u = m.t < m.w ? 0 : Math.min(1, (m.t - m.w) / 0.3), x = m.x + Math.cos(m.a) * m.L * u, y = m.y + Math.sin(m.a) * m.L * u, q = worldToScreen(x, y), im = enemyFrame('mbWail', Math.floor(m.t * 14) % 8, false); if (!im) return; ctx.save(); ctx.globalAlpha = Math.min(0.8, m.t * 2.4, (m.T - m.t) * 4); ctx.translate(q.x, q.y - 14 + Math.sin(m.t * 5) * 4); ctx.drawImage(glowSpr('#2dd4bf'), -76, -112, 152, 150); ctx.scale(Math.cos(m.a) >= 0 ? 1 : -1, 1); ctx.drawImage(im, -56, -100, 112, 112); ctx.restore(); },
       barrel(m) { const u = m.t / m.T, q = worldToScreen(m.x + Math.cos(m.a) * m.L * u, m.y + Math.sin(m.a) * m.L * u); fxA(SHOT.gnd(), q.x, q.y + 6, 72, 26, 0, 0.7); fxA(MBS.barrel(), q.x, q.y - 16, 72, 55, m.t * 11 * (Math.cos(m.a) >= 0 ? 1 : -1)); fxA(MBS.spark(), q.x, q.y - 40, 34, 34, m.t * 13); },
@@ -17379,7 +17387,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const CUST_N = { 1: 'HALDROK', 2: 'VELDROK' };
     const custCast = () => { const L = custL(); return !!L && L.cast > 0; };
     function custNace(c, x, y) {
-      c.cd = 0; c.solo = 0; c.dosA = 0; c.dash = 0;
+      c.cd = 0; c.solo = 0; c.dosA = 0; c.dash = 0; c.rec = 0; c.sigue = []; c.pv = null;
       const e = enemyPool.acquire(); Object.assign(e, c, { jau: 2, custodio: 2, x, y, hq: [], ph: [], ph2: [], elems: [], jm: null, mbs: null, hop: null, dash: 0, cast: 0, contactCd: 0, facing: -1, dormant: true });
       c.jau = 1; c.jm = null; c.bag = []; c.fLast = ''; c.hq = []; JAU = [c, e];
     }
@@ -17390,16 +17398,31 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       burst(B.x, B.y - 50, 34, CUST_C[f], 320); state.rings.push({ x: B.x, y: B.y, r0: 20, r1: 260, life: 0.9, max: 0.9, c, w: 9 }); state.shake = Math.max(state.shake, 13); sfx(58, 1.1, 'sawtooth', 0.11); sfx(220, 0.9, 'triangle', 0.05);
       B.active = false; B.jau = 0; B.jm = null; JAU = [e, null]; e.solo = e.rage = 1; e.hq = []; e.jm = null; e.dash = 0; e.bag = []; e.fLast = ''; e.cast = 5.3; e.fGap = 0.4; e.bossLabel = CUST_N[e.custodio] + ' · CUSTODIO DEL TRONO';
       const H = f === 1; shoutClear(); shout({ w: H ? 'Hermano... toma mi hacha.' : 'Hermano... toma mi espada.', who: CUST_N[f], secs: 2 }); shout({ w: H ? '¡Haldrok! ¡Hermano, no! ¡Vas a pagar por su sangre!' : 'Nacimos juntos, Veldrok... ¡y juntos te vengaremos, tu espada y mi hacha!', who: CUST_N[e.custodio], secs: 3.6 });
-      e.hq.push({ t: 0.6, f: () => { const s = e.x >= B.x ? 1 : -1, q = projectOpen(B.x + s * 62, B.y - 6, 40); e.jm = { t: 0, x0: e.x, y0: e.y, P: [q, q], pre: 1.1, w: 1.15, v: 9999 }; } });   // corre hasta el cuerpo
-      e.hq.push({ t: 2.7, f: () => { sc.wp = ''; e.dosA = 1; burst(e.x, e.y - 70, 30, CUST_C[f], 300); burst(e.x, e.y - 70, 22, CUST_C[e.custodio], 300); [[260, c], [340, CUST_R[e.custodio]]].forEach(([r1, k], i) => state.rings.push({ x: e.x, y: e.y, r0: 20, r1, life: 0.8 + i * 0.2, max: 0.8 + i * 0.2, c: k, w: 9 })); state.shake = Math.max(state.shake, 14); sfx(74, 0.9, 'sawtooth', 0.12); sfx(H ? 330 : 620, 0.5, 'square', 0.05); } });   // y arranca del piso el arma de su hermano
+      const lado = e.x >= B.x ? 1 : -1; e.recF = -lado; e.sigue = [];
+      e.hq.push({ t: 0.6, f: () => { const q = projectOpen(B.x + lado * 116, B.y + 10, 40); e.jm = { t: 0, x0: e.x, y0: e.y, P: [q, q], pre: 1, w: 1.02, v: 9999 }; } });   // corre hasta el cuerpo
+      e.hq.push({ t: 1.75, f: () => { e.rec = 0.001; mboAdd({ k: 'recoge', T: REC_T, x: sc.x, y: sc.y, e, w: f, big: sc.big ? 1.45 : 1, tilt: sc.tilt }); sc.tt = sc.tilt; sfx(180, 0.9, 'triangle', 0.05); } });   // la agarra y tira: el arma tiembla clavada
+      [0.3, 0.62, 0.92].forEach((t, i) => e.hq.push({ t: 1.75 + t, f: () => { burst(sc.x, sc.y, 7 + i * 4, '#a8a29e', 150 + i * 50); burst(sc.x, sc.y - 30, 4 + i * 3, CUST_C[f], 170); state.shake = Math.max(state.shake, 4 + i * 3); sfx(120 + i * 40, 0.16, 'square', 0.06); } }));
+      e.hq.push({ t: 1.75 + REC_A, f: () => { sc.wp = ''; burst(sc.x, sc.y - 10, 26, '#d6b48a', 300); burst(sc.x, sc.y - 40, 20, CUST_C[f], 320); state.rings.push({ x: sc.x, y: sc.y, r0: 14, r1: 170, life: 0.5, max: 0.5, c, w: 8 }); state.shake = Math.max(state.shake, 12); sfx(92, 0.5, 'sawtooth', 0.12); sfx(H ? 420 : 760, 0.4, 'square', 0.05); } });   // sale del piso y sube girando
+      e.hq.push({ t: 1.75 + REC_B, f: () => { e.dosA = 1; burst(e.x, e.y - 70, 30, CUST_C[f], 300); burst(e.x, e.y - 70, 22, CUST_C[e.custodio], 300); [[260, c], [340, CUST_R[e.custodio]]].forEach(([r1, k], i) => state.rings.push({ x: e.x, y: e.y, r0: 20, r1, life: 0.8 + i * 0.2, max: 0.8 + i * 0.2, c: k, w: 9 })); state.shake = Math.max(state.shake, 14); sfx(74, 0.9, 'sawtooth', 0.12); sfx(H ? 330 : 620, 0.5, 'square', 0.05); } });   // la ataja en el aire: ya pelea con las dos
+    }
+    const REC_A = 1.05, REC_B = 1.75, REC_T = 2.05;   // v1.0.61 (Yoel: "una animación que recoge el arma caída"): tira, la arranca, la ataja
+    function custPose(e, h) {   // el cuerpo acompaña: se agacha y hace fuerza, se estira al arrancarla y levanta las dos
+      const t = e.rec, f = e.recF || 1, now = performance.now() / 1000; let r = 0, sx = 1, sy = 1, y = 0, x = 0;
+      if (t < REC_A) { const q = easeIO(Math.min(1, t / 0.3)), k = Math.pow(t / REC_A, 2); r = f * (0.2 * q - 0.1 * k); sy = 1 - 0.13 * q; sx = 1 + 0.07 * q; x = Math.sin(now * 62) * 2.6 * k; }
+      else if (t < REC_B) { const u = (t - REC_A) / (REC_B - REC_A), q = Math.sin(Math.min(1, u * 1.6) * 1.5708); r = f * (0.1 - 0.2 * q) * (1 - u * 0.6); sy = 0.87 + 0.2 * q; sx = 1.07 - 0.1 * q; }
+      else { const u = Math.min(1, (t - REC_B) / 0.95), q = Math.sin(u * 3.1416); y = -h * 0.05 * q; sy = 1 + 0.12 * q; sx = 1 - 0.03 * q; x = Math.sin(now * 70) * 2 * q; }
+      ctx.translate(x, y); ctx.rotate(r); ctx.scale(sx, sy);
     }
     const custArma = k => fxS('cw' + k, 126, 74, g => { g.translate(41, 37); g.rotate(1.5708); const A = gemArma(g, artKit(g, null)); k === 1 ? A.hacha() : A.mandoble(); });   // acostada, con la punta a la derecha
-    function custCamina(e, dt) {   // entre ataque y ataque: el del hacha viene de frente y el de la espada te corta la salida por atrás
-      const p = state.player, o = e.custodio === 1 ? null : custL(), R = (custL() || e).rage; e.noWalk = 1; let tx = p.x, ty = p.y;
-      if (o) { const X = p.x - o.x, Y = p.y - o.y, n = Math.hypot(X, Y) || 1, d0 = Math.hypot(p.x - e.x, p.y - e.y), r = 130; tx = p.x + X / n * r; ty = p.y + Y / n * r;
+    // v1.0.61 (Yoel: "la pelea fue un paseo"): saben hacia dónde vas. custVe mide tu paso; custFut dice dónde vas a estar
+    function custVe(e, dt) { const p = state.player, V = e.pv || (e.pv = { x: p.x, y: p.y, vx: 0, vy: 0 }); if (dt > 0) { let x = (p.x - V.x) / dt, y = (p.y - V.y) / dt; const n = Math.hypot(x, y), k = Math.min(1, dt * 6); if (n > 230) { x *= 230 / n; y *= 230 / n; } V.vx += (x - V.vx) * k; V.vy += (y - V.vy) * k; } V.x = p.x; V.y = p.y; }
+    function custFut(s, r = 30) { const p = state.player, L = custL(), V = L && L.pv; return V ? projectOpen(p.x + V.vx * s, p.y + V.vy * s, r) : { x: p.x, y: p.y }; }
+    function custCamina(e, dt) {   // entre ataque y ataque: el del hacha viene de frente y el de la espada te corta el paso por adelante. Si te alejas, corren
+      const p = state.player, o = e.custodio === 1 ? null : custL(), R = (custL() || e).rage, F = custFut(0.6); e.noWalk = 1; let tx = F.x, ty = F.y; const d0 = Math.hypot(p.x - e.x, p.y - e.y);
+      if (o && o !== e) { const X = p.x - o.x, Y = p.y - o.y, n = Math.hypot(X, Y) || 1, r = 120; tx = F.x + X / n * r; ty = F.y + Y / n * r;
         if (Math.hypot(tx - e.x, ty - e.y) > d0 + r * .6 && d0 < r + 90) { const a = Math.atan2(e.y - p.y, e.x - p.x) + (e.lado2 || (e.lado2 = Math.random() < .5 ? 1 : -1)) * .6; tx = p.x + Math.cos(a) * (r + 30); ty = p.y + Math.sin(a) * (r + 30); } else e.lado2 = 0; }
-      const q0 = projectOpen(tx, ty, 50), X = q0.x - e.x, Y = q0.y - e.y, d = Math.hypot(X, Y), v = (o ? 142 : R ? 138 : 122) * (e.chillTimer > 0 ? 0.75 : 1) * dt;
-      if (d > 14) { const k = Math.min(1, v / d), q = projectOpen(e.x + X * k, e.y + Y * k, 40); e.x = q.x; e.y = q.y; e.walkPhase += dt * 11; } e.facing = p.x >= e.x ? 1 : -1; return true;
+      const q0 = projectOpen(tx, ty, 50), X = q0.x - e.x, Y = q0.y - e.y, d = Math.hypot(X, Y), cor = Math.max(0, Math.min(1, (d0 - 190) / 160)), v = ((o ? 146 : R ? 146 : 132) + cor * 120) * (e.chillTimer > 0 ? 0.75 : 1) * dt;
+      if (d > 14) { const k = Math.min(1, v / d), q = projectOpen(e.x + X * k, e.y + Y * k, 40); e.x = q.x; e.y = q.y; e.walkPhase += dt * (11 + cor * 9); if (cor > .5 && (e.cor_t = (e.cor_t || 0) - dt) <= 0) { e.cor_t = 0.09; burst(e.x, e.y, 2, '#a8896a', 120); } } e.facing = p.x >= e.x ? 1 : -1; return true;
     }
     const custCorre = (e, dt) => { jauMueve(e, dt); e.contactCd = Math.max(e.contactCd || 0, 0.3); return true; };   // corre a su puesto: ese envión no lastima, lo que lastima es lo marcado en el piso
     function cust2AI(e, dt) {   // Veldrok: los ataques los ordena la cola de su hermano
@@ -17408,35 +17431,39 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (e.dash > 0) { dashStep(e, dt); if ((e.sp_t = (e.sp_t || 0) - dt) <= 0) { e.sp_t = 0.05; burst(e.x, e.y, 3, '#a8a29e', 140); } return true; }
       if (L.cast > 0) { e.noWalk = 1; e.facing = state.player.x >= e.x ? 1 : -1; return true; } return custCamina(e, dt);
     }
-    const CUST_K = ['compas', 'yunque', 'tenaza', 'armas', 'abanico', 'judge', 'chains'], CUST_S = ['compas', 'yunque', 'molino', 'armas', 'abanico', 'judge', 'chains'];
+    const CUST_K = ['compas', 'yunque', 'tenaza', 'armas', 'abanico', 'judge', 'chains', 'quiebre'], CUST_S = ['compas', 'yunque', 'molino', 'armas', 'abanico', 'judge', 'chains', 'quiebre'];
     function custodioAI(e, dt, dx, dy, dist) {   // el daño por golpe baja (0,6 y 0,72) porque ahora atacan mucho más seguido
       const p = state.player, D = bossDmg(e) * (e.solo ? 0.72 : 0.6), col = '#dc2626', rgb = '220, 38, 38', B = custB();
       const later = (t, f) => e.hq.push({ t, f });
       if (e.hq.length) for (let i = e.hq.length - 1; i >= 0; i--) { const q = e.hq[i]; if ((q.t -= dt) <= 0) { e.hq.splice(i, 1); q.f(); } }
       if (B && e.hp <= e.maxHp * 0.5) { custCae(e, B); return true; }
+      custVe(e, dt); if (e.rec) { e.rec += dt; if (e.rec > REC_B + 0.95) e.rec = 0; }
+      if (e.sigue && e.sigue.length) e.sigue = e.sigue.filter(k => k(dt));   // las estocadas te siguen con la marca y se clavan antes de salir
       if (e.cast > 0) e.cast -= dt;
       if (e.jm) return custCorre(e, dt);
       if (e.dash > 0) { dashStep(e, dt); if ((e.sp_t = (e.sp_t || 0) - dt) <= 0) { e.sp_t = 0.05; burst(e.x, e.y, 3, '#a8a29e', 140); } return true; }
-      if (e.cast > 0) { e.noWalk = 1; e.facing = dx >= 0 ? 1 : -1; return true; }
+      if (e.cast > 0) { e.noWalk = 1; e.facing = e.rec ? e.recF : dx >= 0 ? 1 : -1; return true; }
       if (e.fGap === undefined || !isFinite(e.fGap)) e.fGap = 1;
       if ((e.fGap -= dt) > 0 || !myTurn(e, dt)) return custCamina(e, dt);
       const S1 = e.solo, V = B || e, R = S1 || e.hp < e.maxHp * 0.72, mk = (o, q) => { const z = Object.assign({ x: q.x, y: q.y, r: 60, slow: false, rgb, bcol: col, col, dmg: D }, o); z.max = z.t; state.hazards.push(z); return z; };
       const mira = q => Math.atan2(p.y - q.y, p.x - q.x), golpe = (f, s, d) => { state.shake = Math.max(state.shake, s); sfx(f, d || 0.2, 'sawtooth', 0.08); };
       const tajo = (cw, q, a, h, r) => { state.rings.push({ x: q.x, y: q.y, fx: 'slash', a, h, cw, r0: 0, r1: r, life: 0.42, max: 0.42, c: rgb, w: 5 }); golpe(170, 6); };
-      const correA = (s, a, d, T) => { const q = projectOpen(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 60); s.dash = 0; s.jm = { t: 0, x0: s.x, y0: s.y, P: [q, q], pre: T, w: T + 0.03, v: 9999 }; return q; };
+      const correA = (s, a, d, T, F = p) => { const q = projectOpen(F.x + Math.cos(a) * d, F.y + Math.sin(a) * d, 60); s.dash = 0; s.jm = { t: 0, x0: s.x, y0: s.y, P: [q, q], pre: T, w: T + 0.03, v: 9999 }; return q; };
       const eje = (d, a0) => { let b = a0, m = -1; for (const o of [0, 0.5, -0.5, 1, -1, 1.5]) { const g = [0, Math.PI].map(k => { const q = projectOpen(p.x + Math.cos(a0 + o + k) * d, p.y + Math.sin(a0 + o + k) * d, 60); return Math.hypot(q.x - p.x, q.y - p.y); }), v = Math.min(...g) - Math.abs(o) * 12; if (v > m) { m = v; b = a0 + o; } } return b; };   // contra una pared busca el lado donde entran los dos
-      const estocada = w => { const a = mira(V), d = Math.min(760, Math.hypot(p.x - V.x, p.y - V.y) + 190), end = projectOpen(V.x + Math.cos(a) * d, V.y + Math.sin(a) * d, 70), L = Math.hypot(end.x - V.x, end.y - V.y), a2 = Math.atan2(end.y - V.y, end.x - V.x); V.facing = Math.cos(a2) >= 0 ? 1 : -1; mk({ a: a2, L: L + 40, w: 58, t: w, mute: 1, keep: 0.05 }, V);
+      const estocada = (w, fut = 0) => {   // la marca gira contigo y se clava 0,75 s antes de salir: ese es el momento de correrse
+        const z = mk({ a: 0, L: 100, w: 56, t: w, mute: 1, keep: 0.05 }, V); let L = 100, a2 = 0; const pon = a => { const F = custFut(fut), d = Math.min(760, Math.hypot(F.x - V.x, F.y - V.y) + 210), end = projectOpen(V.x + Math.cos(a) * d, V.y + Math.sin(a) * d, 70); L = Math.max(120, Math.hypot(end.x - V.x, end.y - V.y)); a2 = a; z.a = a; z.L = L + 40; V.facing = Math.cos(a) >= 0 ? 1 : -1; }, F0 = custFut(fut); pon(Math.atan2(F0.y - V.y, F0.x - V.x));
+        (e.sigue = e.sigue || []).push(h => { if (!V.active || z.done || z.t <= 0.75) return false; const F = custFut(fut), b = Math.atan2(F.y - V.y, F.x - V.x), g = Math.atan2(Math.sin(b - a2), Math.cos(b - a2)); pon(a2 + Math.max(-2.4 * h, Math.min(2.4 * h, g))); return true; });
         later(w, () => { if (!V.active) return; const x = V.x, y = V.y; V.dirX = Math.cos(a2); V.dirY = Math.sin(a2); V.dash = L / 900; V.dashV = 900; V.dashLen = L; sfx(130, 0.35, 'sawtooth', 0.09); later(L / 900, () => breakFloor({ k: 'l', x, y, a: a2, L, w: 16 })); }); };
-      const hachazo = w => { const a = mira(e), end = projectOpen(e.x + Math.cos(a) * 540, e.y + Math.sin(a) * 540, 30), L = Math.max(160, Math.hypot(end.x - e.x, end.y - e.y)), a2 = Math.atan2(end.y - e.y, end.x - e.x), x = e.x, y = e.y; mk({ a: a2, L, w: 60, t: w, mute: 1, keep: 0.05 }, e);
+      const hachazo = (w, fut = 0) => { const F = custFut(fut), a = Math.atan2(F.y - e.y, F.x - e.x), end = projectOpen(e.x + Math.cos(a) * 540, e.y + Math.sin(a) * 540, 30), L = Math.max(160, Math.hypot(end.x - e.x, end.y - e.y)), a2 = Math.atan2(end.y - e.y, end.x - e.x), x = e.x, y = e.y; mk({ a: a2, L, w: 60, t: w, mute: 1, keep: 0.05 }, e);
         later(w, () => { state.shake = Math.max(state.shake, 9); sfx(70, 0.45, 'square', 0.1); breakFloor({ k: 'l', x, y, a: a2, L, w: 18 }); for (let q = 60; q < L; q += 70) burst(x + Math.cos(a2) * q, y + Math.sin(a2) * q, 4, '#a8a29e', 170); }); };
       const tira = (cw, q, off, w) => { const a0 = mira(q); off.forEach(o => mk({ a: a0 + o, L: 430, w: 26, t: w, dmg: 0, mute: 1, keep: 0.05 }, q)); later(w, () => { if (!e.active) return; off.forEach(o => { const a = a0 + o; state.shots.push({ x: q.x, y: q.y, vx: Math.cos(a) * 370, vy: Math.sin(a) * 370, life: 2.3, ret: 1.15, dmg: D * 0.7, c: col, r: 24, hal: 1, cw }); }); sfx(300, 0.3, 'square', 0.06); }); };
       if (!e.bag || !e.bag.length) { e.bag = (S1 ? CUST_S : CUST_K).slice().sort(() => Math.random() - 0.5); if (e.bag[0] === e.fLast) e.bag.push(e.bag.shift()); }
       const k = e.bag.shift(), a0 = Math.atan2(e.y - p.y, e.x - p.x); e.fLast = k; let busy = 1; sfx(240, 0.3, 'sawtooth', 0.06);
       if (k === 'compas') {   // a contratiempo: medio círculo del hacha, estocada, medio círculo, estocada
-        const n = S1 ? 4 : 3, st = S1 ? 1.05 : 1.12; for (let i = 0; i < n; i++) later(i * st + 0.01, () => { if (i % 2) return estocada(0.9); const q = correA(e, i ? Math.atan2(e.y - p.y, e.x - p.x) : eje(165, a0), 165, 0.45), a = mira(q); mk({ a, h: 1.25, r: 235, t: 1.35, mute: 1, keep: 0.05 }, q); later(1.35, () => tajo(1, q, a, 1.25, 235)); });
-        if (B) correA(B, eje(165, a0) + Math.PI, 250, 0.6); busy = (n - 1) * st + 1.6;
+        const n = S1 ? 4 : 3, st = S1 ? 1.05 : 1.12; for (let i = 0; i < n; i++) later(i * st + 0.01, () => { if (i % 2) return estocada(1.05, 0.3); const q = correA(e, i ? Math.atan2(e.y - p.y, e.x - p.x) : eje(165, a0), 165, 0.45, custFut(0.4)), a = mira(q); mk({ a, h: 1.15, r: 240, t: 1.35, mute: 1, keep: 0.05 }, q); later(1.35, () => tajo(1, q, a, 1.15, 240)); });
+        if (B) correA(B, eje(165, a0) + Math.PI, 250, 0.6); busy = (n - 1) * st + 1.5;
       } else if (k === 'yunque') {   // uno parte el piso y el otro lo cruza de punta a punta, por turno y sin pausa
-        const n = S1 ? 6 : R ? 5 : 4, st = S1 ? 0.8 : 0.84; if (B) correA(B, a0 + 1.7, 300, 0.5); for (let i = 0; i < n; i++) later(i * st + 0.3, () => i % 2 ? estocada(0.88) : hachazo(0.95)); busy = 0.3 + (n - 1) * st + 1.35;
+        const n = S1 ? 6 : R ? 5 : 4, st = S1 ? 0.84 : 0.86; if (B) correA(B, a0 + 1.7, 300, 0.5); for (let i = 0; i < n; i++) later(i * st + 0.3, () => i % 2 ? estocada(1.02, i % 4 === 1 ? 0.35 : 0) : hachazo(0.95, i % 4 ? 0 : 0.35)); busy = 0.3 + (n - 1) * st + 1.35;
       } else if (k === 'tenaza') {   // te agarran en el medio y cortan a la vez: se sale por los costados. Vuelven a cerrarse cruzados
         const n = 2, st = 1.7; let a = a0; for (let i = 0; i < n; i++) later(i * st + 0.01, () => { a = eje(195, i ? a + 1.5708 : a0); [[e, a], [B, a + Math.PI]].forEach(([s, b]) => { const q = correA(s, b, 195, 0.5), c = mira(q); mk({ a: c, h: 0.85, r: 232, t: 1.45, mute: 1, keep: 0.05 }, q); later(1.45, () => tajo(s === e ? 1 : 2, q, c, 0.85, 232)); }); }); busy = (n - 1) * st + 1.7;
       } else if (k === 'molino') {   // solo: gira con las dos armas; hay que girar con él
@@ -17450,13 +17477,19 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         for (let i = 0; i < n; i++) later(0.35 + i * 0.42, () => { const b = b0 + (i - (n - 1) / 2) * 0.6 * d; mk({ a: b, h, r, t: 0.8, dmg: D * 0.85, mute: 1, keep: 0.05 }, z); later(0.8, () => tajo(2, z, b, h, r)); });
         later(S1 ? 2.6 : 1, () => tira(1, e, R ? [-0.3, 0.3] : [0], 0.85)); busy = S1 ? 4.4 : Math.max(0.35 + (n - 1) * 0.42 + 1.1, 3);
       } else if (k === 'judge') {   // las losas en damero, primero las del hacha y después las de la espada
-        const cx = p.x, cy = p.y, S = 132, N = 2, col2 = (m, t) => later(t, () => { for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) { if (((i + j) & 1) !== m) continue; const x = cx + i * S, y = cy + j * S, q = projectOpen(x, y, 30); if (Math.hypot(q.x - x, q.y - y) > 30) continue; mk({ r: 61, t: 1.15, dmg: D * 0.8, hal: 1, cw: m ? 2 : 1, keep: 0.8 }, q); } });
+        const C0 = custFut(0.5), cx = C0.x, cy = C0.y, S = 132, N = 2, col2 = (m, t) => later(t, () => { for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) { if (((i + j) & 1) !== m) continue; const x = cx + i * S, y = cy + j * S, q = projectOpen(x, y, 30); if (Math.hypot(q.x - x, q.y - y) > 30) continue; mk({ r: 61, t: 1.15, dmg: D * 0.8, hal: 1, cw: m ? 2 : 1, keep: 0.8 }, q); } });
         const a = eje(300, a0); correA(e, a, 300, 0.6); if (B) correA(B, a + Math.PI, 300, 0.6); col2(0, 0.01); col2(1, 1.25); if (R) col2(0, 2.4); busy = R ? 3.7 : 2.6;
+      } else if (k === 'quiebre') {   // saltan los dos y caen uno delante y otro detrás de tu paso; clavan las armas y el piso se abre de una a la otra
+        const n = S1 ? 4 : R ? 3 : 2, st = S1 ? 1.12 : 1.95; let a = Math.random() * 3.14; const vuela = (s, q, T) => { s.dash = 0; s.jm = { hop: 1, t: 0, T, h: 170, x0: s.x, y0: s.y, x1: q.x, y1: q.y, f: () => { golpe(66, 9, 0.35); burst(q.x, q.y, 16, '#a8a29e', 260); breakFloor({ k: 'c', x: q.x, y: q.y, r: 84 }); } }; };
+        for (let i = 0; i < n; i++) later(i * st + 0.01, () => { const F = custFut(0.55), v = e.pv; if (S1) { const q = i % 2 ? projectOpen(p.x, p.y, 40) : F; mk({ r: 104, t: 1.06, mute: 1, keep: 0.05 }, q); vuela(e, q, 1.06); return; }
+          a = !i && Math.hypot(v.vx, v.vy) > 60 ? Math.atan2(v.vy, v.vx) : a + 1.5708; const A = projectOpen(F.x + Math.cos(a) * 168, F.y + Math.sin(a) * 168, 50), Z = projectOpen(F.x - Math.cos(a) * 168, F.y - Math.sin(a) * 168, 50); [[B, A], [e, Z]].forEach(([s, q]) => { mk({ r: 108, t: 1, mute: 1, keep: 0.05 }, q); vuela(s, q, 1); });
+          later(0.86, () => { const b = Math.atan2(A.y - Z.y, A.x - Z.x), L = Math.hypot(A.x - Z.x, A.y - Z.y); mk({ a: b, L, w: 62, t: 0.95, mute: 1, keep: 0.05 }, Z); later(0.95, () => { golpe(58, 11, 0.5); breakFloor({ k: 'l', x: Z.x, y: Z.y, a: b, L, w: 20 }); for (let u = 40; u < L; u += 60) { burst(Z.x + Math.cos(b) * u, Z.y + Math.sin(b) * u, 4, u < L / 2 ? CUST_C[1] : CUST_C[2], 230); } }); }); });
+        busy = S1 ? (n - 1) * st + 1.2 : (n - 1) * st + 1.95;
       } else {   // cadenas en cruz, una tanda de cada hermano
         const set = (q, o, t) => later(t, () => { if (!q.active) return; const b = mira(q) + o; for (let i = 0; i < 4; i++) { const a = b + i * 1.5708, x = q.x, y = q.y; mk({ a, L: 640, w: 40, t: 0.95, dmg: D * 0.85, mute: 1, keep: 0.05 }, q); later(0.95, () => { state.rings.push({ x, y, fx: 'chain', a, L: 640, r0: 0, r1: 1, life: 0.5, max: 0.5, c: rgb, w: 5 }); }); } later(0.95, () => { state.shake = Math.max(state.shake, 7); sfx(420, 0.25, 'square', 0.06); }); });
         const a = eje(230, a0); correA(e, a, 230, 0.4); if (B) correA(B, a + 1.9, 230, 0.4); set(e, 0, 0.45); if (B) set(B, 0, 1.3); else later(0.98, () => correA(e, Math.atan2(e.y - p.y, e.x - p.x) + 1.4, 230, 0.4)), set(e, 0, 1.45); if (R) set(e, 0.7854, 2.4); busy = R ? 3.6 : 2.55;
       }
-      e.cast = busy; e.fGap = S1 ? 0.35 : R ? 0.5 : 0.75; return true;
+      e.cast = busy; e.fGap = S1 ? 0.35 : R ? 0.45 : 0.65; return true;
     }
     Object.assign(SCAR_WPN, {   // lo que queda clavado al morir
       cust1: g => { g.save(); g.translate(50, 56); g.rotate(3.3); g.scale(1.02, 1.02); gemArma(g, artKit(g, null)).hacha(); g.restore(); g.restore(); },
@@ -19632,7 +19665,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       if (e.jau && !BAKE) jauAviso(e, spriteW);
       if (e.hop) { const u = e.hop.t / e.hop.T; ctx.translate(0, -e.hop.h * 4 * u * (1 - u)); }   // v328: salto visible (la sombra queda en el piso)
-      const angB = !BAKE && e.p2 && (e.type === 'miniboss' || e.type === 'finalboss') && !e.vorgath && !(e.sink > 0) && !e.angP && !(e.mbs && e.mbs.k === 'mirror'); if (angB) { angFx(e, spriteW, spriteH, false); angPose(e, spriteH); }
+      const angB = !BAKE && e.p2 && (e.type === 'miniboss' || e.type === 'finalboss') && !e.vorgath && !(e.sink > 0) && !e.angP && !(e.mbs && e.mbs.k === 'mirror'); if (e.rec && !BAKE) custPose(e, spriteH); if (angB) { angFx(e, spriteW, spriteH, false); angPose(e, spriteH); }
       ctx.translate(0, -bob);
       ctx.rotate(tilt);
       ctx.scale(e.facing * esqX * (e.type === 'gold' ? (GOLD_OWN(e) ? 1.1 : 1.38) : 1), esqY * (e.type === 'gold' ? 1.06 : 1));   // el monstruo dorado es más gordito
