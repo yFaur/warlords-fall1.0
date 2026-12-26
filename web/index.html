@@ -211,9 +211,9 @@
       #dashBtn::after, #skillBtn::after { content: attr(data-k); }
       body[data-inp="kb"] #dashBtn::after, body[data-inp="kb"] #skillBtn::after, body[data-inp="pad"] #dashBtn::after, body[data-inp="pad"] #skillBtn::after { display: block; }
     }
-    #skills button#lockBtn { width: 36px !important; height: 36px !important; min-width: 0; padding: 0 !important; font-size: 17px !important; line-height: 1; border: 1px solid rgba(78,168,222,.55); background: rgba(23,30,43,.72); opacity: .85; }
+    #skills button#lockBtn { z-index: 3; touch-action: none; width: var(--sz, 36px) !important; height: var(--sz, 36px) !important; min-width: 0; padding: 0 !important; font-size: 17px !important; line-height: 1; border: 1px solid rgba(78,168,222,.55); background: rgba(23,30,43,.72); opacity: .85; }
     body.ui-edit #skills button#lockBtn { opacity: 1; border-color: #fbbf24; }
-    #skills button#devFab { width: 36px !important; height: 36px !important; min-width: 0; padding: 0 !important; font-size: 10px !important; font-weight: 900; line-height: 1; border-radius: 50%; border: 1px solid #fbbf24; background: rgba(23,30,43,.78); color: #fbbf24; opacity: .9; }
+    #skills button#devFab { z-index: 2; touch-action: none; width: var(--sz, 36px) !important; height: var(--sz, 36px) !important; min-width: 0; padding: 0 !important; font-size: calc(var(--sz, 36px) * .28) !important; font-weight: 900; line-height: 1; border-radius: 50%; border: 1px solid #fbbf24; background: rgba(23,30,43,.78); color: #fbbf24; opacity: .9; }
     #skills button#pauseFab { width: 54px; height: 54px; min-width: 0; padding: 0 !important; font-size: 20px; font-weight: 900; letter-spacing: 2px; line-height: 1; border: 1.5px solid rgba(255,255,255,.4); background: rgba(15,20,30,.28); color: rgba(255,255,255,.9); }
     .hud-r #pauseBtn { display: none !important; }
     #skills button#speedBtn { position: absolute; width: 54px; height: 54px; min-width: 0; min-height: 0; padding: 0 !important; font-size: 17px !important; font-weight: 900; line-height: 1; border: 1.5px solid rgba(255,255,255,.4); background: rgba(15,20,30,.28); color: #fde68a; border-radius: 50%; pointer-events: auto; }   /* v274: velocidad al lado de la pausa */
@@ -746,7 +746,7 @@
     #titleCp{position:absolute;left:10px;bottom:8px;z-index:5;font:600 12px system-ui,sans-serif;color:rgba(253,230,138,.7);text-shadow:0 1px 3px #000;letter-spacing:.5px;pointer-events:none}
     #titleVer{position:absolute;right:10px;bottom:8px;z-index:5;font:600 12px system-ui,sans-serif;color:rgba(253,230,138,.7);text-shadow:0 1px 3px #000;letter-spacing:.5px;pointer-events:none}
     .ui{width:1.35em;height:1.35em;vertical-align:-.36em;object-fit:contain}
-    .menu-btn .mi .ui{width:32px;height:32px;margin:-3px 0;display:block} .side-btn .ui{width:25px;height:25px;display:block;margin:auto} .side-btn{opacity:.85} .df-btn .ui{width:21px;height:21px} .tn2-ic .ui{width:32px;height:32px;display:block} #lockBtn .ui{width:21px;height:21px;display:block;margin:auto}
+    .menu-btn .mi .ui{width:32px;height:32px;margin:-3px 0;display:block} .side-btn .ui{width:25px;height:25px;display:block;margin:auto} .side-btn{opacity:.85} .df-btn .ui{width:21px;height:21px} .tn2-ic .ui{width:32px;height:32px;display:block} #lockBtn .ui{width:calc(var(--sz,36px)*.58);height:calc(var(--sz,36px)*.58);display:block;margin:auto}
     #titleScreen{position:fixed;inset:0;z-index:60;background:#0a0604;overflow:hidden;transition:opacity .55s ease;display:flex;flex-direction:column;align-items:center}
     #titleScreen.out{opacity:0;pointer-events:none}
     #titleName,#titleBottom,#titleVer,#titleCp{transition:opacity .45s ease,transform .9s cubic-bezier(.5,0,.8,.5)}
@@ -1032,7 +1032,7 @@
     <div id="endTalk" style="display:none"><b>Anciano de la tribu</b><span id="endTxt"></span></div>
   <div id="missionBar" style="display:none;position:fixed;left:8px;top:96px;width:396px;box-sizing:border-box;background:rgba(15,23,42,.84);border:1px solid #4ea8de;border-radius:10px;padding:5px 10px;font-size:13px;line-height:1.3;pointer-events:none;z-index:9;text-align:center"><div id="missionText" style="white-space:pre-line"></div><div style="height:7px;background:#334155;border-radius:4px;margin-top:4px;overflow:hidden"><div id="missionFill" style="height:100%;width:100%;background:#facc15"></div></div></div>
     <div id="skills"><button id="dashBtn">Esquive</button><button id="skillBtn">Habilidad</button><button id="lockBtn" title="Mover y agrandar los botones">🔒</button><button id="pauseFab" aria-label="Pausa y menú">II</button><button id="devFab" aria-label="Menú DEV" style="display:none">DEV</button></div>
-    <div id="uiEditBar"><span id="uiEditTxt" style="width:100%;text-align:center">⏸ Juego en pausa · toca un botón o el joystick y arrástralo</span><button class="dev-btn tbtn" id="uiMinus">−</button><button class="dev-btn tbtn" id="uiPlus">+</button><button class="dev-btn tbtn" id="uiReset">↺</button><button class="dev-btn tbtn" id="uiJoyH">Ocultar joystick</button><button class="dev-btn tbtn" id="uiDone">🔒 Listo</button></div>
+    <div id="uiEditBar"><span id="uiEditTxt" style="width:100%;text-align:center;touch-action:none;cursor:move;user-select:none;-webkit-user-select:none;padding:4px 0">⏸ Juego en pausa · arrastra cualquier botón, el joystick, el candado o este cartel</span><button class="dev-btn tbtn" id="uiMinus">−</button><button class="dev-btn tbtn" id="uiPlus">+</button><button class="dev-btn tbtn" id="uiReset">↺</button><button class="dev-btn tbtn" id="uiJoyH">Ocultar joystick</button><button class="dev-btn tbtn" id="uiDone">🔒 Listo</button></div>
     <div id="bossBarWrap">
       <div id="bossBarTitle">
         <span id="bossNameLabel">JEFE</span>
@@ -1065,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.27</div>
+    <div id="titleVer">v1.0.28</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1086,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.27 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.28 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -19149,7 +19149,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const now = performance.now(); taps = taps.filter(t => now - t < 3500); taps.push(now);
         if (taps.length >= 7) { taps = []; uiSetEdit(false); sfx(880, 0.15, 'triangle', 0.06); setTimeout(() => devToggleBtn.click(), 60); $('devFab').style.display = ''; uiApply(); }
       };
-      $('devFab').onclick = () => devToggleBtn.click();
+      $('devFab').onclick = () => { if ($('devFab')._moved) { $('devFab')._moved = false; return; } devToggleBtn.click(); };
       delete save.devFab;
     }
     $('statsBtn').onclick = () => {
@@ -20000,7 +20000,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     try { uiCfg = JSON.parse(localStorage.getItem(UIK)); } catch (e) {}
     if (!uiCfg || !uiCfg.dash || !uiCfg.skill) uiCfg = uiDefault();
     if (!uiCfg.joy) { const D = uiDefault(), a = uiCfg.dash, b = uiCfg.skill; uiCfg.joy = D.joy; if (a.s === 84 && b.s === 84 && Math.abs(a.y - b.y) < .004 && b.x > .8) Object.assign(uiCfg, D); }   // quien los tenía como venían antes pasa a la diagonal; quien los acomodó a mano los conserva
-    const uiLoose = () => ['pause', 'speed'].forEach(k => { if (uiCfg[k] && !uiCfg[k].u) delete uiCfg[k]; }); uiLoose();
+    const uiFijaVel = () => { const S = uiCfg.speed; if (S && S.u) return; const r = $('speedBtn').getBoundingClientRect(); uiCfg.speed = { u: 1, x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight, s: r.width || 54 }; };
+    const uiLoose = () => ['pause', 'speed', 'lock', 'dev'].forEach(k => { if (uiCfg[k] && !uiCfg[k].u) delete uiCfg[k]; }); uiLoose();
     function uiSave() { try { localStorage.setItem(UIK, JSON.stringify(uiCfg)); } catch (e) {} }
     function uiApply() {
       const W = innerWidth, H = innerHeight; applyJoySize();
@@ -20011,12 +20012,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         let lx = ((d.x * W - ds / 2) + (s.x * W + ss / 2)) / 2 - 18, ly = Math.min(d.y * H - ds / 2, s.y * H - ss / 2) - 56;
         if (ly < 4) ly = Math.max(d.y * H + ds / 2, s.y * H + ss / 2) + 6;
         lx -= 25;   // candado a la izquierda y pausa a la derecha, juntos arriba de las habilidades
-        const dvOn = $('devFab').style.display !== 'none'; let geo = null; {   // v1.0.7 (Yoel): velocidad y pausa simétricas: misma diagonal que esquive y habilidad, centradas con ellos, y el candado en el eje
+        const dvOn = $('devFab').style.display !== 'none' && !uiCfg.dev && !uiCfg.lock; let geo = null; {   // v1.0.7 (Yoel): velocidad y pausa simétricas: misma diagonal que esquive y habilidad, centradas con ellos, y el candado en el eje
           const ax = d.x * W, ay = d.y * H, bx = s.x * W, by = s.y * H, L = Math.hypot(bx - ax, by - ay), mx = (ax + bx) / 2, my = (ay + by) / 2;
           if (L > 40 && L < 260) { const sg = bx >= ax ? 1 : -1, ux = (bx - ax) / L * sg, uy = (by - ay) / L * sg; let nx = uy, ny = -ux; if (nx * (W / 2 - mx) + ny * (H / 2 - my) < 0) { nx = -nx; ny = -ny; }
-            const D = Math.max(ds, ss) / 2 + 42, at = (u, n) => [mx + ux * u + nx * n, my + uy * u + ny * n], g = { sp: at(-38, D), pf: at(38, D), lb: dvOn ? at(27, D + 50) : at(0, D + 46), dv: at(-27, D + 50) }, ok = (q, r) => q[0] > r + 4 && q[0] < W - r - 4 && q[1] > r + (H < 480 ? 84 : 4) && q[1] < H - r - 16;
+            const D = Math.max(ds, ss) / 2 + 42, at = (u, n) => [mx + ux * u + nx * n, my + uy * u + ny * n], g = { sp: at(-38, D), pf: at(38, D), lb: dvOn ? at(27, D + 50) : at(0, D + 46), dv: uiCfg.lock ? at(0, D + 46) : at(-27, D + 50) }, ok = (q, r) => q[0] > r + 4 && q[0] < W - r - 4 && q[1] > r + (H < 480 ? 84 : 4) && q[1] < H - r - 16;
             if (ok(g.sp, 27) && ok(g.pf, 27) && ok(g.lb, 18)) { geo = g; lx = g.lb[0] - 18; ly = g.lb[1] - 18; } } }
-        lb.style.left = Math.max(4, Math.min(W - 92, lx)) + 'px'; lb.style.top = Math.max(4, Math.min(H - 40, ly)) + 'px'; lb.style.right = lb.style.bottom = 'auto';
+        const lx0 = Math.max(4, Math.min(W - 92, lx)); lb.style.left = lx0 + 'px'; lb.style.top = Math.max(4, Math.min(H - 40, ly)) + 'px'; lb.style.right = lb.style.bottom = 'auto';
         const pf = $('pauseFab'), P = uiCfg.pause;   // v253: pausa más grande; con el candado abierto se puede mover y agrandar como los otros
         if (P) { const ps = Math.max(40, Math.min(120, P.s)); P.x = Math.max(ps / 2 / W, Math.min(1 - ps / 2 / W, P.x)); P.y = Math.max(ps / 2 / H, Math.min(1 - ps / 2 / H, P.y));
           pf.style.width = pf.style.height = ps + 'px'; pf.style.fontSize = Math.round(ps * 0.37) + 'px'; pf.style.left = (P.x * W - ps / 2) + 'px'; pf.style.top = (P.y * H - ps / 2) + 'px'; }
@@ -20027,21 +20028,35 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           if (S) { const ss = Math.max(40, Math.min(120, S.s)); S.x = Math.max(ss / 2 / W, Math.min(1 - ss / 2 / W, S.x)); S.y = Math.max(ss / 2 / H, Math.min(1 - ss / 2 / H, S.y));
             sp.style.width = sp.style.height = ss + 'px'; sp.style.setProperty('font-size', Math.round(ss * 0.32) + 'px', 'important'); sp.style.left = (S.x * W - ss / 2) + 'px'; sp.style.top = (S.y * H - ss / 2) + 'px'; }
           else { const pw = pf.offsetWidth || 54, pl = parseFloat(pf.style.left) || 0, pt = parseFloat(pf.style.top) || 0;
-            sp.style.width = sp.style.height = pw + 'px'; sp.style.removeProperty('font-size'); let x = pl, y = pt - pw - 10; if (y < (H < 480 ? 88 : 4)) { x = Math.max(4, parseFloat(lb.style.left) - pw - 8); y = pt; } if (geo && !(P && P.u)) { x = geo.sp[0] - 27; y = geo.sp[1] - 27; } sp.style.left = x + 'px'; sp.style.top = y + 'px'; }   // arriba de la pausa
+            sp.style.width = sp.style.height = pw + 'px'; sp.style.removeProperty('font-size'); let x = pl, y = pt - pw - 10; if (y < (H < 480 ? 88 : 4)) { x = Math.max(4, lx0 - pw - 8); y = pt; } if (geo && !(P && P.u)) { x = geo.sp[0] - 27; y = geo.sp[1] - 27; } sp.style.left = x + 'px'; sp.style.top = y + 'px'; }   // arriba de la pausa
           sp.style.right = sp.style.bottom = 'auto'; }
-        const dv = $('devFab'); if (dv) { dv.style.left = Math.max(4, Math.min(W - 44, lx - 46)) + 'px'; dv.style.top = Math.max(4, Math.min(H - 34, ly + 3)) + 'px'; dv.style.right = dv.style.bottom = 'auto'; if (geo) { dv.style.left = geo.dv[0] - 18 + 'px'; dv.style.top = geo.dv[1] - 18 + 'px'; } } }
+        const dv = $('devFab'); if (dv) { dv.style.left = Math.max(4, Math.min(W - 44, lx - 46)) + 'px'; dv.style.top = Math.max(4, Math.min(H - 34, ly + 3)) + 'px'; dv.style.right = dv.style.bottom = 'auto'; if (geo) { dv.style.left = geo.dv[0] - 18 + 'px'; dv.style.top = geo.dv[1] - 18 + 'px'; } }
+        [['lock', lb], ['dev', dv]].forEach(([k, b]) => { const c = uiCfg[k]; if (!c) { b.style.removeProperty('--sz'); return; }   // 1.0.28: candado y DEV donde los dejó la persona
+          const z = c.s = Math.max(32, Math.min(120, c.s)); c.x = Math.max(z / 2 / W, Math.min(1 - z / 2 / W, c.x)); c.y = Math.max(z / 2 / H, Math.min(1 - z / 2 / H, c.y)); b.style.setProperty('--sz', z + 'px'); b.style.left = c.x * W - z / 2 + 'px'; b.style.top = c.y * H - z / 2 + 'px'; }); }
     }
     uiApply(); window.addEventListener('resize', () => { const D = uiDefault(); if (uiCfg.def) { uiCfg.dash = D.dash; uiCfg.skill = D.skill; } if (!uiCfg.joy.m) Object.assign(uiCfg.joy, { x: D.joy.x, y: D.joy.y }); uiApply(); });
     function uiSetEdit(on) {
       uiEdit = on; document.body.classList.toggle('ui-edit', on);
-      $('uiEditBar').style.display = on ? 'flex' : 'none';
+      $('uiEditBar').style.display = on ? 'flex' : 'none'; $('uiEditBar').style.removeProperty('top');
       $('lockBtn').innerHTML = uiI(on ? 'unlock' : 'lock');
       if (on) { resetJoystick(); state.keys = {}; showToast('Juego en pausa: acomoda los botones'); } else { uiLoose(); uiApply(); uiSave(); showToast('Botones bloqueados'); }
     }
-    $('lockBtn').onclick = () => uiSetEdit(!uiEdit);
+    $('lockBtn').onclick = () => { if ($('lockBtn')._moved) { $('lockBtn')._moved = false; return; } uiSetEdit(!uiEdit); };
+    [['lock', 'lockBtn', 'Candado'], ['dev', 'devFab', 'DEV']].forEach(([k, id, n]) => {   // 1.0.28 (Yoel): se arrastran con el candado abierto; un toque sin mover sigue haciendo lo de siempre
+      const b = $(id); let drag = null;
+      b.addEventListener('pointerdown', e => { b._moved = false; if (!uiEdit) return; const r = b.getBoundingClientRect(); drag = { dx: e.clientX - r.left - r.width / 2, dy: e.clientY - r.top - r.height / 2, x0: e.clientX, y0: e.clientY, s: r.width, moved: false }; try { b.setPointerCapture(e.pointerId); } catch (er) {} });
+      b.addEventListener('pointermove', e => { if (!drag || !uiEdit) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+        if (!drag.moved) { drag.moved = b._moved = true; uiSel = k; $('uiEditTxt').textContent = '⏸ En pausa · editando: ' + n; }
+        uiCfg[k] = { u: 1, s: (uiCfg[k] || drag).s, x: (e.clientX - drag.dx) / innerWidth, y: (e.clientY - drag.dy) / innerHeight }; uiApply(); });
+      const up = () => { if (drag) { if (drag.moved) uiSave(); drag = null; } }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+    });
+    { const bar = $('uiEditBar'), t = $('uiEditTxt'); let drag = null;   // el cartel se corre si tapa el lugar donde quieres poner algo; al reabrir el candado vuelve a su lugar
+      t.addEventListener('pointerdown', e => { const r = bar.getBoundingClientRect(); drag = e.clientY - r.top; try { t.setPointerCapture(e.pointerId); } catch (er) {} });
+      t.addEventListener('pointermove', e => { if (drag === null) return; bar.style.setProperty('top', Math.max(4, Math.min(innerHeight - bar.offsetHeight - 4, e.clientY - drag)) + 'px', 'important'); });
+      const up = () => { drag = null; }; t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up); }
     $('uiDone').onclick = () => uiSetEdit(false);
-    $('uiMinus').onclick = () => { if (!uiCfg[uiSel]) return; uiCfg[uiSel].u = 1; uiCfg[uiSel].s = Math.max(48, uiCfg[uiSel].s - 10); if (uiBtns[uiSel]) delete uiCfg.def; uiApply(); uiSave(); };
-    $('uiPlus').onclick = () => { if (!uiCfg[uiSel]) return; uiCfg[uiSel].u = 1; uiCfg[uiSel].s = Math.min(uiSel === 'joy' ? 220 : 180, uiCfg[uiSel].s + 10); if (uiBtns[uiSel]) delete uiCfg.def; uiApply(); uiSave(); };
+    $('uiMinus').onclick = () => { if (!uiCfg[uiSel]) return; if (uiSel === 'pause') uiFijaVel(); uiCfg[uiSel].u = 1; uiCfg[uiSel].s = Math.max(uiSel === 'lock' || uiSel === 'dev' ? 32 : 48, uiCfg[uiSel].s - 10); if (uiBtns[uiSel]) delete uiCfg.def; uiApply(); uiSave(); };
+    $('uiPlus').onclick = () => { if (!uiCfg[uiSel]) return; if (uiSel === 'pause') uiFijaVel(); uiCfg[uiSel].u = 1; uiCfg[uiSel].s = Math.min(uiSel === 'joy' ? 220 : uiBtns[uiSel] ? 180 : 120, uiCfg[uiSel].s + 10); if (uiBtns[uiSel]) delete uiCfg.def; uiApply(); uiSave(); };
     $('uiReset').onclick = () => { uiCfg = uiDefault(); uiApply(); uiSave(); };
     { let drag = null; $('uiJoyH').onclick = () => { uiCfg.joy.h = uiCfg.joy.h ? 0 : 1; applyJoySize(); uiSave(); };   // joystick con el candado abierto
       joyBase.addEventListener('pointerdown', e => { if (!uiEdit) return; e.preventDefault(); uiSel = 'joy'; $('uiEditTxt').textContent = '⏸ En pausa · editando: Joystick'; const h = joyHome(); drag = { dx: e.clientX - h[0], dy: e.clientY - h[1] }; try { joyBase.setPointerCapture(e.pointerId); } catch (er) {} });
@@ -20058,7 +20073,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const pInit = () => { if (!uiCfg.pause) { const r = pf.getBoundingClientRect(); uiCfg.pause = { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight, s: r.width }; } };
       pf.addEventListener('pointerdown', e => { if (!uiEdit) return; e.preventDefault(); pInit(); uiSel = 'pause'; $('uiEditTxt').textContent = '⏸ En pausa · editando: Pausa';
         drag = { dx: e.clientX - uiCfg.pause.x * innerWidth, dy: e.clientY - uiCfg.pause.y * innerHeight, x0: e.clientX, y0: e.clientY, moved: false }; try { pf.setPointerCapture(e.pointerId); } catch (er) {} });
-      pf.addEventListener('pointermove', e => { if (!drag || !uiEdit) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return; drag.moved = true; pf._moved = true;
+      pf.addEventListener('pointermove', e => { if (!drag || !uiEdit) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return; if (!drag.moved) uiFijaVel(); drag.moved = true; pf._moved = true;
         uiCfg.pause.u = 1; uiCfg.pause.x = (e.clientX - drag.dx) / innerWidth; uiCfg.pause.y = (e.clientY - drag.dy) / innerHeight; uiApply(); });
       const up = () => { if (drag) { if (drag.moved) uiSave(); drag = null; } }; pf.addEventListener('pointerup', up); pf.addEventListener('pointercancel', up); }
     Object.keys(uiBtns).forEach(k => {
