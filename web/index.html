@@ -1069,7 +1069,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.36</div>
+    <div id="titleVer">v1.0.37</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1090,7 +1090,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.36 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.37 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -3469,7 +3469,7 @@
         skin: { splitter: 'gobSplit', bomber: 'gobBomb', ember: 'gobFire', frost: 'gobFrost', gold: 'gobGold', nest: 'nestm2', def: 'goblin', brute: 'goblinBrute', runner: 'gobRun', mini: 'gobMini', champion: 'gobChamp', miniboss: 'gobCap', finalboss: 'gobKing', shooter: 'goblinArcher', shaman: 'goblinShaman' },
         bossNames: { orc: ['DUENDE BRUTO', 'REY DE LOS DUENDES'], mage: ['DUENDE HECHICERO', 'GRAN HECHICERO DUENDE'], troll: ['DUENDE DE ESCARCHA', 'REY DE LA ESCARCHA'], spider: ['DUENDE VELOZ', 'REINA ARAÑA DEL BOSQUE'], bone: ['DUENDE ZOMBI', 'REY DUENDE ZOMBI'] } },
       m3: { id: 'm3', name: 'Cementerio Maldito', icon: '🪦', blurb: 'Esqueletos, pantanos venenosos y tumbas que se levantan', W: 4800, H: 4400,
-        region: { a: 1880, b: 1740, k: [[2, 0.08, 1.3], [3, 0.07, 0.2], [4, 0.04, 3.3], [7, 0.025, 5.1]] }, road: false, sc: 'm3', obs: 95, rockP: 0.55, rimRock: 0.3, rim: { low: { kind: 'fence', v: 0 }, tall: 0, acc: 3, outer: 0, bSp: 124, accEvery: 4, outerStep: 250 }, terrain: { poison: 12, mud: 8, thorn: 6, graves: 8 },
+        region: { a: 1880, b: 1740, k: [[2, 0.08, 1.3], [3, 0.07, 0.2], [4, 0.04, 3.3], [7, 0.025, 5.1]] }, road: false, sc: 'm3', obs: 95, rockP: 0.55, rimRock: 0.3, rim: { low: { kind: 'fence', v: 0 }, tall: 0, acc: 3, outer: 0, bSp: 124, accEvery: 4, outerStep: 250 }, terrain: { poison: 4, mud: 2, thorn: 2, graves: 8, rz: 0.75 },
         bg: '#0c0a12', voidShade: 'rgba(8,6,16,0.6)', decoRock: '#4b5563', decoBush: '#3b3f4f', amb: 'fog', card: ['#2b2733', '#4a2a4a'],
         need: 'm2', winsNeed: 10, price: 3000,
         skin: { splitter: 'skSplit', bomber: 'skBomb', ember: 'skFire', gold: 'skGold', nest: 'nestm3', def: 'skeleton', runner: 'ghost', frost: 'ghostIce', brute: 'skeletonBrute', mini: 'skMini', champion: 'skChamp', miniboss: 'skCap', finalboss: 'skKing', shooter: 'skeletonArcher', shaman: 'necroE' },
@@ -5670,11 +5670,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         { n: 1, r: 330, d: 1.2, name: 'capilla', p: [['chapel', 0, -60, 1.15], ['T3', -190, 40], ['T3', 190, 40, 1, 1], ['T6', -190, -110], ['T6', 190, -110, 1, 1], ['R0', -120, 130], ['R1', 120, 135], ['R0', 215, 150, .9]] },
         { n: 4, r: 250, d: .9, name: 'parcela', gr: [[-125, 60], [125, 60], [0, 160]], p: [['T1', 0, -150, 1.05], ['R0', -125, -60], ['R1', 0, -45], ['R0', 125, -60, .95], ['R0', 0, 60, .9], ['R1', -125, 165, .9, 1], ['T3', 200, 165, .9]] },
         { n: 2, r: 250, d: .9, name: 'parcela2', gr: [[-120, 40], [120, 40]], p: [['T6', 0, -135, 1.1], ['R0', -120, -70], ['R0', 120, -70, 1.05], ['R1', 0, 35], ['R1', -120, 150], ['R0', 0, 150, .95], ['T0', 205, -120, 1]] },
-        { n: 3, r: 220, d: .9, name: 'mausoleo', p: [['T5', 0, -60, 1.35], ['T6', -130, -20, .95], ['T6', 130, -20, .95, 1], ['T3', -95, 95, .9], ['T3', 95, 95, .9, 1]] },
-        { n: 3, r: 170, d: .9, name: 'sepulturero', p: [['mound', 0, 20], ['R3', 105, -15], ['T3', -95, -50, .95], ['R0', 5, -65], ['R1', -100, 75, .85]] },
-        { n: 3, r: 160, name: 'ruinas', p: [['T2', 0, -50, 1.2], ['T2', 125, 15, .9, 1], ['R1', -90, 30], ['R2', 40, 85, .9]] },
-        { n: 4, r: 160, name: 'cuervos', p: [['T4', 0, -30, 1.2], ['R2', -75, 50], ['T0', 110, 20, .95], ['R1', 40, 90, .85]] },
-        { n: 4, r: 170, name: 'muertos', p: [['T0', 0, 0, 1.2, 1], ['T0', -110, 45, .9], ['T4', 95, 70, .85, 1], ['R1', 20, -85, .8]] }
+        { n: 2, r: 220, d: .9, name: 'mausoleo', p: [['T5', 0, -60, 1.35], ['T6', -130, -20, .95], ['T6', 130, -20, .95, 1], ['T3', -95, 95, .9], ['T3', 95, 95, .9, 1]] },
+        { n: 2, r: 170, d: .9, name: 'sepulturero', p: [['mound', 0, 20], ['R3', 105, -15], ['T3', -95, -50, .95], ['R0', 5, -65], ['R1', -100, 75, .85]] },
+        { n: 2, r: 160, name: 'ruinas', p: [['T2', 0, -50, 1.2], ['T2', 125, 15, .9, 1], ['R1', -90, 30], ['R2', 40, 85, .9]] },
+        { n: 2, r: 160, name: 'cuervos', p: [['T4', 0, -30, 1.2], ['R2', -75, 50], ['T0', 110, 20, .95], ['R1', 40, 90, .85]] },
+        { n: 2, r: 170, name: 'muertos', p: [['T0', 0, 0, 1.2, 1], ['T0', -110, 45, .9], ['T4', 95, 70, .85, 1], ['R1', 20, -85, .8]] }
       ]
     };
     const wItem = (k, x, y, s, f) => { s = s || 1; const c = k[0], T = c === 'T' && k.length === 2, R = c === 'R' && k.length === 2; return T ? { x, y, r: Math.round((k === 'T5' ? 38 : 26) * Math.min(1.1, s)), kind: 'tree', v: +k[1], s, f } : R ? { x, y, r: Math.round(34 * Math.min(1.15, s)), kind: 'rock', v: +k[1], s, f } : { x, y, r: Math.round((WX_R[k] || 24) * Math.min(1.1, s)), kind: 'x', k, s, f }; };
@@ -5696,7 +5696,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // Piezas sueltas entre escenas: nunca dos iguales cerca, nunca adentro de un charco
     const FILL = { m1: ['T0', 'T1', 'T2', 'R0', 'T4', 'R1', 'T1', 'T3', 'R3'], m2: ['T4', 'T2', 'R0', 'T0', 'R2', 'T3', 'T1', 'R1'], m3: ['T0', 'R1', 'T4', 'R0', 'R2', 'T1', 'T3'] };
     function wildFill(O) {
-      const m = CUR_MAP.id, F = FILL[m], R = REGION, S = state.scn || [], Z = state.terrain || []; if (!F) return O; let n = m === 'm3' ? 24 : m === 'm2' ? 16 : 34;
+      const m = CUR_MAP.id, F = FILL[m], R = REGION, S = state.scn || [], Z = state.terrain || []; if (!F) return O; let n = m === 'm3' ? 12 : m === 'm2' ? 16 : 34;
       for (let t = 0; t < 2500 && n > 0; t++) { const x = R.cx + (Math.random() * 2 - 1) * R.a, y = R.cy + (Math.random() * 2 - 1) * R.b, k = F[Math.floor(Math.random() * F.length)];
         if (!inOpen(x, y, 110) || Math.hypot(x - R.cx, y - R.cy) < 300 || (CUR_MAP.road && Math.abs(y - corrCenter(x)) < 150) || S.some(q => Math.hypot(q.x - x, q.y - y) < q.r + 40) || Z.some(z => Math.hypot(z.x - x, z.y - y) < z.r + 60) || O.some(o => { const d = Math.hypot(o.x - x, o.y - y); return d < 190 || (d < 560 && o.kind[0] === (k[0] === 'T' ? 't' : 'r') && o.v === +k[1]); })) continue;
         O.push(wItem(k, x, y, .85 + Math.random() * .4, Math.random() < .5 ? 1 : 0)); n--; }
@@ -6495,8 +6495,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       for (let i = 0; i < st; i++) { const y = 20 + i * 9 - (st - 1) * 3; K.S(`M-14 ${y - 4} L0 ${y + 4} L14 ${y - 4} V${y + 1} L0 ${y + 9} L-14 ${y + 1} Z`, K.L(-14, y, 14, y + 6, '#fff7d6', '#fbbf24', '#8a5a06'), 1.3); }
     });
     const TRAILS = [   // estelas: [rango, nombre, dibujo]
-      ['Sin estela', 0], ['Brasas', 2, K => K.flame(0, 0, 1.5)], ['Hojas', 5, K => K.S('M-30 20 Q-22 -26 30 -26 Q24 22 -30 20 Z', K.L(-28, -24, 26, 20, '#c8e07a', '#4d7c0f', '#1a2e05'), 4, () => K.line('rgba(20,40,5,.7)', 4, [-26, 18], [24, -22]))], ['Escarcha', 8, K => { for (let i = 0; i < 3; i++) K.at(0, 0, 1, i * 1.047, () => K.S('M-34 -4 H34 V4 H-34 Z', '#e0f7ff', 3)); K.orb('125,211,252', 0, 0, .7); }], ['Huesos', 11, K => K.bone(0, 0, 32, .6)],
-      ['Pétalos', 14, K => K.S('M0 32 Q-34 6 -14 -24 Q-4 -34 0 -18 Q4 -34 14 -24 Q34 6 0 32 Z', K.L(-20, -26, 18, 28, '#ffe4f0', '#ec4899', '#701a45'), 4)], ['Monedas', 17, K => K.coin(0, 0, 28)], ['Runas', 20, K => { K.orb('167,139,250', 0, 0, .9); K.S('M-10 -30 H-2 V-8 L16 -24 L22 -18 L4 0 L22 18 L16 24 L-2 8 V30 H-10 Z', '#ede9fe', 3); }], ['Almas', 23, K => { K.orb('110,231,183', 0, 0, 1.2); K.skull(0, 0, 17); }], ['Estrellas', 25, K => { K.glow('253,224,71', 40, .7); K.star(0, 0, 38, '#fffbe0'); }], ['Coronas', 27, K => { K.glow('251,191,36', 44, .6); K.S('M-28 22 L-34 -18 L-15 0 L0 -28 L15 0 L34 -18 L28 22 Z', K.L(-28, -24, 28, 20, '#fff6c8', '#eab308', '#7c4a08'), 4); }],
+      ['Sin estela', 0], ['Brasas', 2, K => K.flame(0, 0, 1.5)], ['Flechas rotas', 5, K => { K.at(0, 0, 1, -.62, () => { K.S('M-40 -4 L4 -4 L-2 1 L5 5 L-40 5 Z', K.L(0, -5, 0, 5, '#c99a5e', '#6b4420'), 3.2); [-8, 8].forEach(q => K.S(`M-42 ${q * .3} L-32 ${q * 1.9} L-18 ${q * 1.9} L-24 ${q * .3} Z`, '#c23a34', 3)); K.at(11, 5, 1, .42, () => { K.S('M-2 -4 L16 -4 L16 4 L-5 4 L0 0 Z', K.L(0, -5, 0, 5, '#c99a5e', '#6b4420'), 3.2); K.S('M13 -13 L38 0 L13 13 L19 0 Z', K.L(14, -12, 30, 12, '#f4f7f9', '#9aa6b2', '#3d4751'), 3.4); }); }); }], ['Escarcha', 8, K => { for (let i = 0; i < 3; i++) K.at(0, 0, 1, i * 1.047, () => K.S('M-34 -4 H34 V4 H-34 Z', '#e0f7ff', 3)); K.orb('125,211,252', 0, 0, .7); }], ['Huesos', 11, K => K.bone(0, 0, 32, .6)],
+      ['Hachas al vuelo', 14, K => { K.at(0, 0, 1, .5, () => { K.S('M-4 40 L-4 -34 L4 -34 L4 40 Z', K.L(-4, 0, 4, 0, '#a8713c', '#4a2a12'), 3.4); [1, -1].forEach(q => K.S(`M${q * 3} -24 L${q * 12} -30 Q${q * 32} -40 ${q * 34} -36 Q${q * 40} -14 ${q * 34} 6 Q${q * 26} 4 ${q * 12} -5 L${q * 3} -9 Z`, K.L(-30, -34, 30, 4, '#eef2f5', '#98a3ae', '#434d57'), 3.4, () => K.line('rgba(170,20,20,.85)', 5, [q * 35, -32], [q * 37, -14], [q * 33, 4]))); K.S('M-7 -27 H7 V-7 H-7 Z', K.L(-7, -26, 7, -8, '#f0bd48', '#7c4a08'), 2.8); }); }], ['Monedas', 17, K => K.coin(0, 0, 28)], ['Runas', 20, K => { K.orb('167,139,250', 0, 0, .9); K.S('M-10 -30 H-2 V-8 L16 -24 L22 -18 L4 0 L22 18 L16 24 L-2 8 V30 H-10 Z', '#ede9fe', 3); }], ['Almas', 23, K => { K.orb('110,231,183', 0, 0, 1.2); K.skull(0, 0, 17); }], ['Estrellas', 25, K => { K.glow('253,224,71', 40, .7); K.star(0, 0, 38, '#fffbe0'); }], ['Coronas', 27, K => { K.glow('251,191,36', 44, .6); K.S('M-28 22 L-34 -18 L-15 0 L0 -28 L15 0 L34 -18 L28 22 Z', K.L(-28, -24, 28, 20, '#fff6c8', '#eab308', '#7c4a08'), 4); }],
       ['Centellas', 22, K => { K.glow('120,180,255', 42, .8); K.bolt(0, 0, 1.5, .2, '#7cc4ff'); }],
       // por oro (Yoel, 26/12): [nombre, 99, dibujo, precio, cómo se mueve (1 gira, 2 huella), segundo dibujo]
       ['Plumas de cuervo', 99, K => { K.at(0, 0, 1.12, .6, () => { K.S('M0 40 Q-3 24 -12 14 Q-17 -14 2 -38 Q17 -16 11 14 Q4 24 2 40 Z', K.L(-14, -30, 14, 24, '#7d8aad', '#2b3147', '#0b0d15'), 3.4, () => { K.line('rgba(200,215,250,.8)', 2.6, [1, 40], [1, -30]); [-18, -6, 6].forEach(y => { K.line('rgba(0,0,0,.6)', 2, [1, y + 8], [-14, y - 4]); K.line('rgba(0,0,0,.6)', 2, [1, y + 8], [13, y - 4]); }); }); }); }, 500, 1],
