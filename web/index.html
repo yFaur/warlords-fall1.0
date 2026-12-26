@@ -1106,7 +1106,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.52</div>
+    <div id="titleVer">v1.0.54</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1127,7 +1127,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.52</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.54</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -2901,6 +2901,74 @@
       shp(`M${17 + am} 74 L${43 + am} 72 L${48 + am} 82 L${46 + am} 100 L${38 + am} 105 L${18 + am} 104 L${11 + am} 96 L${12 + am} 80 Z`, IR(12 + am, 72, 46 + am, 104), 2.500, () => { fil(`M${36 + am} 70 L${50 + am} 70 L${50 + am} 108 L${36 + am} 108 Z`, 'rgba(6,8,12,.4)'); lne(`M${12 + am} 88 H${48 + am}`, '#14161b', 2.200); lne(`M${20 + am} 90 V104 M${29 + am} 90 V105 M${38 + am} 90 V104`, '#14161b', 2.200); fil(`M${15 + am} 77 L${30 + am} 75.500 L${20 + am} 86 L${14 + am} 86 Z`, 'rgba(240,246,250,.28)'); }); riv([[19 + am, 80], [29 + am, 79], [40 + am, 79]]);
       g.restore(); finish();
     }
+    // ---- v1.0.54: los Hermanos Jauría (mapa 1): dos orcos criados con la misma cadena. k = 1: el pesado; 2: el rápido ----
+    function paintJau(g, w, k) {
+      const { mv, sn, cs, up, lin, shp, fil, lne, dot, steel, brass, hide, nick, glow, step, finish } = artKit(g, w), B = k === 1, sw = mv ? sn * 1.5 : 0;
+      const SK = B ? (a, b, c, d) => lin(a, b, c, d, '#94a07a', '#5f6b4c', '#363f2b', '#161b11') : (a, b, c, d) => lin(a, b, c, d, '#b0a267', '#786b3e', '#443b21', '#1c170c'), FU = (a, b, c, d) => lin(a, b, c, d, '#6b5a4a', '#382c23', '#120d0a'), IR = (a, b, c, d) => lin(a, b, c, d, '#a9adb1', '#595d64', '#1e2026'), BO = (a, b, c, d) => lin(a, b, c, d, '#eee2c4', '#ad9a76', '#53452e');
+      const at = (x, y, r, f, s = 1) => { g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s); f(); g.restore(); };
+      const cad = (P, q = 1) => { for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [x, y] = P[i], L = Math.hypot(x - a, y - b), n = Math.max(1, Math.round(L / (6 * q))), r = Math.atan2(y - b, x - a); for (let j = 0; j < n; j++) { const u = (j + .5) / n; at(a + (x - a) * u, b + (y - b) * u, r, () => { if (j % 2) { lne('M-3 0 L3 0', '#0b080d', 3.8); lne('M-3 0 L3 0', '#8b9097', 1.8); } else { g.beginPath(); g.ellipse(0, 0, 4, 2.7, 0, 0, 6.3); g.strokeStyle = '#0b080d'; g.lineWidth = 3.6; g.stroke(); g.strokeStyle = '#a4a9af'; g.lineWidth = 1.7; g.stroke(); } }, q); } } };
+      const collar = (W, h, n) => { for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 - 1, x = u * W, y = h * .9 * (1 - u * u); shp(`M${x - 4} ${y - 1} L${x + u * 7} ${y + 12} L${x + 4} ${y - 1} Z`, BO(x + 3, y, x - 3, y + 11), 1.6); } shp(`M${-W} -5 Q0 ${h - 2} ${W} -5 L${W} 4 Q0 ${h + 8} ${-W} 4 Z`, IR(W, -6, -W, 8), 2, () => { lne(`M${-W} -3 Q0 ${h} ${W} -3`, 'rgba(255,255,255,.35)', 1.2); for (let i = 0; i < n + 1; i++) { const u = i / n * 2 - 1; dot(u * (W - 3), 0 + (h * .85) * (1 - u * u), 1.3, '#d7dadd', .7); } }); };
+      const ojo = (x, y, s, z = 1) => { fil(`M${x - 6 * z} ${y - 4 * z} L${x + 6 * z} ${y - 4 * z} L${x + 5 * z} ${y + 4.5 * z} L${x - 5 * z} ${y + 4.5 * z} Z`, 'rgba(10,8,4,.75)'); fil(s > 0 ? `M${x - 4.8 * z} ${y - 2 * z} L${x + 4.6 * z} ${y + 1.2 * z} Q${x + z} ${y + 3.6 * z} ${x - 3.6 * z} ${y + 1.8 * z} Z` : `M${x + 4.8 * z} ${y - 2 * z} L${x - 4.4 * z} ${y + 1.2 * z} Q${x - z} ${y + 3.6 * z} ${x + 3.6 * z} ${y + 1.8 * z} Z`, '#ffd257'); dot(x + s * .8, y + .9 * z, 1.2 * z, '#2a0f02', 0); };
+      if (B) {
+        g.translate(11, 12); g.scale(.9, .9);
+        // tronco con hojas de hacha clavadas, al hombro
+        g.save(); g.translate(sw * 1.1, up); at(32, 46, -.52 + sw * .012, () => { [[-14, -46, -1], [15, -30, 1], [-13, -20, -1], [14, -54, 1]].forEach(([x, y, s]) => shp(`M${x - s * 5} ${y - 6} Q${x + s * 10} ${y - 13} ${x + s * 15} ${y - 2} Q${x + s * 11} ${y + 9} ${x - s * 5} ${y + 6} Z`, steel(x + 9, y - 9, x - 9, y + 8), 1.9, () => lne(`M${x + s * 11} ${y - 9} Q${x + s * 16} ${y - 1} ${x + s * 10} ${y + 7}`, 'rgba(160,30,24,.75)', 2.4))); shp('M-11 32 L-15 -60 Q-8 -69 0 -66 Q10 -70 15 -60 L10 32 Z', lin(14, -40, -14, 20, '#7d6048', '#48321f', '#1b110a'), 2.5, () => { ['M-9 -58 L-6 28', 'M-2 -62 L-1 30', 'M6 -60 L4 28', 'M10 -40 L8 10'].forEach(d => lne(d, 'rgba(10,6,3,.6)', 1.9)); lne('M9 -56 L7 20', 'rgba(235,200,160,.3)', 1.6); }); shp('M-13 -61 Q0 -70 13 -61 Q0 -54 -13 -61 Z', '#a5825c', 1.6, () => { g.beginPath(); g.ellipse(0, -61.5, 6, 2.6, 0, 0, 6.3); g.strokeStyle = 'rgba(50,30,14,.8)'; g.lineWidth = 1; g.stroke(); }); [-42, -8].forEach(y => shp(`M-15 ${y - 4} L14 ${y - 4} L14 ${y + 4} L-15 ${y + 4} Z`, IR(14, y - 4, -14, y + 4), 1.7)); }); g.restore();
+        // brazo de atrás que sostiene el tronco
+        g.save(); g.translate(sw, up); shp('M38 50 Q22 50 14 64 Q12 72 20 76 L32 72 Q36 66 46 66 Z', SK(44, 48, 18, 76), 2.2, () => fil('M8 60 L26 48 L30 80 L8 80 Z', 'rgba(8,10,6,.42)')); shp('M16 62 Q26 54 33 62 L34 74 Q25 80 17 74 Z', SK(34, 58, 18, 78), 2, () => lne('M21 62 L21 75 M26.500 61 L27 76', 'rgba(8,10,6,.55)', 1.5)); g.restore();
+        const leg = (x, s, back) => step(x, s, back, (fx, fy) => { shp(`M-14 ${84 + up} L14 ${84 + up} L${13 + fx} ${112 + fy} L${-12 + fx} ${112 + fy} Z`, FU(13, 84, -13, 112), 2.1, () => { lne('M-8 88 L-9 109 M0 88 L0 110 M8 90 L8 109', 'rgba(8,5,3,.6)', 2.4); if (back) fil('M-22 78 L26 78 L26 126 L-22 126 Z', 'rgba(4,4,3,.42)'); }); g.translate(fx, fy); shp('M-13 101 L13 100 L14 112 L-13 113 Z', IR(12, 100, -12, 113), 2, () => lne('M-4 100 L-4 113 M5 100 L5 113', 'rgba(8,9,12,.55)', 1.7)); shp('M-13 112 L11 111 Q22 115 22 122.500 L-14 122.500 Z', SK(18, 110, -8, 124), 2.1, () => { if (back) fil('M-22 108 L28 108 L28 126 L-22 126 Z', 'rgba(4,4,3,.4)'); }); [6, 12, 18].forEach(q => shp(`M${q - 2} 119 L${q + 3.500} 119 L${q + 4} 123.500 L${q - 1.500} 123.500 Z`, BO(q + 3, 118, q, 124), 1)); });
+        leg(46, -sn, true); leg(84, sn, false);
+        g.save(); g.translate(sw * .6, up);
+        // torso ancho, con cicatrices y una cadena cruzada
+        shp('M22 62 Q28 38 60 38 Q98 36 112 58 Q118 82 102 99 Q66 112 32 99 Q16 84 22 62 Z', SK(108, 40, 30, 104), 2.5, () => { fil('M10 32 L46 32 L40 112 L8 112 Z', 'rgba(8,10,6,.34)'); lne('M42 60 Q54 71 68 64 Q84 71 98 58', 'rgba(12,15,8,.62)', 2.4); lne('M68 66 L68 88 M56 78 Q68 83 82 78 M57 88 Q68 93 82 88', 'rgba(12,15,8,.45)', 1.8); fil('M80 42 Q104 42 109 62 Q96 52 78 52 Z', 'rgba(238,240,205,.24)'); [['M36 72 L50 84', 'M35 78 L46 88'], ['M88 72 L102 80', 'M90 80 L100 86']].flat().forEach(d => { lne(d, 'rgba(20,10,8,.5)', 2.6); lne(d, 'rgba(214,150,128,.6)', 1.3); }); });
+        cad([[30, 58], [52, 80], [80, 92], [100, 92]], 1.05);
+        shp('M28 92 Q66 106 106 91 L108 100 Q68 116 27 101 Z', hide(104, 90, 32, 110), 2.1, () => lne('M29 95 Q66 108 106 94', 'rgba(230,190,140,.25)', 1.3)); shp('M50 99 L88 100 L84 116 L76 110 L69 119 L62 110 L54 116 Z', FU(86, 98, 54, 118), 2, () => lne('M60 101 L60 111 M69 102 L69 115 M78 101 L78 110', 'rgba(8,5,3,.6)', 1.9)); at(69, 101, 0, () => { shp('M-9 -6 Q0 -11 9 -6 L8 4 Q0 9 -8 4 Z', IR(8, -8, -8, 6), 1.8); lne('M-4 -3 L4 3 M4 -3 L-4 3', '#15171b', 1.8); });
+        // piel en los hombros
+        shp('M16 66 L22 47 L36 37 L58 36 L63 46 L54 45 L55 56 L46 49 L44 64 L35 54 L31 72 L25 61 Z', FU(60, 36, 20, 72), 2.1, () => lne('M30 46 L28 60 M42 41 L41 54', 'rgba(220,190,150,.32)', 1.6)); shp('M112 62 L108 44 L94 36 L84 38 L84 48 L92 46 L92 58 L99 50 L102 66 L107 56 Z', FU(112, 38, 86, 66), 2.1, () => lne('M98 42 L99 56', 'rgba(220,190,150,.4)', 1.6));
+        g.restore();
+        // cabeza baja, con bozal de hierro abierto
+        g.save(); g.translate(sw * .5, up * .8);
+        shp('M36 30 L19 21 L24 33 L18 38 L38 42 Z', SK(38, 24, 20, 40), 1.9, () => fil('M35 32 L24 26 L28 34 L37 38 Z', 'rgba(70,22,16,.55)')); shp('M100 29 L115 22 L109 32 L114 37 L99 41 Z', SK(114, 22, 98, 40), 1.9);
+        at(70, 55, 0, () => collar(28, 9, 6));
+        shp('M36 36 C33 12 50 3 70 3 C91 3 105 13 102 36 L97 53 Q70 67 42 53 Z', SK(102, 6, 42, 60), 2.4, () => { fil('M28 0 L52 0 Q42 26 50 66 L28 66 Z', 'rgba(8,10,6,.32)'); fil('M78 7 Q96 10 98 25 Q90 15 76 13 Z', 'rgba(244,246,214,.4)'); lne('M58 6 L66 20 M54 9 L61 23', 'rgba(214,150,128,.6)', 1.5); lne('M44 20 Q52 15 62 18 M80 17 Q90 14 97 19', 'rgba(12,15,8,.4)', 1.7); });
+        ojo(58, 32, 1, 1.05); ojo(86, 31.500, -1, 1.05);
+        shp('M44 27 L68 32 L69 26 Q58 20 44 22 Z', SK(70, 20, 44, 32), 1.9); shp('M101 26 L78 31.500 L76 26 Q88 19 101 21 Z', SK(101, 20, 76, 32), 1.9);
+        shp('M65 38 L80 38 L83 45 Q73 49 62 45 Z', SK(82, 38, 63, 48), 1.7, () => { dot(68.500, 44, 1.700, '#0d0a07', 0); dot(77, 44, 1.700, '#0d0a07', 0); });
+        shp('M48 47 Q72 52 97 46 L95 60 Q72 69 50 60 Z', '#1c0806', 2, () => { fil('M50 61 Q72 52 95 60 L95 68 L50 68 Z', '#5c1f1c'); }); [[55, 1], [89, 1.05]].forEach(([x, z]) => at(x, 60, 0, () => shp('M-5 2 Q-6 -9 0 -19 Q5 -9 5 2 Z', BO(4, -16, -4, 2), 1.7), z)); [64, 71, 78].forEach(x => shp(`M${x - 3} 61.500 L${x} 53 L${x + 3} 61.500 Z`, '#e7dabb', 1.1)); [61, 68, 76, 83].forEach(x => shp(`M${x - 2.800} 48.500 L${x} 56 L${x + 2.800} 48.500 Z`, '#cfc09c', 1.1));
+        shp('M42 48 Q70 71 102 47 L101 55 Q71 78 43 56 Z', IR(100, 48, 46, 72), 2, () => lne('M44 51 Q71 72 100 50', 'rgba(255,255,255,.35)', 1.2)); [[52, 40, 53, 60], [72.500, 47, 72.500, 67], [93, 39, 92, 59]].forEach(([a, b, c, d]) => { lne(`M${a} ${b} L${c} ${d}`, '#0b080d', 6.2); lne(`M${a} ${b} L${c} ${d}`, '#7d8289', 3.4); lne(`M${a + .8} ${b} L${c + .8} ${d}`, 'rgba(255,255,255,.4)', 1); });
+        cad([[80, 68], [86, 80 + sn], [83, 92 + sn * 2]], .95); g.restore();
+        // brazo de adelante: puño vendado con hierro
+        const fr = mv ? sn * 8 : 2; g.save(); g.translate(sw, up); g.translate(100, 56); g.rotate(-.05 + fr * .02); shp('M-9 -9 Q8 -17 17 -3 L22 24 L4 30 Q-8 12 -9 -9 Z', SK(20, -12, -8, 26), 2.3, () => { fil('M2 -12 Q14 -10 16 2 Q8 -4 -2 -6 Z', 'rgba(240,242,208,.3)'); fil('M-12 4 L0 4 L8 34 L-6 34 Z', 'rgba(8,10,6,.35)'); }); shp('M3 20 L23 14 L26 34 L6 39 Z', IR(26, 14, 4, 38), 2.1, () => { lne('M5 27 L25 21 M6 33 L26 28', 'rgba(8,9,12,.6)', 1.8); }); [[24, 18], [26, 28]].forEach(([x, y]) => shp(`M${x - 1} ${y - 4} L${x + 9} ${y} L${x} ${y + 4} Z`, BO(x + 8, y - 3, x, y + 4), 1.4)); shp('M5 38 Q6 33 16 33 Q28 32 29 41 Q29 52 18 53 Q6 53 5 38 Z', SK(29, 33, 6, 52), 2.2, () => lne('M12 44 L12 53 M18 44 L18.500 53 M24 43 L24.500 51', 'rgba(8,10,6,.6)', 1.8)); g.restore();
+      } else {
+        g.translate(5, 11); g.scale(.91, .91); const lean = mv ? 1.4 : 0;
+        // garfio: hoja curva dentada con mango
+        const garf = () => { lne('M0 13 L0 -12', '#0b080d', 6.8); lne('M0 13 L0 -12', '#5d4128', 4); lne('M-2 10 L2 7 M-2 4 L2 1', '#a5845a', 1.4); shp('M-4 -11 L4 -12 Q6 -24 18 -30 Q32 -34 40 -22 Q42 -14 36 -7 Q36 -17 28 -20 Q18 -22 13 -12 L10 -6 Z', steel(38, -30, 4, -8), 2, () => { lne('M10 -14 Q17 -26 29 -25 Q37 -23 38 -13', 'rgba(255,255,255,.45)', 1.4); lne('M36 -26 Q42 -18 36.500 -8', 'rgba(160,30,24,.8)', 2.6); nick(['M20 -30 L21 -25', 'M27 -31 L27 -26']); }); shp('M-5 -13 L6 -14 L6 -8 L-5 -7 Z', IR(6, -14, -5, -7), 1.5); };
+        const bk = mv ? -sn * 9 : -3, fr = mv ? sn * 9 : 3;
+        // trenza al viento
+        g.save(); g.translate(sw, up); lne(`M52 20 Q30 14 ${20 - lean * 3} ${30 + sn * 3} Q14 ${42 + sn * 4} ${18 - lean * 2} ${54 + sn * 5}`, '#0b080d', 11); lne(`M52 20 Q30 14 ${20 - lean * 3} ${30 + sn * 3} Q14 ${42 + sn * 4} ${18 - lean * 2} ${54 + sn * 5}`, '#221b1c', 7.5); lne(`M50 17 Q31 13 ${22 - lean * 3} ${28 + sn * 3}`, 'rgba(150,130,125,.45)', 1.6); [[30, 18, .3], [19.500, 34, 1.3], [17, 46, 1.6]].forEach(([x, y, r]) => at(x - lean * 2, y + sn * 3, r, () => shp('M-3 -5.500 L3 -5.500 L3 5.500 L-3 5.500 Z', brass(3, -5, -3, 5), 1.3))); shp(`M${13 - lean * 2} ${53 + sn * 5} L${23 - lean * 2} ${53 + sn * 5} L${17 - lean * 2} ${68 + sn * 6} Z`, IR(22, 52, 14, 66), 1.6); g.restore();
+        // brazo de atrás con su garfio
+        g.save(); g.translate(sw + 41, 64 + up); g.rotate(.62 + bk * .035); shp('M-6 -7 Q5 -10 9 0 L8 26 L-3 28 Q-9 10 -6 -7 Z', SK(9, -6, -6, 26), 2, () => fil('M-14 -12 L14 -12 L14 32 L-14 32 Z', 'rgba(8,7,3,.42)')); shp('M-4 17 L9 15 L9 24 L-4 26 Z', hide(9, 15, -4, 26), 1.5); at(3, 32, -1.95, () => { g.scale(-1, 1); garf(); }, .82); shp('M-4 27 Q3 23 9 27 Q11 35 3 37 Q-5 36 -4 27 Z', SK(9, 25, -4, 37), 1.8); g.restore();
+        const leg = (x, s, back) => step(x, s * 1.25, back, (fx, fy) => { shp(`M-9 ${82 + up} L10 ${82 + up} Q${14 + fx * .5} ${96 + fy * .5} ${7 + fx} ${112 + fy} L${-7 + fx} ${112 + fy} Q${-12 + fx * .3} ${96} -9 ${82 + up} Z`, SK(10, 82, -9, 112), 2, () => { if (back) fil('M-22 76 L26 76 L26 126 L-22 126 Z', 'rgba(6,5,2,.42)'); }); g.translate(fx, fy); shp('M-9 98 L9 97 L8 112 L-8 113 Z', hide(9, 97, -8, 113), 1.8, () => lne('M-9 102 L9 107 M-9 108 L9 101', 'rgba(222,190,140,.55)', 1.5)); shp('M-9 112 L8 111 Q19 115 19 122.500 L-10 122.500 Z', hide(16, 110, -6, 124), 1.9); });
+        leg(52, -sn, true); leg(76, sn, false);
+        g.save(); g.translate(sw * .6 + lean, up);
+        shp('M40 62 Q44 46 62 46 Q86 45 90 60 Q90 78 82 92 Q64 98 46 92 Q38 78 40 62 Z', SK(88, 48, 42, 94), 2.3, () => { fil('M32 42 L52 42 L50 98 L32 98 Z', 'rgba(8,7,3,.32)'); lne('M50 63 Q58 70 66 65 Q76 70 85 62 M66 67 L66 90 M57 77 L76 77 M57 85 L76 85', 'rgba(18,14,5,.55)', 1.8); fil('M72 49 Q87 50 88 63 Q80 55 70 55 Z', 'rgba(250,240,200,.26)'); });
+        lne('M46 54 L84 90', '#0b080d', 8); lne('M46 54 L84 90', '#5c3e26', 5); lne('M47 53 L85 89', 'rgba(240,205,150,.3)', 1.2); [[56, 64, .75], [65, 72.500, .75], [74, 81, .75]].forEach(([x, y, r]) => at(x, y, r, () => shp('M-3 -4 L3 -4 L1.500 8 L0 11 L-1.500 8 Z', BO(3, -4, -3, 9), 1.3)));
+        shp('M42 87 Q64 96 87 86 L88 95 Q65 104 42 95 Z', hide(88, 86, 42, 100), 2); shp('M44 94 Q65 103 87 93 L90 108 L81 103 L76 113 L68 104 L61 114 L55 104 L45 109 Z', FU(88, 94, 46, 112), 2, () => lne('M54 97 L54 105 M66 99 L66 107 M78 97 L77 107', 'rgba(8,5,3,.6)', 1.8)); cad([[84, 92], [91, 101 + sn * 2], [88, 113 + sn * 2]], .85); g.restore();
+        // cabeza afilada, orejas largas, pintura de guerra
+        g.save(); g.translate(sw * .5 + lean * 1.6, up * .8);
+        shp('M46 34 L17 19 L26 34 L22 41 L46 47 Z', SK(46, 26, 20, 46), 2, () => fil('M44 36 L26 26 L31 35 L44 43 Z', 'rgba(80,26,16,.5)')); g.beginPath(); g.arc(27, 38, 4, 0, 6.3); g.strokeStyle = '#0b080d'; g.lineWidth = 3.800; g.stroke(); g.strokeStyle = '#b98f42'; g.lineWidth = 1.900; g.stroke(); shp('M95 33 L117 21 L109 34 L111 40 L95 44 Z', SK(116, 22, 94, 44), 2);
+        at(69, 60, 0, () => collar(19, 7, 5));
+        shp('M44 38 C42 18 54 9 71 9 C89 9 99 19 97 38 L90 54 L78 66 Q71 69 63 66 L51 55 Z', SK(97, 10, 46, 62), 2.3, () => { fil('M38 6 L56 6 Q48 30 58 70 L38 70 Z', 'rgba(10,8,3,.3)'); fil('M78 12 Q92 15 94 28 Q86 19 76 17 Z', 'rgba(255,246,205,.4)'); });
+        shp('M45 30 C44 13 56 6 71 6 C87 6 98 14 97 29 Q86 17 71 18 Q56 18 45 30 Z', lin(96, 6, 46, 28, '#54464a', '#2b2224', '#0e0a0b'), 2, () => { ['M54 24 Q58 12 68 8', 'M64 19 Q67 12 74 8', 'M76 19 Q80 13 84 11', 'M87 24 Q88 17 90 14'].forEach(d => lne(d, 'rgba(180,155,150,.35)', 1.4)); });
+        fil('M50 36 L68 40 L68 45 L51 43 Z M95 35 L78 40 L78 45 L94 42 Z', 'rgba(120,24,18,.62)');
+        ojo(60, 38, 1); ojo(86, 37.500, -1); shp('M48 32 L69 38 L70 33 Q59 27 48 28 Z', SK(70, 26, 48, 38), 1.7); shp('M97 31 L77 37.500 L76 33 Q87 25 97 27 Z', SK(97, 25, 76, 38), 1.7);
+        shp('M68 41 L79 41 L83 50 Q74 54 65 50 Z', SK(83, 41, 66, 53), 1.7, () => { dot(70.500, 49, 1.500, '#0d0a07', 0); dot(77, 49, 1.500, '#0d0a07', 0); }); lne('M70 51 Q74 57 78 51', '#0b080d', 3.600); lne('M70 51 Q74 57 78 51', '#d8cba8', 1.900);
+        shp('M56 52 Q73 60 91 51 Q88 63 77 65 Q64 65 56 52 Z', '#210806', 1.900, () => fil('M60 62 Q74 56 88 60 L84 68 L62 68 Z', '#6b211c')); [[62, 54.500, 5], [68, 56.500, 5], [80, 56.500, 5], [86, 54, 5]].forEach(([x, y, l]) => shp(`M${x - 2.300} ${y - 1} L${x} ${y + l} L${x + 2.300} ${y - 1} Z`, '#d9caa4', 1)); [[60, 61], [87, 60]].forEach(([x, y]) => shp(`M${x - 3} ${y + 1} Q${x - 3} ${y - 8} ${x + 1} ${y - 14} Q${x + 3.500} ${y - 7} ${x + 3} ${y + 1} Z`, BO(x + 3, y - 12, x - 3, y), 1.500)); g.restore();
+        // brazo de adelante con su garfio
+        g.save(); g.translate(sw + 88 + lean, 68 + up); g.rotate(-.5 + fr * .03); shp('M-7 -8 Q5 -12 10 -1 L9 24 L-2 27 Q-9 10 -7 -8 Z', SK(10, -8, -7, 26), 2.1, () => { fil('M0 -8 Q8 -7 9 2 Q3 -3 -4 -4 Z', 'rgba(250,240,200,.32)'); }); shp('M-4 14 L10 12 L10 23 L-3 26 Z', hide(10, 12, -4, 26), 1.700, () => lne('M-4 18 L10 16 M-3 22 L10 20', 'rgba(222,190,140,.4)', 1.300)); at(4, 31, .1, garf, .84); shp('M-2 26 Q5 21 12 26 Q14 35 6 38 Q-4 37 -2 26 Z', SK(12, 24, -2, 38), 1.900, () => lne('M3 29 L3 37 M7.500 29 L8 37', 'rgba(10,8,3,.6)', 1.500)); g.restore();
+      }
+      finish();
+    }
+    ENEMY_ART.jauA = (g, w) => paintJau(g, w, 1); ENEMY_ART.jauB = (g, w) => paintJau(g, w, 2);
     Object.assign(ENEMY_ART, { drumLord: paintDrum, toadLord: paintToad, digLord: paintGrave, stmLord: paintSteam });
     ENEMY_ART.mbWail = paintWail; ENEMY_ART.mbGob = paintGob; ENEMY_ART.mbHydra = paintHydra; ENEMY_ART.mbHag = paintHag;
 
@@ -3388,7 +3456,7 @@
     const warmBoss = () => {   // v381: los cuadros de los 4 minijefes y del jefe final; cada uno lleva el segundo en que aparece
       if (warmB === state.player || state.mode === 'select' || state.lab || !(state.time > 2) || state.time > 480) return;
       warmB = state.player; if (!state.bossPlan || !state.bossPlan.length) state.bossPlan = shuffleArch(); const L = state.bossPlan.slice(0, 4).map((a, i) => ({ type: 'miniboss', arch: a, at: [2, 4, 6, 8].filter(m => !state.spawnedBossMinutes.has(m))[i] * 60 || 600 }));
-      if (!state.corrupt && CUR_MAP.id !== 'm5') L.push({ type: 'finalboss', arch: state.finArch0, at: 600 });
+      if (!state.corrupt && CUR_MAP.id !== 'm5') { L.push({ type: 'finalboss', arch: state.finArch0, at: 600 }); if (state.finArch0 === 'twins') L.push({ type: 'finalboss', arch: 'twins', jau: 2, at: 600 }); }
       L.forEach(o => { try { const k = enemySpriteKey(o); if (ENEMY_ART[k]) for (let i = -1; i < 8; i++) warmQ.push([k, i, true, o.at]); } catch (e) {} });
       warmC = cardWarm(state.player.id);
     };
@@ -3600,6 +3668,7 @@
     const isMage = e => e.arch === 'mage' && (e.type === 'miniboss' || e.type === 'finalboss') && !e.corrupt && !e.vorgath && !e.custodio;
     const FB_SPR = { drums: 'drumLord', toad: 'toadLord', digger: 'digLord', steam: 'stmLord' };   // v370
     const enemySpriteKey = e => {
+      if (e.jau === 2) return 'jauB';   // v1.0.54
       if (e.elderK) return { m2: 'goblinShaman', m3: 'necroE' }[CUR_MAP.id] || 'orcElder';   // el anciano de la tribu
       if (e.monk) return e.monk; if (e.custodio) return 'ryKeeper'; if (e.cg) return 'ryBrute'; if (e.vorgath) return e.rage && state.vDark ? 'vorgathR' : 'vorgathB';
       if (e.type === 'miniboss' && MB_NEW[e.arch]) return MB_NEW[e.arch]; if (e.type === 'finalboss' && !e.corrupt && FB_SPR[e.arch]) return FB_SPR[e.arch];
@@ -5150,7 +5219,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const M = CUR_MAP, SC = SC_CUR, R = REGION, W = WORLD_WIDTH, H = WORLD_HEIGHT, obs = [], forest = [];
       if (isWild()) {   // v348: escenas primero; los charcos y lo suelto se acomodan alrededor
         if (!SC.treeD) SC.treeD = SC.tree.map(darkSprite); if (!SC.rockD) SC.rockD = SC.rock.map(darkSprite);
-        const O = wildScenes(), F = M.id === 'm2' ? wildRimM2() : wildRimM3(); F.forEach(t => { if (!inOpen(t.x, t.y, -300)) t.far = 1; }); F.sort((a, b) => a.y - b.y); state.forest = F; state.obstacles = O; genTerrain(); wildFill(O); return;
+        const O = wildScenes(), F = M.id === 'm2' ? wildRimM2() : wildRimM3(); F.forEach(t => { if (M.id === 'm3') t.nf = 1; if (!inOpen(t.x, t.y, -300)) t.far = 1; }); F.sort((a, b) => a.y - b.y); state.forest = F; state.obstacles = O; genTerrain(); wildFill(O); return;
       }
       if (!SC.treeD) SC.treeD = SC.tree.map(darkSprite);
       const RM = M.rim;
@@ -5829,7 +5898,111 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       rimPts(() => rnd(230, 380)).forEach(p => { const o = rnd(80, 280); F.push({ x: p.x + p.nx * o, y: p.y + p.ny * o, kind: 'x', k: 'mistm2', s: rnd(1, 1.8) }); });
       return F;
     }
+    // ---- v1.0.53: afuera del cementerio (m3) ----
+    Object.assign(WX_DEF, {
+      cipr: [66, 172, 601, (g, R) => {   // ciprés
+        mapShadow(g, 33, 159, 25, 8); mapTrunk(g, R, 33, 160, 138, 9, 5, ['#5f544c', '#38302c', '#161211']); const B = []; for (let i = 0; i < 9; i++) B.push([33 + R(-2.5, 2.5), 138 - i * 14.5, 19 - Math.abs(i - 2) * 1.6 - (i > 6 ? 2 : 0)]);
+        mapLeafy(g, R, B, ['#17241f', '#22342b', '#30473a', '#5a7260', '#0a100e'], .2); for (let i = 0; i < 26; i++) { const x = R(18, 48), y = R(34, 142), l = R(7, 15); g.strokeStyle = i % 2 ? 'rgba(6,10,9,.65)' : 'rgba(110,138,116,.3)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (33 - x) * .2, y - l * .6, x + (33 - x) * .3, y - l); g.stroke(); } mapGrass(g, R, 12, 54, 161, 8, 14, GR_M3); }],
+      angel: [104, 150, 602, (g, R) => {   // ángel que llora sobre un pedestal
+        mapShadow(g, 52, 138, 40, 10); const wing = s => { g.save(); g.translate(52, 0); g.scale(s, 1); mapShape(g, R, 'M4 58 Q16 20 40 12 Q48 34 41 60 Q38 84 24 104 Q18 88 6 84 Z', mapLin(g, 4, 14, 46, 90, ...(s < 0 ? ['#c0c4cc', '#7d818c', '#3a3c46'] : ['#8d919b', '#565963', '#25262e'])), 1.8, () => { for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) { const x = 9 + i * 6 + r * 1.5, y = 34 + r * 17 - i * 4; g.strokeStyle = 'rgba(8,8,12,.55)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 5, y + 11, x + 1, y + 20); g.stroke(); } mapGrain(g, R, 2, 12, 46, 92, 60); }); g.restore(); }; wing(-1); wing(1);
+        mapBlock(g, R, 20, 128, 64, 13, G_M3, { cr: 2 }); mapBlock(g, R, 28, 108, 48, 21, G_M3, { cr: 1 }); g.fillStyle = 'rgba(6,6,9,.6)'; g.fillRect(37, 114, 30, 2); g.fillRect(41, 119, 22, 2);
+        mapShape(g, R, 'M41 60 Q52 50 63 60 L70 108 Q52 113 34 108 Z', mapLin(g, 34, 54, 70, 100, ...G_M3), 1.8, () => { for (let i = 0; i < 8; i++) { const x = 38 + i * 4; g.strokeStyle = i % 2 ? 'rgba(8,8,12,.6)' : 'rgba(255,255,250,.16)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(46 + i * 1.6, 72); g.quadraticCurveTo(x + R(-2, 2), 92, x, 110); g.stroke(); } mapGrain(g, R, 34, 52, 36, 58, 60); });
+        mapShape(g, R, 'M42 52 Q41 34 52 33 Q63 34 62 52 Q57 60 52 60 Q47 60 42 52 Z', mapLin(g, 42, 34, 62, 58, '#c4c8cf', '#7a7e89', '#34363f'), 1.7, () => { for (let i = 0; i < 7; i++) { g.strokeStyle = 'rgba(8,8,12,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(52, 34); g.quadraticCurveTo(43 + i * 3, 40, 42 + i * 3.3, 52); g.stroke(); } });
+        [-1, 1].forEach(s => mapShape(g, R, `M${52 + s * 13} 66 L${52 + s * 15} 76 Q${52 + s * 9} 74 ${52 + s * 2} 58 L${52 + s * 1} 46 L${52 + s * 7} 46 Q${52 + s * 9} 58 ${52 + s * 13} 66 Z`, mapLin(g, 38, 46, 66, 74, '#b4b8c0', '#6a6e79', '#2f313a'), 1.5)); mapMoss(g, R, 44, 107, 18, 4, 40, MS_M3); mapMoss(g, R, 70, 138, 18, 4, 40, MS_M3); mapGrass(g, R, 12, 94, 141, 8, 20, GR_M3); }],
+      obel: [62, 160, 603, (g, R) => {   // obelisco agrietado
+        mapShadow(g, 31, 148, 28, 8); mapBlock(g, R, 6, 138, 50, 12, G_M3, { cr: 2 }); mapBlock(g, R, 12, 124, 38, 15, G_M3, { cr: 1 }); mapShape(g, R, 'M18 125 L23 26 L31 8 L39 26 L44 125 Z', mapLin(g, 18, 0, 44, 0, ...G_M3), 1.8, () => { mapGrain(g, R, 16, 8, 30, 118, 150); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.moveTo(31, 8); g.lineTo(39, 26); g.lineTo(44, 125); g.lineTo(34, 125); g.fill(); g.strokeStyle = 'rgba(6,6,9,.7)'; g.lineWidth = 1.2; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(25, 60 + i * 9); g.lineTo(33 + R(-3, 2), 60 + i * 9); g.stroke(); } mapCrack(g, R, 38, 34, 12, 6); mapCrack(g, R, 24, 88, 7, 5); }); mapSkull(g, 29.5, 44, 6.5); mapMoss(g, R, 26, 122, 12, 4, 40, MS_M3); mapGrass(g, R, 6, 56, 150, 8, 14, GR_M3); }],
+      lapb: [80, 88, 604, (g, R) => {   // lápida doble con un cuervo
+        mapShadow(g, 40, 76, 36, 8); mapBlock(g, R, 8, 66, 64, 12, G_M3, { cr: 1 }); [[13, '#9a9ea8'], [41, '#82868f']].forEach(([x, c]) => mapShape(g, R, `M${x} 67 V34 Q${x + 13} 14 ${x + 26} 34 V67 Z`, mapLin(g, x, 20, x + 26, 60, c, '#5f636e', '#25272f'), 1.7, () => { mapGrain(g, R, x, 18, 26, 50, 40); g.strokeStyle = 'rgba(6,6,9,.6)'; g.lineWidth = 1.2; [44, 50, 56].forEach(y => { g.beginPath(); g.moveTo(x + 6, y); g.lineTo(x + 20 + R(-4, 1), y); g.stroke(); }); mapCrack(g, R, x + R(6, 20), 26, 6, 4); })); g.fillStyle = 'rgba(6,6,9,.65)'; [[25, 0], [53, 0]].forEach(([x]) => { g.fillRect(x, 29, 2, 10); g.fillRect(x - 3, 32, 8, 2); });
+        mapShape(g, R, 'M46 22 Q48 13 56 14 Q58 9 62 11 L67 14 L62 16 Q61 23 52 25 L43 29 Z', '#0e0d13', .9); g.fillStyle = '#ef4444'; g.beginPath(); g.arc(61, 13, .9, 0, 6.3); g.fill(); mapMoss(g, R, 24, 66, 14, 4, 34, MS_M3); mapGrass(g, R, 6, 74, 79, 8, 18, GR_M3); }],
+      lapa: [92, 60, 605, (g, R) => {   // losa en el piso con una espada tallada
+        mapShadow(g, 46, 46, 42, 9); mapShape(g, R, 'M8 44 L24 20 H78 L86 44 V51 H8 Z', mapLin(g, 10, 20, 84, 50, ...G_M3), 1.8, () => { mapGrain(g, R, 8, 18, 80, 34, 90); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, 44, 92, 8); g.strokeStyle = 'rgba(255,255,248,.2)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(8, 44); g.lineTo(86, 44); g.stroke(); g.strokeStyle = 'rgba(6,6,9,.7)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(17, 40); g.lineTo(28, 24); g.lineTo(74, 24); g.lineTo(79, 40); g.closePath(); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(30, 32); g.lineTo(68, 32); g.moveTo(40, 27); g.lineTo(38, 37); g.stroke(); mapCrack(g, R, 60, 21, 6, 6); }); mapMoss(g, R, 20, 48, 14, 4, 36, MS_M3); mapGrass(g, R, 4, 88, 52, 7, 16, GR_M3); }],
+      cruzm: [52, 78, 606, (g, R) => {   // cruz de madera torcida
+        mapShadow(g, 26, 66, 20, 6); mapShape(g, R, 'M10 68 Q26 54 43 68 Z', '#2b231f', 1.5, () => mapGrain(g, R, 8, 56, 36, 12, 26)); g.save(); g.translate(26, 62); g.rotate(-.09); mapShape(g, R, 'M-3.500 2 L-3 -52 H3 L3.500 2 Z', mapLin(g, -4, 0, 4, 0, ...WOOD), 1.6, () => mapGrain(g, R, -4, -52, 8, 54, 20)); mapShape(g, R, 'M-17 -39 L17 -41 V-34 L-17 -32 Z', mapLin(g, 0, -41, 0, -32, ...WOOD), 1.6, () => mapGrain(g, R, -17, -41, 34, 9, 16)); g.strokeStyle = '#a89668'; g.lineWidth = 1.7; g.beginPath(); g.moveTo(-4, -41); g.lineTo(4, -32); g.moveTo(4, -41); g.lineTo(-4, -32); g.stroke(); g.restore(); mapGrass(g, R, 6, 46, 69, 7, 14, GR_M3); }],
+      sarc: [120, 80, 607, (g, R) => {   // sarcófago con la tapa corrida
+        mapShadow(g, 60, 66, 54, 10); mapGlow(g, 34, 30, 30, '74,222,128', .45); mapBlock(g, R, 12, 34, 94, 33, G_M3, { cr: 3 }); for (let i = 0; i < 4; i++) { g.strokeStyle = 'rgba(6,6,9,.65)'; g.lineWidth = 1.3; g.strokeRect(18 + i * 22, 41, 16, 19); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(18 + i * 22, 41, 16, 19); } mapSkull(g, 48, 51, 5.5); mapSkull(g, 70, 51, 5.5); mapShape(g, R, 'M12 34 L22 24 H54 L46 34 Z', '#050706', 1.5, () => mapGlow(g, 32, 32, 22, '74,222,128', .75));
+        mapShape(g, R, 'M34 32 L46 18 H114 L118 30 L40 38 Z', mapLin(g, 34, 16, 116, 38, '#b1b5bd', '#70747f', '#2d2f38'), 1.8, () => { mapGrain(g, R, 34, 16, 84, 22, 80); mapCrack(g, R, 84, 17, 7, 6); g.strokeStyle = 'rgba(6,6,9,.55)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(56, 28); g.lineTo(98, 25); g.moveTo(68, 22); g.lineTo(66, 32); g.stroke(); }); mapMoss(g, R, 92, 64, 20, 4, 44, MS_M3); mapGrass(g, R, 8, 112, 68, 8, 22, GR_M3); }],
+      osar: [152, 116, 608, (g, R) => {   // osario: nichos llenos de calaveras
+        mapShadow(g, 76, 103, 70, 10); mapBlock(g, R, 8, 94, 136, 11, G_M3, { cr: 3 }); mapBlock(g, R, 14, 28, 124, 67, G_M3, { rows: 12, cr: 4 }); mapShape(g, R, 'M6 29 L20 14 H132 L146 29 Z', mapLin(g, 6, 12, 140, 30, '#77727f', '#474350', '#1d1b23'), 1.9, () => mapGrain(g, R, 6, 12, 140, 18, 80)); [[40, 0], [76, 1], [112, 2]].forEach(([x]) => { mapShape(g, R, `M${x - 14} 94 V52 Q${x} 34 ${x + 14} 52 V94 Z`, '#070709', 2, () => { mapGlow(g, x, 60, 20, '74,222,128', .2); for (let r = 0; r < 5; r++) for (let i = 0; i < 4; i++) mapSkull(g, x - 11 + i * 7.4 + (r % 2 ? 0 : -3), 91 - r * 8, 4.6); }); }); [[22, 91], [58, 91], [94, 91], [130, 91]].forEach(([x, y]) => { g.fillStyle = '#d8d2bd'; g.fillRect(x - 2, y - 6, 4, 9); mapGlow(g, x, y - 9, 8, '74,222,128', .5); g.fillStyle = '#7fd6a0'; g.beginPath(); g.ellipse(x, y - 9, 1.4, 2.8, 0, 0, 6.3); g.fill(); }); mapSkull(g, 76, 21, 6); mapMoss(g, R, 28, 30, 18, 4, 40, MS_M3); mapMoss(g, R, 122, 98, 18, 4, 40, MS_M3); mapGrass(g, R, 6, 146, 106, 8, 26, GR_M3); }],
+      pozo: [106, 128, 609, (g, R) => {   // pozo con techito
+        mapShadow(g, 53, 114, 44, 10); [[20, 0], [80, 0]].forEach(([x]) => mapShape(g, R, `M${x} 92 V36 H${x + 6} V92 Z`, mapLin(g, x, 0, x + 6, 0, ...WOOD), 1.6)); g.strokeStyle = MAP_OUT; g.lineWidth = 5.4; g.beginPath(); g.moveTo(18, 50); g.lineTo(90, 50); g.stroke(); g.strokeStyle = '#6e4d2e'; g.lineWidth = 3; g.stroke(); g.strokeStyle = '#b8a47a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(54, 50); g.lineTo(54, 70); g.stroke(); mapShape(g, R, 'M46 69 H62 L60 83 H48 Z', mapLin(g, 46, 0, 62, 0, ...WOOD), 1.5, () => { g.fillStyle = '#4a4f57'; g.fillRect(44, 73, 20, 2.4); });
+        mapShape(g, R, 'M6 40 L30 10 H76 L100 40 Z', mapLin(g, 10, 10, 90, 42, '#5d5866', '#37333f', '#15131a'), 1.9, () => { g.strokeStyle = 'rgba(5,4,8,.65)'; g.lineWidth = 1.2; for (let r = 0; r < 4; r++) { g.beginPath(); g.moveTo(0, 17 + r * 7); g.lineTo(106, 17 + r * 7); for (let x = (r % 2) * 5; x < 106; x += 10) { g.moveTo(x, 17 + r * 7); g.lineTo(x, 24 + r * 7); } g.stroke(); } mapGrain(g, R, 6, 10, 94, 30, 60); });
+        g.beginPath(); g.ellipse(53, 87, 36, 11, 0, 0, 6.3); g.fillStyle = '#050706'; g.fill(); mapGlow(g, 53, 88, 24, '74,222,128', .4); mapShape(g, R, 'M14 87 Q16 100 53 100 Q90 100 92 87 V106 Q88 118 53 118 Q18 118 14 106 Z', mapLin(g, 14, 0, 92, 0, ...G_M3), 1.9, () => { mapGrain(g, R, 14, 86, 78, 32, 90); g.strokeStyle = 'rgba(5,5,8,.65)'; g.lineWidth = 1.2; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(16 + i * 9, 96 + (i % 2 ? 4 : 0)); g.lineTo(16 + i * 9, 109); g.stroke(); } g.beginPath(); g.moveTo(14, 98); g.quadraticCurveTo(53, 113, 92, 98); g.stroke(); }); mapMoss(g, R, 30, 112, 18, 4, 50, MS_M3); mapGrass(g, R, 10, 98, 117, 8, 20, GR_M3); }],
+      cajas: [128, 92, 610, (g, R) => {   // ataúdes apilados
+        mapShadow(g, 64, 79, 58, 10); const box = (x, y, l) => { mapShape(g, R, `M${x} ${y} L${x + 8} ${y - 8} H${x + l - 6} L${x + l} ${y - 2} V${y + 12} L${x + l - 6} ${y + 15} H${x + 6} L${x} ${y + 10} Z`, mapLin(g, 0, y - 8, 0, y + 15, '#6d4c30', '#3f2b1b', '#160e08'), 1.8, () => { mapGrain(g, R, x, y - 8, l, 24, 60); g.strokeStyle = 'rgba(6,4,2,.8)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y + 1); g.lineTo(x + l, y + 1); g.stroke(); g.fillStyle = '#8f949d'; [.22, .5, .78].forEach(u => g.fillRect(x + l * u - 3, y + 5, 7, 2)); }); }; box(8, 62, 84); box(14, 38, 76);
+        g.save(); g.translate(104, 78); g.rotate(-.2); mapShape(g, R, 'M-9 0 L-14 -46 L-7 -66 H7 L14 -46 L9 0 Z', mapLin(g, -14, -66, 14, 0, '#7a5738', '#48311f', '#1b110a'), 1.8, () => { mapGrain(g, R, -14, -66, 28, 66, 60); g.strokeStyle = 'rgba(6,4,2,.6)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-6, -4); g.lineTo(-10, -45); g.lineTo(-5, -61); g.lineTo(5, -61); g.lineTo(10, -45); g.lineTo(6, -4); g.closePath(); g.stroke(); g.fillStyle = '#9ba0a9'; g.fillRect(-1.5, -54, 3, 24); g.fillRect(-7, -48, 14, 3); }); g.restore(); mapGrass(g, R, 6, 122, 81, 8, 22, GR_M3); }],
+      fune: [176, 128, 611, (g, R) => {   // carro fúnebre abandonado
+        mapShadow(g, 88, 113, 80, 11); g.strokeStyle = MAP_OUT; g.lineWidth = 6; g.beginPath(); g.moveTo(130, 92); g.lineTo(170, 106); g.stroke(); g.strokeStyle = '#4b3524'; g.lineWidth = 3.2; g.stroke(); mapShape(g, R, 'M18 88 H138 L146 96 H12 Z', mapLin(g, 0, 86, 0, 98, ...WOOD), 1.8);
+        mapShape(g, R, 'M24 88 V36 H132 V88 Z', mapLin(g, 24, 30, 132, 90, '#4a4552', '#27242e', '#0e0c12'), 2, () => mapGrain(g, R, 24, 34, 108, 54, 90)); mapShape(g, R, 'M34 80 V52 Q78 34 122 52 V80 Z', '#08080b', 1.8, () => { mapGlow(g, 78, 66, 42, '74,222,128', .28); mapShape(g, R, 'M42 74 L48 63 H104 L113 69 V80 H42 Z', mapLin(g, 0, 62, 0, 80, '#7a5738', '#48311f', '#1b110a'), 1.5); [[34, 48], [122, 108]].forEach(([a, b]) => mapShape(g, R, `M${a} 40 H${b} Q${(a + b) / 2} 58 ${a} 78 Z`, mapLin(g, 30, 40, 126, 78, '#5b1f2c', '#3a121c', '#1b070c'), 1.2)); });
+        mapShape(g, R, 'M16 37 Q26 22 40 25 Q78 8 116 25 Q130 22 140 37 Z', mapLin(g, 16, 14, 140, 38, '#5d5866', '#322e3a', '#121017'), 1.9, () => mapGrain(g, R, 16, 12, 124, 26, 60)); [30, 126].forEach(x => { mapShape(g, R, `M${x - 3} 27 L${x} 8 L${x + 3} 27 Z`, '#8a8e98', 1.3); }); mapSkull(g, 78, 25, 7.5); mapGlow(g, 142, 54, 16, '74,222,128', .38); mapShape(g, R, 'M138 46 H147 V62 H138 Z', '#1c3f2b', 1.5, () => mapGlow(g, 142, 55, 8, '130,225,160', .8));
+        const wh = (x, y, r) => { [[MAP_OUT, 6.6], ['#5f4329', 3.8]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.stroke(); }); for (let i = 0; i < 8; i++) { const a = i * .785 + .3; g.strokeStyle = MAP_OUT; g.lineWidth = 3.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.stroke(); g.strokeStyle = '#75532f'; g.lineWidth = 1.6; g.stroke(); } g.fillStyle = '#565d66'; g.beginPath(); g.arc(x, y, 4, 0, 6.3); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.2; g.stroke(); }; wh(44, 97, 16); wh(116, 99, 14); mapGrass(g, R, 8, 160, 116, 9, 28, GR_M3); }],
+      pante: [226, 224, 612, (g, R) => {   // panteón con cúpula
+        mapShadow(g, 113, 211, 106, 14); mapBlock(g, R, 6, 202, 214, 12, G_M3, { cr: 4 }); mapBlock(g, R, 16, 192, 194, 11, G_M3, { cr: 3 }); mapBlock(g, R, 30, 100, 166, 93, G_M3, { rows: 14, cr: 6 }); mapShape(g, R, 'M88 193 V136 Q113 108 138 136 V193 Z', '#060708', 2.4, () => mapGlow(g, 113, 190, 46, '74,222,128', .55)); g.strokeStyle = '#4f525d'; g.lineWidth = 2; [96, 104, 113, 122, 130].forEach(x => { g.beginPath(); g.moveTo(x, 126); g.lineTo(x, 193); g.stroke(); }); g.beginPath(); g.moveTo(88, 158); g.lineTo(138, 158); g.stroke();
+        [36, 66, 144, 174].forEach(x => { mapBlock(g, R, x - 2, 184, 20, 8, G_M3); mapShape(g, R, `M${x} 185 L${x + 1.5} 106 H${x + 14.500} L${x + 16} 185 Z`, mapLin(g, x, 0, x + 16, 0, '#b6bac2', '#737782', '#2b2d36'), 1.7, () => { for (let i = 1; i < 4; i++) { g.strokeStyle = 'rgba(5,5,8,.5)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x + i * 4, 104); g.lineTo(x + i * 4, 186); g.stroke(); } mapCrack(g, R, x + 8, R(110, 150), 6, 4); }); mapBlock(g, R, x - 2, 99, 20, 8, G_M3); });
+        mapBlock(g, R, 22, 88, 182, 12, G_M3, { cr: 4 }); mapShape(g, R, 'M30 88 L113 58 L196 88 Z', mapLin(g, 30, 58, 190, 90, ...G_M3), 2, () => mapGrain(g, R, 30, 58, 166, 30, 120)); mapSkull(g, 113, 77, 9); mapShape(g, R, 'M62 72 Q62 22 113 18 Q164 22 164 72 L113 55 Z', mapLin(g, 62, 18, 160, 70, '#6c6876', '#3f3b48', '#17151c'), 2, () => { mapGrain(g, R, 62, 18, 102, 54, 100); for (let i = 0; i < 6; i++) { g.strokeStyle = 'rgba(5,5,8,.55)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(113, 18); g.quadraticCurveTo(72 + i * 16.500, 34, 66 + i * 19, 74); g.stroke(); } mapCrack(g, R, 140, 34, 8, 6); }); g.strokeStyle = MAP_OUT; g.lineWidth = 6.4; const cr = () => { g.beginPath(); g.moveTo(113, 19); g.lineTo(113, 2); g.moveTo(106, 8); g.lineTo(120, 8); g.stroke(); }; cr(); g.strokeStyle = '#969aa5'; g.lineWidth = 3.4; cr();
+        mapMoss(g, R, 52, 200, 40, 6, 110, MS_M3); mapMoss(g, R, 180, 90, 26, 5, 70, MS_M3); mapGrass(g, R, 8, 218, 213, 10, 40, GR_M3); }],
+      caset: [186, 158, 613, (g, R) => {   // casilla del sepulturero, vacía
+        mapShadow(g, 93, 144, 84, 12); mapShape(g, R, 'M130 58 V20 H148 V62 Z', mapLin(g, 130, 0, 148, 0, ...G_M3), 1.7, () => mapGrain(g, R, 130, 20, 18, 42, 40)); mapBlock(g, R, 127, 14, 24, 8, G_M3); mapBlock(g, R, 24, 124, 136, 22, G_M3, { rows: 11, cr: 3 }); mapShape(g, R, 'M26 126 L28 72 H156 L158 126 Z', mapLin(g, 26, 70, 158, 126, '#66523f', '#3d3026', '#17110d'), 1.9, () => { for (let x = 26; x < 160; x += 9) { g.strokeStyle = 'rgba(6,4,3,.7)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x + R(-1, 1), 70); g.lineTo(x + R(-1, 1), 127); g.stroke(); } mapGrain(g, R, 26, 70, 132, 56, 160); });
+        mapShape(g, R, 'M10 80 L46 32 H142 L176 78 L168 84 H20 Z', mapLin(g, 10, 30, 170, 84, '#55505e', '#312d38', '#131117'), 2.1, () => { g.strokeStyle = 'rgba(4,4,7,.7)'; g.lineWidth = 1.2; for (let r = 0; r < 6; r++) { g.beginPath(); g.moveTo(0, 40 + r * 8.500); g.lineTo(186, 40 + r * 8.500 + 1); for (let x = (r % 2) * 7; x < 186; x += 14) { g.moveTo(x, 40 + r * 8.500); g.lineTo(x + R(-1, 1), 48 + r * 8.500); } g.stroke(); } mapGrain(g, R, 10, 30, 166, 54, 120); mapShape(g, R, 'M96 44 L118 42 L122 60 L104 62 Z', '#070609', 1.4); });
+        mapShape(g, R, 'M44 145 V98 H74 V145 Z', mapLin(g, 44, 0, 74, 0, '#5b4530', '#38281a', '#150e08'), 1.9, () => { g.strokeStyle = 'rgba(5,3,2,.75)'; g.lineWidth = 1.2; [51, 59, 67].forEach(x => { g.beginPath(); g.moveTo(x, 98); g.lineTo(x, 146); g.stroke(); }); g.fillStyle = '#5c626b'; g.fillRect(44, 105, 26, 2.6); g.fillRect(44, 134, 26, 2.6); }); mapGlow(g, 114, 104, 26, '190,200,110', .22); mapShape(g, R, 'M100 94 H128 V116 H100 Z', '#4b4d2a', 1.9, () => mapGlow(g, 112, 108, 18, '214,214,130', .5)); g.strokeStyle = '#2a1d12'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(114, 94); g.lineTo(114, 116); g.moveTo(100, 105); g.lineTo(128, 105); g.stroke();
+        g.strokeStyle = MAP_OUT; g.lineWidth = 4.6; g.beginPath(); g.moveTo(146, 142); g.lineTo(138, 92); g.stroke(); g.strokeStyle = '#8a6842'; g.lineWidth = 2.4; g.stroke(); mapShape(g, R, 'M140 128 L152 126 L153 140 Q147 149 142 142 Z', mapLin(g, 140, 126, 153, 146, ...IRON), 1.5); mapMoss(g, R, 40, 82, 26, 4, 50, MS_M3); mapGrass(g, R, 14, 172, 147, 9, 36, GR_M3); }],
+      arbg: [178, 236, 614, (g, R) => {   // árbol enorme con faroles colgados
+        g.save(); g.scale(1.56, 1.52); mapDeadTree(g, R, ['#7b7078', '#453c44', '#191519'], .05); g.restore(); mapShape(g, R, 'M75.500 132 Q76 112 72 100 L82 108 L87 96 L91 108 L101 100 Q96 114 96.500 132 Z', mapLin(g, 74, 0, 98, 0, '#7b7078', '#453c44', '#191519'), .1, () => { for (let i = 0; i < 9; i++) { const x = R(76, 96); g.strokeStyle = 'rgba(10,6,8,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, R(102, 112)); g.lineTo(x + R(-2, 2), R(122, 134)); g.stroke(); } }); mapShape(g, R, 'M76 178 Q74 158 86 154 Q98 158 95 178 Q91 190 85 190 Q78 188 76 178 Z', '#060507', 1.8, () => mapGlow(g, 85, 186, 16, '74,222,128', .45)); [[42, 98, 20], [128, 92, 28], [104, 108, 16]].forEach(([x, y, l]) => { g.strokeStyle = '#1a171c'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + l); g.stroke(); mapGlow(g, x, y + l + 7, 16, '74,222,128', .36); mapShape(g, R, `M${x - 5} ${y + l} H${x + 5} L${x + 6} ${y + l + 13} H${x - 6} Z`, '#1c3f2b', 1.5, () => mapGlow(g, x, y + l + 8, 8, '170,255,200', .95)); }); mapGrass(g, R, 40, 132, 222, 10, 26, GR_M3); }],
+      arco: [148, 156, 615, (g, R) => {   // arco gótico que quedó en pie
+        mapShadow(g, 74, 143, 66, 10); [[10, 0], [106, 0]].forEach(([x]) => { mapBlock(g, R, x - 2, 132, 36, 13, G_M3, { cr: 1 }); mapBlock(g, R, x + 2, 66, 28, 67, G_M3, { rows: 12, cr: 3 }); }); mapShape(g, R, 'M12 67 Q18 22 74 6 L88 12 L98 24 L110 28 L118 46 L136 67 H108 Q100 44 74 32 Q48 44 40 67 Z', mapLin(g, 12, 6, 136, 68, ...G_M3), 2, () => { mapGrain(g, R, 12, 6, 124, 62, 160); g.strokeStyle = 'rgba(5,5,8,.65)'; g.lineWidth = 1.3; for (let i = 0; i < 9; i++) { const a = 3.3 + i * .36; g.beginPath(); g.moveTo(74 + Math.cos(a) * 28, 68 + Math.sin(a) * 34); g.lineTo(74 + Math.cos(a) * 70, 68 + Math.sin(a) * 68); g.stroke(); } }); [[40, 138, 16, 9], [58, 141, 12, 7], [88, 137, 18, 10]].forEach(([x, y, w, h]) => mapBlock(g, R, x, y, w, h, G_M3, { cr: 1 })); g.strokeStyle = '#23372a'; g.lineWidth = 2; [[24, 50, 40], [32, 42, 54], [122, 60, 34]].forEach(([x, y, l]) => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 5, y + l * .5, x - 1, y + l); g.stroke(); mapMoss(g, R, x + 1, y + l * .5, 4, l * .5, 26, MS_M3); }); mapGrass(g, R, 8, 140, 146, 9, 30, GR_M3); }],
+      rito: [214, 160, 617, (g, R) => {   // Yoel (26/12): un ritual abandonado: pentagrama rojo, velas en casi todas las puntas, cruz y libro negro tirados
+        const X = 107, Y = 84, A = 86, Q = .62, pt = (a, r) => [X + Math.cos(a) * r, Y + Math.sin(a) * r * Q], V = [0, 1, 2, 3, 4].map(i => pt(-1.5708 + i * 1.25664, A - 7));
+        const tierra = g.createRadialGradient(0, 0, 20, 0, 0, 100); tierra.addColorStop(0, 'rgba(9,7,10,.75)'); tierra.addColorStop(.75, 'rgba(9,7,10,.45)'); tierra.addColorStop(1, 'rgba(9,7,10,0)'); g.save(); g.translate(X, Y); g.scale(1, Q); g.fillStyle = tierra; g.beginPath(); g.arc(0, 0, 100, 0, 6.3); g.fill(); g.restore();
+        const trazo = (P, w) => {   // pintado a mano: pinceladas gastadas, con partes casi borradas
+          [['rgba(22,3,7,.8)', 1.5, 0], ['#6a1019', 1, 0], ['rgba(164,38,44,.42)', .38, -1]].forEach(([c, k, o]) => { g.fillStyle = c; for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [x, y] = P[i], L = Math.hypot(x - a, y - b), n = Math.ceil(L / 1.1); for (let j = 0; j < n; j++) { const u = j / n, z = w * k * (.72 + .28 * Math.sin((i * 1.7 + u * L * .06)) + R(-.12, .12)); if (k < 1 && R(0, 1) < .35) continue; g.beginPath(); g.ellipse(a + (x - a) * u + R(-.5, .5), b + (y - b) * u + o + R(-.4, .4), Math.max(.5, z), Math.max(.4, z * .72), 0, 0, 6.3); g.fill(); } } }); };
+        const aro = r => { const P = []; for (let i = 0; i <= 60; i++) P.push(pt(i / 60 * 6.2832, r)); return P; }; trazo(aro(A), 2.7); trazo(aro(A - 13), 1.2); trazo([V[0], V[2], V[4], V[1], V[3], V[0]], 2.5);
+        for (let i = 0; i < 15; i++) { const [x, y] = pt(i * .41888 + .21, A - 6.5); g.save(); g.translate(x, y); g.scale(1, .7); g.rotate(i * .41888 + 1.8); g.strokeStyle = 'rgba(150,26,34,.85)'; g.lineWidth = 1.3; g.beginPath(); [['M', -2.5, -3, 2.5, 3, 2.5, -3], ['M', 0, -3.5, 0, 3.5, 3, 0], ['M', -2.5, 3, 0, -3, 2.5, 3]][i % 3].forEach((v, j, a) => { if (j && j % 2) j === 1 ? g.moveTo(v, a[j + 1]) : g.lineTo(v, a[j + 1]); }); g.stroke(); g.restore(); }
+        for (let i = 0; i < 46; i++) { const a = R(0, 6.28), r = R(20, 96), [x, y] = pt(a, r), z = R(.5, 2.1); g.fillStyle = i % 3 ? 'rgba(110,16,24,.8)' : 'rgba(52,6,12,.9)'; g.beginPath(); g.ellipse(x, y, z * 1.2, z * .7, 0, 0, 6.3); g.fill(); }
+        // velas: cuatro prendidas y una caída y apagada
+        const vela = (x, y, h) => { mapShadow(g, x + 1, y + 1, 9, 3.4); mapGlow(g, x, y - h - 4, 15, '74,222,128', .34); g.fillStyle = '#b9b29b'; g.strokeStyle = MAP_OUT; g.lineWidth = 1.3; g.beginPath(); g.ellipse(x, y, 7, 3, 0, 0, 6.3); g.fill(); g.stroke(); mapShape(g, R, `M${x - 3.6} ${y} V${y - h + 1} Q${x - 1} ${y - h - 1.500} ${x + 3.6} ${y - h} V${y} Q${x} ${y + 2.400} ${x - 3.6} ${y} Z`, mapLin(g, x - 4, 0, x + 4, 0, '#d9d2bb', '#a39b83', '#55503f'), 1.4, () => { g.strokeStyle = 'rgba(244,240,222,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 1.6, y - h); g.lineTo(x - 1.6, y - h * .45); g.stroke(); }); g.strokeStyle = '#0c0b0c'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y - h); g.lineTo(x, y - h - 3); g.stroke(); g.fillStyle = '#3fae6e'; g.beginPath(); g.moveTo(x, y - h - 11); g.quadraticCurveTo(x + 4, y - h - 4, x, y - h - 1.4); g.quadraticCurveTo(x - 4, y - h - 4, x, y - h - 11); g.fill(); g.fillStyle = '#93dcae'; g.beginPath(); g.ellipse(x, y - h - 4, 1.2, 2.4, 0, 0, 6.3); g.fill(); };
+        vela(V[0][0], V[0][1], 15); vela(V[1][0], V[1][1], 11); vela(V[4][0], V[4][1], 17);
+        // cruz de madera tirada en el piso
+        g.save(); g.translate(84, 82); g.scale(1, .74); g.rotate(-.5); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(-28, 1, 62, 9); g.fillRect(-17, -13, 9, 36); const mad = (d, a, b) => mapShape(g, R, d, mapLin(g, ...a, '#7d5b3c', '#4d3522', '#20140c'), 1.7, () => { for (let i = 0; i < 9; i++) { g.strokeStyle = i % 2 ? 'rgba(12,6,3,.55)' : 'rgba(220,180,130,.2)'; g.lineWidth = .9; const v = R(-4, 4); g.beginPath(); b ? (g.moveTo(-13.5 + v, -20), g.lineTo(-13.5 + v + R(-1, 1), 20)) : (g.moveTo(-30, v), g.lineTo(34, v + R(-1, 1))); g.stroke(); } }); mad('M-30 -4.500 L33 -4 L34 4 L-30 4.500 Z', [0, -5, 0, 5], 0); mad('M-18 -18 L-9 -18.500 L-8.500 18 L-18 18.500 Z', [-18, 0, -9, 0], 1); g.strokeStyle = '#a59a7c'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-18, -5); g.lineTo(-9, 5); g.moveTo(-9, -5); g.lineTo(-18, 5); g.stroke(); g.restore();
+        // libro negro, abierto boca abajo, con una hoja suelta
+        g.save(); g.translate(136, 95); g.scale(1, .78); g.rotate(.3); g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.ellipse(2, 9, 27, 12, 0, 0, 6.3); g.fill(); mapShape(g, R, 'M-24 12 L-23 -13 L22 -14 L25 11 Q0 17 -24 12 Z', '#cbbf9f', 1.6, () => { g.strokeStyle = 'rgba(60,46,26,.65)'; g.lineWidth = .9; [11.500, 13, 14.500].forEach(y => { g.beginPath(); g.moveTo(-25, y - 2); g.quadraticCurveTo(0, y + 3, 26, y - 3); g.stroke(); }); }); mapShape(g, R, 'M-25 8 L-23 -16 Q-11 -20 0 -15 Q11 -20 22 -17 L26 7 Q12 4 1 10 Q-12 4 -25 8 Z', mapLin(g, -22, -18, 24, 10, '#4a4653', '#25222c', '#0b0a0e'), 1.9, () => { mapGrain(g, R, -26, -20, 52, 30, 40); g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, -17); g.lineTo(1, 10); g.stroke(); g.strokeStyle = 'rgba(190,186,205,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(2.500, -15); g.lineTo(3.500, 7); g.stroke(); g.strokeStyle = '#8d1a24'; g.lineWidth = 1.5; g.beginPath(); g.arc(12.500, -5, 6, 0, 6.3); for (let i = 0; i <= 5; i++) { const a = -1.57 + i * 2.5133; i ? g.lineTo(12.500 + Math.cos(a) * 6, -5 + Math.sin(a) * 6) : g.moveTo(12.500, -11); } g.stroke(); }); [[-23, -16], [22, -17], [-25, 7], [25, 6]].forEach(([x, y]) => { g.fillStyle = '#7b7a80'; g.strokeStyle = MAP_OUT; g.lineWidth = 1; g.beginPath(); g.arc(x * .93, y * .9, 2.6, 0, 6.3); g.fill(); g.stroke(); }); g.restore();
+        mapShape(g, R, 'M112 118 L127 113 L131 121 L116 127 Z', '#b3a88b', 1.3, () => { g.strokeStyle = 'rgba(50,34,20,.7)'; g.lineWidth = .9; [0, 2.4, 4.800].forEach(v => { g.beginPath(); g.moveTo(115 + v * .4, 119 + v); g.lineTo(126 + v * .4, 115.500 + v); g.stroke(); }); });
+        g.save(); g.translate(V[2][0] + 3, V[2][1] + 2); g.rotate(.35); mapShadow(g, 0, 3, 13, 3); mapShape(g, R, 'M-10 -3.400 H8 Q10.500 0 8 3.400 H-10 Q-12 0 -10 -3.400 Z', mapLin(g, 0, -4, 0, 4, '#cfc8b1', '#978f78', '#4b4636'), 1.4); g.strokeStyle = '#0c0b0c'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(9.500, 0); g.lineTo(13, -1); g.stroke(); g.restore(); vela(V[3][0], V[3][1] + 1, 12);
+        mapGrass(g, R, 14, 62, 140, 7, 9, GR_M3); mapGrass(g, R, 150, 202, 134, 7, 9, GR_M3); }],
+      reja: [128, 66, 616, (g, R) => {   // reja baja de las parcelas
+        mapShadow(g, 64, 53, 60, 5); [18, 40].forEach(y => { [[MAP_OUT, 4.2], ['#4d505c', 2]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(4, y); g.lineTo(124, y + 1); g.stroke(); }); }); for (let i = 0; i < 12; i++) { const x = 9 + i * 10, k = i === 7 ? 6 : 0; [[MAP_OUT, 3.8], ['#5b5f6c', 1.8]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x, 53); g.lineTo(x + k, 12 + k); g.stroke(); }); g.fillStyle = '#6b6f7c'; g.beginPath(); g.moveTo(x + k - 3, 12 + k); g.lineTo(x + k, 4 + k); g.lineTo(x + k + 3, 12 + k); g.fill(); } [0, 119].forEach(x => mapBlock(g, R, x, 12, 9, 43, G_M3, { cr: 1 })); mapGrass(g, R, 4, 124, 55, 7, 22, GR_M3); }]
+    });
+    // rincones de afuera: piezas alrededor de un centro, en píxeles de pantalla; cada uno cuenta algo
+    const AF3 = {
+      familia: [['reja', -72, -72], ['reja', 72, -72], ['angel', 0, -22], ['cipr', -165, -60], ['cipr', 165, -60], ['lapb', -92, 10], ['lapa', 92, 6], ['lapa', -84, 80], ['R0', 10, 74], ['lapb', 98, 84, .9]],
+      panteon: [['pante', 0, -40], ['cipr', -150, -24], ['cipr', 150, -24], ['T3', -92, 40], ['T3', 92, 40], ['cipr', -156, 86, .85], ['cipr', 156, 86, .85]],
+      sepulturero: [['caset', -50, -66], ['T3', 78, -72], ['fune', 90, 34], ['cajas', -106, 44], ['mound', 4, 98], ['R1', -176, -20]],
+      osario: [['osar', 0, -58], ['T6', -128, -40], ['T6', 128, -40], ['sarc', -84, 42], ['lapa', 82, 46], ['R1', 4, 96]],
+      pozo: [['arbg', -64, -40], ['pozo', 72, -14], ['cruzm', 160, 30], ['cruzm', -156, 44], ['R0', 0, 84], ['cruzm', 104, 92]],
+      capilla: [['chapel', 0, -66, .95], ['arco', 176, -14], ['T2', -170, -20], ['cruzm', -78, 46], ['cruzm', -20, 58], ['lapa', 76, 70]],
+      fosas: [['cajas', -110, -60], ['mound', 20, -66], ['mound', 128, -30, 1, 1], ['T4', 176, -96], ['mound', -76, 40, 1, 1], ['cruzm', 36, 26], ['cruzm', 152, 64], ['cruzm', -160, 88]],
+      obelisco: [['obel', 0, -4], ['R0', -112, -52], ['R0', 112, -52], ['lapa', -134, 34], ['lapa', 134, 34], ['lapb', -52, -112, .9], ['lapb', -56, 92, .9], ['R1', 66, 92]],
+      soldados: [['T1', 0, -92], ['cruzm', -120, -44], ['cruzm', -60, -44], ['cruzm', 60, -44], ['cruzm', 120, -44], ['cruzm', -120, 20], ['cruzm', -60, 20], ['cruzm', 0, 20], ['cruzm', 60, 20], ['cruzm', 120, 20], ['lapa', 0, 86]],
+      ruina: [['arco', -40, -62], ['T2', 96, -70], ['sarc', 62, 24], ['T6', -148, 0], ['sarc', -78, 66, .9, 1], ['T0', 168, 40]],
+      arboleda: [['T0', -120, -74, 1.35], ['arbg', 32, -44, .9, 1], ['T4', 146, -14, 1.2], ['obel', -58, 34, .8], ['T0', 84, 92, 1.1], ['R1', -148, 76]]
+    };
+    // el ritual: dos por partida, en lados opuestos, cerca del muro para que se vea; S lleva un '*' con su lugar para que nada lo tape ni lo pise
+    const ritoCerca = (S, x, y, w) => S.some(q => q[2] === '*' && Math.abs(q[0] - x) < 104 + w && y > q[1] - 250 && y < q[1] + 250);
+    function aftRito(F, S) {
+      const R = REGION; let a0 = Math.random() * 6.2832; for (let n = 0, i = 0; i < 90 && n < 2; i++) { const a = a0 + (i % 9 - 4) * .13 + (i > 60 ? i : 0), dx = Math.cos(a), dy = Math.sin(a), u = dx * R.a, v = dy * R.b, l = regionLimit(u, v), m = Math.hypot(u, v) || 1; let x, y, ok = 0; for (let f = 130, q = 0; q < 26 && !ok; q++, f += 18) { x = R.cx + u / m * (l + f); y = R.cy + v / m * (l + f); ok = eggDist(x, y) >= 172; } if (!ok || ritoCerca(S, x, y, 400)) continue; const o = wItem('rito', x, y + 85, 1, Math.random() < .5 ? 1 : 0); o.nr = 1; F.push(o); S.push([x, y + 85, '*']); n++; a0 += 3.1416; }
+    }
+    function aftM3(F, add, S) {
+      const N = Object.keys(AF3), G = {}, CW = 460, CH = 330 / ISO_TILT_Y, P = [], far = (x, y, d) => !inOpen(x, y, -d) && (y < REGION.cy || !inOpen(x, y - d * .6, -d)), bag = []; let last = '';
+      const pone = (k, x, y, s, f) => { const w = k[0] === 'T' && k.length === 2 ? 45 : k.length === 2 ? 30 : WX_DEF[k][0] * .38 * (s || 1); if (k.length > 2 && k !== 'cruzm' && k !== 'cipr' && k !== 'lapa' && k !== 'lapb' && S.some(q => q[2] === k && Math.hypot(q[0] - x, (q[1] - y) * ISO_TILT_Y) < 330)) return; if (!far(x, y, 190) || ritoCerca(S, x, y, w) || S.some(q => Math.abs(q[0] - x) < w + 34 && Math.abs(q[1] - y) < 74)) return; const o = wItem(k, x, y, s || 1, f ? 1 : 0); if (!far(x, y, 330)) o.nr = 1; else o.dk = 1; F.push(o); P.push([x, y, w]); };
+      let r = 0; for (let y = -760; y < WORLD_HEIGHT + 900; y += CH, r++) { let c = 0; for (let x = -900 + (r % 2) * CW * .5; x < WORLD_WIDTH + 1000; x += CW, c++) {
+        const cx = x + rnd(-38, 38), cy = y + rnd(-34, 34); if (!far(cx, cy, 150)) continue;
+        const no = [G[r + ',' + (c - 1)], G[r + ',' + (c - 2)], G[(r - 1) + ',' + c], G[(r - 1) + ',' + (c - 1)], G[(r - 1) + ',' + (c + 1)], G[(r - 2) + ',' + c]]; let i = bag.findIndex(k => !no.includes(k)); if (i < 0) { bag.push(...N.slice().sort(() => Math.random() - .5)); i = bag.findIndex(k => !no.includes(k)); } const k = bag.splice(Math.max(0, i), 1)[0]; G[r + ',' + c] = k; const m = Math.random() < .5 ? -1 : 1;
+        AF3[k].forEach(([q, dx, dy, s, f]) => pone(q, cx + dx * m, cy + dy / ISO_TILT_Y, s, !!f !== (m < 0)));
+      } }
+      // lo que queda suelto entre los rincones: poco y sin grilla
+      const sue = ['R0', 'T0', 'R1', 'cruzm', 'T0', 'lapb', 'R0', 'T3', 'cipr']; let j = Math.floor(rnd(0, 9)); for (let t = 0; t < 1500; t++) { const x = rnd(-900, WORLD_WIDTH + 900), y = rnd(-900, WORLD_HEIGHT + 900); if (P.some(q => Math.abs(q[0] - x) < q[2] + 52 && Math.abs(q[1] - y) < 118)) continue; const k = sue[j++ % sue.length]; pone(k, x, y, k === 'T0' ? rnd(.95, 1.45) : 1, Math.random() < .5); }
+    }
+    let _aft3 = 0; const aftHorno = () => { const L = ['cipr', 'angel', 'obel', 'lapb', 'lapa', 'cruzm', 'sarc', 'osar', 'pozo', 'cajas', 'fune', 'pante', 'caset', 'arbg', 'arco', 'reja', 'mound', 'chapel']; while (_aft3 < L.length) { const k = L[_aft3++]; wx(k); wxDark(k); } };
     function wildRimM3() {
+      aftHorno();
       const F = [], add = (k, x, y, s, o) => F.push(Object.assign(wItem(k, x, y, s, Math.random() < .5 ? 1 : 0), o || {})), V = rimPts(330).map(p => Object.assign(p, { o: 26 })); if (Math.hypot(V[0].x - V[V.length - 1].x, V[0].y - V[V.length - 1].y) < 170) V.pop(); const N = V.length, at = p => [p.x + p.nx * p.o, p.y + p.ny * p.o];
       for (let it = 0; it < 12; it++) for (let i = 0; i < N; i++) { const a = V[i], b = V[(i + 1) % N], [ax, ay] = at(a), [bx, by] = at(b); for (let u = .1; u < 1; u += .2) if (inOpen(ax + (bx - ax) * u, ay + (by - ay) * u, -14)) { a.o += 5; b.o += 5; break; } }
       let gi = 0, best = 9; V.forEach((p, i) => { const b = V[(i + 1) % N], q = (p.ny + b.ny) / 2 + Math.abs(p.nx + b.nx) * .5; if (q < best) { best = q; gi = i; } });
@@ -5846,9 +6019,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         F.push({ x: ax, y: ay + 5, kind: 'x', k: ty === 'ruin' ? 'pilb' : i % 4 === 1 ? 'pils' : 'pil', s: 1 });
       }
       // detrás del muro: mausoleos, estatuas, árboles secos y más tumbas perdidas en la niebla
-      const back = ['T0', 'T5', 'T4', 'T6', 'T0', 'T3', 'T1', 'T4', 'T0', 'T2']; let bi = 0; const S = [];
-      rimPts(() => rnd(120, 230)).forEach(p => { const k = back[bi++ % back.length], o = rnd(70, 125) + (k === 'T5' ? 25 : 0), x = p.x + p.nx * (o + 26), y = p.y + p.ny * (o + 26) + (p.ny > 0 ? 40 : 0); S.push([x, y]); add(k, x, y, k === 'T5' ? 1.4 : k[1] === '0' || k[1] === '4' ? rnd(1.05, 1.5) : rnd(.95, 1.15)); });
-      for (let gx = -900, c = 0; gx < WORLD_WIDTH + 900; gx += 150, c++) for (let gy = -900, r = 0; gy < WORLD_HEIGHT + 900; gy += 170, r++) { const x = gx + rnd(-16, 16), y = gy + rnd(-12, 12); if (inOpen(x, y, -210) || S.some(q => Math.hypot(q[0] - x, q[1] - y) < 90)) continue; const z = (c * 7 + r * 13) % 11; if (z === 0) add('T5', x, y, 1.15, { dk: 1 }); else if (z === 1 || z === 6) add('T0', x, y, rnd(1, 1.5), { dk: 1 }); else if (z === 4) add('T4', x, y, rnd(1, 1.3), { dk: 1 }); else if (z === 8) add('T1', x, y, .95, { dk: 1 }); else if (z === 10) add('T3', x, y, .9); else add(z % 2 ? 'R0' : 'R1', x, y, 1, { dk: 1 }); }
+      const back = ['T0', 'T5', 'cipr', 'lapb', 'T4', 'angel', 'T3', 'T0', 'sarc', 'T1', 'cipr', 'T6', 'arco', 'T4', 'obel', 'T2', 'T0', 'cruzm', 'pozo', 'T3', 'cajas']; let bi = Math.floor(Math.random() * 21); const S = [];   /* aftRito(F, S): espera el visto bueno de Yoel */
+      rimPts(() => rnd(120, 230)).forEach(p => { const k = back[bi++ % back.length], o = rnd(70, 125) + (k === 'T5' ? 25 : 0), x = p.x + p.nx * (o + 26), y = p.y + p.ny * (o + 26) + (p.ny > 0 ? 40 : 0); if (ritoCerca(S, x, y, 45)) return; S.push([x, y, k]); add(k, x, y, k.length > 2 ? 1 : k === 'T5' ? 1.4 : k[1] === '0' || k[1] === '4' ? rnd(1.05, 1.5) : rnd(.95, 1.15)); });
+      aftM3(F, add, S);
       rimPts(() => rnd(190, 320)).forEach(p => { const o = rnd(90, 360); F.push({ x: p.x + p.nx * o, y: p.y + p.ny * o, kind: 'x', k: 'mistm3', s: rnd(1.1, 2) }); });
       return F;
     }
@@ -6394,9 +6567,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const HUEVO = { m1: { r: 78, d: 265 }, m2: { r: 120, d: 300 }, m3: { r: 118, d: 285 } };   // r: medio ancho; d: píxeles hasta el borde (con más, en un celular no se vería nunca)
     function eggGen() {   // elige un lugar fuera del borde, le hace un claro entre los árboles y lo deja ahí
       state.egg = null; const D = HUEVO[CUR_MAP.id]; if (!D || !REGION || state.lab) return; const R = REGION; let q = null;
-      for (let i = 0; i < 80 && !q; i++) { const a = Math.random() * 6.2832, dx = Math.cos(a), dy = Math.sin(a); if (dy > .25) continue; const u = dx * R.a, v = dy * R.b, l = regionLimit(u, v), n = Math.hypot(u, v) || 1; let x, y, f = D.d * .8, ok = 0; for (let q = 0; q < 30 && !ok; q++, f += 24) { x = R.cx + u / n * (l + f); y = R.cy + v / n * (l + f); ok = eggDist(x, y) >= D.d; } if (!ok) continue; if (CUR_MAP.road && (x < 260 + state.roadX[0] || x > state.roadX[1] - 260) && Math.abs(y - corrCenter(Math.max(state.roadX[0], Math.min(state.roadX[1], x)))) < 420) continue; q = { x, y }; }
-      if (!q) return; const E = state.egg = { x: q.x, y: q.y, kind: 'egg', k: CUR_MAP.id, s: 1, far: 1, ph: Math.random() * 9 };
-      const F = (state.forest || []).filter(t => { const dx = Math.abs(t.x - q.x), dy = t.y - q.y; if (inOpen(t.x, t.y, -34)) return true; return !((dx < D.r + 26 && dy > -70 && dy < 105) || (dx < D.r * .8 && dy >= 105 && dy < 235)); }); F.push(E); F.sort((a, b) => a.y - b.y); state.forest = F;
+      for (let i = 0; i < 80 && !q; i++) { const a = Math.random() * 6.2832, dx = Math.cos(a), dy = Math.sin(a); if (dy > .25) continue; const u = dx * R.a, v = dy * R.b, l = regionLimit(u, v), n = Math.hypot(u, v) || 1; let x, y, f = D.d * .8, ok = 0; for (let q = 0; q < 30 && !ok; q++, f += 24) { x = R.cx + u / n * (l + f); y = R.cy + v / n * (l + f); ok = eggDist(x, y) >= D.d; } if (!ok) continue; if (CUR_MAP.road && (x < 260 + state.roadX[0] || x > state.roadX[1] - 260) && Math.abs(y - corrCenter(Math.max(state.roadX[0], Math.min(state.roadX[1], x)))) < 420) continue; if (CUR_MAP.id === 'm3' && (state.forest || []).some(t => t.k === 'rito' && Math.hypot(t.x - x, (t.y - y) * ISO_TILT_Y) < 380)) continue; q = { x, y }; }
+      if (!q) return; const E = state.egg = { x: q.x, y: q.y, kind: 'egg', k: CUR_MAP.id, s: 1, far: 1, nf: CUR_MAP.id === 'm3' ? 1 : 0, ph: Math.random() * 9 };
+      const F = (state.forest || []).filter(t => { const dx = Math.abs(t.x - q.x), dy = t.y - q.y; if (inOpen(t.x, t.y, -34)) return true; const Z = CUR_MAP.id === 'm3' && t.kind === 'x' && WX_DEF[t.k]; if (Z && t.k !== 'mistm3' && Math.abs(dy) < 1e3 && dx < Z[0] * .5 + D.r * .7 && dy > -70 && dy < Z[1] / ISO_TILT_Y - 30) return false; return !((dx < D.r + 26 && dy > -70 && dy < 105) || (dx < D.r * .8 && dy >= 105 && dy < 235)); }); F.push(E); F.sort((a, b) => a.y - b.y); state.forest = F;
     }
     const hvEst = (o, x, y) => ctx.drawImage(o, x, y, o.w0, o.h0);
     function drawEgg(t, pos) {
@@ -6407,8 +6580,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         hvEst(hvTrac(), -200 * k, -214 * k); ctx.save(); ctx.translate(118 * k, 0); ctx.scale(-1, 1); hvEst(hvMec(), -68 * k, -123 * k); const c = n % 7, a = c < 4.500 ? Math.sin(c * 4.400) * .24 - .1 : 0; ctx.translate(24 * k, -48 * k); ctx.rotate(a); hvEst(hvBrazo(), -12 * k, -40 * k); ctx.restore();
       } else {
         const X = 26; ctx.save(); ctx.translate(X, 0); hvEst(hvHorno(), -150 * k, -344 * k); ctx.save(); ctx.beginPath(); ctx.moveTo(-50 * k, -26 * k); ctx.lineTo(-50 * k, -94 * k); ctx.quadraticCurveTo(-48 * k, -136 * k, 0, -138 * k); ctx.quadraticCurveTo(48 * k, -136 * k, 50 * k, -94 * k); ctx.lineTo(50 * k, -26 * k); ctx.closePath(); ctx.clip();
-        [-34, -12, 12, 34].forEach((d, i) => drawFlame(d * k, -30 * k, 50 + (i % 2) * 9, '', i + 3)); hvEst(hvCuerpo(), -45 * k, -78 * k); [-42, -25, -8, 9, 26, 43].forEach((d, i) => drawFlame(d * k, -24 * k, 13 + (i % 2) * 4, '', i + 9)); ctx.restore();
-        ctx.globalCompositeOperation = 'lighter'; const f = .3 + Math.sin(n * 7) * .04 + Math.sin(n * 13) * .03; ctx.globalAlpha = f; ctx.drawImage(glowSpr('#ff7a2a'), -95, -95, 190, 130); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        [-34, -12, 12, 34].forEach((d, i) => drawFlame(d * k, -30 * k, 50 + (i % 2) * 9, '', i + 3)); hvEst(hvCuerpo(), -45 * k, -78 * k); [-42, -25, -8, 9, 26, 43].forEach((d, i) => drawFlame(d * k, -24 * k, 13 + (i % 2) * 4, '', i + 9)); ctx.fillStyle = 'rgba(16,8,10,.42)'; ctx.fillRect(-52 * k, -140 * k, 104 * k, 116 * k); ctx.restore();
+        ctx.globalCompositeOperation = 'lighter'; const f = .13 + Math.sin(n * 7) * .02 + Math.sin(n * 13) * .015; ctx.globalAlpha = f; ctx.drawImage(glowSpr('#ff7a2a'), -95, -95, 190, 130); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
         for (let i = 0; i < 4; i++) { const u = (n * .16 + i / 4) % 1, r = 9 + u * 20; ctx.globalAlpha = Math.sin(u * 3.14) * .3; ctx.fillStyle = '#17141a'; ctx.beginPath(); ctx.ellipse(72 * k + u * 26 + Math.sin(u * 5 + i) * 4, -338 * k - u * 66, r, r * .8, 0, 0, 7); ctx.fill(); } ctx.restore(); ctx.globalAlpha = 1;
         ctx.translate(-62, 0); hvEst(hvDue(), -70 * k, -126 * k); ctx.translate(18 * k, -70 * k); ctx.rotate(-.02 + Math.sin(n * 1.700) * .05); ctx.translate(Math.sin(n * 1.700 + 1) * 3, 0); hvEst(hvAtiza(), -16 * k, -22 * k);
       }
@@ -6437,7 +6610,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       for (let i = lo; i < f.length && f[i].y < botY + 200; i++) {
         const t = f[i], cn = t.kind === 'corner'; if (!cn && t.y >= botY) continue;
         if (cn ? t.x < L - 40 || t.x > R + 40 : t.x < L || t.x > R) continue;
-        if (t.far || Math.max(-t.x, t.x - WORLD_WIDTH, -t.y, t.y - WORLD_HEIGHT) > 150) drawScenery(t);
+        if (!t.nf && (t.far || Math.max(-t.x, t.x - WORLD_WIDTH, -t.y, t.y - WORLD_HEIGHT) > 150)) drawScenery(t);
         else list.push({ y: t.y, kind: 'scenery', obj: t });
       }
       (state.obstacles || []).forEach(o => { if (o.x > L && o.x < R && o.y > topY && o.y < botY) list.push({ y: o.y, kind: 'scenery', obj: o }); });
@@ -6831,6 +7004,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         ['vorg10', 'Rey sin corona', 'Pierde 10 veces contra Vorgath'], ['vuelta', 'Todavía no', 'Vuelve de la muerte y gana la partida'], ['golpes', 'Saco de boxeo', 'Gana después de recibir 150 golpes'], ['apaso', 'A un paso', 'Pierde después de las 9:30, antes de ver al Gran Jefe'], ['trece', 'Trece', 'Pierde justo en el nivel 13'], ['espejo', 'Cara a cara', 'Vence a tu propio héroe corrompido por la corona']
       ].forEach(([k, n, d]) => A('sec', 's_' + k, n, d, [1], () => (achS().m.sec || {})[k] || (achLive() && (state.ach.m.sec || {})[k]) ? 1 : 0, { ic: 'cd:u:mark', hid: 1 }));
       ACH_TOT = ACH.reduce((s, a) => s + a.tier.reduce((q, t) => q + ACH_PTS[t], 0), 0);
+      A('jefe', 'fbtwins', 'Cadena rota', 'Hermanos Jauría: véncelos {n}', [1, 8, 20, 40], 'n:fb:twins', { ic: 'sp:jauA', u: 'veces', un: 'vez' });   // después de ACH_TOT y al final: así a nadie le sube lo que pide cada rango
     }
     let ACH_TOT = 0;
     const heroArt = h => (h === 'archer' ? 'la ' : 'el ') + HERO_DEFS[h].name;
@@ -7885,12 +8059,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.pact) amount *= pactOut(enemy);
       { const PK = state.player && state.player.key; if (PK && PK.elemUp && ((SRC && /^(el:|rx:|tr:)/.test(SRC)) || show === 'burn' || show === 'poison')) amount *= 1.15; }   // v287: Sello Elemental
       // Jefes: tope de daño por segundo (un % de su vida), así una build muy fuerte no los derrite en segundos
+      const jL = enemy.jau === 2 ? jauL() : null; if (enemy.jau === 2) { if (!jL || !(jL.hp > 0)) return; enemy.bk = jL.bk; enemy.hp = jL.hp; enemy.maxHp = jL.maxHp; }   // v1.0.54: barra compartida
       if ((enemy.type === 'finalboss' || enemy.type === 'miniboss') && !enemy.dummy) {
 
         if (enemy.bk === undefined) enemy.bk = bossCapR(enemy) * bossRes(enemy);
         if (ownMb(enemy)) { const F = Math.max(0, enemy.bk - (enemy.capR || bossCapR(enemy)) * 0.75), q = enemy.bk - F; if (amount > F) amount = F + q * (1 - Math.exp(-(amount - F) / q)); }   // v1.0.19: cerca del tope todos los golpes entran más chicos, en vez de que unos entren enteros y otros en cero
         { const lim = enemy.bk + (BIGM && enemy.type === 'finalboss' ? bossCapR(enemy) * 1.1 : 0); if (lim <= 0) return; amount = Math.min(amount, lim); enemy.bk -= amount; if (amount <= 0) return; }
       }
+      if (jL) jL.bk = enemy.bk;
       if (enemy.type === 'nest' && enemy.bell === 'spore') {   // v376 (Yoel): los hongos aguantan 5 golpes como mínimo
         amount = Math.min(amount, enemy.maxHp / 5 + 0.01); if (state.simT - (enemy.cutT || -9) < 0.12) return; enemy.cutT = state.simT;
       } else if (enemy.type === 'nest' && (enemy.bell === 'forge' || enemy.bell === 'ram')) {   // y las forjas tienen tope de daño por segundo (caen en 6 s como mínimo; un jefe tarda bastante más)
@@ -7903,10 +8079,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!dot) { enemy.hitAt = state.time; if (save.set.gfx && Math.random() < 0.45 && state.parts.length < 130) sparks(enemy.x, enemy.y, 2, '#fde68a'); }
       if (!dot) { const E = state.elements; if (E.earth && enemy.stunT > 0) amount *= 1.2; if (E.ice >= 2 && enemy.freezeTimer > 0) amount *= 1.15; if (E.water && enemy.wetT > 0) amount *= (E.water >= 3 ? 1.35 : E.water >= 2 ? 1.25 : 1.15); }
       if (enemy.dummy) { const dv = state.dev, k2 = SRC || (dot ? show : 'otros'), nw = performance.now(); dv.dm = dv.dm || { tot: 0, by: {}, t0: nw, last: nw }; dv.dm.tot += amount; dv.dm.by[k2] = (dv.dm.by[k2] || 0) + amount; dv.dm.last = nw; }
+      if (enemy.jau && !dot) jauGolpe(enemy);
       enemy.hp -= amount; if (troStop()) enemy.tsD = (enemy.tsD || 0) + amount;   // v372: Reloj roto
       if (enemy.hp > 0 && state.player.key && state.player.key.exec && enemy.hp < enemy.maxHp * 0.15 && !['miniboss', 'finalboss', 'champion', 'gold'].includes(enemy.type)) enemy.hp = 0;
       if (enemy.dummy && state.dev.dummyInf !== false && enemy.hp < enemy.maxHp * 0.2) enemy.hp = enemy.maxHp;
-      enemy.flash = 0.09;
+      enemy.flash = 0.09; if (jL) jL.hp = enemy.hp;
       const crit = state.critNext && !dot; if (!dot) state.critNext = false;
       if (!dot) burst(enemy.x, enemy.y, 2, '#fff', 90);
       if (show && save.set.nums) {
@@ -7914,6 +8091,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (!dot) sfx(220, 0.04, 'square', 0.02);
       }
       if (enemy.hp <= 0) {
+        if (jL) enemy = jL; if (enemy.jau) jauFin(enemy);
         enemy._nd = enemy.nitroN || 0; enemy.active = false; enemy.juN = 0; enemy.juT = -9; enemy.nitroN = 0; enemy.markT = 0; enemy.tangleT = 0; enemy.charmT = 0; enemy.fogT = 0; enemy.smokeT = 0; enemy.stuckT = 0; enemy.curseT = 0; enemy.holyT = 0; enemy.acidT = 0;
         state.kills += 1; if (enemy.wave) state.hvK = (state.hvK || 0) + 1; deathFx(enemy); if (enemy.hvT > 0 || enemy.hexT > 0) troDie(enemy); if (enemy.stoneT > 0) troStoneBreak(enemy); if (state.tfx && SRC !== 'tr:bolt') state.tfx.blN++;
         if (enemy.poisonStk > 0 && hasU('minion', 'plague')) {   // v337: Peste contagia al morir
@@ -7998,7 +8176,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const potFly = pt => pt.fx === undefined ? 1 : Math.min(1, pt.t / 0.6);   // 0 a 1: el salto desde el jefe
     function addScar(e) {   // v333: cráter con grietas al color del jefe y su arma clavada
       const S = state.scars = state.scars || [], fin = e.type === 'finalboss', r = Math.random();
-      const wp = e.vorgath ? 'vaxe' : e.custodio ? 'halberd' : e.corrupt ? 'sword' : FB_SPR[e.arch] ? e.arch : e.arch === 'mage' ? 'staff' : e.arch === 'bone' ? 'bone' : e.arch === 'troll' ? 'ice' : e.arch === 'spider' ? 'sword' : r < 0.55 ? 'axe' : 'hammer';
+      const wp = e.vorgath ? 'vaxe' : e.custodio ? 'halberd' : e.corrupt ? 'sword' : e.jau ? 'jau' + e.jau : FB_SPR[e.arch] ? e.arch : e.arch === 'mage' ? 'staff' : e.arch === 'bone' ? 'bone' : e.arch === 'troll' ? 'ice' : e.arch === 'spider' ? 'sword' : r < 0.55 ? 'axe' : 'hammer';
       S.push({ x: e.x, y: e.y, big: fin, wp, c: rgbOf(e.vorgath ? '#8b5cf6' : bossCol(e)).replace(/\s/g, ''), v: Math.floor(Math.random() * 2), ro: Math.random() * 6.28, tilt: (Math.random() < 0.5 ? -1 : 1) * (0.1 + Math.random() * 0.14), t0: state.time });
       if (S.length > 6) S.shift();
     }
@@ -8019,7 +8197,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const pos = at || getOffscreenSpawnPosition(90);
       const e = enemyPool.acquire();
       e.x = pos.x;
-      e.y = pos.y; e.tv = rollTint(); e.custodio = 0; e.cg = 0; e.vorgath = 0; e.bell = 0; e.awake = 1; e.aimF = -9; e.mai = ''; e.shad = 0; e.sh = 0; e.loot = 0; e.sw = 0; e.bellT = 0;   // v309: que no queden marcas de jefes del pool
+      e.y = pos.y; e.tv = rollTint(); e.jau = 0; e.jm = null; e.custodio = 0; e.cg = 0; e.vorgath = 0; e.bell = 0; e.awake = 1; e.aimF = -9; e.mai = ''; e.shad = 0; e.sh = 0; e.loot = 0; e.sw = 0; e.bellT = 0;   // v309: que no queden marcas de jefes del pool
 
       const minuteFactor = 1 + state.time / 70;
       const roll = Math.random();
@@ -8312,7 +8490,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const b = enemyPool.acquire();
       b.x = pos.x;
       b.y = pos.y;
-      b.corrupt = null; b.custodio = 0; b.cg = 0; b.awake = 1; b.rage = 0; b.shT = 9; b.summoned = 0; b.mixK = ''; b.elite = 0; b.vorgath = 0; b.descend = 0; b.seat = 0; b.lp = null; b.sw = null; b.axOut = 0; b.vBag = null; b.vNext = null; b.vLast = ''; b.hq = []; b.hcCd = 0; b.sum30 = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.blinkCd = 2; b.blinkFx = 0; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : labelOverride && labelOverride !== 'summon' ? Math.max(1, Math.min(4, Math.round(state.time / 120))) : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
+      b.jau = 0; b.jm = null; b.corrupt = null; b.custodio = 0; b.cg = 0; b.awake = 1; b.rage = 0; b.shT = 9; b.summoned = 0; b.mixK = ''; b.elite = 0; b.vorgath = 0; b.descend = 0; b.seat = 0; b.lp = null; b.sw = null; b.axOut = 0; b.vBag = null; b.vNext = null; b.vLast = ''; b.hq = []; b.hcCd = 0; b.sum30 = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.blinkCd = 2; b.blinkFx = 0; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : labelOverride && labelOverride !== 'summon' ? Math.max(1, Math.min(4, Math.round(state.time / 120))) : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
 
       const scaleByTime = 1 + state.time / 90;
       if (!state.bossPlan || !state.bossPlan.length) state.bossPlan = shuffleArch();
@@ -8322,6 +8500,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       b.cast = 0; b.cycle2 = 0;
       if (kind === 'finalboss') {
         b.pname = takeBossName(); b.bossLabel = `GENERAL · ${b.pname}${labelOverride ? ' (DEV)' : ''}`;
+        if (b.arch === 'twins' && !state.corrupt) { b.pname = b.pname.split(' ')[0] + ' y ' + takeBossName().split(' ')[0]; b.bossLabel = `GENERALES · ${b.pname}`; }
         if (CUR_MAP.id === 'm5' && !state.corrupt) { b.pname = 'Vorgath el Inmortal'; b.bossLabel = `WARLORD · ${b.pname}${labelOverride ? ' (DEV)' : ''}`; b.vorgath = 1; b.elems = []; b.th = null; b.seat = 0; b.descend = 0; b.vAt = 3; b.vCyc = 0; b.lpT = 7; b.lp = null; b.awake = 1; b.rage = 0; b.axT = 4; b.vGap = 2.5; b.vq = null; b.vLast = ''; }
         if (state.corrupt) { b.corrupt = state.corrupt; b.cGap = 2; b.cWt = 0; b.cBag = null; b.cLast = ''; b.sigN = 0; b.pname = heroFull(state.corrupt); b.bossLabel = `NUEVO GENERAL · ${b.pname}${labelOverride ? ' (DEV)' : ''}`; b.hcCd = 3; }
         b.speedMult = A.spd + 0.04;
@@ -8362,8 +8541,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           shoutClear(); const W = state.wlInfo || warlordMult();
           setTimeout(() => {
             if (b.vorgath && state.vThrone) { } else
-            shout({ w: W.f ? 'Cada uno de tus fracasos me ha hecho más fuerte. Ha llegado tu hora.' : W.o >= 4 ? 'Has arruinado todos mis planes. Pero de aquí no pasas.' : 'Basta. Si quieres mi fragmento, tendrás que arrancármelo de las manos.', secs: 3.5 });
-            if (W.f) shout({ t: 'EL ' + wlN().toUpperCase() + ' LLEGA MÁS FUERTE', s: `Fallaste ${W.f} ${W.f === 1 ? 'misión' : 'misiones'}: +${W.f * 15}% de vida y +${W.f * 8}% de daño`, secs: 4 });
+            shout(b.jau ? { w: W.f ? 'Cada uno de tus fracasos nos ha hecho más fuertes. Ha llegado tu hora.' : W.o >= 4 ? 'Has arruinado todos nuestros planes. Pero de aquí no pasas.' : 'Crecimos atados a la misma cadena. Si quieres el fragmento, tendrás que quitárnoslo a los dos.', who: 'LOS GENERALES', secs: 3.5 } : { w: W.f ? 'Cada uno de tus fracasos me ha hecho más fuerte. Ha llegado tu hora.' : W.o >= 4 ? 'Has arruinado todos mis planes. Pero de aquí no pasas.' : 'Basta. Si quieres mi fragmento, tendrás que arrancármelo de las manos.', secs: 3.5 });
+            if (W.f) shout({ t: b.jau ? 'LOS GENERALES LLEGAN MÁS FUERTES' : 'EL ' + wlN().toUpperCase() + ' LLEGA MÁS FUERTE', s: `Fallaste ${W.f} ${W.f === 1 ? 'misión' : 'misiones'}: +${W.f * 15}% de vida y +${W.f * 8}% de daño`, secs: 4 });
           }, 4200);
         }
         if (b.vorgath && state.vThrone && state.court && !labelOverride) {   // v315: se levanta en la escena de la corona y pelea frente al trono
@@ -8385,6 +8564,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (kind === 'miniboss' && !labelOverride && state.custodio !== 'on') shout({ t: '¡APARECIÓ ' + b.pname.toUpperCase() + '!', s: capF(bossNm(b.arch)[0]), secs: 4 });
       if (state.stats && labelOverride !== 'summon') (state.stats.bosses = state.stats.bosses || []).push({ a: b.corrupt ? 'c:' + b.corrupt : b.vorgath ? 'v' : b.arch, n: b.pname, f: kind === 'finalboss' ? 1 : 0, k: 0 });
       showToast(`¡Apareció ${b.bossLabel}!${state.pendArena && state.pendArena.boss === b ? ' · Sigue la flecha' : ''}`);   // v262: sin nombres de elementos (la barra muestra los íconos)
+      if (kind === 'finalboss' && b.arch === 'twins' && !b.corrupt) jauNace(b);
       return b;
     }
 
@@ -8447,6 +8627,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const H = projectOpen(cx + sd * 150, cy, 30), B = projectOpen(cx - sd * 150, cy, 50);
       state.duelCut = { t: 0, b, h0: { x: p.x, y: p.y }, b0: { x: b.x, y: b.y }, h1: H, b1: B, sd, al: state.allies.map((a, i) => ({ a, x0: a.x, y0: a.y, x1: H.x + sd * (70 + 40 * (i >> 1)), y1: H.y + (i % 2 ? -50 : 50) })) };
       (state.minions || []).forEach(m => burst(m.x, m.y, 6, '#4ade80', 120)); state.minions = [];   // v283: los esqueletos se deshacen en la escena (vuelven solos después)
+      if (b.jau) { b.mbs = b.jm = null; state.mbo = []; state.hazards = []; const j = jauB(); if (j) { j.jm = j.hop = null; j.dormant = true; const q = projectOpen(cx - sd * 285, cy + 34, 50); Object.assign(state.duelCut, { j, j0: { x: j.x, y: j.y }, j1: q }); } }
       b.hq = []; b.hop = b.bur = b.sld = null; b.sink = 0; b.wind = b.dash = b.cast = b.fSpin = b.fBeam = b.fN = 0;   // v328: corta lo que estuviera haciendo
       state.duelCut.w = p.weapons; p.weapons = []; b.dormant = true; resetJoystick(); p.isMoving = false;   // las armas dejan de disparar y el jefe se queda quieto; lo que ya estaba en el aire termina solo
       p.inv = Math.max(p.inv || 0, 1); sfx(110, 0.5, 'sawtooth', 0.06); state.shake = Math.max(state.shake || 0, 3);
@@ -8460,7 +8641,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         ['hazards', 'meteors', 'flasks', 'puddles', 'scythes', 'zaps', 'blasts', 'holy', 'crosses', 'crossBits', 'bats', 'yoyos', 'claws', 'clawQ', 'allyShots', 'fogs', 'smokes', 'stuck', 'thrown', 'junk', 'splits', 'juggles', 'zones', 'echoes', 'rolls', 'gArrows'].forEach(k => { if (Array.isArray(state[k])) state[k].length = 0; });
         arrowPool.forEachActive(a => { a.active = false; });
         b.flash = 0; state.auraFx = 0;
-        C.h0 = { x: p.x, y: p.y }; C.b0 = { x: b.x, y: b.y }; C.al.forEach(q => { if (q.a) { q.x0 = q.a.x; q.y0 = q.a.y; } });
+        C.h0 = { x: p.x, y: p.y }; C.b0 = { x: b.x, y: b.y }; if (C.j) C.j0 = { x: C.j.x, y: C.j.y }; C.al.forEach(q => { if (q.a) { q.x0 = q.a.x; q.y0 = q.a.y; } });
       }
     }
     function updateDuelCut(dt) {
@@ -8476,6 +8657,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const m = Math.max(0, Math.min(1, (t - T.move) / T.moveD)), e = m * m * (3 - 2 * m);
       p.x = C.h0.x + (C.h1.x - C.h0.x) * e; p.y = C.h0.y + (C.h1.y - C.h0.y) * e;
       b.x = C.b0.x + (C.b1.x - C.b0.x) * e; b.y = C.b0.y + (C.b1.y - C.b0.y) * e;
+      if (C.j) { const j = C.j; j.x = C.j0.x + (C.j1.x - C.j0.x) * e; j.y = C.j0.y + (C.j1.y - C.j0.y) * e; j.facing = p.x >= j.x ? 1 : -1; if (m > 0 && m < 1) j.walkPhase += dt * 11; }
       C.al.forEach(q => { if (q.a) { q.a.x = q.x0 + (q.x1 - q.x0) * e; q.a.y = q.y0 + (q.y1 - q.y0) * e; q.a.face = -C.sd; } });
       p.isMoving = m > 0 && m < 1; if (p.isMoving) p.walkPhase = (p.walkPhase || 0) + dt * 14;
       p.facing = b.x >= p.x ? 1 : -1;
@@ -8492,7 +8674,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.redK > 0) state.redK = Math.max(0.22, state.redK - dt * 0.55);
       if (state.debil) state.debil.t += dt;
       if (t >= T.end) {
-        if (C.w) p.weapons = C.w; b.dormant = false;
+        if (C.w) p.weapons = C.w; b.dormant = false; if (C.j) { C.j.dormant = false; C.j.jt = b.jt = 0; }
         state.duelCut = null; state.duelLim = true; p.isMoving = false;
         p.inv = Math.max(p.inv || 0, 1.2); b.atk = Math.max(b.atk || 0, 1.4);   // un respiro antes de que vuelva a atacar
         { const sc = CAP.steal * FIN_LIM.steal; p.stealPool = Math.min(p.stealPool || 0, sc); }
@@ -8513,7 +8695,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const C = state.duelCut, T = DUEL_CUT, t = C.t, W = canvas.width, H = canvas.height;
       const bar = Math.min(1, t / 0.5, Math.max(0, (T.end - t) / 0.5)) * H * 0.09;
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
-      const line = t >= T.say1 && t < T.move + 0.2 ? 'Espera...' : t >= T.say2 && t < T.boom + 0.3 ? 'Veo que eres fuerte, veamos qué puedes hacer ahora.' : '';
+      const line = t >= T.say1 && t < T.move + 0.2 ? 'Espera...' : t >= T.say2 && t < T.boom + 0.3 ? C.j ? 'Veo que eres fuerte. Hermano, ahora en serio.' : 'Veo que eres fuerte, veamos qué puedes hacer ahora.' : '';
       if (!line) return;
       const st = t >= T.say2 ? T.say2 : T.say1, n = Math.min(line.length, Math.floor((t - st) * 38) + 1), txt = line.slice(0, n);
       const pos = worldToScreen(C.b.x, C.b.y); ctx.save(); ctx.font = 'bold 22px system-ui';
@@ -8740,7 +8922,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (A.phase === 'out') return;
       const lim = A.R - 26;
       const clamp = o => { const q = arClamp(A, o.x, o.y, lim); o.x = q.x; o.y = q.y; };
-      clamp(state.player); if (A.boss && A.boss.active) clamp(A.boss);
+      clamp(state.player); if (A.boss && A.boss.active) clamp(A.boss); { const j = jauB(); if (j && !j.jm) clamp(j); }
     }
 
     let audio = null, muted = false;
@@ -11346,6 +11528,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       m5: { grunt: ['Guardia real', 'Orco elegido para custodiar el trono.'], runner: ['Mensajero orco', 'Rápido y frágil.'], brute: ['Guardia acorazado', 'Armadura de hierro negro: aguanta mucho.'], shooter: ['Ballestero real', 'Dispara desde lejos.'], splitter: ['Orco divisible', 'Al morir se parte en orquitos.'], mini: ['Orquito', 'Lo que queda de un orco divisible.'], bomber: ['Zapador real', 'Prende la mecha y explota al llegar.'], ember: ['Brujo de la corona', 'Deja el piso en llamas.'], frost: ['Carcelero real', 'Sus cadenas te frenan.'], xghost: ['Sombra del trono', 'Un rey vencido que ahora sirve a Vorgath. Muy rápida.'], champion: ['Campeón del trono', 'El mejor guerrero de Vorgath.'], xbearer: ['Portaestandarte real', 'Mientras su estandarte siga en alto, no dejan de llegar guardias.'], custodio: ['Custodio del Trono', 'El último guardián antes de Vorgath.'], finalboss: ['Vorgath el Inmortal', 'El primer Warlord. Creía ser el dueño de la corona.'] },
       m3: { grunt: ['Esqueleto', 'Huesos que no descansan.'], runner: ['Fantasma', 'Flota rápido entre las tumbas.'], brute: ['Esqueleto bruto', 'Huesos enormes y duros.'], shooter: ['Esqueleto arquero', 'Tira flechas desde lejos.'], splitter: ['Esqueleto divisible', 'Al morir se desarma en partes.'], mini: ['Huesito', 'Un pedazo que todavía camina.'], bomber: ['Esqueleto explosivo', 'Prende la mecha y explota al llegar.'], ember: ['Esqueleto ardiente', 'Deja el piso en llamas.'], frost: ['Fantasma gélido', 'Sus golpes te frenan.'], champion: ['Campeón no-muerto', 'Élite del cementerio.'], gold: ['Esqueleto del tesoro', 'Lleva el oro robado a las aldeas.'], hunter: ['Espectro cazador', 'No puedes lastimarlo hasta que se canse de perseguirte.'], nest: ['Tumba maldita', 'De aquí salen más muertos.'], finalboss: ['Rey de los huesos', 'El tercer general: ni la muerte lo dejó descansar.'], fbmage: ['Gran nigromante', 'Cada tumba del cementerio le debe un favor.'], fbtroll: ['Gran espectro gélido', 'Un frío con corona y guadaña.'], fborc: ['Caballero de la muerte', 'Su caballo murió antes que él. Ninguno de los dos se enteró.'] }
     };
+    BEST_N.m1.fbtwins = ['Hermanos Jauría', 'Crecieron atados a la misma cadena. Traicionaron juntos a Vorgath y se reparten un solo fragmento.'];
     const BK_X = { xghost: 'ghostR', xgoblin: 'gobSlave', xskeleton: 'skSlave', custodio: 'ryKeeper', xbearer: 'mxBear' };   // v382: los que no son un tipo común
     const FB_MAIN = { m3: 'bone' }, FB_MAGE = { m1: 'orcShaman', m2: 'goblinShaman', m3: 'necroE', m4: 'irShaman' };
     const bookSpr = (m, k) => k === 'fbmage' ? FB_MAGE[m] : k.startsWith('fb') ? FIN_SPR[m][k.slice(2)] : k === 'corrupt' ? (save.lastWin || 'warrior') : BK_X[k] || (k === 'hunter' && (m === 'm2' || m === 'm3') ? HUNTER_TH[m].sprite : skinOf(m)[k] || skinOf(m).def);
@@ -14493,6 +14676,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function wlWho() {   // v307: quién habla en rojo: el general del mapa (1 a 4), el Custodio mientras Vorgath duerme y Vorgath despierto
       if (state.corrupt) return 'EL NUEVO GENERAL';
       if (CUR_MAP.id === 'm5') { let aw = false; enemyPool.forEachActive(e => { if (e.vorgath && e.awake) aw = true; }); return aw ? 'VORGATH' : 'EL CUSTODIO DEL TRONO'; }
+      if (jauL()) return 'LOS GENERALES';
       return 'EL GENERAL';
     }
     function shoutClear() { shoutQ.length = 0; }
@@ -15559,7 +15743,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         later(0.75, () => { const a0 = aim() + 0.39; for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) shot(a0 + i * 0.7854, 170 + j * 50, { life: 3.4 }); sfx(330, 0.2, 'sawtooth', 0.06); });
       }
       e.gcd = busy; if (e.arch === 'mage' && fin) e.atk = Math.max(e.atk, busy * 0.9);   // sus hechizos de siempre esperan a que termine
-      e.fGap = busy + (e.arch === 'mage' ? (fin ? (rage ? 2 : 3) : 5.5) : fin ? (rage ? 0.45 : 0.9) - (e.cast > 0 ? Math.min(e.cast, busy) * 0.8 : 0) - (e.arch === 'bone' ? 0.25 : 0) : (rage ? 2.1 : 2.7) - (e.arch === 'bone' ? 0.6 : 0));   // v366: menos pausa en los Grandes Jefes
+      e.fGap = busy + (e.arch === 'mage' ? (fin ? (rage ? 2 : 3) : 5.5) : fin ? (rage ? 0.45 : 0.9) - (e.cast > 0 ? Math.min(e.cast, busy) * 0.8 : 0) - (e.arch === 'bone' || e.jau ? 0.25 : 0) : (rage ? 2.1 : 2.7) - (e.arch === 'bone' ? 0.6 : 0));   // v366: menos pausa en los Grandes Jefes
       return true;
     }
     function updateHazards(dt) {
@@ -16624,8 +16808,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // v377 (Yoel): los Grandes Jefes son otra vez los 4 de siempre en cada mapa; tambores, sapo, sepulturero y coloso son minijefes
     // Quién espera al final: la primera vez que ganas un mapa nunca es el corrompido; después sale a veces
     function pickFinal() {
-      const id = CUR_MAP.id, won = (save.mapWins || {})[id] > 0, L = ['orc', 'bone', 'troll', 'mage'];
-      const corr = id !== 'm5' && won && save.lastWin && HERO_DEFS[save.lastWin] && Math.random() < 0.4 ? save.lastWin : null, arch = L[Math.floor(Math.random() * 4)];
+      const id = CUR_MAP.id, won = (save.mapWins || {})[id] > 0, L = ['orc', 'bone', 'troll', 'mage'].concat(id === 'm1' ? 'twins' : []);
+      const corr = id !== 'm5' && won && save.lastWin && HERO_DEFS[save.lastWin] && Math.random() < 0.4 ? save.lastWin : null, arch = L[Math.floor(Math.random() * (corr ? 4 : L.length))];
       return { corr, arch };
     }
     Object.assign(BOSS_ARCH, {
@@ -16640,6 +16824,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       digger: { base: ['dgraves', 'dcoffin', 'dlantern', 'dspade', 'ddomino'], rage: ['dbell'] },
       steam: { base: ['sflame', 'ssaws', 'stiles', 'spiston'], rage: ['spress'] }
     });
+    BOSS_ARCH.twins = { name: 'HERMANOS JAURÍA', fin: 'HERMANOS JAURÍA', hp: 1.15, spd: 0.62, filter: '', col: '#f5b82e' }; FIN_SPR.m1.twins = 'jauA';
     const openLen = (x, y, a, L) => { let d = 60; for (; d < L; d += 20) { const X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d, q = gjOpen(X, Y, 40); if (Math.abs(q.x - X) + Math.abs(q.y - Y) > 9) break; } return Math.min(L, d); };
     const nbPush = (x, y) => { const p = state.player, q = projectOpen(x, y, 16); p.x = q.x; p.y = q.y; };
     const nbSay = (v, c) => { const p = state.player; if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 40, v, c, life: 1.1 }); };
@@ -16890,7 +17075,127 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       digger(rr, now, on) { ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 6.3); ctx.stroke(); ctx.rotate(now * (on ? 0.9 : 0.2)); ctx.beginPath(); for (let i = 0; i < 8; i++) { ctx.save(); ctx.rotate(i * 0.7854); ctx.moveTo(rr * 0.8, 0); ctx.lineTo(rr * 1.14, 0); ctx.moveTo(rr * 0.9, -rr * 0.09); ctx.lineTo(rr * 0.9, rr * 0.09); ctx.restore(); } ctx.lineWidth = 6; ctx.stroke(); },
       steam(rr, now, on) { ctx.rotate(now * (on ? 1.4 : 0.35)); ctx.lineWidth = 5; ctx.beginPath(); for (let i = 0; i <= 48; i++) { const a = i * 0.1309, r = rr * (i % 4 < 2 ? 1.08 : 0.9); ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } ctx.stroke(); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, rr * 0.66, 0, 6.3); ctx.stroke(); }
     };
+    // ===== v1.0.54 (idea que eligió Yoel): los Hermanos Jauría, quinto Gran Jefe posible del mapa 1. Dos orcos, una sola barra de vida =====
+    // e.jau = 1: el pesado (lleva la vida y decide los ataques); 2: el rápido (copia la vida del otro y hace lo que le toca). Van sueltos en JAU porque la partida se guarda como texto
+    let JAU = [null, null];
+    const JAU_COL = '#f5b82e', JAU_SOLO = 12, JAU_AV = 6;   // sin recibir golpes: desde 6 s se ve que se enoja, a los 12 s se enfurece hasta que le pegues
+    const jauL = () => { const L = JAU[0]; return L && L.active && L.jau === 1 ? L : null; }, jauB = () => { const B = JAU[1]; return B && B.active && B.jau === 2 ? B : null; };
+    function jauNace(b) {
+      const e = enemyPool.acquire(); Object.assign(e, b, { jau: 2, hq: [], ph: [], ph2: [], elems: [], jm: null, mbs: null, hop: null, jIn: 0, jt: 0, jf: 0, radius: 62, contactCd: 0, dormant: true });
+      b.jau = 1; b.jm = null; b.jt = b.jf = 0; b.jg = e.jg = -99; b.jIn = 0; b.radius = 84; JAU = [b, e];
+      if (!b.dummy) setTimeout(() => { if (jauL() === b && state.arena) shout({ t: 'COMPARTEN LA VIDA', s: 'Golpea a los dos: el que dejes solo se enfurece', secs: 4.5 }); }, 9500);
+    }
+    function jauSync(e) {   // antes de cada cuadro del rápido: si el pesado ya no está, se va con él
+      const L = jauL(); if (!L || L.hp <= 0) { e.active = false; e.jau = 0; return false; }
+      e.hp = L.hp; e.maxHp = L.maxHp; e.bossLabel = L.bossLabel; e.pname = L.pname; e.dummy = L.dummy; if (!state.duelCut) e.dormant = L.dormant; return true;
+    }
+    function jauFin(b) {
+      const e = jauB(); if (!e) return; burst(e.x, e.y - 40, 26, JAU_COL, 260); state.rings.push({ x: e.x, y: e.y, r0: 20, r1: 190, life: 0.7, max: 0.7, c: rgbOf(JAU_COL), w: 8 }); addScar(e); e.active = false; e.jau = 0; e.jm = e.hop = null; JAU = [null, null];
+    }
+    function jauGolpe(e) { e.jt = 0; e.jg = state.time; if (e.jf > 0 && (e.jfT || 0) > 2.5) { e.jf = 0; burst(e.x, e.y - 60, 14, '#f3e2b0', 180); } }
+    function jauFuria(e, dt) {   // soledad: cuánto hace que no le pegan
+      if (e.dummy || state.duelCut || state.bossDefeated) { e.jt = 0; e.jf = 0; return; }
+      const o = e.jau === 1 ? jauB() : jauL(); if (o && state.time - (o.jg || -99) < 3 || e.jf > 0) e.jt = (e.jt || 0) + dt;   // solo cuenta mientras le pegas al otro: escapar de los dos no enfurece a nadie
+      if (e.jf > 0) { e.jfT += dt; if (Math.random() < dt * 14) burst(e.x + (Math.random() - .5) * 60, e.y - 20 - Math.random() * 70, 1, '#ff7a2e', 90); }
+      else if (e.jt > JAU_SOLO) { e.jf = 1; e.jfT = 0; sfx(e.jau === 1 ? 62 : 118, 0.7, 'sawtooth', 0.1); state.shake = Math.max(state.shake, 8); state.rings.push({ x: e.x, y: e.y, r0: 20, r1: 230, life: 0.6, max: 0.6, c: '255, 106, 46', w: 8 }); if (state.texts.length < 60) state.texts.push({ x: e.x, y: e.y - (e.jau === 1 ? 210 : 165), v: '¡Enfurecido!', c: '#ff9a5e', big: 1, life: 1.6 }); }
+    }
+    const jauEsq = x => gjOpen(x[0], x[1], 46);
+    function jauCarril(H, e, cx, cy, a, W, w, v, o) {   // carril que pasa por (cx, cy): el hermano corre hasta su punta, espera y lo recorre entero
+      const c = gjOpen(cx, cy, 40), d0 = openLen(c.x, c.y, a + Math.PI, 350), d1 = openLen(c.x, c.y, a, 350), x = c.x - Math.cos(a) * d0, y = c.y - Math.sin(a) * d0, L = d0 + d1; o = o || {};
+      gjLine(H, x, y, a, L, W, w + L / v * 0.92, { dmg: 0, keep: 0.05 });
+      const s = o.lado || 0, ox = -Math.sin(a) * s, oy = Math.cos(a) * s;
+      e.jm = { t: 0, x0: e.x, y0: e.y, P: [{ x: x + ox, y: y + oy }, { x: x + Math.cos(a) * L + ox, y: y + Math.sin(a) * L + oy }], pre: Math.min(w - 0.3, o.pre || 0.65), w, v, T: o.mudo ? null : [{ x, y, a, L, W, d: 0 }], dm: H.D * (o.k || (e.jau === 1 ? 0.82 : 0.7)) }; return w + L / v;
+    }
+    function jauMueve(e, dt) {   // un movimiento marcado: correr al puesto, esperar y recorrer el camino, o ir por el aire
+      const M = e.jm, p = state.player; if (!M) return false; M.t += dt;
+      if (M.hop) { const u = Math.min(1, M.t / M.T); e.x = M.x0 + (M.x1 - M.x0) * u; e.y = M.y0 + (M.y1 - M.y0) * u; e.hop = { t: u, T: 1, h: M.h }; e.facing = M.x1 >= M.x0 ? 1 : -1; if (u >= 1) { e.jm = e.hop = null; if (M.f) M.f(); } return true; }
+      const A = M.P[0], B = M.P[1]; if ((M.b = (M.b || 0) - dt) <= 0) { M.b = 0.06; burst(e.x, e.y, 2, '#a8896a', 140); }
+      if (M.t < M.w) { const u = Math.min(1, M.t / M.pre), s = u * u * (3 - 2 * u); e.x = M.x0 + (A.x - M.x0) * s; e.y = M.y0 + (A.y - M.y0) * s; const f = u < 1 ? A.x - M.x0 : B.x - A.x; if (Math.abs(f) > 4) e.facing = f > 0 ? 1 : -1; e.walkPhase += dt * (u < 1 ? 22 : 13); return true; }
+      if (!M.go) { M.go = 1; sfx(e.jau === 1 ? 88 : 150, 0.35, 'sawtooth', 0.08); }
+      const d = (M.t - M.w) * M.v, L = M.Lt || (M.Lt = pathLen(M.P)), q = pathAt(M.P, Math.min(L, d)); if (Math.abs(q.x - e.x) > 1) e.facing = q.x > e.x ? 1 : -1; e.x = q.x; e.y = q.y; e.walkPhase += dt * 26;
+      if (M.T && !M.hit) for (const T of M.T) { const c = Math.cos(T.a), s = Math.sin(T.a), X = p.x - T.x, Y = p.y - T.y, al = X * c + Y * s, pe = Math.abs(-X * s + Y * c); if (pe < T.W + p.radius * 0.5 && al > -6 && al < T.L + 6 && Math.abs(al - (d - T.d)) < 58) { M.hit = 1; hurtPlayer(M.dm); break; } }
+      if (d >= L) { e.jm = null; if (e.jau === 1) { state.shake = Math.max(state.shake, 5); burst(e.x, e.y, 10, '#d6b48a', 220); } } return true;
+    }
+    function jau2AI(e, dt, dx, dy, dist) {   // el rápido: entra por el lado contrario al de su hermano y te tiene siempre en el medio
+      const L = jauL(), p = state.player; if (!L) return true;
+      if (!e.jIn) { e.jIn = 1; let x, y; const A = state.arena; if (L.dummy || !A) { x = L.x + 190; y = L.y + 30; } else { const a = Math.atan2(p.y - L.y, p.x - L.x), q = arClamp(A, p.x + Math.cos(a) * 1200, p.y + Math.sin(a) * 1200, A.R - 60); x = q.x; y = q.y; } const q = projectOpen(x, y, 50); e.x = q.x; e.y = q.y; e.hop = null; }
+      if (e.jm) return jauMueve(e, dt); e.noWalk = 1; if (e.angP) return true;
+      if (state.duelCut) return true;
+      let tx = p.x, ty = p.y; if (!(e.jf > 0)) { const qx = p.x - L.x, qy = p.y - L.y, n = Math.hypot(qx, qy) || 1, r = L.mbs ? 270 : 215; tx = p.x + qx / n * r; ty = p.y + qy / n * r; if (Math.hypot(tx - e.x, ty - e.y) > dist + r * .6 && dist < r + 60) { const a = Math.atan2(e.y - p.y, e.x - p.x) + (e.lado2 || (e.lado2 = Math.random() < .5 ? 1 : -1)) * .5; tx = p.x + Math.cos(a) * r; ty = p.y + Math.sin(a) * r; } else e.lado2 = 0; }
+      const q0 = gjOpen(tx, ty, 50), X = q0.x - e.x, Y = q0.y - e.y, d = Math.hypot(X, Y), v = (e.jf > 0 ? 146 : 118) * (e.p2 ? 1.08 : 1) * (e.chillTimer > 0 ? 0.75 : 1) * dt;
+      if (d > 14) { const k = Math.min(1, v / d), q = projectOpen(e.x + X * k, e.y + Y * k, 40); e.x = q.x; e.y = q.y; e.walkPhase += dt * 11; } return false;
+    }
+    MB_MO.jau = (e, dt, H, M) => {   // el pesado mientras dura un ataque de los dos
+      if (e.jm) { jauMueve(e, dt); } else { const p = state.player; e.facing = p.x >= e.x ? 1 : -1; }
+      if (M.t >= M.T && !e.jm) e.mbs = null; return true;
+    };
+    const jauUsa = (e, T) => { e.mbs = { k: 'jau', t: 0, T }; return 0.3; };   // mientras hay mbs no corre la pausa
+    Object.assign(MB_K, {
+      jcruz(e, H) {   // se cruzan embistiendo desde lados opuestos; la equis se corre cada vez a donde estés
+        const b = jauB(), p = state.player, n = H.rage ? 4 : 3, st = 1.86; if (!b) return 0.5; let a = H.aim();
+        for (let i = 0; i < n; i++) H.later(i * st + 0.01, () => { const B = jauB(); if (!B) return; if (i) a += (Math.random() < 0.5 ? 1 : -1) * (0.9 + Math.random() * 0.5); const s = (Math.random() < 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.35), x = p.x, y = p.y; jauCarril(H, e, x, y, a, 64, 1.1, 960); jauCarril(H, B, x, y, a + Math.PI + s, 48, 1.1, 1100); });
+        return jauUsa(e, n * st);
+      },
+      jlanza(e, H) {   // el pesado revolea a su hermano: cae donde estabas y ahí mismo gira con los garfios
+        const n = H.rage ? 2 : 1, st = 3.0, p = state.player; if (!jauB()) return 0.5;
+        for (let i = 0; i < n; i++) {
+          H.later(i * st + 0.01, () => { const B = jauB(); if (B) B.jm = { t: 0, x0: B.x, y0: B.y, P: [{ x: e.x + e.facing * 60, y: e.y + 6 }, { x: e.x + e.facing * 60, y: e.y + 6 }], pre: 0.6, w: 0.62, v: 9999 }; });
+          H.later(i * st + 0.72, () => { const B = jauB(); if (!B) return; const q = gjOpen(p.x, p.y, 40); H.hz(q.x, q.y, 128, 1.22); sfx(130, 0.3, 'sawtooth', 0.08); B.jm = { hop: 1, t: 0, T: 1.22, h: 210, x0: e.x + e.facing * 40, y0: e.y, x1: q.x, y1: q.y, f: () => { state.shake = Math.max(state.shake, 9); sfx(60, 0.35, 'square', 0.09); burst(q.x, q.y, 18, '#a8896a', 260);
+            state.hazards.push({ x: q.x, y: q.y, r: 250, r0: 118, t: 0.95, max: 0.95, rgb: H.rgb, bcol: H.col, col: H.col, dmg: H.D * 0.7, mute: 1 }); B.jm = { t: 0, x0: q.x, y0: q.y, P: [q, q], pre: 0.1, w: 0.96, v: 9999 }; H.later(0.95, () => { mboAdd({ k: 'jgiro', x: q.x, y: q.y, r: 186, T: 0.4 }); sfx(320, 0.25, 'sawtooth', 0.07); }); } }; });
+        }
+        return jauUsa(e, n * st - 0.2);
+      },
+      jcerco(e, H) {   // el rápido te rodea con la cadena; cuando se cierra, el pesado cae en el medio
+        const p = state.player, B = jauB(); if (!B) return 0.5; const c = gjOpen(p.x, p.y, 60), R = 262, a0 = Math.atan2(B.y - c.y, B.x - c.x), s = Math.random() < 0.5 ? 1 : -1, P = []; for (let i = 0; i <= 26; i++) P.push(jauEsq([c.x + Math.cos(a0 + s * i * 0.2417) * R, c.y + Math.sin(a0 + s * i * 0.2417) * R]));
+        const L = pathLen(P), T = 1.75, v = L / (T - 0.45); B.jm = { t: 0, x0: B.x, y0: B.y, P, pre: 0.4, w: 0.45, v };
+        state.hazards.push({ x: c.x, y: c.y, r: 312, r0: 214, t: T, max: T, rgb: H.rgb, bcol: H.col, col: H.col, dmg: H.D * 0.75, mute: 1 }); mboAdd({ k: 'jcerco', P, w: 0.45, t1: T, T: T + 0.35 }); sfx(210, 0.4, 'sawtooth', 0.05);
+        H.later(1.15, () => { e.jm = { hop: 1, t: 0, T: 1.45, h: 240, x0: e.x, y0: e.y, x1: c.x, y1: c.y, f: () => { state.shake = Math.max(state.shake, 12); sfx(52, 0.45, 'square', 0.1); burst(c.x, c.y, 26, '#a8896a', 300); if (typeof breakFloor === 'function') breakFloor({ k: 'c', x: c.x, y: c.y, r: 110 }); state.hazards.push({ x: c.x, y: c.y, r: 330, r0: 158, t: 1.0, max: 1.0, rgb: H.rgb, bcol: H.col, col: H.col, dmg: H.D * 0.7, mute: 1 }); H.later(1, () => state.rings.push({ x: c.x, y: c.y, r0: 150, r1: 330, life: 0.4, max: 0.4, c: H.rgb, w: 8 })); } }; H.hz(c.x, c.y, 168, 1.45); });
+        return jauUsa(e, 3.65);
+      },
+      jcadena(e, H) {   // corren a la par con la cadena tirante: barre todo lo que hay entre los dos
+        const n = H.rage ? 3 : 2, st = 2.4, p = state.player; if (!jauB()) return 0.5; let a = H.aim();
+        for (let i = 0; i < n; i++) H.later(i * st + 0.01, () => { const B = jauB(); if (!B) return; if (i) a += 1.5708 * (Math.random() < 0.5 ? 1 : -1); const W = 128, x = p.x, y = p.y, sB = -Math.sin(a) * (B.x - x) + Math.cos(a) * (B.y - y) > 0 ? 1 : -1; const T = jauCarril(H, e, x, y, a, W, 1.4, 860, { lado: -sB * (W - 24), k: 0.78, pre: 0.8 }), z = state.hazards.pop(); jauCarril(H, B, x, y, a, W, 1.4, 860, { lado: sB * (W - 24), mudo: 1, pre: 0.8 }); state.hazards[state.hazards.length - 1] = z; mboAdd({ k: 'jcad', T }); });
+        return jauUsa(e, n * st);
+      },
+      jmazo(e, H) {   // se te planta al lado y barre con el tronco: medio círculo adelante, después el de atrás
+        const n = H.rage ? 4 : 3, p = state.player, a = H.aim(), r = 250, dd = Math.max(0, H.dist - 125), q = gjOpen(e.x + Math.cos(a) * dd, e.y + Math.sin(a) * dd, 50), x = q.x, y = q.y, A = Math.atan2(p.y - y, p.x - x), w0 = 1.35, w1 = 1.05;
+        e.jm = { t: 0, x0: e.x, y0: e.y, P: [q, q], pre: 0.75, w: 0.8, v: 9999 };
+        for (let i = 0; i < n; i++) { const b = A + i * Math.PI, w = i ? w1 : w0, t0 = i ? w0 + (i - 1) * w1 : 0.01; H.later(t0, () => { state.hazards.push({ x, y, r, a: b, h: 1.5, t: w, max: w, rgb: H.rgb, bcol: H.col, col: H.col, dmg: H.D * 0.85, mute: 1, keep: 0.05 }); H.later(w - 0.02, () => { if (Math.abs(Math.cos(b)) > 0.1) e.facing = Math.cos(b) > 0 ? 1 : -1; mboAdd({ k: 'jbarr', x, y, a: b, r, T: 0.38 }); state.shake = Math.max(state.shake, 8); sfx(120, 0.25, 'sawtooth', 0.09); }); }); }
+        return jauUsa(e, w0 + (n - 1) * w1);
+      },
+      jzig(e, H) {   // el rápido viene en zigzag, un tramo atrás del otro
+        const p = state.player, B = jauB(); if (!B) return 0.5; const n = H.rage ? 5 : 4, a = Math.atan2(p.y - B.y, p.x - B.x), c = Math.cos(a), s = Math.sin(a), k = Math.random() < 0.5 ? 1 : -1, P = [gjOpen(p.x - c * 300, p.y - s * 300, 46)], v = 800, w = 1.0, W = 46;
+        for (let i = 1; i <= n; i++) { const f = -300 + 600 * i / n, o = i === n ? 0 : k * (i % 2 ? 125 : -125); P.push(gjOpen(p.x + c * f - s * o, p.y + s * f + c * o, 46)); }
+        const T = []; let d = 0; for (let i = 1; i < P.length; i++) { const q = P[i - 1], z = P[i], L = Math.hypot(z.x - q.x, z.y - q.y); if (L < 8) continue; const A = Math.atan2(z.y - q.y, z.x - q.x); T.push({ x: q.x, y: q.y, a: A, L, W, d }); d += L; gjLine(H, q.x, q.y, A, L, W, w + d / v, { dmg: 0, keep: 0.05 }); }
+        B.jm = { t: 0, x0: B.x, y0: B.y, P, pre: 0.6, w, v, T, dm: H.D * 0.7 }; return jauUsa(e, w + d / v + 0.1);
+      },
+      jtijera(e, H) {   // furia: embisten por turno, uno detrás del otro, cada vez desde otro lado
+        const p = state.player; if (!jauB()) return 0.5; const n = 6, st = 0.92; let a = H.aim();
+        for (let i = 0; i < n; i++) H.later(i * st + 0.01, () => { const q = i % 2 ? jauB() : e; if (!q) return; a += 1.9 + Math.random() * 0.6; jauCarril(H, q, p.x, p.y, a, i % 2 ? 46 : 62, 1.0, i % 2 ? 1000 : 920, { pre: 0.45 }); });
+        return jauUsa(e, n * st + 0.9);
+      }
+    });
+    FIN_KIT.twins = { base: ['jcruz', 'jlanza', 'jcerco', 'jcadena', 'jmazo', 'jzig'], rage: ['jtijera'] };
+    const jauCad = (a, b, k, al) => { const n = Math.max(2, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 15)); ctx.save(); ctx.globalAlpha = al; for (const [c, w] of [['#0b080d', 7], ['#9aa0a7', 3.4]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash([9, 5]); ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i <= n; i++) { const u = i / n; ctx[i ? 'lineTo' : 'moveTo'](a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u + k * 4 * u * (1 - u)); } ctx.stroke(); } ctx.restore(); };
+    Object.assign(MB_DA, {
+      jcad(m) { const L = jauL(), B = jauB(); if (!L || !B) return; const a = worldToScreen(L.x, L.y), b = worldToScreen(B.x, B.y), al = Math.min(1, m.t * 2.5, Math.max(0, m.T - m.t) * 6); a.y -= 46; b.y -= 40; jauCad(a, b, 26 * Math.max(0, 1 - m.t / 1.6), al); },
+      jcerco(m) { const L = pathLen(m.P), u = Math.min(1, Math.max(0, (m.t - m.w) / (m.t1 - m.w))), al = m.t > m.t1 ? Math.max(0, 1 - (m.t - m.t1) / 0.35) : 1, k = m.t > m.t1 ? 1 - (m.t - m.t1) * 0.35 : 1; if (u <= 0) return; let cx = 0, cy = 0; m.P.forEach(q => { cx += q.x; cy += q.y; }); cx /= m.P.length; cy /= m.P.length;
+        ctx.save(); ctx.globalAlpha = al; ctx.lineCap = ctx.lineJoin = 'round'; for (const [c, w] of [['#0b080d', 8], ['#a4a9af', 4]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash([10, 6]); ctx.beginPath(); for (let i = 0; i <= 40; i++) { const q = pathAt(m.P, L * u * i / 40), z = worldToScreen(cx + (q.x - cx) * k, cy + (q.y - cy) * k); ctx[i ? 'lineTo' : 'moveTo'](z.x, z.y - 14); } ctx.stroke(); } ctx.restore(); },
+      jbarr(m) {   // el tronco barriendo el medio círculo, con el polvo que levanta
+        const u = m.t / m.T, k = Math.min(1, u * 1.7), q = worldToScreen(m.x, m.y), a0 = m.a - 1.5, a1 = a0 + 3 * k, I = scarImg('jau1'); ctx.save(); ctx.translate(q.x, q.y - 12); ctx.scale(1, ISO_TILT_Y); ctx.lineCap = 'round';
+        [[0.6, 74, 'rgba(168,137,106,.28)'], [0.78, 40, 'rgba(214,180,138,.4)'], [0.92, 8, 'rgba(255,238,200,.85)']].forEach(([f, w, c]) => { ctx.globalAlpha = 1 - u * u; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, m.r * f, Math.max(a0, a1 - 1.9), a1); ctx.stroke(); }); ctx.restore();
+        if (u < 0.75) { ctx.save(); ctx.globalAlpha = Math.min(1, (0.75 - u) * 6); ctx.translate(q.x + Math.cos(a1) * m.r * 0.56, q.y - 18 + Math.sin(a1) * m.r * 0.56 * ISO_TILT_Y); ctx.rotate(Math.atan2(Math.sin(a1) * ISO_TILT_Y, Math.cos(a1)) + 1.5708); ctx.drawImage(I, -62, -92, 124, 184); ctx.restore(); }
+      },
+      jgiro(m) { const q = worldToScreen(m.x, m.y), u = m.t / m.T; ctx.save(); ctx.translate(q.x, q.y - 12); ctx.scale(1, ISO_TILT_Y); ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = u * 7 + i * 2.0944; [['rgba(245,184,46,.4)', 46], ['rgba(255,238,200,.85)', 9]].forEach(([c, w]) => { ctx.globalAlpha = 1 - u; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, m.r, a - 1.1, a); ctx.stroke(); }); } ctx.restore(); }
+    });
+    function jauAviso(e, w) {   // enojo de estar solo: un aro que se va llenando a sus pies y, enfurecido, brasas alrededor
+      const t = e.jt || 0, k = e.jf > 0 ? 1 : (t - JAU_AV) / (JAU_SOLO - JAU_AV); if (k <= 0 || e.dummy) return; const n = performance.now() / 1000;
+      ctx.save(); if (e.jf > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.12 * Math.sin(n * 9); ctx.drawImage(glowSpr('#ff6a2e'), -w * 0.8, -w * 1.15, w * 1.6, w * 1.6); ctx.globalCompositeOperation = 'source-over'; }
+      ctx.globalAlpha = 1; ctx.scale(1, 0.4); ctx.lineCap = 'round'; for (const [c, q] of [['rgba(10,6,4,.75)', 11], ['#ff7a2e', 6]]) { ctx.strokeStyle = c; ctx.lineWidth = q; ctx.beginPath(); ctx.arc(0, 0, w * 0.5, -1.57, -1.57 + 6.2832 * k); ctx.stroke(); } ctx.restore();
+    }
     Object.assign(SCAR_WPN, {   // lo que queda clavado al morir
+      jau1: g => { const W = mapLin(g, 38, 0, 66, 0, '#7d6048', '#48321f', '#1b110a'), S = mapLin(g, 20, 20, 84, 60, '#e8edf2', '#8f99a6', '#39404b'); [[34, 44, -1], [70, 58, 1], [34, 74, -1], [70, 28, 1]].forEach(([x, y, s]) => nbS(g, `M${x - s * 6} ${y - 7} Q${x + s * 10} ${y - 15} ${x + s * 16} ${y - 2} Q${x + s * 12} ${y + 10} ${x - s * 6} ${y + 7} Z`, S, 2.2)); nbS(g, 'M36 20 Q51 10 66 20 L62 122 H40 Z', W, 2.8); nbS(g, 'M36 20 Q51 11 66 20 Q51 28 36 20 Z', '#a5825c', 2); [36, 84].forEach(y => nbS(g, `M35 ${y} H67 V${y + 9} H35 Z`, S, 2)); },
+      jau2: g => { const S = mapLin(g, 30, 30, 84, 80, '#e8edf2', '#8f99a6', '#39404b'); g.lineCap = 'round'; [['#0b080d', 11], ['#5d4128', 6.5]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(47, 128); g.lineTo(48, 76); g.stroke(); }); nbS(g, 'M40 78 L56 78 Q54 58 68 50 Q86 44 90 64 Q100 40 78 30 Q54 22 44 48 Q39 62 40 78 Z', S, 2.6); },
       drums: g => { g.save(); g.translate(50, 112); g.rotate(-0.2); g.drawImage(MBS.drum(), -46, -42, 92, 92); g.restore(); g.lineCap = 'round'; [['#0b080d', 9], ['#6b4526', 5]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(52, 104); g.lineTo(66, 50); g.stroke(); }); nbS(g, 'M54 50 Q50 34 60 28 Q72 25 80 34 Q86 46 76 53 Q64 60 54 50 Z', mapLin(g, 52, 28, 82, 54, '#8d6a46', '#54371f', '#1d1008'), 3); },
       toad: g => { const B = mapLin(g, 14, 84, 90, 140, '#f0cf83', '#a9782f', '#3a200c'); g.save(); g.translate(51, 122); g.rotate(-0.16); nbS(g, 'M-34 20 L-42 -24 L-23 -6 L-13 -40 L0 -10 L15 -39 L24 -5 L41 -22 L34 20 Q0 32 -34 20 Z', B, 3); [[-42, -25], [-13, -41], [15, -40], [41, -23]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 5, 0, 6.3); g.fillStyle = '#f472b6'; g.fill(); g.lineWidth = 2.4; g.strokeStyle = '#0b080d'; g.stroke(); }); nbS(g, 'M0 0 L9 9 L0 18 L-9 9 Z', '#db2777', 2.4); g.restore(); },
       digger: g => { const W = mapLin(g, 46, 0, 56, 0, '#8d5f38', '#5a3a20', '#24130a'); nbS(g, 'M47 22 H55 V104 H47 Z', W, 2.4); nbS(g, 'M34 10 H68 V20 H34 Z', W, 2.4); nbS(g, 'M31 100 H71 L73 128 Q64 146 51 150 Q38 146 29 128 Z', mapLin(g, 30, 100, 72, 146, '#e8edf2', '#8f99a6', '#39404b'), 3); g.fillStyle = 'rgba(70,46,24,.8)'; g.fill(new Path2D('M29 124 Q51 116 73 126 L70 138 L51 150 L33 138 Z')); },
@@ -17491,7 +17796,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         note('Jefe:');
         const g4 = grid(); MB_ARCH.forEach(k => B(g4, tc(bossNm(k)[0]), () => devDummyBoss('miniboss', k)));
         note('Gran Jefe:');
-        const g5 = grid(); (CUR_MAP.id === 'm5' ? ['orc'] : ['orc', 'mage', 'troll', 'bone']).forEach(k => B(g5, tc(bossNm(k)[1]), () => devDummyBoss('finalboss', k), { full: CUR_MAP.id === 'm5' }));   // v374: en m5 solo existe Vorgath
+        const g5 = grid(); (CUR_MAP.id === 'm5' ? ['orc'] : ['orc', 'mage', 'troll', 'bone'].concat(CUR_MAP.id === 'm1' ? 'twins' : [])).forEach(k => B(g5, tc(bossNm(k)[1]), () => devDummyBoss('finalboss', k), { full: CUR_MAP.id === 'm5' }));   // v374: en m5 solo existe Vorgath
         let n = 0, d = 0; enemyPool.forEachActive(e => { n++; if (e.dummy) d++; }); note('Enemigos activos: <b>' + n + '</b> (muñecos: ' + d + ')');
       } else if (key === '2.jefes') {   // v317: nombres según el mapa, sin elementos, y vida del jefe al 50% o al 10%
         const tc = s => s.charAt(0) + s.slice(1).toLowerCase(), m5 = CUR_MAP.id === 'm5';
@@ -17517,7 +17822,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           note('Minijefe de este mapa (con un nombre propio al azar):');
           const g1 = grid(); MB_ARCH.forEach(k => { const l = tc(bossNm(k)[0]); B(g1, l, () => { state.bossPlan = state.bossPlan || []; state.bossPlan.unshift(k); if (state.lab) labBoss('miniboss'); else spawnBoss('miniboss', 'dev'); T('Jefe: ' + l); }); });
           note('Gran Jefe (el general de este mapa):');
-          const g2 = grid(); ['orc', 'mage', 'troll', 'bone'].forEach(k => { const l = tc(bossNm(k)[1]); B(g2, l, () => { state.finalArch = k; state.corrupt = null; if (state.lab) labBoss('finalboss'); else spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }); });
+          const g2 = grid(); ['orc', 'mage', 'troll', 'bone'].concat(CUR_MAP.id === 'm1' ? 'twins' : []).forEach(k => { const l = tc(bossNm(k)[1]); B(g2, l, () => { state.finalArch = k; state.corrupt = null; if (state.lab) labBoss('finalboss'); else spawnBoss('finalboss', 'dev'); T('Gran Jefe: ' + l); }); });
           note('Nuevo general corrompido (el último héroe que ganó):');
           const gC = grid(); ['warrior', 'mage', 'archer', 'jester', 'cleric', 'count', 'wolf', 'paladin', 'reaper', 'necro', 'alchemist', 'rogue'].forEach(k => B(gC, HERO_NM[k][0], () => { state.corrupt = k; if (state.lab) { labBoss('finalboss'); state.corrupt = null; } else spawnBoss('finalboss', 'dev'); T('Nuevo general: ' + heroFull(k)); }));
         }
@@ -18146,9 +18451,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       // Orcos y Bosses (sin knockback)
       let activeBoss = null; const dtU = dt;
       enemyPool.forEachActive(e => {
+        if (e.jau === 2 && !jauSync(e)) return;
         comNext(e); const dt = troDt(e, dtU);
         if (e.type === 'miniboss' || e.type === 'finalboss') {
-          if (!e.dormant || state.duelCut) activeBoss = e;
+          if (e.jau !== 2 && (!e.dormant || state.duelCut)) activeBoss = e;
           if (!e.dummy) { const R = bossCapR(e), RK = bossRes(e); e.bk = Math.min(R * RK, (e.bk === undefined ? R * RK : e.bk) + R * dtU); e.capR = R; } // el tope se recarga con dt real (state.time se congela en misiones/minijefes)
           if (!e.p2 && e.hp < e.maxHp * 0.5) {
             e.p2 = true; e.speedMult *= 1.2; e.spCd = 2.5; if (!e.vorgath && !e.dummy) e.angP = .001;
@@ -18263,13 +18569,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           e._ap = e.atk;
         }
         const isB = e.type === 'miniboss' || e.type === 'finalboss', bt = isB ? btOf(e) : null;
-        const bm0 = isB && !e.vorgath ? bossMarks() : null; if (isB) { bossPrisa(e, dt); BK = bt.dmg; bossElemAttack(e, dt); }
-        const a0 = e.atk; let abil; BK = isB ? bt.dmg : 1; const vh0 = e.vorgath ? state.hazards.length : 0, vs0 = e.vorgath ? state.shots.length : 0; abil = enemyAbility(e, dt, dx, dy, dist); BK = 1; if (bm0) bossPaint(e, bm0);
+        const bm0 = isB && !e.vorgath ? bossMarks() : null; if (e.jau) { jauFuria(e, dt); const o = e.jau === 1 && !e.mbs ? (e.jf > 0 ? 1 : 0) + ((jauB() || {}).jf > 0 ? 1 : 0) : 0; if (o) { e.fGap -= dt * 0.7 * o; e.gcd -= dt * 0.7 * o; } } if (isB && e.jau !== 2) { bossPrisa(e, dt); BK = bt.dmg; bossElemAttack(e, dt); }
+        const a0 = e.atk; let abil; BK = isB ? bt.dmg : 1; const vh0 = e.vorgath ? state.hazards.length : 0, vs0 = e.vorgath ? state.shots.length : 0; abil = e.jau === 2 ? jau2AI(e, dt, dx, dy, dist) : enemyAbility(e, dt, dx, dy, dist); BK = 1; if (bm0) bossPaint(e, bm0);
         if (e.vorgath) { for (let i = vh0; i < state.hazards.length; i++) if (!state.hazards[i].own) Object.assign(state.hazards[i], { rgb: '91, 33, 182', bcol: '#4c1d95', col: '#6d28d9', vg: 1 }); for (let i = vs0; i < state.shots.length; i++) if (!state.shots[i].own) Object.assign(state.shots[i], { c: '#5b21b6', vg: 1 }); }   // v308: todo lo de Vorgath en violeta oscuro
         if (isB && a0 <= 0.1 && e.atk > 0.5) e.gcd = bt.gap + (e.type === 'finalboss' ? 0.5 : 0);   // pausa mínima entre dos habilidades seguidas
         if (abil) return;
         const earlyK = (e.type === 'miniboss' || e.type === 'finalboss' || state.time >= 240) ? 1 : EASE.spd + (1 - EASE.spd) * state.time / 240; // rampa suave: más lentos al inicio, normales tras el 2° jefe
-        const movePx = e.noWalk ? 0 : e.speedMult * slowMult * earlyK * WORLD_SPEED_PX * 0.62 * dt; e.noWalk = 0;
+        const movePx = e.noWalk ? 0 : e.speedMult * (e.jf > 0 && e.jau ? 1.5 : 1) * slowMult * earlyK * WORLD_SPEED_PX * 0.62 * dt; e.noWalk = 0;
         // anti-atasco: si casi no avanza contra un árbol/piedra, rodea el obstáculo por un lado un rato
         e.sT = (e.sT || 0) + dt;
         if (e.sT >= 0.5) {
@@ -18900,6 +19206,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const BOSS_EYES = { orcCap: [[61,51],[83,51]], orcShaman: [[61,51],[83,51]], orcLord: [[61,51],[83,51]], irCap: [[61,51],[83,51]], irShaman: [[61,51],[83,51]], irLord: [[61,51],[83,51]], ryGuard: [[61,51],[83,51]], gobCap: [[60.5,55.5],[83.5,55]], goblinShaman: [[60.5,55.5],[83.5,55]], gobKing: [[60.5,55.5],[83.5,55]], skCap: [[64,49],[84,48]], skKing: [[64,47.5],[83,47.5]], necroE: [[67,51],[82,51]], necroR: [[67,51],[82,51]], ryKeeper: [[62,49.6],[83.6,49]],
       mbBoar: [[78.4,60],[99.6,59.1]], mbGolem: [[65.6,37],[79,37]], mbHang: [[63,36.5],[81,36.8]], mbHarpy: [[65.6,41],[76,40]], mbWail: [[71,30],[83.5,29.5]], mbGob: [[74.5,49],[88,48.5]], mbHydra: [[74.6,33],[96.7,57.9],[41.4,37.6]], mbHag: [[74.5,45],[88,43.5]], mbBasil: [[96.6,42.4]], mbClock: [[70.8,40.6],[83.4,39.9]], mbMimic: [[66.8,37.4],[80.2,37.4]], mbRam: [[94,67]], drumLord: [[62.5,54.3],[80.3,53.9]], toadLord: [[78.2,56],[101.3,56]], digLord: [[72.4,41.2],[84.6,40.8]], stmLord: [[66.8,36],[82.8,35.6]],
       warrior: [[61,38.5],[80,37.7]], mage: [[64,44],[79,44]], archer: [[67,37],[81.6,36.8]], jester: [[66,40.4],[81.6,40]], cleric: [[62.8,40],[80,39.6]], count: [[63,35],[82,35]], wolf: [[65,32],[82,31]], paladin: [[63,35],[84,34]], reaper: [[65,49.6],[78,49.6]], necro: [[64,42],[79,41.6]], alchemist: [[68,37.6],[87,36.4]], rogue: [[64.4,37],[81,37]] };
+    BOSS_EYES.jauA = [[63.2, 48.8], [84.8, 48.6]]; BOSS_EYES.jauB = [[62.4, 53], [82.9, 52.6]];
     { const E = (k, L) => { const s = ART_S[k] || 1; BOSS_EYES[k] = L.map(([x, y]) => [(66 + (x - 66) * s + 7.1) * .9, (122 + (y - 122) * s + 13.5) * .9]); }; E('mbTroll', [[75, 45], [98, 43.5]]); E('iceM1', [[62, 42], [86, 41.5]]); E('boneM1', [[62, 42], [86, 41]]); E('iceM2', [[60.1, 39.6], [82.6, 39.2]]); E('boneM2', [[57.7, 39.8], [82, 39.8]]); E('iceM3', [[61, 38], [81, 37.5]]); E('knightM3', [[51.4, 10.1], [64.7, 9.8]]); E('iceM4', [[62, 42], [87, 41.5]]); E('boneM4', [[63.1, 30.6], [82.9, 30.1]]); E('mbMage', [[57, 38], [79, 37.5]]); E('mbSpider', [[71, 67], [97, 66]]); E('mbBone', [[60, 31], [83, 30.5]]); E('gobKing', [[59.3, 41.5], [81.3, 41]]); E('skKing', [[62.6, 38.9], [83.7, 38.4]]); }   // v382
     function drawBossEyes(e, key, dw, y0) {   // v350: el color de cada jefe también en los ojos; laten y se avivan cuando ataca
       const L = BOSS_EYES[key]; if (!L) return; const c = bossCol(e), t = performance.now() / 1000, on = e.cast > 0 || e.wind > 0 || e.p2, k = (on ? 1.25 : 1) * (0.88 + 0.12 * Math.sin(t * (on ? 9 : 3.4))), z = dw / 128, w = Math.floor(e.walkPhase * 0.5 / (Math.PI / 4)) * Math.PI / 4;
@@ -18944,7 +19251,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       if (!front) {
         ctx.scale(1, 0.38); ctx.strokeStyle = col; ctx.globalAlpha = 0.25 + 0.5 * k;
-        if (e.arch === 'orc' || e.arch === 'boar' || e.arch === 'golem') { /* v1.0.44 (Yoel): sin grietas en los pies, no se entendía qué eran */
+        if (e.arch === 'orc' || e.arch === 'twins' || e.arch === 'boar' || e.arch === 'golem') { /* v1.0.44 (Yoel): sin grietas en los pies, no se entendía qué eran */
         } else if (e.arch === 'troll') {
           ctx.fillStyle = 'rgba(186,230,253,.22)'; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 6.3); ctx.fill(); ctx.lineWidth = 4; ctx.stroke(); ctx.rotate(now * (on ? 1.6 : 0.35)); ctx.lineWidth = 3.5; ctx.beginPath();
           for (let i = 0; i < 6; i++) { const a = i * 1.0472, c = Math.cos(a), s = Math.sin(a); ctx.moveTo(0, 0); ctx.lineTo(c * rr, s * rr); [0.45, 0.72].forEach(q => [0.6, -0.6].forEach(o => { ctx.moveTo(c * rr * q, s * rr * q); ctx.lineTo(c * rr * q + Math.cos(a + o) * rr * 0.22, s * rr * q + Math.sin(a + o) * rr * 0.22); })); } ctx.stroke();
@@ -18996,7 +19303,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       else if (e.type === 'runner') scale = 0.85;
       else if (e.type === 'brute') scale = 1.35;
       else if (e.type === 'miniboss') scale = e.custodio ? 3.7 : 2.45;   // v237: minijefes más grandes
-      else if (e.type === 'finalboss') scale = 5.5;
+      else if (e.type === 'finalboss') scale = e.jau === 2 ? 4.3 : 5.5;
       else if (e.type === 'champion') scale = 1.9;
       else if (e.type === 'hunter') scale = 1.2;
       if (e.cg) scale = 2.5;   // v310: los guardias reales que bajan a pelear mantienen su tamaño
@@ -19051,6 +19358,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#111'; ctx.fillStyle = '#fecaca';
         ctx.strokeText(hn, 0, -spriteH - 26); ctx.fillText(hn, 0, -spriteH - 26);
       }
+      if (e.jau && !BAKE) jauAviso(e, spriteW);
       if (e.hop) { const u = e.hop.t / e.hop.T; ctx.translate(0, -e.hop.h * 4 * u * (1 - u)); }   // v328: salto visible (la sombra queda en el piso)
       const angB = !BAKE && e.p2 && (e.type === 'miniboss' || e.type === 'finalboss') && !e.vorgath && !(e.sink > 0) && !e.angP && !(e.mbs && e.mbs.k === 'mirror'); if (angB) { angFx(e, spriteW, spriteH, false); angPose(e, spriteH); }
       ctx.translate(0, -bob);
@@ -20658,7 +20966,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const pl = {}; for (const k in state.player) { const v = state.player[k]; if (k === 'x' || k === 'y' || typeof v === 'function' || v instanceof Map) continue;
           try { const j = JSON.stringify(v, runRep); if (j !== undefined) pl[k] = JSON.parse(j); } catch (e) {} }
         if (state.wolfF) pl.moveSpeed /= WOLF_MS; if (state.hungerOn) pl.moveSpeed /= 1.15;   // v338: la forma de lobo no se guarda, su velocidad tampoco
-        const bosses = []; enemyPool.items.forEach(e => { if (e.active && (e.type === 'miniboss' || e.type === 'finalboss')) bosses.push(e.type); });
+        const bosses = []; enemyPool.items.forEach(e => { if (e.active && e.jau !== 2 && (e.type === 'miniboss' || e.type === 'finalboss')) bosses.push(e.type); });
         const at = Date.now(), j = JSON.stringify({ v: 1, hero: state.player.id, map: CUR_MAP.id, st, pl, bosses, at }, runRep); Boveda.put('run', { at, j }); lsPut(RUN_KEY, j);
       } catch (e) {}
     }
