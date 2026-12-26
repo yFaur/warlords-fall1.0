@@ -787,8 +787,12 @@
     #legend .lgN{padding:10px 24px;min-width:130px;opacity:.45;transition:opacity .3s}#legend.ok .lgN{opacity:1}
     #legend .lgX{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:2;background:rgba(12,8,18,.6);border:1px solid rgba(236,217,173,.4);border-radius:9px;color:#ecd9ad;font:700 14px Georgia,serif;padding:10px 16px;cursor:pointer}
     @media (max-height:480px){#legend .lgB{padding:44px 22px 10px;gap:8px}#legend .lgT{font-size:17px;line-height:1.35}#legendBtn{padding:4px 12px;font-size:12px;margin-bottom:0}}
-    #titleBottom{opacity:0;visibility:hidden;animation:tbIn .01s 6s forwards}@keyframes tbIn{to{opacity:1;visibility:visible}}#titleScreen.rdy #titleBottom{animation:none;opacity:1;visibility:visible}#titleScreen.rdy.zoom #titleBottom{opacity:0}
+    #titleBottom{opacity:0;visibility:hidden}#titleScreen.rdy #titleBottom{opacity:1;visibility:visible}#titleScreen.rdy.zoom #titleBottom{opacity:0}
     #titleLoad{position:absolute;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));text-align:center;font:italic 600 14px Georgia,'Times New Roman',serif;letter-spacing:.12em;color:#c9b48a;animation:tlP 1.1s ease-in-out infinite alternate}@keyframes tlP{from{opacity:.35}to{opacity:.9}}#titleScreen.rdy #titleLoad{display:none}
+    #updBtn{position:relative;max-width:min(92vw,420px);padding:9px 22px;border-radius:11px;border:2px solid #7d6a45;background:linear-gradient(#2b2026,#120c12);color:#d9c79c;font-family:Georgia,'Times New Roman',serif;box-shadow:0 0 0 2px #0b0704,0 6px 16px rgba(0,0,0,.75);line-height:1.25;letter-spacing:.02em}
+    #updBtn b{display:block;font-size:16px;font-weight:900}#updBtn small{display:block;font-size:12.5px;opacity:.9}
+    #updBtn.ok{cursor:pointer;color:#fff0c4;border-color:#c48bff;background:linear-gradient(#5a2a86,#2a1144)}#updBtn.ok::after{content:"";position:absolute;inset:-3px;border-radius:12px;box-shadow:0 0 22px 3px rgba(176,108,255,.9);pointer-events:none;animation:playPulse 1.8s ease-in-out infinite}
+    @media (max-height:560px){#updBtn{padding:5px 16px}#updBtn b{font-size:14px}#updBtn small{font-size:11.5px}}
     #titleHint{font-size:12px;color:#c9b48a;letter-spacing:.12em;text-shadow:0 1px 4px #000;opacity:.85}
 
     /* ===== Tema medieval: selección de héroe y menús ===== */
@@ -1001,8 +1005,24 @@
     #cfgScreen .pz-sec { display: none; }
   </style>
   <link rel="manifest" href="manifest.webmanifest">
-  <script>/* v250: en la página pública (y en la app de Android) el juego queda guardado en el celular para jugar sin internet */
-    if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+  <script>/* v250: en la página pública (y en la app de Android) el juego queda guardado en el equipo para abrir enseguida y jugar sin internet.
+    v1.0.45 (Yoel): si hay una versión nueva se avisa arriba del botón JUGAR. Va acá, aparte del juego, para que funcione siempre. */
+    window.Nueva = (() => {
+      const mia = () => ((document.getElementById('titleVer') || {}).textContent || '').replace(/^v/, ''), mayor = (a, b) => { a = a.split('.'); b = b.split('.'); for (let i = 0; i < 4; i++) { const d = (+a[i] || 0) - (+b[i] || 0); if (d) return d > 0; } return false; };
+      let hay = '', lista = false, t0 = 0; const W = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
+      function pinta(v, ok) {
+        if (!v || !mia() || !mayor(v, mia()) || (lista && !ok && v === hay)) return; hay = v; lista = ok; const b = document.getElementById('updBtn'); if (!b) return;
+        b.innerHTML = ok ? '<b>¡Hay una versión nueva!</b><small>Toca aquí para pasar a la v' + v + '</small>' : '<b>Hay una versión nueva: v' + v + '</b><small>Bajando…</small>'; b.classList.toggle('ok', ok); b.style.display = 'block';
+        b.onclick = e => { e.stopPropagation(); if (!lista) return; b.classList.remove('ok'); b.innerHTML = '<b>Actualizando…</b>'; location.reload(); };
+      }
+      const pide = () => { t0 = Date.now(); if (W && W.controller) { W.controller.postMessage('buscar'); return; } fetch('version.txt?t=' + t0, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (/^\d+(\.\d+)+$/.test(v)) pinta(v, true); }).catch(() => {}); };
+      if (/github\.io$/.test(location.hostname)) {
+        if (W) { W.addEventListener('message', e => { const m = e.data || {}; if (m.wf === 'baja') pinta(m.v, false); else if (m.wf === 'lista') pinta(m.v, true); else if (m.wf === 'nada' && !lista) { const b = document.getElementById('updBtn'); if (b) b.style.display = 'none'; } }); W.addEventListener('controllerchange', () => pide()); if (W.startMessages) W.startMessages(); }
+        addEventListener('load', () => { if (W) W.register('sw.js?v=2').catch(() => {}); pide(); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - t0 > 60000) pide(); });   // al volver al juego después de un rato, busca de nuevo
+      }
+      return { pinta };
+    })();</script>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
@@ -1068,13 +1088,14 @@
     <div id="titleOrb"></div>
     <div id="titleName"><canvas id="titleCrown" width="300" height="190"></canvas><b>Warlord's Fall</b></div>
     <div id="titleBottom">
+      <button id="updBtn" style="display:none"></button>
       <button id="playBtn">JUGAR</button>
       <div id="titleHint">Toca para comenzar</div>
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.44</div>
+    <div id="titleVer">v1.0.45</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1095,7 +1116,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.44 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.45 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -3403,15 +3424,15 @@
     const finFight = () => !!state.duel || !!(state.arena && !state.arena.mini);   // pelea contra el Gran Jefe: lo que está en el piso se queda y no cae nada nuevo
     const vorgOn = () => !!(state.court && state.court.phase === 'vorgath' && state.duel && !state.bossDefeated);
     const finLim = () => state.duel && !state.bossDefeated && state.duelLim;   // v246: los topes del duelo entran recién después de la escena del 80%
-    function finBaja() {   // qué te baja la maldición del Gran Jefe, con los números de tu héroe
+    function finBaja() {   // qué te baja la maldición del Gran Jefe (Yoel: sin decir cuánto)
       const p = state.player, m = [], a = Math.round(statNow(p, 'armour')), d = Math.round(statNow(p, 'dodge'));
-      if (a > FIN_LIM.armour) m.push(`Armadura ${a} → ${FIN_LIM.armour}`); if (d > FIN_LIM.dodge) m.push(`Esquiva ${d}% → ${FIN_LIM.dodge}%`); return m;
+      if (a > FIN_LIM.armour) m.push('Armadura rota'); if (d > FIN_LIM.dodge) m.push('Esquiva reducida'); return m;
     }
     const DEBIL_T = 4;
     function drawDebil() {   // v1.0.44 (Yoel): el aviso sale sobre el héroe, del mismo tamaño en cualquier pantalla
       const D = state.debil, p = state.player; if (!D || !p) return; const t = D.t - .3; if (t <= 0) return;
       const W = canvas.width, u = W / window.innerWidth, q = worldToScreen(p.x, p.y), a = Math.min(1, t / .15, (DEBIL_T - D.t) / .5), z = t < .3 ? 1.35 - .35 * easeIO(t / .3) : 1, baja = D.m.length > 0;
-      const T = baja ? '¡Tu héroe se ha debilitado!' : 'Tu héroe resiste la maldición', S = D.m.join('   ');
+      const T = baja ? '¡Tu héroe se ha debilitado!' : 'Tu héroe resiste la maldición', S = D.m.join('  ·  ');
       ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; const F = window.innerWidth < 500 ? 19 : 23, f1 = `900 ${F * u}px Georgia, serif`, f2 = `700 ${F * .68 * u}px system-ui`;
       ctx.font = f1; const w = Math.max(ctx.measureText(T).width, (ctx.font = f2, S ? ctx.measureText(S).width : 0)) / 2 + 12 * u, x = Math.max(w, Math.min(W - w, q.x)), y = Math.max(canvas.height * .3, q.y - 92 - (S ? F * u : 0));
       ctx.translate(x, y); ctx.scale(z, z); ctx.strokeStyle = 'rgba(8,2,3,.92)';
@@ -20694,7 +20715,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       return { start(f) { onReady = f; crown(); again(); let to = 0; window.addEventListener('resize', () => { if (!on || leaving) return; clearTimeout(to); to = setTimeout(again, 120); }); raf = requestAnimationFrame(tick); }, snap, stop, leave, _d(t, d = .03) { draw(t, d); }, _r(w) { nextBolt = 99; strike(w); }, _b() { for (const q of build()); } };
     })();
     setTimeout(Warm.menu, 1200);
-    const titleRdy = () => { const t = $('titleScreen'); if (t) t.classList.add('rdy'); }; setTimeout(titleRdy, 2500);   // si la portada tarda, el botón sale igual
+    const titleRdy = () => { const t = $('titleScreen'); if (t) t.classList.add('rdy'); }; setTimeout(titleRdy, 9000);   // si la portada falla, el botón sale igual
     Cover.start(() => { titleRdy(); const u = Cover.snap(); if (u) $('selBg').style.backgroundImage = 'url(' + u + ')'; if (Music.enabled) setTimeout(() => Music.start(), 60); });
     // dentro de un visor interno (WhatsApp, otras apps) conviene avisar que se abra con un navegador
     // v251: sin el aviso de "ábrelo en Chrome" (en la app de Android ya es pantalla completa)
