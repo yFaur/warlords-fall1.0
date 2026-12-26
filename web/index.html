@@ -277,6 +277,11 @@
     .pvP { display: block; font: 900 13px/1 system-ui; color: #b91c1c; margin: 2px 0; letter-spacing: 1px; }
     .pvS { display: block; width: 20px; height: 20px; margin: 3px auto 2px; border: 2.5px solid #1e3a8a; background: rgba(23,30,43,.85); border-radius: 50%; }
     .pvS1 { border-radius: 22%; } .pvS2 { border-radius: 14%; transform: rotate(45deg) scale(.86); } .pvS3 { border-radius: 50% 50% 50% 14%; }
+    .camR { grid-column: 1/3; display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; gap: 8px; text-align: center; line-height: 1.2; }
+    .camR div { display: flex; flex-direction: column; font: 700 13px/1.2 Georgia, 'Times New Roman', serif; letter-spacing: .04em; color: #f0e2c0; text-shadow: 0 1px 2px #000; } .camR b { font-size: 15px; color: #f2c75c; }
+    #pauseScreen .pz-grid .camB, #cfgScreen .pz-grid .camB { display: block; margin: 0; width: 100%; height: 46px; padding: 0; font: 900 26px/1 system-ui; touch-action: manipulation; }
+    .camB:disabled { opacity: .35; cursor: default; }
+    .camVer { background: rgba(0,0,0,.12) !important; backdrop-filter: none !important; }
     #pauseScreen .pz-grid .setBtn b { font-size: 12px; color: #4a3203; opacity: .85; }
     #pauseScreen .pz-grid .setBtn.off { background: #2a2118; color: #9a8a66; border-color: #4a3b22; box-shadow: none; }
     #pauseScreen .pz-grid .setBtn.off b { color: #9a8a66; }
@@ -1069,7 +1074,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.39</div>
+    <div id="titleVer">v1.0.40</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1090,7 +1095,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.39 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.40 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -3451,8 +3456,15 @@
     function champCount() { let c = 0; enemyPool.forEachActive(o => { if (o.type === 'champion') c++; }); return c; }
     function champAlive() { return champCount() >= (state.time >= CHAMP_LATE ? 2 : 1); }   // true = ya no entra otro
     function groundXp() { let n = 0; xpPool.forEachActive(o => { if (!o.magnetized) n += o.value; }); return n; }
-    let CAMERA_ZOOM = 0.62; // menor = cámara más lejos (se ajusta en Pausa → Cámara)
-    const CAM_Z = [0.62, 0.55, 0.49], CAM_N = ['Normal', 'Lejos', 'Muy lejos'];
+    let CAMERA_ZOOM = 0.62; // menor = cámara más lejos (se ajusta en Configuración → Cámara)
+    // v1.0.40: la cámara se elige con − y + (save.set.cz, en %; 200 = se ve la mitad que en 100). save.set.cam (0, 1, 2) queda por si se vuelve a una versión vieja.
+    const CAM_S = [80, 90, 100, 110, 120, 135, 150, 175, 200, 225, 250, 300];
+    let CAM_Q = 1;   // puntos de pintado por unidad del juego al acercar, para que no se vea borroso
+    const camFits = p => p <= 100 || (window.innerWidth / (0.0062 * p) >= 500 && window.innerHeight / (0.0062 * p) >= 480);   // en pantallas chicas acercar mucho no deja ver venir los ataques
+    const camWant = () => { const c = save.set || {}; return CAM_S.includes(c.cz) ? c.cz : [100, 90, 80][c.cam | 0] || 100; };
+    const camPct = () => { let i = CAM_S.indexOf(camWant()); while (!camFits(CAM_S[i])) i--; return CAM_S[i]; };
+    const camStep = d => { const i = CAM_S.indexOf(camPct()) + d; return i >= 0 && i < CAM_S.length && camFits(CAM_S[i]) ? CAM_S[i] : 0; };
+    const gqR = () => GQ_RES[GQ] * CAM_Q;
     let WORLD_WIDTH = 5600;
     let WORLD_HEIGHT = 2800;
     // ---- Mapas ----
@@ -4997,7 +5009,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const GQ_N = ['Muy bajos', 'Bajos', 'Medios', 'Altos'], GQ_RES = [0.5, 0.65, 0.8, 1], GQ_PARTS = [0, 40, 80, 1e9];
     let GQ = 3, bakeSz = 0;   // bakeSz: tamaño de la baldosa de piso que se está pintando (floorChunk)
     { const P = HTMLCanvasElement.prototype, size = { width: 0, height: 0 };
-      for (const k of ['width', 'height']) { const D = Object.getOwnPropertyDescriptor(P, k); Object.defineProperty(canvas, k, { get: () => bakeSz || size[k], set: v => { const q = GQ_RES[GQ]; size[k] = v; D.set.call(canvas, Math.max(1, Math.round(v * q))); ctx.setTransform(q, 0, 0, q, 0, 0); } }); } }
+      for (const k of ['width', 'height']) { const D = Object.getOwnPropertyDescriptor(P, k); Object.defineProperty(canvas, k, { get: () => bakeSz || size[k], set: v => { const q = gqR(); size[k] = v; D.set.call(canvas, Math.max(1, Math.round(v * q))); ctx.setTransform(q, 0, 0, q, 0, 0); } }); } }
     function setGQ(q) { GQ = save.set.gq = Math.max(0, Math.min(3, q | 0)); save.set.gfx = GQ >= 2 ? 1 : 0; state._stillN = 0; resize(); }
     // v1.0.5: gráficos automáticos. Si el juego pasa unos segundos por debajo de 45 FPS baja un nivel; si bajar no sirvió (pantalla o ahorro de batería a 30 FPS) lo devuelve y no insiste.
     const AutoQ = { t: 0, n: 0, slow: 0, pend: 0, was: 0, off: 0, skip: 0 };
@@ -5360,7 +5372,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // Antes se volvía a pintar entero en cada cuadro: sin placa de video potente, o en Firefox, era la mitad del trabajo.
     const FC = { S: 400, m: new Map(), id: null, n: 0, tick: 0, free: [], tr: null, tn: 0, tl: null };
 
-    const floorId = () => [groundTile, REGION, state.gdecals, state.gdecals ? state.gdecals.length : 0, state.roadX, state.plan, CUR_MAP, GQ_RES[GQ], save.set.gfx, state.player];
+    const floorId = () => [groundTile, REGION, state.gdecals, state.gdecals ? state.gdecals.length : 0, state.roadX, state.plan, CUR_MAP, gqR(), save.set.gfx, state.player];
     function floorStatic() { drawGround25D(); if (CUR_MAP.road) drawRoad(); drawPlan(); terrainBase(); }
     function floorTerr() {   // v1.0.5: charcos y canales van pintados en la baldosa; si cambian (el ruedo de un jefe los saca) se repintan solo las baldosas que tocan, de a una por cuadro
       const T = state.terrain || []; if (FC.tr === T && FC.tn === T.length) return;
@@ -5368,14 +5380,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       FC.tr = T; FC.tn = T.length; FC.tl = T.slice();
     }
     function floorPaint(c, i, j) {
-      const q = GQ_RES[GQ], S = FC.S, old = ctx, cx = camera.x, cy = camera.y;
+      const q = gqR(), S = FC.S, old = ctx, cx = camera.x, cy = camera.y;
       c.g.setTransform(q, 0, 0, q, 0, 0); c.g.globalAlpha = 1; c.g.fillStyle = CUR_MAP.bg; c.g.fillRect(0, 0, S + 4, S + 4);
       try { ctx = c.g; bakeSz = S + 4; camera.x = i * S + bakeSz / 2; camera.y = (j * S + bakeSz * 0.54) / ISO_TILT_Y; ctx.save(); floorStatic(); ctx.restore(); } finally { ctx = old; bakeSz = 0; camera.x = cx; camera.y = cy; }
       c.old = 0; FC.n++;
     }
     function floorChunk(i, j) {
       const k = i + ',' + j; let c = FC.m.get(k); if (c) { c.u = FC.tick; return c; }
-      const W = Math.round((FC.S + 4) * GQ_RES[GQ]);
+      const W = Math.round((FC.S + 4) * gqR());
       let idle = null; FC.m.forEach((v, kk) => { if (FC.m.size >= FC.cap && v.u < FC.tick - 1 && (!idle || v.u < idle[1].u)) idle = [kk, v]; });   // se reusa la baldosa que hace más que no se ve
       if (idle) { FC.m.delete(idle[0]); c = idle[1]; } else if (FC.free.length && FC.free[0].cv.width === W) c = FC.free.pop(); else { const cv = document.createElement('canvas'); cv.width = cv.height = W; c = { cv, g: cv.getContext('2d', { alpha: false }), u: 0 }; }
       floorPaint(c, i, j); c.u = FC.tick; FC.m.set(k, c); return c;
@@ -5679,7 +5691,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         { n: 2, r: 170, name: 'muertos', p: [['T0', 0, 0, 1.2, 1], ['T0', -110, 45, .9], ['T4', 95, 70, .85, 1], ['R1', 20, -85, .8]] }
       ]
     };
-    const wItem = (k, x, y, s, f) => { s = s || 1; const c = k[0], T = c === 'T' && k.length === 2, R = c === 'R' && k.length === 2; return T ? { x, y, r: Math.round((k === 'T5' ? 38 : 26) * Math.min(1.1, s)), kind: 'tree', v: +k[1], s, f } : R ? { x, y, r: Math.round(34 * Math.min(1.15, s)), kind: 'rock', v: +k[1], s, f } : { x, y, r: Math.round((WX_R[k] || 24) * Math.min(1.1, s)), kind: 'x', k, s, f }; };
+    // v1.0.40: piezas que se atraviesan: el caldero, los tocones, las bolsas y el tendedero cerraban las aldeas del mapa 2 y encerraban al jugador. Solo chozas y tótem frenan. No entran en obsGrid, que es contra lo que se choca
+    const wSoft = k => k === 'stump' || (CUR_MAP.id === 'm2' && (k === 'R1' || k === 'R3' || k === 'sacks' || k === 'rack'));
+    const wItem = (k, x, y, s, f) => { const o = wItem0(k, x, y, s, f); if (wSoft(k)) { o.soft = 1; o.r = 0; } return o; };
+    const wItem0 = (k, x, y, s, f) => { s = s || 1; const c = k[0], T = c === 'T' && k.length === 2, R = c === 'R' && k.length === 2; return T ? { x, y, r: Math.round((k === 'T5' ? 38 : 26) * Math.min(1.1, s)), kind: 'tree', v: +k[1], s, f } : R ? { x, y, r: Math.round(34 * Math.min(1.15, s)), kind: 'rock', v: +k[1], s, f } : { x, y, r: Math.round((WX_R[k] || 24) * Math.min(1.1, s)), kind: 'x', k, s, f }; };
     function wildScenes() {   // elige el lugar de cada escena y devuelve sus piezas
       const O = [], S = state.scn = [], R = REGION, road = CUR_MAP.road, L = SCENES[CUR_MAP.id]; if (!L) return O;
       L.forEach(D => { for (let i = 0; i < D.n; i++) for (let t = 0; t < 500; t++) {
@@ -5706,7 +5721,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.decorations = (state.decorations || []).filter(d => !S.some(q => Math.hypot(q.x - d.x, q.y - d.y) < q.r * .85) && !Z.some(z => Math.hypot(z.x - d.x, z.y - d.y) < z.r));
       state.obstacles = O; wildGrid(); return O;
     }
-    function wildGrid() { const G = new Map(); state.obstacles.forEach(o => { const k = Math.floor(o.x / 200) * 1000 + Math.floor(o.y / 200); if (!G.has(k)) G.set(k, []); G.get(k).push(o); }); state.obsGrid = G; }
+    function wildGrid() { const G = new Map(); state.obstacles.forEach(o => { if (o.soft) return; const k = Math.floor(o.x / 200) * 1000 + Math.floor(o.y / 200); if (!G.has(k)) G.set(k, []); G.get(k).push(o); }); state.obsGrid = G; }
 
     // ---- Bordes ----
     function rimPts(sp) {   // puntos repartidos sobre el borde, con la dirección hacia afuera
@@ -7694,7 +7709,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
 
     // ===== v1.0.17: FURIA DEL MAPA (idea de Yoel: que al final no convenga quedarse parado). Desde el minuto 5, quedarse unos segundos en el mismo lugar despierta a la tierra ahí; cada mapa pega a su manera =====
-    const WR_T0 = 300, WR_R = 170, WR_HIT = 80, WR_WARN = 1.35;   // desde cuándo, radio del lugar, radio de cada golpe y aviso
+    const WR_T0 = 300, WR_R = 170, WR_HIT = 80, WR_WARN = 1.35, WR_STEP = 30;   // desde cuándo, radio del lugar, radio de cada golpe y aviso
     const WRATH = {
       m1: { rgb: '240, 138, 62', col: '#f08a3e', say: 'Los arqueros del bosque apuntan al que se detiene' },
       m2: { rgb: '255, 96, 116', col: '#ff6074', say: 'Los hongos brotan bajo los pies del que se detiene' },
@@ -7772,14 +7787,16 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.hazards.push({ x: q.x, y: q.y, r: WR_HIT, t, max: t, col: K.col, rgb: K.rgb, bcol: K.col, dmg: 1, mute: 1, keep: 1.15, wr: wrId(), sd: Math.random() * 6.28, pts: null });
     }
     function updateWrath(dt) {
-      const p = state.player, W = state.wr || (state.wr = { x: p.x, y: p.y, zx: 0, zy: 0, id: 'm1', t: 0, on: 0, k: 0, cd: 0, n: 0, said: 0 }), dev = state.dev.wr;
+      const p = state.player, W = state.wr || (state.wr = { x: p.x, y: p.y, zx: 0, zy: 0, id: 'm1', t: 0, on: 0, k: 0, cd: 0, n: 0, said: 0, px: p.x, py: p.y, go: 0 }), dev = state.dev.wr, mv = p.isMoving || p.dashT > 0 ? Math.hypot(p.x - (W.px || 0), p.y - (W.py || 0)) : 0; W.px = p.x; W.py = p.y; W.go = W.go || 0;
       W.k = Math.max(0, Math.min(1, W.k + (W.on ? dt / 0.35 : -dt / 0.6)));
       const live = (state.time >= WR_T0 && hordeTime()) || (dev && !cineLock() && !hasBoss());
       if (!live || Math.hypot(p.x - W.x, p.y - W.y) > WR_R) { W.x = p.x; W.y = p.y; W.t = W.on = 0; return; }
       const u = wrU(), K = WRATH[wrId()];
+      // v1.0.40: el tiempo corre solo con el héroe quieto. Un paso corto (WR_STEP, unos 0,2 s caminando) vuelve la cuenta a cero; que te empujen o caminar contra un árbol no cuenta como moverse
       if (!W.on) {
+        if (mv > dt * 25) { W.go += mv; if (W.go >= WR_STEP) { W.go = W.t = 0; W.x = p.x; W.y = p.y; } return; }
         W.t += dt; if (W.t < (dev ? 1.5 : 5 - 1.5 * u) || skyBusy()) return;
-        W.on = 1; W.zx = W.x; W.zy = W.y; W.id = wrId(); W.n = W.cd = 0; state.shake = Math.max(state.shake, 4); sfx(46, 1, 'sawtooth', 0.07); sfx(61, 0.8, 'square', 0.03); burst(p.x, p.y, 10, K.col, 150);
+        W.on = 1; W.go = 0; W.zx = W.x = p.x; W.zy = W.y = p.y; W.id = wrId(); W.n = W.cd = 0; state.shake = Math.max(state.shake, 4); sfx(46, 1, 'sawtooth', 0.07); sfx(61, 0.8, 'square', 0.03); burst(p.x, p.y, 10, K.col, 150);
         state.texts.push({ x: p.x, y: p.y - 52, v: '¡Muévete!', c: K.col, life: 1.3 }); if (!W.said) { W.said = 1; const N = save.wrS = save.wrS || {}, id = W.id; if ((N[id] || 0) < 3) { N[id] = (N[id] || 0) + 1; shout({ t: '¡NO TE QUEDES QUIETO!', s: K.say, secs: 3 }); } }   // el cartel, las tres primeras partidas de cada mapa
       }
       if ((W.cd -= dt) > 0 || skyBusy()) return;
@@ -10638,10 +10655,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     function drawBanner() {
       const b = state.flag; if (!b) return;
-      const P = worldToScreen(b.x, b.y), z = CAMERA_ZOOM, R = b.R * z, fade = Math.min(1, b.t / 1.2), now = performance.now() / 1000;
+      const P = worldToScreen(b.x, b.y), z = 0.62, R = b.R, fade = Math.min(1, b.t / 1.2), now = performance.now() / 1000;
       ctx.save(); ctx.globalAlpha = 0.85 * fade;
       ctx.fillStyle = 'rgba(253,224,71,.10)'; ctx.strokeStyle = 'rgba(253,224,71,.55)'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.lineDashOffset = -now * 20;
-      ctx.beginPath(); ctx.ellipse(P.x, P.y, R, R * ISO_TILT_Y, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.ellipse(P.x, P.y, R, R * ISO_TILT_Y * ISO_TILT_Y, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
       const H = 92 * z, w = Math.sin(now * 4) * 4 * z;
       ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 5 * z; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P.x, P.y - H); ctx.stroke();
       ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(P.x, P.y - H, 5 * z, 0, 6.3); ctx.fill();
@@ -12161,7 +12178,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       // frascos en el aire
       (state.flasks || []).forEach(f => {
         const k = f.t / f.T, x = f.x0 + (f.x1 - f.x0) * k, y = f.y0 + (f.y1 - f.y0) * k, pos = worldToScreen(x, y), h = Math.sin(Math.PI * k) * 70;
-        const fc = f.el && ELEMENTS[f.el] ? rgbOf(ELEMENTS[f.el].color) : ['74,222,128', '251,146,60', '96,165,250', '74,222,128', '203,213,225'][f.col], fk = (f.el ? 1.25 : 1) * (f.big ? 2.1 : 1); if (f.big) { const q = worldToScreen(f.x1, f.y1), BR = 72 * Math.sqrt(p.area) * 1.8 * (hasU('flask', 'volatile') ? 1.5 : 1) * CAMERA_ZOOM; ctx.save(); ctx.strokeStyle = 'rgba(163,230,53,.85)'; ctx.fillStyle = 'rgba(163,230,53,.12)'; ctx.lineWidth = 3; ctx.setLineDash([12, 8]); ctx.lineDashOffset = -t * 40; ctx.beginPath(); ctx.ellipse(q.x, q.y, BR, BR * ISO_TILT_Y, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.restore(); } fxA(f.tc && !f.el ? skT(WPN.flask(hbRgb(f.tc)), f.tc === ORO_N ? f.tc : '') : WPN.flask((f.big ? '163,230,53' : fc || '203,213,225').replace(/\s/g, '')), pos.x, pos.y - 16 - h, 30 * fk, 39 * fk, t * 9 + f.x1);
+        const fc = f.el && ELEMENTS[f.el] ? rgbOf(ELEMENTS[f.el].color) : ['74,222,128', '251,146,60', '96,165,250', '74,222,128', '203,213,225'][f.col], fk = (f.el ? 1.25 : 1) * (f.big ? 2.1 : 1); if (f.big) { const q = worldToScreen(f.x1, f.y1), BR = 72 * Math.sqrt(p.area) * 1.8 * (hasU('flask', 'volatile') ? 1.5 : 1) * (state.evolved ? 1.2 : 1); ctx.save(); ctx.strokeStyle = 'rgba(163,230,53,.85)'; ctx.fillStyle = 'rgba(163,230,53,.12)'; ctx.lineWidth = 3; ctx.setLineDash([12, 8]); ctx.lineDashOffset = -t * 40; ctx.beginPath(); ctx.ellipse(q.x, q.y, BR, BR * ISO_TILT_Y, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.restore(); } fxA(f.tc && !f.el ? skT(WPN.flask(hbRgb(f.tc)), f.tc === ORO_N ? f.tc : '') : WPN.flask((f.big ? '163,230,53' : fc || '203,213,225').replace(/\s/g, '')), pos.x, pos.y - 16 - h, 30 * fk, 39 * fk, t * 9 + f.x1);
       });
       // zarpazos
       (state.claws || []).forEach(c => {   // v258: zarpazo = 3 tajos paralelos en diagonal hacia el enemigo; se dibujan de punta a punta y se desvanecen
@@ -13886,7 +13903,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.obstacles = (state.obstacles || []).filter(o => o.kind === 'hall' || Math.hypot(o.x - x, o.y - y) > r);
       state.decorations = (state.decorations || []).filter(d => Math.hypot(d.x - x, d.y - y) > r);
       const grid = new Map();
-      state.obstacles.forEach(o => { const k = Math.floor(o.x / 200) * 1000 + Math.floor(o.y / 200); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); });
+      state.obstacles.forEach(o => { if (o.soft) return; const k = Math.floor(o.x / 200) * 1000 + Math.floor(o.y / 200); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); });
       state.obsGrid = grid;
     }
     function gruntify(e) {
@@ -18952,7 +18969,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       .bVio,#heroRnd{border-image-source:${pVio}!important;color:#f3ebff!important;text-shadow:0 2px 2px #000!important}
       .bBro{border-image-source:${pBronze}!important;color:#fff0d9!important;text-shadow:0 2px 2px #000!important}
       .setBtn.off,.btn-primary:disabled,#heroGo.locked,#selPlay.locked{border-image-source:${pDim}!important;color:#978f80!important;text-shadow:0 1px 2px #000!important;opacity:1!important;filter:none!important}
-      .setBtn b{color:#f2c75c!important;opacity:1!important}.setBtn.off b{color:#a3705f!important}.setBtn:not(.off):not([data-set=joy]):not([data-set=hpst]):not([data-set=xpst]):not([data-set=btnf]):not([data-set=cam]):not([data-set=fps]) b{color:#7ee08f!important}
+      .setBtn b{color:#f2c75c!important;opacity:1!important}.setBtn.off b{color:#a3705f!important}.setBtn:not(.off):not([data-set=joy]):not([data-set=hpst]):not([data-set=xpst]):not([data-set=btnf]):not([data-set=fps]) b{color:#7ee08f!important}
       .ctlB.on{border-image-source:${pGold}!important;color:#241203!important;text-shadow:none!important}
       #selPlay{color:#241203!important;text-shadow:0 1px 0 rgba(255,240,190,.6);border-image-width:20px!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.8))}
       #playBtn{border-image-width:20px!important}
@@ -19275,7 +19292,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
 
     function render() {   // v1.0.4: la cámara cae siempre en un punto entero de la pantalla: el piso se estampa tal cual (más rápido) y nada tiembla contra el piso
-      const cx = camera.x, cy = camera.y, q = GQ_RES[GQ], hx = canvas.width / 2, hy = canvas.height * 0.54; camera.x = Math.round((cx - hx) * q) / q + hx; camera.y = (Math.round((cy * ISO_TILT_Y - hy) * q) / q + hy) / ISO_TILT_Y;
+      const cx = camera.x, cy = camera.y, q = gqR(), hx = canvas.width / 2, hy = canvas.height * 0.54; camera.x = Math.round((cx - hx) * q) / q + hx; camera.y = (Math.round((cy * ISO_TILT_Y - hy) * q) / q + hy) / ISO_TILT_Y;
       try { renderWorld(); } finally { ART.on = false; camera.x = cx; camera.y = cy; }
     }
     function renderWorld() {
@@ -19286,7 +19303,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (inScene()) state.player.hurtT = 0; const hurt = state.mode === 'playing' && state.player.hurtT > 0;
       ctx.save();
       const sh = save.set.shake ? (hurt ? 14 : state.shake) : 0;
-      if (sh > 0.5) { const q = GQ_RES[GQ], r = () => Math.round((Math.random() - 0.5) * sh * q) / q; ctx.translate(r(), r()); }   // v1.0.5: en puntos enteros
+      if (sh > 0.5) { const q = gqR(), r = () => Math.round((Math.random() - 0.5) * sh * q) / q; ctx.translate(r(), r()); }   // v1.0.5: en puntos enteros
       if (state.vault) drawVaultRoom(); else drawFloor(); if (state.vault) { } else if (state.vThrone) { drawThroneHall(); drawVCineFx(); drawEndFloor(); } else drawVorgathThrone();
 
       if (GQ > 0) state.decorations.forEach(d => {
@@ -19816,7 +19833,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
 
     function resize() {
-      CAMERA_ZOOM = CAM_Z[(save.set && save.set.cam) | 0] || 0.62;
+      const pc = camPct(), d = Math.min(1.613, Math.max(1, window.devicePixelRatio || 1) * 1.25); CAMERA_ZOOM = 0.0062 * pc;
+      CAM_Q = pc > 100 ? Math.max(1, Math.floor(CAMERA_ZOOM * d * 4 + 0.05) / 4) : 1;   // de a cuartos, así las baldosas del piso se estampan sin estirar; nunca pinta más puntos que en Normal
       canvas.width = Math.round(window.innerWidth / CAMERA_ZOOM);
       canvas.height = Math.round(window.innerHeight / CAMERA_ZOOM);
       buildVignette();
@@ -19977,6 +19995,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function settingsHtml() {
       return `<button class="btn-primary setBtn2" data-act="stats" style="margin:0 0 10px;padding:11px;font-size:15px;width:100%">${uiI('scroll')} Estadísticas del héroe</button>` + quickHtml() + volHtml() + `<button class="btn-primary setBtn2" data-act="cfg" style="margin:12px 0 0;padding:11px;font-size:15px;width:100%">${uiI('gear')} Configuración</button>`;
     }
+    const camTx = () => { const p = camPct(); return p === 100 ? 'Normal' : p + '%'; };
+    const camRow = () => `<div class="camR" role="group" aria-label="Cámara"><button class="btn-primary camB" data-cam="-1" aria-label="Alejar la cámara"${camStep(-1) ? '' : ' disabled'}>−</button><div><span>Cámara</span><b aria-live="polite">${camTx()}</b></div><button class="btn-primary camB" data-cam="1" aria-label="Acercar la cámara"${camStep(1) ? '' : ' disabled'}>+</button></div>`;
+    let camT = 0;   // al tocar − o + el fondo de la pausa se aclara un momento, para ver cómo queda
+    function camClick(b) {
+      const n = camStep(+b.dataset.cam), R = b.parentNode; if (n) { save.set.cz = n; save.set.cam = n >= 100 ? 0 : n >= 90 ? 1 : 2; state._stillN = 0; resize(); if (state.player && state.mode === 'paused') render(); persist(); const O = document.getElementById('pauseScreen'); O.classList.add('camVer'); clearTimeout(camT); camT = setTimeout(() => O.classList.remove('camVer'), 1800); }
+      R.querySelector('b').textContent = camTx(); R.querySelectorAll('.camB').forEach(q => { q.disabled = !camStep(+q.dataset.cam); });
+    }
     function configHtml() {
       const on = k => save.set[k] ? 'ON' : 'OFF', row = (k, t) => `<button class="btn-primary setBtn${save.set[k] ? '' : ' off'}" data-set="${k}"><span>${t}</span><b>${on(k)}</b></button>`;
       return `<div class="pz-sec">Configuración</div><div class="pz-grid">`
@@ -19986,12 +20011,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         + `<button class="btn-primary setBtn" data-set="hpst"><span>Barra de vida</span>${barPrev('hp', save.set.hpst | 0)}<b>${HP_STYLES[save.set.hpst] || HP_STYLES[0]}</b></button>`
         + `<button class="btn-primary setBtn" data-set="xpst"><span>Barra de experiencia</span>${barPrev('xp', save.set.xpst | 0)}<b>${XP_STYLES[save.set.xpst] || XP_STYLES[0]}</b></button>`
         + `<button class="btn-primary setBtn" data-set="btnf" style="grid-column:1/3"><span>Forma de botones</span>${btnPrev(save.set.btnf | 0)}<b>${BTN_SHAPES[save.set.btnf] || BTN_SHAPES[0]}</b></button>`
-        + `<button class="btn-primary setBtn" data-set="cam" style="grid-column:1/3"><span>Cámara</span><b>${CAM_N[save.set.cam | 0]}</b></button>`
+        + camRow()
         + `<button class="btn-primary setBtn${save.set.fps ? '' : ' off'}" data-set="fps" style="grid-column:1/3"><span>Mostrar FPS</span><b>${FPS_POS[save.set.fps | 0]}</b></button>`
         + `<button class="btn-primary setBtn${GQ ? '' : ' off'}" data-set="gfx" style="grid-column:1/3"><span>Gráficos</span><b>${save.set.gqA ? 'Automáticos · ' : ''}${GQ_N[GQ]}</b></button></div>`
         + `<button class="btn-primary setBtn2" data-act="back" style="margin:10px 0 0;padding:9px;font-size:14px;width:100%">‹ Volver</button>`;
     }
     function onSettingsClick(ev) {
+      const cb = ev.target.closest && ev.target.closest('.camB'); if (cb) { camClick(cb); return; }
       const q = ev.target.closest && ev.target.closest('.setBtn2');
       if (q) {
         const a = q.dataset.act;
@@ -20004,7 +20030,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       const b = ev.target.closest && ev.target.closest('.setBtn'); if (!b) return;
       const k = b.dataset.set;
-      if (k === 'joy') { const j = uiCfg.joy, i = j.h ? -1 : JOY_SZ.findIndex(q => q.s === j.s); if (!j.h && i === 2) j.h = 1; else { j.h = 0; j.s = JOY_SZ[i + 1].s; } applyJoySize(); uiSave(); } else if (k === 'hpst') { save.set.hpst = ((save.set.hpst | 0) + 1) % HP_STYLES.length; hpKey = ''; if (state.player) syncHud(); } else if (k === 'xpst') { save.set.xpst = ((save.set.xpst | 0) + 1) % XP_STYLES.length; XB.k = ''; if (state.player) syncHud(); } else if (k === 'gfx') { AutoQ.off = 0; if (save.set.gqA) { save.set.gqA = 0; setGQ(3); } else if (!GQ) { save.set.gqA = 1; setGQ(3); } else setGQ(GQ - 1); if (state.player && state.mode === 'paused') render(); } else if (k === 'cam') { save.set.cam = ((save.set.cam | 0) + 1) % CAM_Z.length; resize(); } else if (k === 'fps') { save.set.fps = ((save.set.fps | 0) + 1) % (FPS_POS.length - (fpsAt ? 0 : 1)); applyFps(); } else if (k === 'btnf') { save.set.btnf = ((save.set.btnf | 0) + 1) % BTN_SHAPES.length; applyBtnShape(); } else { save.set[k] = save.set[k] ? 0 : 1; if (k === 'vib' && save.set.vib) { try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} } }
+      if (k === 'joy') { const j = uiCfg.joy, i = j.h ? -1 : JOY_SZ.findIndex(q => q.s === j.s); if (!j.h && i === 2) j.h = 1; else { j.h = 0; j.s = JOY_SZ[i + 1].s; } applyJoySize(); uiSave(); } else if (k === 'hpst') { save.set.hpst = ((save.set.hpst | 0) + 1) % HP_STYLES.length; hpKey = ''; if (state.player) syncHud(); } else if (k === 'xpst') { save.set.xpst = ((save.set.xpst | 0) + 1) % XP_STYLES.length; XB.k = ''; if (state.player) syncHud(); } else if (k === 'gfx') { AutoQ.off = 0; if (save.set.gqA) { save.set.gqA = 0; setGQ(3); } else if (!GQ) { save.set.gqA = 1; setGQ(3); } else setGQ(GQ - 1); if (state.player && state.mode === 'paused') render(); } else if (k === 'fps') { save.set.fps = ((save.set.fps | 0) + 1) % (FPS_POS.length - (fpsAt ? 0 : 1)); applyFps(); } else if (k === 'btnf') { save.set.btnf = ((save.set.btnf | 0) + 1) % BTN_SHAPES.length; applyBtnShape(); } else { save.set[k] = save.set[k] ? 0 : 1; if (k === 'vib' && save.set.vib) { try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} } }
       persist(); b.outerHTML = configHtml().match(new RegExp('<button[^>]*data-set="' + k + '"[\\s\\S]*?</button>'))[0];
     }
     $('pauseBody').addEventListener('click', onSettingsClick);
