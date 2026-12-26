@@ -1074,7 +1074,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.42</div>
+    <div id="titleVer">v1.0.43</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1095,7 +1095,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.42 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.43 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -8394,6 +8394,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       };
       const corre = fn => { try { const v = on(); if (!v) return null; const b = salida(), g = audio.createGain(); g.connect(b); fn(kit(g, v), audio.currentTime + 0.02); return g; } catch (e) { return null; } };   // un sonido nunca frena la fusión
       return {
+        corre, vol: on, canal: () => on() ? salida() : null,
         // T: caída de cada pieza, giro, choque en el centro y revelación (segundos)
         ritual(T) {
           const g = corre((k, t) => {
@@ -8424,6 +8425,43 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           [[220, 0.3], [175, 0.52], [139, 0.76]].forEach(([f, x], i) => { const d = i < 2 ? 0.34 : 1.1; k.tono(f, t + x, d, 0.24, { w: 'triangle', a: 0.02, to: f * (i < 2 ? 0.98 : 0.9) }); k.tono(f * 2, t + x, d * 0.7, 0.05, { a: 0.02 }); k.tono(f / 2, t + x, d, 0.09, { w: 'sawtooth', a: 0.02, lp: 480 }); });
           k.aire(t + 0.12, 1.5, 4200, 1100, 0.1, 0.12, 0.5);
         })
+      };
+    })();
+    // ===== v1.0.43 (Yoel): sonidos de los cofres. Un brillo suave y continuo mientras el cofre está a la vista, y un destello al abrirlo =====
+    const COF = (() => {
+      const V = new Set(); let L = null, reloj = 0, cerca = 0, cercaT = 0;   // L = el brillo que suena (uno solo, aunque haya varios cofres)
+      function prende() {
+        const b = FUS.canal(); if (!b) return null; const g = audio.createGain(), N = [], t = audio.currentTime; g.gain.setValueAtTime(0.0001, t); g.connect(b);
+        const osc = (f, w, dst) => { const n = audio.createOscillator(); n.type = w || 'sine'; n.frequency.value = f; n.connect(dst); n.start(t); N.push(n); };
+        // cinco notas de cristal; cada una respira a su propio ritmo, así nunca se repite igual
+        [[293.7, .3, .11], [440, .24, .17], [587.3, .2, .23], [880, .1, .41], [1480, .045, .67], [2217, .022, 1.13]].forEach(([f, a, v]) => { const q = audio.createGain(), m = audio.createGain(); q.gain.value = a * .6; m.gain.value = a * .4; m.connect(q.gain); osc(v, 'sine', m); osc(f, 'sine', q); osc(f * 1.0035, 'sine', q); q.connect(g); });
+        return { g, N, v: 0 };
+      }
+      function apaga() { const l = L; L = null; if (!l) return; const t = audio.currentTime; l.g.gain.cancelScheduledValues(t); l.g.gain.setTargetAtTime(0.0001, t, 0.12); l.N.forEach(n => { try { n.stop(t + 0.9); } catch (e) { /* ya estaba parado */ } }); setTimeout(() => { try { l.g.disconnect(); } catch (e) { /* ya estaba suelto */ } }, 1100); }
+      const seVe = el => { const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) return false; const q = document.elementFromPoint(r.left + r.width / 2, Math.max(1, Math.min(innerHeight - 1, r.top + r.height / 2))); return !!q && (el.contains(q) || q.contains(el)); };
+      function mira() {   // cinco veces por segundo, y solo si hay un cofre: ¿se ve alguno?
+        let v = 0; V.forEach(o => { if (!o.el.isConnected) V.delete(o); else if (o.k > v && seVe(o.el)) v = o.k; });
+        const hay = performance.now() - cercaT < 400; if (hay && state.mode === 'playing' && !(state.endT > 0)) v = Math.max(v, cerca);
+        if (document.hidden) v = 0; v *= FUS.vol();
+        try { if (v > 0.001) { if (!L) L = prende(); if (L && Math.abs(L.v - v) > 0.01) { L.v = v; L.g.gain.setTargetAtTime(v * 0.17, audio.currentTime, 0.25); } } else apaga(); } catch (e) { L = null; }   // un sonido nunca frena el juego
+        if (!V.size && !hay) { clearInterval(reloj); reloj = 0; apaga(); }
+      }
+      const anda = () => { if (!reloj) reloj = setInterval(mira, 200); };
+      return {
+        en(el, k) { V.add({ el, k }); anda(); },   // un cofre del menú
+        ve(d) { cerca = Math.max(0.14, 1 / (1 + (d / 230) * (d / 230))); cercaT = performance.now(); anda(); },   // un cofre de la partida: suena más cuanto más cerca está el héroe
+        suena: () => !!L,
+        // r: la mejor rareza que salió. Cerrojo, soplo de luz y cristales que trepan; cuanto más raro, más largo
+        destello(r) {
+          if (L) { L.v = 0; L.g.gain.setTargetAtTime(0.0001, audio.currentTime, 0.08); }
+          return FUS.corre((k, t) => {
+            k.metal(196, t, 0.32, 0.07); k.bombo(t + 0.02, 0.2, 100); k.aire(t, 0.55, 1800, 8800, 0.12, 0.3, 0.7);
+            const N = [587, 880, 1175, 1480, 1760, 2349, 2960, 3520], a = t + 0.1; N.forEach((f, i) => k.camp(f, a + i * 0.045, 1.1 - i * 0.07, 0.1 - i * 0.008));
+            const b = a + N.length * 0.045; k.aire(b, 1.1 + r * 0.1, 9000, 5200, 0.07, 0.01, 0.6); [587, 740, 880].forEach(f => k.tono(f, b - 0.06, 1.3 + r * 0.25, 0.05, { a: 0.05 })); k.tono(293.7, b - 0.06, 1.4, 0.06, { a: 0.04, w: 'triangle' });
+            for (let i = 0; i < 6 + r * 3; i++) k.camp([2349, 2960, 1760, 3520, 2637][(i * 3 + i % 2) % 5], b + 0.06 + i * 0.07 + (i % 3) * 0.02, 0.45, 0.034 * (1 - i / 26));
+            if (r > 2) { [147, 220, 294, 370].forEach(f => k.bronce(f, b, 1.3 + (r - 3) * 0.5, 0.032)); k.bombo(b, 0.24, 90); }
+          });
+        }
       };
     })();
     // ===== v360: sonidos del armado de la Corona Negra =====
@@ -9291,8 +9329,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function savePisar(o) { o.sq = (+save.sq || 0) + 1; const j = JSON.stringify(o); if (!lsPut('horde-save', j)) return false; Boveda.put('save', { sq: o.sq, kills: +(o.prog || {}).kills || 0, j }); return true; }
     // el juego abierto en dos pestañas: cada una toma lo que guardó la otra, así ninguna pisa el progreso con datos viejos
     addEventListener('storage', e => { if (e.key !== 'horde-save' || !e.newValue || window.__noSave) return; const o = saveRead(e.newValue); if (!o || (+o.sq || 0) < (+save.sq || 0)) return; for (const k in save) if (!(k in o)) delete save[k]; Object.assign(save, o); });
+    var loteN = 0;   // v1.0.43: varios cambios juntos se guardan una sola vez, al final y pase lo que pase
+    function persistLote(f) { loteN++; try { f(); } finally { loteN--; if (!loteN) persist(); } }
     function persist() {
-      if (window.__noSave) return; save.sq = (+save.sq || 0) + 1; let j; try { j = JSON.stringify(save); } catch (e) { return; }
+      if (loteN) return; if (window.__noSave) return; save.sq = (+save.sq || 0) + 1; let j; try { j = JSON.stringify(save); } catch (e) { return; }
       Boveda.sucio = true; Boveda.put('save', { sq: save.sq, kills: +(save.prog || {}).kills || 0, j });
       if (!lsPut('horde-save', j)) { if (!saveFail) { saveFail = 1; saveTell('Este equipo no deja guardar: tu progreso se pierde al cerrar'); } return; }
       saveFail = 0; if (Date.now() - copiaT > 6e4 && !midRun()) { copiaT = Date.now(); lsPut('horde-copia', j); }
@@ -9917,7 +9957,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const box = document.getElementById('equipBody'); box.innerHTML = '';
       if (!box._eqScroll) { box._eqScroll = 1; const sc = box.closest('.card-panel'); if (sc) sc.addEventListener('scroll', () => { if (document.getElementById('eqPop')) { eqPopClose(); eqSel = null; } }, { passive: true }); }
       const sel = save.inv.find(i => i.id === eqSel);
-      if (save.chests.length) { const cb = document.createElement('button'); cb.className = 'btn-primary'; cb.style.cssText = 'width:100%;margin-bottom:12px;background:linear-gradient(90deg,#f59e0b,#dc2626);color:#fff;box-shadow:0 0 14px rgba(251,191,36,.6)'; cb.textContent = `Abrir cofre (${save.chests.length})`; cb.onclick = () => openSavedChest(); box.appendChild(cb); }
+      if (save.chests.length) {
+        const n = save.chests.length, fila = document.createElement('div'); fila.style.cssText = 'display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:12px';
+        const bot = (t, todos) => { const b = document.createElement('button'); b.className = 'btn-primary'; b.style.cssText = 'margin:0;padding:7px 6px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 0 14px rgba(251,191,36,.6)'; b.innerHTML = `<img src="${dailyU(todos ? 1 : 0)}" alt="" style="width:34px;height:34px;flex:none">${t}`; b.onclick = () => openSavedChest(null, todos); fila.appendChild(b); };
+        bot(`Abrir cofre (${n})`); if (n > 1) bot('Abrir todos', true); box.appendChild(fila); COF.en(fila, .55);
+      }
       const narrow = window.innerWidth < 640, SZ = narrow ? 60 : 66;
       const slotBtn = (it, ty, lbl, sz) => { const b = document.createElement('button'); b.className = 'eq-slot' + (it ? it.r === 4 ? ' gl4' : ' r' + it.r : ' empty') + (it && it.id === eqSel ? ' sel' : ''); b.style.backgroundImage = `url(${slotU(it ? it.r : -1)})`; if (sz) b.style.width = b.style.height = sz + 'px';
         if (ty >= 0) { const c = gearCanvas(ty, it ? it.r : 0, sz ? (it ? sz - 6 : sz - 18) : 54, it && it.set, 1); if (!sz) c.style.width = c.style.height = '88%'; if (lbl) c.style.marginTop = '-7px'; b.appendChild(c); } if (lbl) b.insertAdjacentHTML('beforeend', `<small>${lbl}</small>`); return b; };
@@ -17504,10 +17548,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (chest.ark) {   // v358: el arca se abre y recién ahí llega el destello final
           if (Math.abs(p.x - chest.x) > 88 || Math.abs(p.y - chest.y) > p.radius + 26) continue;
           state.bigOpened = true; state.endT = 2 + ARK_T; state.endWhite = true; state.endFade = 0; state.shake = 6; resetJoystick(); burst(chest.x, chest.y - 40, 40, '#fbbf24', 260);
-          sfx(58, 1.3, 'sawtooth', 0.09); [392, 494, 587, 784, 988].forEach((f, i) => setTimeout(() => sfx(f, 0.7, 'triangle', 0.06), 350 + i * 190)); break;
+          COF.destello(4); break;
         }
         if (!chest.carried && Math.hypot(p.x - chest.x, p.y - chest.y) <= p.radius + 24) {
-          state.chests.splice(i, 1);
+          state.chests.splice(i, 1); COF.destello(chest.isFinal ? 3 : 1);
           if (chest.isFinal && isBetray() && startBetrayal()) {
             state.bigOpened = true;
           } else if (chest.isFinal && ENDLESS_ON && !state.endless) {
@@ -18055,22 +18099,59 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!items.length) { box.innerHTML = '<div style="color:#94a3b8;font-size:13px;margin-bottom:8px">' + (win ? 'Te subiste al corcel sin llevarte el cofre del Gran Jefe: el equipo quedó en el campo.' : 'Sin cofre esta vez. Si pierdes, hay que aguantar al menos 5:00 y tener suerte.') + '</div>'; return; }
       box.innerHTML = `<div style="margin-bottom:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.1);color:#fde68a;font-weight:700">${items[0] && items[0].n > 1 ? '¡Cofre doble guardado! Trae ' + items[0].n + ' piezas (Fortuna Dorada)' : 'Cofre guardado'}</div>`;
     }
-    function openSavedChest(parent) {
+    // v1.0.43: abre un cofre o todos los guardados. Lo ganado queda guardado ANTES de la animación: si se cierra el juego en el medio no se pierde nada
+    function openSavedChest(parent, todos) {
       if (!save.chests.length) return;
-      const c = save.chests.shift(), items = rollItems(!!c.w, c.n); aN('ch');
-      if (c.exc && !items.some(i => i.r === 4)) { items.unshift(randExc()); }   // v259: cofre del día 7
-      persist(); updEquipBadge();
-      const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(5,3,10,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow-y:auto';
-      ov.innerHTML = '<div style="color:#fde047;font-weight:800;font-size:20px;margin-bottom:10px">' + (c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : c.n > 1 ? '¡Cofre doble! 2 piezas' : '¡Equipo conseguido!') + '</div>';
-      items.forEach((it, i) => {
-        const row = document.createElement('div'); row.style.cssText = `display:flex;gap:10px;align-items:center;justify-content:center;margin:6px 0;padding:10px;width:min(340px,92%);border:2px solid ${RCOL[it.r]};border-radius:12px;background:#120d08;opacity:0;transform:scale(.8);transition:all .5s ${i * 0.35}s;box-shadow:${gearGlow(it.r)}`;
-        if (it.r === 4) row.classList.add('gl4');
-        row.appendChild(gearCanvas(it.slot, it.r, 68, it.set)); row.insertAdjacentHTML('beforeend', `<div style="text-align:left"><b style="color:${RCOL[it.r]}">${it.set ? '✦ ' : ''}${it.name}</b><br><small>Grado: ${RARITY[it.r]}${it.set ? ' · ' + EXC_SETS[it.set].name : ''} · ${gearLine(it)}${isOn(it) ? ' · equipada' : ''}</small></div>`);
-        ov.appendChild(row); requestAnimationFrame(() => requestAnimationFrame(() => { row.style.opacity = 1; row.style.transform = 'none'; }));
-      });
-      const ok = document.createElement('button'); ok.className = 'btn-primary'; ok.style.marginTop = '14px'; ok.textContent = 'Aceptar'; ok.onclick = () => { ov.remove(); renderEquip(); }; ov.appendChild(ok);
-      (parent || document.getElementById('equipScreen')).appendChild(ov); sfx(520, 0.25, 'triangle', 0.08); sfx(780, 0.4, 'triangle', 0.08);
+      const cs = todos ? save.chests.slice() : [save.chests[0]], c = cs[0], items = [];
+      persistLote(() => cs.forEach(c => {
+        save.chests.shift(); const L = rollItems(!!c.w, c.n); aN('ch');
+        if (c.exc && !L.some(i => i.r === 4)) L.unshift(randExc());   // v259: cofre del día 7
+        items.push(...L);
+      }));
+      updEquipBadge();
+      const N = cs.length, top = items.reduce((m, i) => Math.max(m, i.r), 0), ov = document.createElement('div'), $q = s => ov.querySelector(s);
+      if (!document.getElementById('cofCss')) { const s = document.createElement('style'); s.id = 'cofCss'; s.textContent = COF_CSS; document.head.appendChild(s); }
+      ov.className = 'cofOv'; ov.innerHTML = `<div class="cofC" style="--c:${RCOL[top]}"><i class="cofR"></i><i class="cofG"></i><img class="cA" src="${dailyU(0, 1)}" alt=""><img class="cB" src="${dailyU(1, 1)}" alt=""><i class="cofF"></i></div><div class="cofD"></div>`;
+      const D = $q('.cofD'); let fase = 0;
+      const abre = () => {
+        if (fase) return; fase = 1; if (!ov.isConnected) return; ov.classList.add('ya'); COF.destello(top);
+        D.innerHTML = `<div class="cofT">${N > 1 ? `¡${N} cofres abiertos!` : c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : c.n > 1 ? '¡Cofre doble! 2 piezas' : '¡Equipo conseguido!'}</div>`;
+        if (N > 1) varios(); else items.forEach((it, i) => {
+          const row = document.createElement('div'); row.className = 'cofP' + (it.r === 4 ? ' gl4' : ''); row.style.cssText = `border-color:${RCOL[it.r]};box-shadow:${gearGlow(it.r)};animation-delay:${.12 + i * .35}s`;
+          row.appendChild(gearCanvas(it.slot, it.r, 68, it.set)); row.insertAdjacentHTML('beforeend', ficha(it)); D.appendChild(row);
+        });
+        const ok = document.createElement('button'); ok.className = 'btn-primary'; ok.textContent = 'Aceptar'; ok.onclick = () => { ov.remove(); renderEquip(); }; D.appendChild(ok);
+      };
+      const ficha = it => `<div style="text-align:left"><b style="color:${RCOL[it.r]}">${it.set ? '✦ ' : ''}${it.name}</b><br><small>Grado: ${RARITY[it.r]}${it.set ? ' · ' + EXC_SETS[it.set].name : ''} · ${gearLine(it)}${isOn(it) ? ' · equipada' : ''}</small></div>`;
+      const varios = () => {   // muchas piezas: cuántas salieron de cada rareza, casilleros iguales de mejor a peor y un solo cartel de detalle
+        const L = items.slice().sort((a, b) => b.r - a.r || a.slot - b.slot), paso = Math.min(.05, 1.1 / L.length);
+        D.insertAdjacentHTML('beforeend', `<div class="cofN">${[4, 3, 2, 1, 0].map(r => { const n = L.filter(i => i.r === r).length; return n ? `<span style="color:${RCOL[r]}">${RARITY[r]} <b>${n}</b></span>` : ''; }).join('')}</div>`);
+        const g = document.createElement('div'), d = document.createElement('div'); g.className = 'cofL'; d.className = 'cofP cofX'; let sel = null;
+        const elige = (it, b) => { if (sel) sel.classList.remove('sel'); sel = b; b.classList.add('sel'); d.style.borderColor = RCOL[it.r]; d.innerHTML = ''; d.appendChild(gearCanvas(it.slot, it.r, 56, it.set)); d.insertAdjacentHTML('beforeend', ficha(it)); };
+        L.forEach((it, i) => { const b = document.createElement('button'); b.className = 'eq-slot ' + (it.r === 4 ? 'gl4' : 'r' + it.r); b.style.cssText = `background-image:url(${slotU(it.r)});animation-delay:${.12 + i * paso}s`; b.appendChild(gearCanvas(it.slot, it.r, 46, it.set, 1)); b.onclick = () => elige(it, b); g.appendChild(b); if (!i) elige(it, b); });
+        D.appendChild(g); D.appendChild(d);
+      };
+      (parent || document.getElementById('equipScreen')).appendChild(ov); COF.en($q('.cofC'), 1);
+      ov.onclick = abre; setTimeout(abre, 1000);   // un toque lo abre ya
     }
+    const COF_CSS = `.cofOv{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 38%,#241408,#070409 70%);display:flex;flex-direction:column;align-items:center;padding:16px;overflow-y:auto;box-sizing:border-box}
+      .cofOv::before,.cofOv::after{content:'';flex:1 1 0}
+      .cofC{position:relative;width:150px;height:150px;flex:none;transition:margin .35s}.cofOv.ya .cofC{margin:-8px 0 0}
+      .cofC img{position:absolute;left:-16.7%;top:-16.7%;width:133.4%;height:133.4%}.cofC .cB{opacity:0}.cofOv.ya .cA{opacity:0}.cofOv.ya .cB{opacity:1;animation:cofS .45s ease-out}
+      .cofC .cA{animation:cofE .3s ease-out,cofT .16s linear .3s infinite}
+      .cofG,.cofR,.cofF{position:absolute;pointer-events:none}.cofG{inset:-34px;border-radius:50%;background:radial-gradient(circle,rgba(255,205,96,.55),rgba(255,170,40,.16) 45%,transparent 70%);animation:cofP 1s ease-in-out infinite}
+      .cofR{inset:-95px;border-radius:50%;background:repeating-conic-gradient(var(--c) 0 7deg,transparent 7deg 24deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 68%);mask:radial-gradient(circle,#000 10%,transparent 68%);opacity:0}.cofOv.ya .cofR{opacity:.42;transition:opacity .3s;animation:dcSpin 16s linear infinite}
+      .cofF{inset:-130px;border-radius:50%;background:radial-gradient(circle,#fffdf0,rgba(255,232,150,.75) 28%,transparent 66%);opacity:0}.cofOv.ya .cofF{animation:cofF .6s ease-out}
+      .cofD{position:relative;width:min(430px,100%);display:flex;flex-direction:column;align-items:center}
+      .cofT{color:#fde047;font:900 20px Georgia,serif;text-shadow:0 2px 3px #000;margin-bottom:8px}
+      .cofP{display:flex;gap:10px;align-items:center;justify-content:center;margin:6px 0;padding:10px;width:min(340px,92%);box-sizing:border-box;border:2px solid;border-radius:12px;background:#120d08;animation:cofI .4s ease-out both}.cofP.gl4{animation:cofI .4s ease-out both,gearPulse 2.4s ease-in-out .6s infinite}
+      .cofX{width:100%;min-height:80px;justify-content:flex-start;animation-delay:.2s}
+      .cofN{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:13px;margin-bottom:8px}
+      .cofL{display:grid;grid-template-columns:repeat(auto-fill,54px);gap:6px;justify-content:center;width:100%;max-height:max(150px,38vh);overflow-y:auto;padding:8px;box-sizing:border-box;border:2px solid #8a6a2b;border-radius:8px;background:#0d0907}
+      .cofL .eq-slot{width:54px;height:54px;flex:none;animation:cofI .3s ease-out both}
+      @media(max-height:480px){.cofC{width:92px;height:92px}.cofOv.ya .cofC{margin:0 0 -2px}.cofOv{padding:6px 16px}.cofT{margin-bottom:3px;font-size:18px}.cofN{margin-bottom:4px}.cofL{max-height:max(104px,29vh);padding:6px}.cofP{margin:4px 0;padding:6px 10px}.cofX{min-height:0}.cofOv .btn-primary{margin-top:6px}}
+      @keyframes cofE{from{opacity:0;transform:translateY(-26px)}}@keyframes cofT{25%{transform:rotate(-1.6deg)}75%{transform:rotate(1.6deg)}}@keyframes cofS{0%{transform:scale(.86,1.12)}45%{transform:scale(1.14,.94)}}
+      @keyframes cofP{50%{transform:scale(1.12);opacity:.7}}@keyframes cofF{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.5)}}@keyframes cofI{from{opacity:0;transform:scale(.7)}}`;
     function formatTime(sec) {
       const m = Math.floor(sec / 60).toString().padStart(2, '0');
       const s = Math.floor(sec % 60).toString().padStart(2, '0');
@@ -19123,7 +19204,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const throneI = () => `<img src="${cdUrl('thr', 100, 126, g => { g.translate(0, 5); paintThroneI(cdKit(g)); })}" alt="" style="width:100%;height:100%;display:block">`;
     const chestU = () => cdUrl('uchest', 60, 52, g => { const o = chestSp(1); g.drawImage(o.im, -2, -3, o.w, o.h); });
     // v336: cofre diario propio: laca carmesí, herrajes de oro pulido y esmeraldas; abierto (con luz) cuando hay uno para reclamar
-    const dailyU = open => cdUrl('dchest' + (open ? 1 : 0), 72, 72, g => { const R = mapRnd(23), L = (...a) => mapLin(g, ...a), S = (d, f, w, i) => mapShape(g, R, d, f, w, i), G = ['#fffbd6', '#ffd85a', '#c98a1a', '#6d4208'], W = ['#d2304a', '#8c1027', '#33040d'];
+    const dailyU = (open, gr) => cdUrl('dchest' + (open ? 1 : 0) + (gr ? 'g' : ''), gr ? 96 : 72, gr ? 96 : 72, g => { if (gr) g.translate(12, 16); const R = mapRnd(23), L = (...a) => mapLin(g, ...a), S = (d, f, w, i) => mapShape(g, R, d, f, w, i), G = ['#fffbd6', '#ffd85a', '#c98a1a', '#6d4208'], W = ['#d2304a', '#8c1027', '#33040d'];
       const gem = (x, y, r, a, b, c) => { S(`M${x} ${y - r} L${x + r * .85} ${y} L${x} ${y + r} L${x - r * .85} ${y} Z`, L(x - r, y - r, x + r, y + r, a, b, c), 1.1); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(x - r * .25, y - r * .35, r * .2, 0, 6.3); g.fill(); };
       g.translate(36, 58); g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.ellipse(0, 5, 31, 6, 0, 0, 6.3); g.fill();
       const lid = () => { S('M-29 -22 Q-30 -48 0 -49 Q30 -48 29 -22 Z', L(-20, -48, 20, -20, ...W), 2.2, () => { mapGrain(g, R, -29, -49, 58, 28, 40); g.fillStyle = 'rgba(255,210,215,.35)'; g.beginPath(); g.ellipse(-8, -43, 15, 3.4, -.12, 0, 6.3); g.fill(); g.strokeStyle = 'rgba(255,216,90,.7)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-10, -30); g.quadraticCurveTo(0, -42, 10, -30); g.quadraticCurveTo(0, -34, -10, -30); g.stroke(); });
@@ -19268,6 +19349,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.restore();
     }
     function drawChest25D(c) {
+      if (state.player) COF.ve(Math.hypot(c.x - state.player.x, c.y - state.player.y));
       if (c.ark) return drawArk(c);
       const pos = worldToScreen(c.x, c.y);
       if (pos.x < -60 || pos.x > canvas.width + 60 || pos.y < -60 || pos.y > canvas.height + 60) return;
@@ -21208,7 +21290,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         ${save.daily.pend ? '<button class="btn-primary" id="dailyClaim" style="display:block;width:100%;margin-bottom:8px">Reclamar cofre</button>' : ''}
         <div style="font-size:11.5px;color:#b9a67c;margin-bottom:12px">Al completar los 7 cofres, el último trae una pieza Excelente.<br>Nuevo día en <b style="color:#fde68a">${Math.floor(dailyLeft() / 36e5)} h ${Math.floor(dailyLeft() / 6e4) % 60} min</b></div>
         <button class="btn-primary" id="dailyOk">Cerrar</button></div>`;
-      document.body.appendChild(d); const close = () => d.remove(); $('dailyOk').onclick = close;
+      document.body.appendChild(d); if (save.daily.pend) COF.en(d.querySelector('.claim'), .8); const close = () => d.remove(); $('dailyOk').onclick = close;
       if ($('dailyClaim')) $('dailyClaim').onclick = () => { const c = save.daily.pend; delete save.daily.pend; save.chests.unshift(c); persist(); close(); updDaily(); openSavedChest(document.body); }; d.onclick = ev => { if (ev.target === d) close(); };
     }
     setTimeout(() => { dailyTick(); checkUnlocks(true); updDaily(); const b = document.getElementById('menuDailyBtn'); if (b) b.onclick = () => openDaily(); setInterval(() => { const k0 = save.daily.pStart; dailyTick(); if (k0 !== save.daily.pStart && state.mode === 'select') renderHeroSel(); updDaily(); }, 60000); }, 0);
