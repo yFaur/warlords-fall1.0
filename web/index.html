@@ -1106,7 +1106,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.62</div>
+    <div id="titleVer">v1.0.63</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1127,7 +1127,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.62</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.63</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -8348,10 +8348,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       (state.scars || []).forEach(sc => {
         const q = worldToScreen(sc.x, sc.y), k = sc.big ? 1.45 : 1; if (remL.length && remTapa(sc)) return; if (q.x < -260 || q.x > canvas.width + 260 || q.y < -200 || q.y > canvas.height + 260) return;
         fxG(scarHole(sc.c, sc.v), q.x, q.y, 118 * k, sc.ro, 1);
+        if (sc.wp && sc.wp.startsWith('cust')) { const m = sc.tt !== undefined && (state.mbo || []).find(m => m.k === 'recoge'); return drawClavadas(sc, q, now, m ? Math.min(1, m.t / REC_A) : 0); }
         const pu = 0.3 + 0.14 * Math.sin(now * 1.7 + sc.ro), gl = glowSpr(`rgb(${sc.c})`); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = pu; ctx.drawImage(gl, q.x - 62 * k, q.y - 44 * k, 124 * k, 88 * k); ctx.restore();
         ctx.save(); if (sc.wp === 'vaxe' && state.ending && state.ending.V) ctx.globalAlpha = 1 - state.ending.V.a;   // la suya la tiene él hasta que se deshace
-        if (sc.tt !== undefined && sc.wp) { const m = (state.mbo || []).find(m => m.k === 'recoge'), u = m ? Math.min(1, m.t / 1.05) : 0; ctx.translate(Math.sin(now * 55) * 3 * u, -9 * u * u); sc.tilt = sc.tt + Math.sin(now * 34) * 0.12 * u; }   // el hermano hace fuerza para arrancarla
-        ctx.translate(q.x, q.y + 6 * k); ctx.rotate(sc.tilt); ctx.scale(k * 0.86, k * 0.86); if (sc.wp2) { ctx.save(); ctx.rotate(-sc.tilt); ctx.translate(-38, -4); ctx.rotate(-0.24); ctx.drawImage(scarImg(sc.wp2), -51, -146, 102, 150); ctx.restore(); ctx.rotate(0.22 - sc.tilt); ctx.translate(36, 2); } if (sc.wp) ctx.drawImage(scarImg(sc.wp), -51, -146, 102, 150); ctx.restore();
+        ctx.translate(q.x, q.y + 6 * k); ctx.rotate(sc.tilt); ctx.scale(k * 0.86, k * 0.86); if (sc.wp) ctx.drawImage(scarImg(sc.wp), -51, -146, 102, 150); ctx.restore();
         ctx.drawImage(scarFront(), q.x - 36 * k, q.y - 12 * k, 72 * k, 27 * k);
         for (let i = 0; i < 4; i++) { const u = (now * 0.35 + i * 0.27 + sc.ro) % 1, a = i * 1.9 + sc.ro; ctx.globalAlpha = (1 - u) * 0.8; ctx.fillStyle = `rgb(${sc.c})`; ctx.beginPath(); ctx.arc(q.x + Math.cos(a) * 26 * k + Math.sin(now * 2 + i) * 4, q.y - u * 70 * k, 2.2 * (1 - u * 0.5), 0, 6.3); ctx.fill(); } ctx.globalAlpha = 1;
       });
@@ -16666,7 +16666,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       recoge: m => {   // el arma del Custodio caído: tiembla clavada, sale del piso girando y baja a la mano del hermano
         const z = 1.45 * 0.86, q = worldToScreen(m.x, m.y), g = glowSpr(CUST_C[m.w]), W = 150 * z; q.y -= 40; if (m.t >= REC_B || m.e.dosA) { const u = Math.max(0, m.t - REC_B) / (m.T - REC_B), h = worldToScreen(m.e.x, m.e.y), r = 120 + 160 * u; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8 * (1 - u); ctx.drawImage(g, h.x - r, h.y - 95 - r, r * 2, r * 2); ctx.restore(); return; }
         if (m.t < REC_A) { const k = m.t / REC_A, r = 40 + 90 * k; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.5 * k; ctx.drawImage(g, q.x - r, q.y - 20 - r, r * 2, r * 2); ctx.restore(); return; }
-        const u = (m.t - REC_A) / (REC_B - REC_A), h = worldToScreen(m.e.x, m.e.y), x = q.x + (h.x - m.e.recF * 62 - q.x) * u, y = q.y + (h.y - 100 - q.y) * u - 210 * 4 * u * (1 - u) * 0.8, rot = 1.5708 + m.tilt * (1 - u) + (m.e.recF > 0 ? -1 : 1) * u * 9.42; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.75; ctx.drawImage(g, x - 110, y - 110, 220, 220); ctx.restore();
+        const u = (m.t - REC_A) / (REC_B - REC_A), h = worldToScreen(m.e.x, m.e.y), x = q.x + (h.x - m.e.recF * 62 - q.x) * u, y = q.y + (h.y - 100 - q.y) * u - 210 * 4 * u * (1 - u) * 0.8, r0 = clavRot(m.w, m.tilt < 0 ? -1 : 1), rot = r0 + ((m.e.recF > 0 ? -7.854 : 10.996) - r0) * u; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.75; ctx.drawImage(g, x - 110, y - 110, 220, 220); ctx.restore();
         fxA(custArma(m.w), x, y, W, W * 74 / 126, rot, 1);
       },
       souls(m) { const al = Math.min(1, m.t * 2.2, (m.T - m.t) * 4), im = MBS.soul(); for (let i = m.gap; i < m.n; i++) { const [x, y, a] = soulPos(m, i), q = worldToScreen(x, y), d = m.s > 0 ? a + 1.5708 : a - 1.5708, vx = Math.cos(d), f = vx >= 0 ? 1 : -1; fxA(SHOT.gnd(), q.x, q.y + 4, 40, 15, 0, 0.5 * al); ctx.save(); ctx.globalAlpha = al; ctx.translate(q.x, q.y - 22 + Math.sin(m.t * 6 + i) * 4); ctx.scale(f, 1); ctx.rotate(Math.atan2(Math.sin(d) * ISO_TILT_Y, Math.abs(vx)) * 0.7); ctx.drawImage(im, -44, -24, 66, 44); ctx.restore(); } },
@@ -17395,7 +17395,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const CUST_N = { 1: 'HALDROK', 2: 'VELDROK' };
     const custCast = () => { const L = custL(); return !!L && L.cast > 0; };
     function custNace(c, x, y) {
-      c.cd = 0; c.solo = 0; c.dosA = 0; c.dash = 0; c.rec = 0; c.ges = 0; c.giro = 0; c.sigue = []; c.pv = null; [1, 2].forEach(k => { custArma(k); [0, 1, 2, 3].forEach(j => custAban(k, j)); custPua(k); custEst(k); glowSpr(CUST_C[k]); }); for (const k of ['ryKeeperN', 'ryKeep2N', 'ryKeeperD', 'ryKeep2D']) enemyFrame(k, -1, true); for (let i = 7; i >= 0; i--) for (const k of ['ryKeeperD', 'ryKeep2D', 'ryKeeper', 'ryKeep2']) warmQ.unshift([k, i, true, 0]);   // todo dibujado antes de la pelea: sin tirones
+      c.cd = 0; c.solo = 0; c.dosA = 0; c.dash = 0; c.rec = 0; c.ges = 0; c.giro = 0; c.sigue = []; c.pv = null; [1, 2].forEach(k => { custArma(k); [0, 1, 2, 3].forEach(j => custAban(k, j)); ['b', 'w', 'f', 'a'].forEach(c => clavSpr(k, c)); if (k === 2) clavSpr(3, 'a'); custPua(k); custEst(k); glowSpr(CUST_C[k]); }); for (const k of ['ryKeeperN', 'ryKeep2N', 'ryKeeperD', 'ryKeep2D']) enemyFrame(k, -1, true); for (let i = 7; i >= 0; i--) for (const k of ['ryKeeperD', 'ryKeep2D', 'ryKeeper', 'ryKeep2']) warmQ.unshift([k, i, true, 0]);   // todo dibujado antes de la pelea: sin tirones
       const e = enemyPool.acquire(); Object.assign(e, c, { jau: 2, custodio: 2, x, y, hq: [], ph: [], ph2: [], elems: [], jm: null, mbs: null, hop: null, dash: 0, cast: 0, contactCd: 0, facing: -1, dormant: true });
       c.jau = 1; c.jm = null; c.bag = []; c.fLast = ''; c.hq = []; JAU = [c, e];
     }
@@ -17412,6 +17412,35 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       [0.3, 0.62, 0.92].forEach((t, i) => e.hq.push({ t: 1.75 + t, f: () => { burst(sc.x, sc.y, 7 + i * 4, '#a8a29e', 150 + i * 50); burst(sc.x, sc.y - 30, 4 + i * 3, CUST_C[f], 170); state.shake = Math.max(state.shake, 4 + i * 3); sfx(120 + i * 40, 0.16, 'square', 0.06); } }));
       e.hq.push({ t: 1.75 + REC_A, f: () => { sc.wp = ''; burst(sc.x, sc.y - 10, 26, '#d6b48a', 300); burst(sc.x, sc.y - 40, 20, CUST_C[f], 320); state.rings.push({ x: sc.x, y: sc.y, r0: 14, r1: 170, life: 0.5, max: 0.5, c, w: 8 }); state.shake = Math.max(state.shake, 12); sfx(92, 0.5, 'sawtooth', 0.12); sfx(H ? 420 : 760, 0.4, 'square', 0.05); } });   // sale del piso y sube girando
       e.hq.push({ t: 1.75 + REC_B, f: () => { e.dosA = 1; burst(e.x, e.y - 70, 30, CUST_C[f], 300); burst(e.x, e.y - 70, 22, CUST_C[e.custodio], 300); [[260, c], [340, CUST_R[e.custodio]]].forEach(([r1, k], i) => state.rings.push({ x: e.x, y: e.y, r0: 20, r1, life: 0.8 + i * 0.2, max: 0.8 + i * 0.2, c: k, w: 9 })); state.shake = Math.max(state.shake, 14); sfx(74, 0.9, 'sawtooth', 0.12); sfx(H ? 330 : 620, 0.5, 'square', 0.05); } });   // la ataja en el aire: ya pelea con las dos
+    }
+    // ===== v1.0.63 (Yoel: "a las armas les daría un mejor diseño de estar clavadas en el piso"): hacha hundida por el filo, espada hundida hasta un tercio, losas levantadas y grietas encendidas =====
+    // Tres capas por caso (1 hacha, 2 espada, 3 las dos), dibujadas una sola vez: detrás, arma y delante. El punto donde se hunden es (0, 0)
+    const CLAV_K = 1.42, CLAV_P = { 1: [['h', 0, 0, 0]], 2: [['e', 0, 0, 0.13]], 3: [['e', -44, -2, -0.2], ['h', 32, 3, 0]] };
+    const clavSpr = (k, c) => fxS('cv' + k + c, 310, 210, g => {
+      if (c === 'a') { ['b', 'w', 'f'].forEach(q => g.drawImage(clavSpr(k, q), 0, 0, 310, 210)); return; }   // quieta: todo en un solo sello
+      const R = mapRnd(300 + k * 7), W = CLAV_P[k]; g.translate(155, 150);
+      if (c === 'w') { W.forEach(([t, x, y, r]) => { g.save(); g.beginPath(); g.rect(-155, -150, 310, 150 + y + 5); g.clip(); g.translate(x, y); if (t === 'e') { g.rotate(3.1416 + r); g.translate(0, 58); } else { g.rotate(-2.17); g.translate(19, 53); } const A = gemArma(g, artKit(g, null)); t === 'e' ? A.mandoble() : A.hacha(); g.restore(); g.restore(); }); return; }
+      const losa = (x, y, w, h, a, t) => { g.save(); g.translate(x, y); g.rotate(a); mapShape(g, R, `M${-w} ${h * .5} L${-w * .82} ${-h * .35} L${-w * .2} ${-h} L${w * .5} ${-h * .8} L${w} ${h * .1} L${w * .7} ${h * .6} Z`, mapLin(g, 0, -h, 0, h * .6, t ? '#8d8596' : '#6d6676', t ? '#4c4554' : '#3a3441', '#17131b'), 1.8, () => { mapGrain(g, R, -w, -h, w * 2, h * 2, 26); g.strokeStyle = 'rgba(235,225,245,.4)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-w * .82, -h * .3); g.lineTo(-w * .2, -h * .92); g.lineTo(w * .5, -h * .72); g.stroke(); }); g.restore(); };
+      W.forEach(([t, x, y]) => {
+        const col = CUST_C[t === 'h' ? 1 : 2], cc = CUST_R[t === 'h' ? 1 : 2];
+        if (c === 'b') {   // sombra, hendidura y grietas que salen de ella
+          g.save(); g.translate(x, y); fxRad2(g, 60, [[0, 'rgba(4,2,6,.85)'], [.5, 'rgba(6,3,8,.5)'], [1, 'rgba(6,3,8,0)']]); fxRad2(g, 46, [[0, `rgba(${cc},.7)`], [.45, `rgba(${cc},.26)`], [1, `rgba(${cc},0)`]]);
+          const n = 8; for (let i = 0; i < n; i++) { const a = i * 6.2832 / n + R(-.25, .25), L = R(56, 86), P = [[0, 0]]; for (let j = 1; j <= 6; j++) { const b = a + R(-.2, .2), l = L * j / 6; P.push([Math.cos(b) * l, Math.sin(b) * l * .5]); } const tr = m => { g.beginPath(); P.slice(0, m).forEach(([X, Y], j) => j ? g.lineTo(X, Y) : g.moveTo(X, Y)); g.stroke(); }; g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#070409'; g.lineWidth = 6; tr(5); g.lineWidth = 3; tr(7); g.strokeStyle = `rgba(${cc},.5)`; g.lineWidth = 3; tr(5); g.lineWidth = 1.6; tr(6); g.strokeStyle = t === 'h' ? '#ffd08a' : '#d8f3ff'; g.lineWidth = 1; tr(5); }
+          g.fillStyle = '#050306'; g.beginPath(); g.ellipse(0, 0, t === 'h' ? 34 : 19, 8, 0, 0, 6.3); g.fill(); g.strokeStyle = col; g.globalAlpha = .8; g.lineWidth = 1.6; g.stroke(); g.globalAlpha = 1;
+          (t === 'h' ? [[-36, -5, 13, 13, -.3], [34, -6, 13, 12, .35], [-14, -10, 12, 9, -.1], [13, -11, 12, 10, .12]] : [[-21, -5, 10, 11, -.35], [20, -6, 11, 12, .3], [0, -9, 11, 8, 0]]).forEach(q => losa(...q)); g.restore();
+        } else {   // losas de adelante: tapan donde entra el filo
+          g.save(); g.translate(x, y); (t === 'h' ? [[-27, 8, 12, 10, -.12, 1], [-6, 10, 13, 11, .06, 1], [16, 9, 12, 10, .1, 1], [33, 5, 8, 7, .3, 1]] : [[-13, 7, 10, 10, -.15, 1], [6, 9, 11, 10, .08, 1], [20, 5, 7, 6, .3, 1]]).forEach(q => losa(...q));
+          for (let i = 0; i < 7; i++) { const X = R(-44, 44), Y = R(9, 19); g.fillStyle = i % 2 ? '#3a3441' : '#5d5666'; g.beginPath(); g.arc(X, Y, R(1.2, 2.8), 0, 6.3); g.fill(); } g.strokeStyle = `rgba(${cc},.8)`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(t === 'h' ? -24 : -9, 2); g.lineTo(t === 'h' ? 24 : 10, 2.5); g.stroke(); g.restore();
+        }
+      });
+    });
+    const fxRad2 = (g, r, L) => { const G = g.createRadialGradient(0, 0, 1, 0, 0, r); L.forEach(([a, c]) => G.addColorStop(a, c)); g.save(); g.scale(1, .52); g.fillStyle = G; g.beginPath(); g.arc(0, 0, r, 0, 6.3); g.fill(); g.restore(); };
+    const clavRot = (k, s, tilt) => k === 1 ? (s > 0 ? 2.54 : 0.6) : 1.5708 + 0.13 * s;   // hacia dónde apunta el arma suelta para seguir desde la clavada
+    function drawClavadas(sc, q, now, u) {   // u: cuánto la está arrancando el hermano (0 a 1)
+      const k = sc.wp2 ? 3 : +sc.wp.slice(4), s = sc.tilt < 0 && k < 3 ? -1 : 1, W = 310 * CLAV_K, H = 210 * CLAV_K, X = -155 * CLAV_K, Y = -150 * CLAV_K, P = CLAV_P[k]; ctx.save(); ctx.translate(q.x, q.y + 6); ctx.scale(s, 1);
+      if (u <= 0) ctx.drawImage(clavSpr(k, 'a'), X, Y, W, H); else { ctx.drawImage(clavSpr(k, 'b'), X, Y, W, H); ctx.save(); ctx.translate(0, -10 * u * u); ctx.rotate(Math.sin(now * 34) * 0.06 * u); ctx.drawImage(clavSpr(k, 'w'), X, Y, W, H); ctx.restore(); ctx.drawImage(clavSpr(k, 'f'), X, Y, W, H); }
+      ctx.globalCompositeOperation = 'lighter'; P.forEach(([t, x, y], i) => { const g = glowSpr(CUST_C[t === 'h' ? 1 : 2]), pu = 0.36 + 0.13 * Math.sin(now * 1.9 + i * 2.4) + 0.4 * u; ctx.globalAlpha = pu; const ax = x + (t === 'e' ? (k === 3 ? -7 : 5) : 3), ay = y - (t === 'e' ? 34 : 24); ctx.drawImage(g, ax * CLAV_K - 44, ay * CLAV_K - 50, 88, 118); });
+      ctx.globalCompositeOperation = 'source-over'; for (let i = 0; i < 5; i++) { const t = P[i % P.length], v = (now * 0.32 + i * 0.21 + sc.ro) % 1; ctx.globalAlpha = (1 - v) * 0.85; ctx.fillStyle = CUST_C[t[0] === 'h' ? 1 : 2]; ctx.beginPath(); ctx.arc((t[1] + Math.cos(i * 1.9 + sc.ro) * 22) * CLAV_K + Math.sin(now * 2 + i) * 4, t[2] * CLAV_K - v * 80, 2.3 * (1 - v * 0.5), 0, 6.3); ctx.fill(); } ctx.restore();
     }
     const REC_A = 1.05, REC_B = 1.75, REC_T = 2.05;   // v1.0.61 (Yoel: "una animación que recoge el arma caída"): tira, la arranca, la ataja
     function custPose(e, h) {   // el cuerpo acompaña: se agacha y hace fuerza, se estira al arrancarla y levanta las dos
