@@ -1074,7 +1074,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.40</div>
+    <div id="titleVer">v1.0.41</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1095,7 +1095,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.40 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.41 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -14822,7 +14822,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const n = H.rage ? 7 : 5, p = state.player; e.cast = 1; for (let i = 0; i < n; i++) H.later(0.25 + i * 0.32, () => { const r = i ? 60 + Math.random() * 190 : 0, a = Math.random() * 6.283, q = projectOpen(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, 30), T = 1.05; H.hz(q.x, q.y, 78, T); mboAdd({ k: 'rock', x: e.x, y: e.y, x1: q.x, y1: q.y, T, h: 230, f: H.rage && i % 2 === 0 ? () => { for (let j = 0; j < 5; j++) state.shots.push({ x: q.x, y: q.y, vx: Math.cos(j * 1.2566 + i) * 170, vy: Math.sin(j * 1.2566 + i) * 170, life: 1.8, dmg: H.S, c: H.col, r: 8, rock: 1 }); } : null }); sfx(110, 0.15, 'square', 0.05); }); return 0.6 + n * 0.32 + 0.9;
       },
       rift3(e, H) {   // una fractura larga que después se abre en ramas
-        const a = H.aim(), c = Math.cos(a), s = Math.sin(a), L = 640, x = e.x, y = e.y; e.cast = 1; const ln = (X, Y, A, l, t) => { state.hazards.push({ x: X, y: Y, r: 40, a: A, L: l, w: 38, t, max: t, rgb: H.rgb, bcol: H.col, col: H.col, dmg: H.D * 0.85, mute: 1 }); H.later(t, () => { mboAdd({ k: 'crack', x: X, y: Y, a: A, L: l, T: 2.2, c: H.col, sd: Math.random() * 1e4 }); state.shake = Math.max(state.shake, 7); sfx(70, 0.3, 'square', 0.07); }); };
+        const a = H.aim(), c = Math.cos(a), s = Math.sin(a), L = 640, x = e.x, y = e.y; e.cast = 1; for (let i = 0; i < 6; i++) H.later(0.05 + i * 0.13, crkWarm); const ln = (X, Y, A, l, t) => { state.hazards.push({ x: X, y: Y, r: 40, a: A, L: l, w: 38, t, max: t, rgb: H.rgb, bcol: H.col, col: H.col, dmg: H.D * 0.85, mute: 1 }); H.later(t, () => { mboAdd({ k: 'crack', x: X, y: Y, a: A, L: l, T: 2.2, c: H.col, sd: Math.random() * 1e4 }); state.shake = Math.max(state.shake, 7); sfx(70, 0.3, 'square', 0.07); }); };
         ln(x, y, a, L, 0.95); H.later(0.95, () => { [0.36, 0.62, 0.88].slice(0, H.rage ? 3 : 2).forEach(u => [1, -1].forEach(k => ln(x + c * L * u, y + s * L * u, a + k * 0.95, 330, 0.75))); }); return 2.2;
       },
       shell(e) { e.mbs = { k: 'shell', t: 0 }; state.rings.push({ x: e.x, y: e.y, r0: 120, r1: 50, life: 0.4, max: 0.4, c: '253, 224, 150', w: 9 }); sfx(95, 0.5, 'square', 0.07); return 3.6; },
@@ -14879,13 +14879,59 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.lineCap = 'round'; for (let i = 0; i < 6; i++) { const u = (i / 6 + t * 0.35) % 1, r = (12 + u * 46) * s, a = t * 11 + i * 1.9; ctx.globalAlpha = al * Math.sin(u * 3.14); ctx.strokeStyle = i % 2 ? '#f8fafc' : `rgb(${c})`; ctx.lineWidth = 3.4 * s; ctx.beginPath(); ctx.ellipse(0, -u * 134 * s, r, r * 0.3, 0, a, a + 2.1); ctx.stroke(); } ctx.restore();
     }
     function drawChainTo(a, b, sp) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), an = Math.atan2(dy, dx), n = Math.max(1, Math.floor(d / 17)), im = MBS.link(); for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; ctx.save(); ctx.translate(a.x + dx * u, a.y + dy * u); ctx.rotate(an); if (i % 2) ctx.scale(1, 0.45); ctx.drawImage(im, -13, -7, 26, 14); ctx.restore(); } fxA(MBS.hook(), b.x, b.y, sp || 46, sp || 46, an); }
-    function crackPath(m) { if (m.p) return m.p; const R = mapRnd(Math.floor(m.sd || 1)), P = [], n = Math.max(4, Math.round(m.L / 34)); for (let i = 0; i <= n; i++) P.push([m.L * i / n, i && i < n ? R(-13, 13) : 0]); m.br = []; for (let i = 1; i < n; i += 2) m.br.push([P[i][0], P[i][1], (R(0, 1) < 0.5 ? -1 : 1) * R(20, 40), R(12, 30)]); return (m.p = P); }
-    function drawCrack(m, al, grow) {
-      const P = crackPath(m), c = Math.cos(m.a), s = Math.sin(m.a), Q = (u, v) => worldToScreen(m.x + c * u - s * v, m.y + s * u + c * v), lim = m.L * grow; const d = () => { ctx.beginPath(); P.forEach(([u, v], i) => { if (u > lim) return; const q = Q(u, v); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); m.br.forEach(([u, v, w, f]) => { if (u > lim) return; const a = Q(u, v), b = Q(u + f, v + w); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }); };
-      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = al; d(); ctx.strokeStyle = '#0b0807'; ctx.lineWidth = 17; ctx.stroke(); ctx.globalAlpha = al * 0.9; ctx.strokeStyle = '#3b2a14'; ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = m.c || '#fbbf24'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+    // v1.0.41: grietas del Gólem y de su trofeo (Puño de piedra). El piso se parte de verdad: pozo con paredes, losas levantadas, grietas finas y piedras que asoman.
+    // Todo se pinta una sola vez por mapa (tres dibujos largos y tres cortos) y después solo se estampa acostado en el piso
+    const CRK_W = 132, CRK_Z = 1.25, CRK_L = [330, 640], CRK_COL = {   // [losa con luz, losa, losa en sombra, pared del pozo, manchas]
+      m1: ['#9c8465', '#66523b', '#2e2318', '#4a3826', '58,42,26'], m2: ['#7f8a6b', '#4c5a43', '#1e271d', '#36402c', '26,38,26'], m3: ['#9698a3', '#5a5c68', '#25262f', '#3b3c47', '34,34,42'],
+      m4: ['#9a8a80', '#5d504a', '#26201e', '#43352f', '40,30,26'], m5: ['#8f879c', '#544d62', '#221e2b', '#3b3447', '34,28,44'] };
+    const crkPal = () => CRK_COL[CUR_MAP.id] || CRK_COL.m1, crkId = () => CRK_COL[CUR_MAP.id] ? CUR_MAP.id : 'm1', CRKS = new Map();
+    const crkKey = (k, v) => crkId() + k + v;
+    function crkMake(k, v) {
+      const L = CRK_L[k], C = crkPal(), R = mapRnd(9100 + k * 77 + v * 13), H = CRK_W / 2, P = []; let y = 0, dy = 0;
+      for (let x = 0; x <= L; x += R(11, 30)) { dy = R(-15, 15); y = Math.max(-22, Math.min(22, y * .8 + dy)); const u = x / L, w = (.35 + .65 * Math.min(1, u * 7)) * Math.pow(1 - u, .6) * 15 * R(.55, 1.35) + 1; P.push([x, x ? y : 0, w * R(.75, 1.25), w * R(.75, 1.25)]); }
+      P.push([L, y * .8, .2, .2]); const n = P.length, up = P.map(q => [q[0] + R(-3, 3), q[1] - q[2]]), dn = P.map(q => [q[0] + R(-3, 3), q[1] + q[3]]);
+      const hoja = f => { const cv = document.createElement('canvas'); cv.width = Math.ceil((L + 40) * CRK_Z); cv.height = CRK_W * CRK_Z; const g = cv.getContext('2d'); g.scale(CRK_Z, CRK_Z); g.lineJoin = g.lineCap = 'round'; f(g); return cv; };
+      const luz = (g, a) => { g.globalAlpha = a; for (let i = 0; i < n - 1; i++) { const [x, Y, w] = P[i]; if (w < 1.5) continue; mapGlow(g, x + 8, Y + 2, 7 + w * 1.2, '214,150,62', .2); }
+        g.strokeStyle = 'rgba(255,196,104,.8)'; for (let i = 0; i < n - 2; i++) { if ((i * 7 + v * 3) % 5 < 2) continue; const a = P[i], b = P[i + 1]; g.lineWidth = Math.max(.7, a[2] * (.09 + (i * 3 % 4) * .035)); g.beginPath(); g.moveTo(a[0], a[1] + a[3] * .3); g.lineTo(b[0], b[1] + b[3] * .3); g.stroke(); } g.globalAlpha = 1; };
+      const im = hoja(g => {
+        g.translate(20, H);
+        P.forEach(([x, py, w], i) => { const r = 24 + w * 1.5, G = g.createRadialGradient(x, py, 2, x, py, r); G.addColorStop(0, `rgba(${C[4]},.42)`); G.addColorStop(1, `rgba(${C[4]},0)`); g.fillStyle = G; g.fillRect(x - r, py - r, r * 2, r * 2); });
+        // grietas finas que salen de los bordes y se afinan
+        for (let i = 1; i < n - 1; i++) for (const s of [-1, 1]) { if (R() > .72) continue; let [x, Y] = s < 0 ? up[i] : dn[i], a = s * R(.5, 1.25), lw = 1 + P[i][2] * .16; const m = 2 + Math.floor(R(0, 3)); for (let j = 0; j < m; j++) { const l = R(8, 19), X = x + Math.cos(a) * l, Z = Y + Math.sin(a) * l; g.lineWidth = lw + .7; g.strokeStyle = 'rgba(225,212,185,.16)'; g.beginPath(); g.moveTo(x, Y + 1.3); g.lineTo(X, Z + 1.3); g.stroke(); g.lineWidth = lw; g.strokeStyle = 'rgba(8,6,5,.88)'; g.beginPath(); g.moveTo(x, Y); g.lineTo(X, Z); g.stroke(); if (j === 0 && R() < .5) { const b = a - s * R(.6, 1.1); g.lineWidth = lw * .6; g.beginPath(); g.moveTo(X, Z); g.lineTo(X + Math.cos(b) * 9, Z + Math.sin(b) * 9); g.stroke(); } x = X; Y = Z; a += R(-.5, .5); lw *= .66; } }
+        // losas del piso levantadas contra el borde
+        const slab = (A, s) => { for (let i = 0; i < n - 2; i++) { const w = P[i][2]; if (R() > .5 || w < 4) continue; const [ax, ay] = A[i], [bx, by] = A[i + 1], d = Math.min(30, 5 + w * R(.45, 1.7)), sk = R(-9, 11), q = [[ax + 1, ay + s], [bx - 1, by + s], [bx + sk + R(-3, 3), by + s * d * R(.7, 1)], [(ax + bx) / 2 + sk, (ay + by) / 2 + s * d * R(1, 1.25)], [ax + sk * .6 + R(-3, 2), ay + s * d * R(.6, .95)]];
+          g.fillStyle = 'rgba(0,0,0,.42)'; g.beginPath(); q.forEach(([x, Y], j) => j ? g.lineTo(x + 1.5, Y + 4.5) : g.moveTo(x + 1.5, Y + 4.5)); g.fill();
+          const t = R(-.12, .12), c0 = s < 0 ? C[1] : C[0], c1 = s < 0 ? C[2] : C[1]; mapPoly(g, q, s < 0 ? mapLin(g, 0, ay - d, 0, ay, C[2], c0, C[0]) : mapLin(g, 0, ay, 0, ay + d, c0, c1, C[2]), 1.5);
+          g.save(); g.beginPath(); q.forEach(([x, Y], j) => j ? g.lineTo(x, Y) : g.moveTo(x, Y)); g.clip(); mapGrain(g, R, Math.min(ax, bx) - 8, Math.min(ay, by) - 28, 44, 56, 26); if (R() < .5) mapCrack(g, R, (ax + bx) / 2, ay + s * 2 - (s < 0 ? d : 0), 4, 4); g.restore();
+          g.strokeStyle = 'rgba(255,240,212,.34)'; g.lineWidth = 1; g.beginPath(); if (s > 0) { g.moveTo(ax + 2, ay + 2.4); g.lineTo(bx - 2, by + 2.4); } else { g.moveTo(q[4][0] + 1, q[4][1] + 1.4); g.lineTo(q[3][0], q[3][1] + 1.6); g.lineTo(q[2][0] - 1, q[2][1] + 1.4); } g.stroke(); } };
+        slab(up, -1); slab(dn, 1);
+        // el pozo: borde, pared de arriba con luz y fondo negro
+        const hole = (o, f) => { g.beginPath(); up.forEach(([x, Y], i) => i ? g.lineTo(x, Y + Math.min(o, P[i][2] * .55)) : g.moveTo(x - 6, Y + 3)); for (let i = n - 1; i >= 0; i--) g.lineTo(dn[i][0], dn[i][1]); g.closePath(); g.fillStyle = f; g.fill(); };
+        hole(0, C[3]); g.strokeStyle = MAP_OUT; g.lineWidth = 2.2; g.stroke(); g.save(); g.clip(); for (let i = 0; i < n - 1; i++) { g.strokeStyle = i % 2 ? 'rgba(0,0,0,.45)' : 'rgba(255,235,205,.13)'; g.lineWidth = R(1, 2); const [x, Y] = up[i]; g.beginPath(); g.moveTo(x, Y); g.lineTo(x + R(-3, 3), Y + 9); g.stroke(); } hole(7, '#070504'); g.restore();
+        for (let i = 0; i < L / 9; i++) { const u = R(0, .95), x = u * L, s = R() < .5 ? -1 : 1, Y = P[Math.min(n - 1, Math.floor(u * n))][1] + s * R(12, 44) * (1 - u * .5), r = R(1, 3.4); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x + 1, Y + 1.6, r * 1.2, r * .8, 0, 0, 6.3); g.fill(); g.fillStyle = [C[0], C[1], C[2]][i % 3]; g.beginPath(); g.moveTo(x - r, Y); g.lineTo(x - r * .2, Y - r); g.lineTo(x + r, Y - r * .3); g.lineTo(x + r * .5, Y + r * .7); g.closePath(); g.fill(); }
+        luz(g, .3);
+      });
+      const hot = hoja(g => { g.translate(20, H); luz(g, 1); });   // la luz del fondo al abrirse va aparte y se apaga; lo que queda está en la hoja principal
+      return { im, hot, L, P };
+    }
+    const crkArt = (k, v) => { const q = crkKey(k, v); let a = CRKS.get(q); if (!a) CRKS.set(q, a = crkMake(k, v)); return a; };
+    const crkRock = v => fxS('cr' + crkId() + v, 44, 60, g => { const R = mapRnd(70 + v * 9), C = crkPal(), d = ['M5 58 L9 34 L17 9 L24 24 L30 18 L37 58 Z', 'M4 58 L8 40 L20 20 L27 6 L34 34 L39 58 Z', 'M6 58 L10 26 L15 32 L24 13 L33 38 L38 58 Z'][v]; mapShape(g, R, d, mapLin(g, 6, 0, 38, 14, C[0], C[1], C[2]), 2.2, () => { mapGrain(g, R, 4, 4, 36, 54, 46); g.fillStyle = 'rgba(255,240,215,.2)'; g.beginPath(); g.moveTo(8, 40); g.lineTo(17, 9); g.lineTo(18, 58); g.lineTo(4, 58); g.fill(); mapCrack(g, R, 25, 22, 6, 3.4); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, 50, 44, 10); }); });
+    // se preparan de a uno, antes de que hagan falta
+    function crkWarm() { for (let v = 0; v < 3; v++) for (let k = 1; k >= 0; k--) if (!CRKS.has(crkKey(k, v))) { if (CRKS.size >= 12) CRKS.clear(); crkArt(k, v); crkRock(v); return true; } return false; }
+    function drawCrack(m, al) {
+      const k = m.L > 520 ? 1 : 0, A = crkArt(k, m.v === undefined ? m.v = Math.floor(m.sd || 0) % 3 : m.v), c = Math.cos(m.a), s = Math.sin(m.a), o = worldToScreen(m.x, m.y), e = worldToScreen(m.x + c * m.L, m.y + s * m.L), W = canvas.width, H = canvas.height;
+      if (Math.max(o.x, e.x) < -80 || Math.min(o.x, e.x) > W + 80 || Math.max(o.y, e.y) < -80 || Math.min(o.y, e.y) > H + 80) return;
+      const G = Math.min(1, m.t / (.1 + m.L / 4600)), f = c < 0 ? -1 : 1, z = m.L / A.L, hw = Math.max(1, Math.min(A.im.width, (20 + A.L * G) * CRK_Z)), age = m.t;
+      ctx.save(); ctx.transform(c * z, s * z * ISO_TILT_Y, -s * f, c * f * ISO_TILT_Y, o.x, o.y); ctx.globalAlpha = al; ctx.drawImage(A.im, 0, 0, hw, A.im.height, -20, -CRK_W / 2, hw / CRK_Z, CRK_W);
+      if (age < .7 && GQ > 1) { ctx.globalAlpha = al * (1 - age / .7); ctx.drawImage(A.hot, 0, 0, hw, A.hot.height, -20, -CRK_W / 2, hw / CRK_Z, CRK_W); } ctx.restore();
+      // piedras que asoman al paso de la grieta y se hunden al final
+      const N = GQ ? Math.round(m.L / 75) : 0; for (let i = 0; i < N; i++) { const u = (i + .5 + ((i * 7 + m.v * 3) % 5 - 2) * .12) / N, t = age - u * (.1 + m.L / 4600); if (t < 0 || u > .93) continue; const r = Math.min(1, t / .11), up = r * (1.25 - .25 * Math.min(1, t / .22)) * Math.min(1, al * 1.4); if (up <= .04) continue; const q = A.P[Math.min(A.P.length - 1, Math.floor(u * A.P.length))], sd = i % 2 ? 1 : -1, v = (q[1] + sd * (q[2] + 7)) * f, p = worldToScreen(m.x + c * u * m.L - s * v, m.y + s * u * m.L + c * v), S = (.5 + ((i * 5 + m.v) % 4) * .13) * (1 - u * .35), im = crkRock((i + m.v) % 3), w = 44 * S, hh = 60 * S * up; ctx.globalAlpha = .4 * Math.min(1, al * 1.4); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 1, w * .5, w * .2, 0, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1; ctx.save(); ctx.translate(p.x, p.y + 2); ctx.rotate(sd * c * .22); ctx.drawImage(im, 0, 0, im.width, im.height * Math.min(1, up), -w / 2, -hh, w, hh); ctx.restore(); }
+      // polvo del golpe
+      if (age < .6 && GQ > 1) { const im = fxTex.smoke('128,112,90'), n = Math.round(m.L / 125); for (let i = 0; i < n; i++) { const u = (i + .5) / n, t = (age - u * (.1 + m.L / 4600)) / .45; if (t <= 0 || t >= 1) continue; const p = worldToScreen(m.x + c * u * m.L, m.y + s * u * m.L), S = 34 + 62 * t; ctx.globalAlpha = .75 * (1 - t); ctx.drawImage(im, p.x - S / 2, p.y - S * .5 - 20 * t, S, S * .8); } }
+      ctx.globalAlpha = 1;
     }
     function drawMboGround() {
-      (state.mbo || []).forEach(m => { const u = m.t / m.T; if (MB_DG[m.k]) MB_DG[m.k](m); else if (m.k === 'crack') drawCrack(m, Math.min(1, (1 - u) * 2), Math.min(1, m.t / 0.14));
+      (state.mbo || []).forEach(m => { const u = m.t / m.T; if (MB_DG[m.k]) MB_DG[m.k](m); else if (m.k === 'crack') drawCrack(m, Math.min(1, (1 - u) * 3));
         else if (m.k === 'slash') { const q = worldToScreen(m.x, m.y); ctx.save(); ctx.translate(q.x, q.y - 14); ctx.scale(1, ISO_TILT_Y); ctx.lineCap = 'round'; const a0 = m.a - m.d * 0.95, a1 = m.a + m.d * (-0.95 + 1.9 * Math.min(1, u * 1.8)); [[34, 'rgba(244,63,94,.35)'], [16, 'rgba(255,170,185,.8)'], [5, '#fff']].forEach(([w, c]) => { ctx.globalAlpha = 1 - u * u; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, m.r * 0.84, a0, a1, m.d < 0); ctx.stroke(); }); ctx.restore(); } });
     }
     function drawMboAir() {
@@ -16619,7 +16665,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       if (troLv('tusk')) updateRam(dt, p, T, F);
       if (troLv('quake')) {
-        T.qT -= dt; lv = troLv('quake'); const L = (lv >= 2 ? 400 : 300) * ar;
+        T.qT -= dt; if (!T.cr.length && (T.cw = (T.cw || 0) - dt) <= 0) T.cw = crkWarm() ? 0.12 : 2; lv = troLv('quake'); const L = (lv >= 2 ? 400 : 300) * ar;
         while (T.qq.length) { const q = T.qq.shift(), as = lv >= 3 ? [q.a, q.a + 0.7, q.a - 0.7] : [q.a], S = new Set(); as.forEach(a => T.cr.push({ x: q.x, y: q.y, a, L, t: 0, T: 1.1, c: '#fbbf24', sd: Math.random() * 1e4 })); state.shake = Math.max(state.shake, 4); sfx(72, 0.22, 'square', 0.06);
           F(e => { for (const a of as) { const dx = e.x - q.x, dy = e.y - q.y, u = dx * Math.cos(a) + dy * Math.sin(a), v = -dx * Math.sin(a) + dy * Math.cos(a); if (u > -30 && u < L + e.radius && Math.abs(v) < 60 + e.radius * 0.6) { troHit(e, 'quake', 1); if (!troBig(e)) e.stunT = Math.max(e.stunT || 0, dur); return; } } }); }
         for (let i = T.cr.length - 1; i >= 0; i--) if ((T.cr[i].t += dt) >= T.cr[i].T) T.cr.splice(i, 1);
@@ -16650,7 +16696,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function drawTroGround() {
       const T = state.tfx; if (!T || !troSum() || noArms()) return; if (troLv('tusk')) drawRamRing(T, state.player); drawTroGround2(T); drawTroGround3(T, state.player); drawTroGround4(T, state.player); T.trail.forEach(z => { const q = worldToScreen(z.x, z.y); fxG(troIceTex(), q.x, q.y, z.r, z.ro, Math.min(0.62, z.t * 0.6, (z.T - z.t) * 4)); });
       T.webs.forEach(w => { if (w.t < 0) return; const q = worldToScreen(w.x, w.y); fxG(troWebTex(), q.x, q.y, w.R * Math.min(1, 0.4 + w.t * 5), w.ro, Math.min(0.95, (w.T - w.t) * 2.5)); });
-      T.cr.forEach(m => drawCrack(m, Math.min(1, (m.T - m.t) * 2.5), Math.min(1, m.t / 0.12))); if (troLv('bones')) troBones(T, false);
+      T.cr.forEach(m => drawCrack(m, Math.min(1, (m.T - m.t) * 2.5))); if (troLv('bones')) troBones(T, false);
     }
     function troBones(T, front) { const p = state.player, q = worldToScreen(p.x, p.y), now = performance.now() / 90; for (let i = 0; i < T.bN; i++) { const a = T.bA + i * 6.2832 / T.bN, s = Math.sin(a); if (s > 0 !== front) continue; const x = q.x + Math.cos(a) * T.bR, y = q.y + s * T.bR * ISO_TILT_Y; fxA(SHOT.gnd(), x, y + 6, 40, 15, 0, 0.6); fxA(WPN.bone(), x, y - 20, 58, 28, now + i); } }
     function drawTroAir() {
