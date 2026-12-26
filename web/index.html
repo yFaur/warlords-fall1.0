@@ -1106,7 +1106,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.54</div>
+    <div id="titleVer">v1.0.55</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1127,7 +1127,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.54</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.55</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -6000,7 +6000,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       // lo que queda suelto entre los rincones: poco y sin grilla
       const sue = ['R0', 'T0', 'R1', 'cruzm', 'T0', 'lapb', 'R0', 'T3', 'cipr']; let j = Math.floor(rnd(0, 9)); for (let t = 0; t < 1500; t++) { const x = rnd(-900, WORLD_WIDTH + 900), y = rnd(-900, WORLD_HEIGHT + 900); if (P.some(q => Math.abs(q[0] - x) < q[2] + 52 && Math.abs(q[1] - y) < 118)) continue; const k = sue[j++ % sue.length]; pone(k, x, y, k === 'T0' ? rnd(.95, 1.45) : 1, Math.random() < .5); }
     }
-    let _aft3 = 0; const aftHorno = () => { const L = ['cipr', 'angel', 'obel', 'lapb', 'lapa', 'cruzm', 'sarc', 'osar', 'pozo', 'cajas', 'fune', 'pante', 'caset', 'arbg', 'arco', 'reja', 'mound', 'chapel']; while (_aft3 < L.length) { const k = L[_aft3++]; wx(k); wxDark(k); } };
+    let _aft3 = 0; const aftHorno = () => { const L = ['cipr', 'angel', 'obel', 'lapb', 'lapa', 'cruzm', 'sarc', 'osar', 'pozo', 'cajas', 'fune', 'pante', 'caset', 'arbg', 'arco', 'reja', 'mound', 'chapel', 'rito']; while (_aft3 < L.length) { const k = L[_aft3++]; wx(k); wxDark(k); } };
     function wildRimM3() {
       aftHorno();
       const F = [], add = (k, x, y, s, o) => F.push(Object.assign(wItem(k, x, y, s, Math.random() < .5 ? 1 : 0), o || {})), V = rimPts(330).map(p => Object.assign(p, { o: 26 })); if (Math.hypot(V[0].x - V[V.length - 1].x, V[0].y - V[V.length - 1].y) < 170) V.pop(); const N = V.length, at = p => [p.x + p.nx * p.o, p.y + p.ny * p.o];
@@ -6019,7 +6019,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         F.push({ x: ax, y: ay + 5, kind: 'x', k: ty === 'ruin' ? 'pilb' : i % 4 === 1 ? 'pils' : 'pil', s: 1 });
       }
       // detrás del muro: mausoleos, estatuas, árboles secos y más tumbas perdidas en la niebla
-      const back = ['T0', 'T5', 'cipr', 'lapb', 'T4', 'angel', 'T3', 'T0', 'sarc', 'T1', 'cipr', 'T6', 'arco', 'T4', 'obel', 'T2', 'T0', 'cruzm', 'pozo', 'T3', 'cajas']; let bi = Math.floor(Math.random() * 21); const S = [];   /* aftRito(F, S): espera el visto bueno de Yoel */
+      const back = ['T0', 'T5', 'cipr', 'lapb', 'T4', 'angel', 'T3', 'T0', 'sarc', 'T1', 'cipr', 'T6', 'arco', 'T4', 'obel', 'T2', 'T0', 'cruzm', 'pozo', 'T3', 'cajas']; let bi = Math.floor(Math.random() * 21); const S = []; aftRito(F, S);
       rimPts(() => rnd(120, 230)).forEach(p => { const k = back[bi++ % back.length], o = rnd(70, 125) + (k === 'T5' ? 25 : 0), x = p.x + p.nx * (o + 26), y = p.y + p.ny * (o + 26) + (p.ny > 0 ? 40 : 0); if (ritoCerca(S, x, y, 45)) return; S.push([x, y, k]); add(k, x, y, k.length > 2 ? 1 : k === 'T5' ? 1.4 : k[1] === '0' || k[1] === '4' ? rnd(1.05, 1.5) : rnd(.95, 1.15)); });
       aftM3(F, add, S);
       rimPts(() => rnd(190, 320)).forEach(p => { const o = rnd(90, 360); F.push({ x: p.x + p.nx * o, y: p.y + p.ny * o, kind: 'x', k: 'mistm3', s: rnd(1.1, 2) }); });
