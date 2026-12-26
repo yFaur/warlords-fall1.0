@@ -1065,7 +1065,7 @@
       <button id="legendBtn" style="display:none">Ver la historia</button>
     </div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.28</div>
+    <div id="titleVer">v1.0.29</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1086,7 +1086,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — Versión 1.0.28 · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — Versión 1.0.29 · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -19394,7 +19394,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     let sitT = 0, sitH = '', sitOc = false, sitFallo = false;
     const sitAnota = ok => { if (ok) lsPut(SIT_AT, JSON.stringify({ at: Date.now(), ok: 1 })); else { let v = {}; try { v = JSON.parse(lsGet(SIT_AT)) || {}; } catch (e) {} v.ok = 0; lsPut(SIT_AT, JSON.stringify(v)); } };
     // detalle de dónde quedó: 1 sí, 0 no, 2 guardando
-    const pgDon = (ap, L, sit) => { const f = (e, t) => `<div class="${e === 1 ? 'si' : e === 0 ? 'no' : 'na'}"><i>${e === 1 ? '✓' : e === 0 ? '✕' : e === 2 ? '…' : '–'}</i><span>${t}</span></div>`, n = L ? $esc(L.n) : ''; return '<div class="pgDon">' + f(ap ? 1 : 0, ap ? 'En este dispositivo' : 'En este dispositivo no se pudo') + (L ? f(sit, sit === 0 ? 'En ' + n + ' no se pudo' : sit === 2 ? 'Guardando en ' + n : 'En ' + n) + (L.tel ? f(3, 'En la nube no') : '') : f(3, 'En la nube no: todavía no elegiste ninguna')) + '</div>'; };
+    const pgDon = (ap, L, sit) => { const f = (e, t) => `<div class="${e === 1 ? 'si' : e === 0 ? 'no' : 'na'}"><i>${e === 1 ? '✓' : e === 0 ? '✕' : e === 2 ? '…' : '–'}</i><span>${t}</span></div>`, n = L ? $esc(L.n) : ''; return '<div class="pgDon">' + f(ap ? 1 : 0, ap ? 'En este dispositivo' : 'En este dispositivo no se pudo') + (L ? f(sit, sit === 0 ? 'En ' + n + ' no se pudo' : sit === 2 ? 'Guardando en ' + n : 'En ' + n)  : f(3, 'En la nube no: todavía no elegiste ninguna')) + '</div>'; };
     const $esc = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), pgTit = (ap, L, sit) => ap && sit === 1 ? '¡Guardada en los dos lugares!' : ap && sit === 2 ? '¡Partida guardada!' : ap ? 'Guardada solo en este dispositivo' : sit === 1 ? 'Guardada solo en ' + $esc(L.n) : 'No se pudo guardar';
     async function sitioAuto() {
       if (sitOc || window.__noSave || !Boveda.sucio || saveVacia(save) || !Sitio.lugar()) return; const h = huella(save, lsGet(RUN_KEY)); if (h === sitH) { Boveda.sucio = false; return; }
@@ -19474,23 +19474,29 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       let f; try { f = new File([code + '\n'], FILE_N, { type: 'text/plain' }); if (!navigator.canShare || !navigator.canShare({ files: [f] })) return false; } catch (e) { return false; }
       navigator.share({ files: [f], title: "Warlord's Fall" }).then(() => cartel('saveOk', '¡Partida enviada!', 'La tienes en este dispositivo y donde la enviaste.', 3500), e => { if (!e || e.name !== 'AbortError') { bajarArchivo(code); cartel('saveOk', 'Archivo descargado', FILE_N, 3000); } }); return true;
     }
+    const nubePasos = () => elegirQue('<h3>Guardar en Drive u otra nube</h3><p>Se abre la lista de sitios del teléfono. <b>Ojo: suele abrirse en Descargas, que no es la nube.</b></p><p>1. Toca <b>☰</b>, arriba a la izquierda.<br>2. Elige <b>Drive</b> (u otra nube).<br>3. Entra en <b>Mi unidad</b>.<br>4. Toca <b>Guardar</b>.</p><p>Es una sola vez: después se sube sola.</p>', [['Seguir', nubeElegir, '', 'nubeUp'], ['Cancelar', null, 'bIron']]);
+    async function nubeElegir() {   // 1.0.29: si quería la nube y quedó en el teléfono, se le dice y puede probar de nuevo
+      if (!await Sitio.elegir()) return; const L = Sitio.lugar(); if (!L || !L.tel) return sitioEstrenar();
+      if (!await sitioEstrenar()) return; document.querySelectorAll('.pgCart').forEach(x => x.remove());
+      elegirQue('<h3>Quedó en el teléfono, no en la nube</h3><p>La guardaste en <b>' + $esc(L.n) + '</b>. Para que esté en Drive, toca <b>☰</b> y elige <b>Drive</b> antes de tocar Guardar.</p>', [['Elegir Drive', nubeElegir, '', 'nubeUp'], ['Dejarla en el teléfono', null, 'bIron']]);
+    }
     async function sitioElegir() {
       if (sinArchivos()) return; if (enMarco) { elegirQue(MARCO_TXT, [['Cerrar', null, 'bIron']]); return; }
       if (!Sitio.puede()) { persist(); const code = saveCode(); puntoAdd('mano', code); if (esMovil && compartirArchivo(code)) return; bajarArchivo(code); cartel('saveOk', 'Guardada en este dispositivo y en Descargas', 'Este navegador no deja elegir otra carpeta.', 4500); return; }
-      if (Sitio.hayAuto()) { elegirQue('<h3>¿Dónde la guardo?</h3>', [["En este teléfono<br><small>Crea sola la carpeta Documentos / Warlord's Fall</small>", async () => { if (await Sitio.auto() || await Sitio.elegir()) await sitioEstrenar(); }, '', 'lugar'], ['Elegir yo el lugar', async () => { if (await Sitio.elegir()) await sitioEstrenar(); }, 'bIron', 'lupa'], ['Cancelar', null, 'bIron']]); return; }
+      if (appFiles()) { elegirQue('<h3>¿Dónde la guardo?</h3>', [...(Sitio.hayAuto() ? [["En este teléfono<br><small>Crea sola la carpeta Documentos / Warlord's Fall</small>", async () => { if (await Sitio.auto() || await Sitio.elegir()) await sitioEstrenar(); }, '', 'lugar']] : []), ['En Drive u otra nube<br><small>Sirve para seguir en otro dispositivo</small>', nubePasos, '', 'nubeUp'], ['En otra carpeta del teléfono', async () => { if (await Sitio.elegir()) await sitioEstrenar(); }, 'bIron', 'lupa'], ['Cancelar', null, 'bIron']]); return; }
       if (await Sitio.elegir()) await sitioEstrenar();
     }
     async function sitioEstrenar() {
       persist(); const L = Sitio.lugar(); if (!L) { cartel('skull', 'No se pudo usar ese sitio', 'Prueba con otro.', 4000, 'mal'); return; }
       const c = cartel('saveOk', 'Guardando…', pgDon(!saveFail, L, 2), 0), q = await Sitio.escribir(saveCode(), true); sitAnota(q.r === 'ok'); pintarPartidas();
       if (q.r !== 'ok') { c.remove(); if (q.r === 'ajeno') await Sitio.quitar(); sitioMal(q, L, !saveFail); pintarPartidas(); return; }
-      sitH = huella(save, lsGet(RUN_KEY)); c.remove(); cartel('saveOk', pgTit(!saveFail, L, 1), pgDon(!saveFail, L, 1) + '<br>Desde ahora se guarda sola también ahí.', 4500);
+      sitH = huella(save, lsGet(RUN_KEY)); c.remove(); cartel('saveOk', pgTit(!saveFail, L, 1), pgDon(!saveFail, L, 1) + '<br>Desde ahora se guarda sola también ahí.', 4500); return true;
     }
     const DRIVE = 'https://drive.google.com/drive/', irA = u => { try { window.open(u, '_blank', 'noopener'); } catch (e) {} };
     async function nubeSubir() {
       if (sinArchivos()) return; if (enMarco) { elegirQue(MARCO_TXT, [['Cerrar', null, 'bIron']]); return; } persist(); const L = Sitio.lugar(), code = saveCode();
       if (L && L.nube) return guardarYa();
-      if (appFiles()) { elegirQue('<h3>Elige tu nube</h3><p>Se abre la lista de sitios del teléfono. Toca <b>☰</b>, elige <b>Drive</b> (u otra nube), entra en <b>Mi unidad</b> y toca <b>Guardar</b>.</p><p>Es una sola vez: después se sube sola.</p>', [['Seguir', async () => { if (await Sitio.elegir()) await sitioEstrenar(); }, '', 'nubeUp'], ['Cancelar', null, 'bIron']]); return; }
+      if (appFiles()) { nubePasos(); return; }
       if (esMovil && compartirArchivo(code)) return;
       const B = [['Subirla a mano a Google Drive', () => { bajarArchivo(code); irA(DRIVE + 'my-drive'); cartel('nubeUp', 'Archivo descargado', 'Arrastra «' + FILE_N + '» a la ventana de Drive.', 7000); }, Sitio.puede() ? 'bIron' : ''], ['Cancelar', null, 'bIron']];
       if (Sitio.puede()) B.unshift(['Elegir la carpeta de mi nube', sitioElegir, '', 'nubeUp']);
