@@ -1106,7 +1106,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.57</div>
+    <div id="titleVer">v1.0.58</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1127,7 +1127,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.57</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.58</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -11698,6 +11698,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     };
     BEST_N.m1.fbtwins = ['Hermanos Jauría', 'Crecieron atados a la misma cadena. Traicionaron juntos a Vorgath y se reparten un solo fragmento.'];
     const BK_X = { xghost: 'ghostR', xgoblin: 'gobSlave', xskeleton: 'skSlave', custodio: 'ryKeeper', xbearer: 'mxBear' };   // v382: los que no son un tipo común
+    const BK_DUO = { custodio: 'ryKeep2', fbtwins: 'jauB' };   // v1.0.58: los hermanos salen los dos
     const FB_MAIN = { m3: 'bone' }, FB_MAGE = { m1: 'orcShaman', m2: 'goblinShaman', m3: 'necroE', m4: 'irShaman' };
     const bookSpr = (m, k) => k === 'fbmage' ? FB_MAGE[m] : k.startsWith('fb') ? FIN_SPR[m][k.slice(2)] : k === 'corrupt' ? (save.lastWin || 'warrior') : BK_X[k] || (k === 'hunter' && (m === 'm2' || m === 'm3') ? HUNTER_TH[m].sprite : skinOf(m)[k] || skinOf(m).def);
     const bookKey = e => e.bell ? (e.bell === 'bearer' ? 'xbearer' : '') : e.custodio ? 'custodio' : e.type === 'finalboss' && e.corrupt ? 'corrupt' : e.type === 'finalboss' && !e.vorgath && e.arch !== (FB_MAIN[CUR_MAP.id] || 'orc') && BEST_N[CUR_MAP.id] && BEST_N[CUR_MAP.id]['fb' + e.arch] ? 'fb' + e.arch : ORC_T.includes(e.type) && !e.orcy && e.mixK ? 'x' + e.mixK : ORC_T.includes(e.type) && e.elite && e.type !== 'shooter' ? 'brute' : e.type;
@@ -11719,7 +11720,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           const n = B[k] || 0, key = bookSpr(mid, k), img = { src: SPRITE_SOURCES[key] || SPRITE_SOURCES.orc };
           const flt = !n ? 'brightness(0) opacity(.55)' : k === 'fbmage' ? MAGE_TINT[mid] || '' : '';
           const big = k === 'custodio' || k.startsWith('fb') || k === 'finalboss' || k === 'champion';
-          return `<div class="bk-r${n ? big ? ' big' : '' : ' off'}"><span class="im"><img src="${img.src}" style="padding:${k === 'mini' ? 10 : 0}px;box-sizing:border-box;filter:${flt}"></span><div class="tx"><b>${n ? N[k][0] : '???'}</b><div>${n ? N[k][1] : 'Todavía no lo derrotaste.'}</div>${n ? `<div class="kl">Bajas: ${n.toLocaleString('es-AR')}</div>` : ''}</div></div>`;
+          return `<div class="bk-r${n ? big ? ' big' : '' : ' off'}"><span class="im"${BK_DUO[k] ? ' style="position:relative"' : ''}>${BK_DUO[k] ? [[BK_DUO[k], `left:-9%${k === 'custodio' ? ';transform:scaleX(-1)' : ''}`], [key, 'right:-9%']].map(([q, z]) => `<img src="${SPRITE_SOURCES[q]}" style="position:absolute;bottom:12%;${z};width:72%;height:72%;filter:${flt}">`).join('') : `<img src="${img.src}" style="padding:${k === 'mini' ? 10 : 0}px;box-sizing:border-box;filter:${flt}">`}</span><div class="tx"><b>${n ? N[k][0] : '???'}</b><div>${n ? N[k][1] : 'Todavía no lo derrotaste.'}</div>${n ? `<div class="kl">Bajas: ${n.toLocaleString('es-AR')}</div>` : ''}</div></div>`;
         }).join('');
         bx.innerHTML = `<div class="bk-h"><b>${uiI('book')} Bestiario</b><span>${seen}/${tot}</span><button id="bsX" class="muX" aria-label="Cerrar">✕</button></div><div class="bk-tabs">${tabs}</div><div class="bk-pg">${cards}</div>`;
         bx.querySelector('#bsX').onclick = () => ov.remove();
