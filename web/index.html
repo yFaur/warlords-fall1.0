@@ -623,6 +623,13 @@
     #heroDetail .hd-skill { color: #93c5fd; }
     .sel-bar .menu-btn { font-size: 10.5px; padding: 8px 0 6px; line-height: 1.1; text-align: center; }
     .sel-bar .menu-btn .mi { font-size: 22px; }
+    .cofQ { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; margin: -4px 0 10px; font-size: 12.5px; font-weight: 700; } .cofQ span { display: inline-flex; align-items: center; gap: 4px; } .cofQ img { width: 22px; height: 22px; }
+    .finC { position: relative; width: 176px; height: 156px; margin: 2px auto 12px; } .finC img { position: absolute; left: 0; top: 0; width: 176px; height: 160px; animation: finB 2.6s ease-in-out infinite; }
+    .finC .r, .finC .g, .finC .s { position: absolute; pointer-events: none; } .finC .r { inset: -26px -16px; border-radius: 50%; background: repeating-conic-gradient(var(--c) 0 8deg, transparent 8deg 26deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 66%); mask: radial-gradient(circle, #000 12%, transparent 66%); opacity: .42; animation: dcSpin 18s linear infinite; }
+    .finC .g { inset: -4px 2px; border-radius: 50%; background: radial-gradient(circle, rgba(255,236,170,.75), color-mix(in srgb, var(--c) 45%, transparent) 42%, transparent 70%); animation: finG 1.8s ease-in-out infinite; }
+    .finC .s { width: 16px; height: 16px; margin: -8px; background: #fffbe0; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); animation: finS 2.2s ease-in-out infinite; }
+    @keyframes finB { 50% { transform: translateY(-4px); } } @keyframes finG { 50% { transform: scale(1.12); opacity: .7; } } @keyframes finS { 0%, 60%, 100% { transform: scale(0); } 30% { transform: scale(1) rotate(45deg); } }
+    .hg-chip.hg-rnd { grid-column: 2 / span 2; flex-direction: row; justify-content: center; gap: 8px; } #hrGrid .hg-rnd img { width: 46px; height: 46px; filter: none; } .hg-chip.hg-rnd span { font-size: 12.5px; }
     #hrGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
     #heroScreen .btn-primary { display: block; width: 100%; box-sizing: border-box; margin-top: 10px; padding: 13px; font-size: 18px; }
     .hg-chip { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; border-radius: 12px; border: 2px solid #3d2e16; background: rgba(20,13,6,.85); color: #c9b27a; cursor: pointer; min-width: 0; font-family: inherit; }
@@ -1106,7 +1113,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.63</div>
+    <div id="titleVer">v1.0.64</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1127,7 +1134,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.63</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.64</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -1181,7 +1188,6 @@
     <div id="hrGrid"></div>
     <div id="heroInfo"></div>
     <button class="btn-primary" id="heroGo" style="margin-top:10px">Elegir</button>
-    <button class="btn-primary" id="heroRnd" style="margin-top:8px">Aleatorio</button>
     <button class="btn-primary" id="heroClose">Volver</button>
   </div></div>
 
@@ -4081,7 +4087,7 @@
       bigbat: ['Murciélago gigante', 'Cada tanto sale un murciélago gigante que atraviesa todo.', 'count'],
       charm: ['Contagio', 'Los murciélagos tienen probabilidad de convertir a sus presas.', 'count'],
       night: ['Noche eterna', 'Cada 20 s cae la noche durante 5 s: los murciélagos vuelan y muerden el doble de rápido.', 'count'],
-      swarm: ['Enjambre', 'Cada oleada suma un murciélago más.', 'count'],
+      swarm: ['Enjambre', 'Cada vez que invocas, sale un murciélago extra.', 'count'],
       rabid: ['Colmillos rabiosos', 'Las mordidas de los murciélagos hacen sangrar.', 'count'],
       hole: ['Agujero negro', 'Los meteoros atraen a los enemigos antes de caer.', 'mage'],
       embers: ['Brasas', 'Los meteoros dejan el piso ardiendo.', 'mage'],
@@ -4090,7 +4096,7 @@
       pierce: ['Perforante', 'Las flechas atraviesan 2 enemigos más y pegan 25% más con cada uno que atraviesan.', 'archer'],
       saw: ['Sierras circulares', 'Los yoyós se vuelven sierras que cortan todo a su paso.', 'jester'],
       twin: ['Gemelas', 'Lanzas otra guadaña para el lado contrario.', 'reaper'],
-      tether: ['Hoz atada', 'Las guadañas te siguen en vez de quedarse clavadas.', 'reaper'],
+      tether: ['Hoz atada', 'Las guadañas te acompañan a distancia en vez de quedarse clavadas.', 'reaper'],
       ghost: ['Guadaña fantasma', 'Cada 4 guadañas sale una fantasma que va y vuelve. Si toca a un jefe, pasa por él dos veces.', 'reaper'],
       reapcall: ['Llamado del Segador', 'Al juntar bajas, una guadaña gigante barre todo a tu alrededor.', 'reaper'],
       harvest: ['Siega', 'La guadaña remata a los comunes con menos del 25% de vida, y cada remate la hace girar 0,5 s más.', 'reaper'],
@@ -4502,7 +4508,7 @@
       { id: 'apocalipsis', name: 'Apocalipsis', a: 'm:comet', b: 'm:nova', desc: 'Cada cometa gigante dispara además una nova arcana.', hint: 'Cuando cae una estrella enorme, el aire también estalla.' },
       { id: 'perforante', name: 'Lluvia perforante', a: 'm:volley', b: 'm:pierce', desc: 'Las flechas laterales pegan con el 100% del daño.', hint: 'Más flechas que atraviesan, todas de verdad.' },
       { id: 'demolicion', name: 'Bola de demolición', a: 'm:yoboom', b: 'm:spring', desc: 'La explosión del yoyó es mucho más grande y pega el doble.', hint: 'Rebotar con fuerza y explotar.' },
-      { id: 'danza', name: 'Danza macabra', a: 'm:twin', b: 'm:tether', desc: 'Las guadañas giradoras cortan el doble de seguido.', hint: 'Dos hoces bailando pegadas a ti.' }
+      { id: 'danza', name: 'Danza macabra', a: 'm:twin', b: 'm:tether', desc: 'Las guadañas giradoras cortan el doble de seguido.', hint: 'Dos hoces bailando a tu alrededor.' }
     ];
     const anyMod = u => !!(state.player && state.player.weapons.some(w => hasU(w, u)));
     const keyHas = k => k[0] === 'm' ? anyMod(k.slice(2)) : troLv(k.slice(2)) > 0;
@@ -5964,7 +5970,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // lo alto que queda delante del héroe se vuelve transparente
     function wildFade(t, hw, hh) {
       const P = state.player; if (!P || state.mode === 'select') return 1; const s = t.s || 1, d = (t.y - P.y) * ISO_TILT_Y, on = d > 0 && d < hh * s + 8 && Math.abs(t.x - P.x) < hw * s + 12;
-      if (on) t.al = Math.max(.3, (t.al || 1) - .08); else if (t.al < 1) t.al = Math.min(1, t.al + .06); return t.al || 1;
+      if (on) t.al = Math.max(.62, (t.al || 1) - .05); else if (t.al < 1) t.al = Math.min(1, t.al + .06); return t.al || 1;
     }
 
     // ---- Escenas: cada una es una lista de piezas alrededor de un centro. [tipo, x, y, escala, espejo] ----
@@ -6982,13 +6988,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     function heroInfoHtml(x) {
       const sk = (typeof SKILLS !== 'undefined' && SKILLS[x.id]) || null;
-      return `<div id="heroDetailIn" style="--hc:${x.color};display:flex;flex-wrap:wrap;gap:5px 14px;align-items:center;text-align:left"><img class="hd-img" style="flex:none" src="${heUrl(x.id)}" alt=""><div class="hd-main" style="min-width:0;flex:1;font-size:13px;line-height:1.42;color:#e9dcc0"><div style="font-family:Georgia,serif;font-size:21px;font-weight:900;letter-spacing:.04em;color:color-mix(in srgb,${x.color} 75%,#fff)">${HERO_NM[x.id] ? HERO_NM[x.id][0] : x.name}</div>${HERO_NM[x.id] ? `<div style="font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#b9a67c;margin-top:-3px">${x.name}</div>` : ''}<div style="color:#ff9a8a;font-weight:800">${stI('maxHp')} ${x.maxHp} de vida</div><div>${uiI('swords')} ${x.attackLabel}</div><div style="color:#cdb98a">${uiI('shield')} ${x.passiveLabel}</div>${sk ? `<div style="color:#93c5fd">${uiI('bolt')} ${sk.name}</div>` : ''}</div>${HERO_VOW[x.id] ? `<div style="flex:0 0 100%;box-sizing:border-box;border-top:1px solid rgba(251,191,36,.22);padding:6px 4px 0;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px;line-height:1.32;color:#ead9b0">«${HERO_VOW[x.id]}»</div>` : ''}</div>`;
+      return `<div id="heroDetailIn" style="--hc:${x.color};display:flex;flex-wrap:wrap;gap:5px 14px;align-items:center;text-align:left"><img class="hd-img" style="flex:none" src="${heUrl(x.id)}" alt=""><div class="hd-main" style="min-width:0;flex:1;font-size:13px;line-height:1.42;color:#e9dcc0"><div style="font-family:Georgia,serif;font-size:21px;font-weight:900;letter-spacing:.04em;color:color-mix(in srgb,${x.color} 75%,#fff)">${HERO_NM[x.id] ? HERO_NM[x.id][0] : x.name}</div>${HERO_NM[x.id] ? `<div style="font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#b9a67c;margin-top:-3px">${x.name}</div>` : ''}<div style="color:#ff9a8a;font-weight:800">${stI('maxHp')} ${x.maxHp} de vida</div><div>${uiI('swords')} ${x.attackLabel}</div><div style="color:#cdb98a">${uiI('shield')} ${x.passiveLabel}</div></div>${sk ? `<div style="flex:0 0 100%;box-sizing:border-box;padding:7px 9px;border:1px solid rgba(147,197,253,.35);border-radius:8px;background:rgba(30,58,110,.22);font-size:13px;line-height:1.4;color:#dbeafe"><b style="color:#93c5fd">${uiI('bolt')} ${sk.name}</b> <small style="color:#9fb4d0">· ${skCd(x.id)}</small><br>${SK_TXT[x.id] || ''}</div>` : ''}${HERO_VOW[x.id] ? `<div style="flex:0 0 100%;box-sizing:border-box;border-top:1px solid rgba(251,191,36,.22);padding:6px 4px 0;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:14px;line-height:1.32;color:#ead9b0">«${HERO_VOW[x.id]}»</div>` : ''}</div>`;
     }
     let heroPick = null;
     function renderHeroScreen() {
-      if (!heroPick || !HEROES.find(x => x.id === heroPick)) heroPick = heroUnlocked(save.heroSel) ? save.heroSel : 'warrior';
-      $('hrGrid').innerHTML = HEROES.map(x => { const lk = !heroUnlocked(x.id); const hd = !lk && x.id === heroOfDay(), hdDone = hd && !save.daily.pend && save.daily.done === todayKey(), hg = !lk && x.id === goldHeroOfDay(); return `<button class="hg-chip${lk ? ' lock' : ''}${hd ? ' hod' + (hdDone ? ' done' : '') : ''}${x.id === heroPick ? ' on' : ''}${x.id === save.heroSel ? ' chosen' : ''}" data-h="${x.id}" style="--hc:${x.color}"><img src="${SPRITE_SOURCES[x.id]}" alt=""><span>${SOON.has(x.id) ? 'Próximamente' : lk ? '???' : x.name}</span>${hg ? '<i class="hg-coins">' + COINS_SVG + '</i>' : ''}</button>`; }).join('');
+      if (heroPick !== 'rnd' && (!heroPick || !HEROES.find(x => x.id === heroPick))) heroPick = heroUnlocked(save.heroSel) ? save.heroSel : 'warrior';
+      $('hrGrid').innerHTML = HEROES.map(x => { const lk = !heroUnlocked(x.id); const hd = !lk && x.id === heroOfDay(), hdDone = hd && !save.daily.pend && save.daily.done === todayKey(), hg = !lk && x.id === goldHeroOfDay(); return `<button class="hg-chip${lk ? ' lock' : ''}${hd ? ' hod' + (hdDone ? ' done' : '') : ''}${x.id === heroPick ? ' on' : ''}${x.id === heroAct() ? ' chosen' : ''}" data-h="${x.id}" style="--hc:${x.color}"><img src="${SPRITE_SOURCES[x.id]}" alt=""><span>${SOON.has(x.id) ? 'Próximamente' : lk ? '???' : x.name}</span>${hg ? '<i class="hg-coins">' + COINS_SVG + '</i>' : ''}</button>`; }).join('') + `<button class="hg-chip hg-rnd${heroPick === 'rnd' ? ' on' : ''}${save.heroRnd ? ' chosen' : ''}" data-h="rnd" style="--hc:#d9a73a"><img src="${rndU()}" alt=""><span>Aleatorio</span></button>`;
       $('hrGrid').querySelectorAll('.hg-chip').forEach(b => b.onclick = () => { heroPick = b.dataset.h; renderHeroScreen(); });
+      if (heroPick === 'rnd') { $('heroInfo').innerHTML = `<div id="heroDetailIn" style="--hc:#d9a73a;display:flex;gap:14px;align-items:center;text-align:left"><img class="hd-img" style="flex:none" src="${rndU()}" alt=""><div style="flex:1;font-size:13.5px;line-height:1.45;color:#e9dcc0"><div style="font-family:Georgia,serif;font-size:21px;font-weight:900;color:#f3cf7a">Aleatorio</div>${RND_TXT}</div></div>`; $('heroGo').textContent = save.heroRnd ? '✔ Elegido' : 'Elegir'; $('heroGo').classList.remove('locked'); return; }
       const x = HEROES.find(q => q.id === heroPick), lk = !heroUnlocked(x.id), go = $('heroGo'), P = save.prog;
       if (lk && SOON.has(x.id)) {
         $('heroInfo').innerHTML = `<div class="hi-lock"><div>${uiI('lock')}</div><b style="color:#fde68a;font-size:16px">Próximamente</b><br>Este héroe todavía está en desarrollo.</div>`;
@@ -6999,7 +7006,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         go.innerHTML = uiI('lock') + ' Bloqueado'; go.classList.add('locked');
       } else {
         $('heroInfo').innerHTML = heroInfoHtml(x);
-        go.textContent = x.id === save.heroSel ? '✔ Elegido' : 'Elegir'; go.classList.remove('locked');
+        go.textContent = x.id === heroAct() ? '✔ Elegido' : 'Elegir'; go.classList.remove('locked');
       }
     }
     function launchHero(id) {
@@ -7029,7 +7036,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const isGold = sel.id === goldHeroOfDay(), isChest = sel.id === heroOfDay();
       const chestDone = !save.daily.pend && save.daily.done === todayKey();
       dt.innerHTML = `<span class="hd-imgw${isChest ? ' chest-hero' + (chestDone ? ' done' : '') : ''}"><img class="hd-img" src="${heUrl(sel.id)}" alt="">${isGold ? '<i class="hod-coins">' + COINS_SVG + '</i>' : ''}</span><div class="hd-main"><div class="hd-name">${HERO_NM[sel.id] ? HERO_NM[sel.id][0] : sel.name}</div>${HERO_NM[sel.id] ? `<div class="hd-cls">${sel.name}</div>` : ''}<div class="hd-ev">${isGold ? '<div class="hd-gold">Héroe del día: +10% de oro</div>' : ''}${isChest && !save.daily.pend && save.daily.done !== todayKey() ? '<div class="hd-chestq">Juega con este héroe para ganar el cofre de hoy</div>' : ''}</div><div class="hd-st"><div class="hd-hp">${stI('maxHp')} ${sel.maxHp} de vida</div><div>${uiI('swords')} ${sel.attackLabel}</div><div class="hd-pass">${uiI('shield')} ${sel.passiveLabel}</div>${sk ? `<div class="hd-skill">${uiI('bolt')} ${sk.name}</div>` : ''}</div></div>`;
-      dt.onclick = () => { heroPick = save.heroSel; renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
+      if (save.heroRnd) { dt.style.setProperty('--hc', '#d9a73a'); dt.innerHTML = `<span class="hd-imgw"><img class="hd-img" src="${rndU()}" alt=""></span><div class="hd-main"><div class="hd-name">Aleatorio</div><div class="hd-cls">Héroe sorpresa</div><div class="hd-ev"></div><div class="hd-st"><div style="grid-column:1/-1;display:block;text-align:center;line-height:1.35">${RND_TXT}</div></div></div>`; }
+      dt.onclick = () => { heroPick = heroAct(); renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
       const pb = $('selPlay'), ok = mapPlayable(); pb.classList.toggle('locked', !ok); pb.innerHTML = ok ? 'JUGAR' : uiI('lock') + ' Mapa bloqueado';
       if (ACH.length) rankBtnUpd();
       requestAnimationFrame(() => { fitMenu(); paintNiche(); });
@@ -7896,7 +7904,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.scars = []; state.brk = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
       state.pact = null; state.swapFx = null; state.flag = null; state.bannerIn = false; state.almaW = null; state.noHealT = 0; state.alientoUsed = false; state.infRoll = 0; state.legNext = 0; state.swapTo = null;
       state.mission = null; state.missionIdx = 0; state.missionsDone = 0; state.mpre = null; shoutClear(); state.ann = new Set(); state.pickTot = 0;
-      state.silence = false; state.realT = 0; state.ending = null; state.vault = null; state.vDoor = 0; state.vBlack = 0; state.vaultCoins = 0; state.duelCut = null; state.duelLim = false; state.redK = 0; state.debil = null; state.endT = 0; state.endWhite = false; state.bossDefeated = false; state.bossPlan = shuffleArch(); state.finalArch = state.finArch0; state.hazards = []; state.hatch = null; state.horse = null; state.bigOpened = false; state.hatchIn = 0; state.altar = null; state.altarCd = 0;
+      state.silence = false; state.realT = 0; state.ending = null; state.vault = null; state.vDoor = 0; state.vBlack = 0; state.vaultCoins = 0; state.duelCut = null; state.duelLim = false; state.redK = 0; state.debil = null; state.endT = 0; state.endWhite = false; state.bossDefeated = false; state.mbVio = []; state.bossPlan = shuffleArch(); state.finalArch = state.finArch0; state.hazards = []; state.hatch = null; state.horse = null; state.bigOpened = false; state.hatchIn = 0; state.altar = null; state.altarCd = 0;
       state.missionOrder = makeMissionOrder();
       misBarOff();
       state.rolls = []; state.dashN = 0; state.backT = 0; state.ambN = 0; state.bondCd = 0; state.meteors = []; state.thrown = []; state.juggles = []; state.reapN = 0; state.ghostN = 0; state.flaskN = 0; state.smokes = []; state.stuck = []; state.shadeT = 0; state.fogs = []; state.batN = 0; state.nightCd = 8; state.nightT = 0; state.fogN = 0; state.manaN = 0; state.snipN = 0; state.fury = 0; state.stormT = 0; state.stormCd = 0; state.stormTick = 0; state.whirlT = 0; state.whirlCd = 3; state.novaCd = 4; state.throwCd = 1.5; state.metN = 0; state.yoN = 0; state.modCap = MOD_CAP;
@@ -8648,7 +8656,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       e.x = best.x; e.y = best.y; e.blinkFx = 0.5; burst(e.x, e.y - 60, 24, c, 240); state.rings.push({ x: e.x, y: e.y, r0: 130, r1: 10, life: 0.45, max: 0.45, c: rgbOf(c), w: 6 }); sfx(880, 0.18, 'sine', 0.05);
       e.atk = Math.max(1.1, Math.min(e.atk, 1.5)); return true;   // después del salto ataca enseguida
     }
-    function shuffleArch() { const L = MB_ARCH.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, 4); }   // v343: 4 distintos por partida
+    function shuffleArch() { return sorteo(MB_ARCH, (save.rec || {}).mb || [], 4); }   // v343: 4 distintos por partida; v1.0.64 (Yoel): nunca los de la partida anterior
     const mbVida = A => 15000 * (1 + 0.5 * (A.hp - 0.8)) * (1 + 0.1 * (Math.max(2, Math.min(10, state.time / 60)) - 2));   // v1.0.59 (Yoel): ningún minijefe con menos de 15 mil. El más débil en el minuto 2 tiene justo eso
     function spawnBoss(kind = 'miniboss', labelOverride = null, noArena = false) {
       const pos = getOffscreenSpawnPosition(110);
@@ -8726,6 +8734,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       // minijefe: aparece en el mapa, sin arena (solo el Gran Jefe tiene arena)
       if (!labelOverride && !(kind === 'miniboss' && finFight())) state.bossFight = { hits: 0 };
       if (kind === 'miniboss' && !labelOverride && state.custodio !== 'on') shout({ t: '¡APARECIÓ ' + b.pname.toUpperCase() + '!', s: capF(bossNm(b.arch)[0]), secs: 4 });
+      if ((!labelOverride || labelOverride === 'summon') && !state.lab && !b.vorgath && state.custodio !== 'on') { if (kind === 'miniboss') { state.mbVio = (state.mbVio || []).concat(b.arch); vioRec('mb', state.mbVio, 12); } else vioRec('fin', [CUR_MAP.id + ':' + (b.corrupt ? 'corr' : b.arch)], 6); }
       if (state.stats && labelOverride !== 'summon') (state.stats.bosses = state.stats.bosses || []).push({ a: b.corrupt ? 'c:' + b.corrupt : b.vorgath ? 'v' : b.arch, n: b.pname, f: kind === 'finalboss' ? 1 : 0, k: 0 });
       showToast(`¡Apareció ${b.bossLabel}!${state.pendArena && state.pendArena.boss === b ? ' · Sigue la flecha' : ''}`);   // v262: sin nombres de elementos (la barra muestra los íconos)
       if (kind === 'finalboss' && b.arch === 'twins' && !b.corrupt) jauNace(b);
@@ -10072,7 +10081,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     if (save.treePaid === undefined) save.treePaid = save.tree2.reduce((t, n) => t + COSTS_V2.slice(0, n).reduce((a, c) => a + c, 0), 0);   // v271: lo gastado de verdad (con los precios viejos), para que reiniciar no regale monedas
     save.diff = Math.max(0, Math.min(2, save.diff | 0));
-    save.set = Object.assign({ vib: 1, shake: 1, nums: 1, joy: 1, vm: 1, vs: 1, hpst: 0, xpst: 0, btnf: 0, rng: 1, gfx: 1, cam: 0 }, save.set || {}); if (save.set.gq === undefined) save.set.gq = save.set.gfx ? 3 : 1; if (save.set.gqA === undefined) save.set.gqA = save.set.gq === 3 ? 1 : 0; if (save.set.gqA && save.set.gq < 3 && Date.now() - (save.set.gqT || 0) > 864e5) save.set.gq++; GQ = save.set.gq; save.set.gfx = GQ >= 2 ? 1 : 0; save.set.shake = 1;   // la sacudida de pantalla ya no es ajuste
+    save.set = Object.assign({ vib: 1, shake: 1, nums: 1, joy: 1, vm: 1, vs: 1, hpst: 0, xpst: 0, btnf: 0, rng: 1, gfx: 1, cam: 0 }, save.set || {}); if (save.set.hpst !== 3) save.set.hpst = 0; if (save.set.gq === undefined) save.set.gq = save.set.gfx ? 3 : 1; if (save.set.gqA === undefined) save.set.gqA = save.set.gq === 3 ? 1 : 0; if (save.set.gqA && save.set.gq < 3 && Date.now() - (save.set.gqT || 0) > 864e5) save.set.gq++; GQ = save.set.gq; save.set.gfx = GQ >= 2 ? 1 : 0; save.set.shake = 1;   // la sacudida de pantalla ya no es ajuste
     var CTL_DEF = { kv: 'KeyB', pv: 10, kU: 'KeyW', kDn: 'KeyS', kL: 'KeyA', kR: 'KeyD', kp: 'KeyP', k2: 'KeyQ', k3: 'KeyE', km: 'KeyM', kf: 'KeyF', kr: 'KeyR', pp: 9, p2: 4, p3: 6 };   // teclas y botones configurables (v208)
     save.ctl = Object.assign({ kd: 'Space', ks: 'KeyX', pd: 1, ps: 0, ac: 0, av: 3 }, CTL_DEF, save.ctl || {});
     if ((save.ctl.v || 0) < 3) { save.ctl.v = 3; if (save.ctl.ks === 'KeyC' || save.ctl.ks === 'AltLeft' || save.ctl.ks === 'AltRight') save.ctl.ks = 'KeyX'; }   // valor por defecto de la habilidad: X (ALT+flecha era Atrás del navegador)   // controles: teclado y mando   // ajustes de calidad de vida
@@ -10271,12 +10280,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (win && !state.bigOpened) return [];   // ganaste pero dejaste el cofre del jefe
       if (!win && state.time < 300) return [];
       if (!win && Math.random() > 0.5) return [];
-      const c = { w: win ? 1 : 0, n: p.key && p.key.doubleChest ? 2 : 1 };   // el cofre se guarda sin abrir: se abre en el menú Equipo
+      const c = { w: win ? 1 : 0, n: p.key && p.key.doubleChest ? 2 : 1, d: state.diff | 0 };   // el cofre se guarda sin abrir: se abre en el menú Equipo
       save.chests.push(c); persist(); updEquipBadge(); return [c];
     }
     function updEquipBadge() { const b = document.getElementById('equipBadge'); if (!b) return; const n = save.chests.length; b.textContent = n; b.style.display = n ? '' : 'none'; }
-    function rollItems(win, n) {
-      const w = win ? [65, 20, 10, 5] : [66, 24, 9, 1]   /* v284: victoria 65/20/10/5 (Yoel; antes 38/36/20/6) */, out = [];
+    function rollItems(win, n, dif) {
+      const w = (win ? DROP_W : DROP_L)[dif | 0], out = [];   // v1.0.64 (Yoel): cuanto más difícil, mejores piezas
       for (let i = 0; i < n; i++) {
         let x = Math.random() * 100, r = 0; while (r < 3 && x >= w[r]) { x -= w[r]; r++; }
         out.push(makeItem(Math.floor(Math.random() * 9), r));
@@ -10741,13 +10750,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     function renderEquip() {
       eqPopClose();
-      const box = document.getElementById('equipBody'); box.innerHTML = '';
+      const box = document.getElementById('equipBody'); if (box.offsetHeight) box.style.minHeight = box.offsetHeight + 'px'; box.innerHTML = '';   // v1.0.64: guarda el alto mientras se rearma, así la pantalla no salta arriba
       if (!box._eqScroll) { box._eqScroll = 1; const sc = box.closest('.card-panel'); if (sc) sc.addEventListener('scroll', () => { if (document.getElementById('eqPop')) { eqPopClose(); eqSel = null; } }, { passive: true }); }
       const sel = save.inv.find(i => i.id === eqSel);
       if (save.chests.length) {
         const n = save.chests.length, fila = document.createElement('div'); fila.style.cssText = 'display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:12px';
-        const bot = (t, todos) => { const b = document.createElement('button'); b.className = 'btn-primary'; b.style.cssText = 'margin:0;padding:7px 6px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 0 14px rgba(251,191,36,.6)'; b.innerHTML = `<img src="${dailyU(todos ? 1 : 0)}" alt="" style="width:34px;height:34px;flex:none">${t}`; b.onclick = () => openSavedChest(null, todos); fila.appendChild(b); };
-        bot(`Abrir cofre (${n})`); if (n > 1) bot('Abrir todos', true); box.appendChild(fila); COF.en(fila, .55);
+        const bot = (t, todos) => { const b = document.createElement('button'); b.className = 'btn-primary'; b.style.cssText = 'margin:0;padding:7px 6px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 0 14px rgba(251,191,36,.6)'; b.innerHTML = `<img src="${dailyU(todos ? 1 : 0, 0, todos ? save.chests.reduce((m, c) => Math.max(m, cofDif(c)), 0) : cofDif(save.chests[0]))}" alt="" style="width:34px;height:34px;flex:none">${t}`; b.onclick = () => openSavedChest(null, todos); fila.appendChild(b); };
+        bot(`Abrir cofre (${n})`); if (n > 1) bot('Abrir todos', true); box.appendChild(fila);
+        { const q = [0, 0, 0]; save.chests.forEach(c => q[cofDif(c)]++); if (q.filter(v => v).length > 1) box.insertAdjacentHTML('beforeend', `<div class="cofQ">${q.map((v, d) => v ? `<span style="color:${DIFFS[d].col}"><img src="${dailyU(0, 0, d)}" alt="">${DIFFS[d].n} <b>${v}</b></span>` : '').join('')}</div>`); }
       }
       const narrow = window.innerWidth < 640, SZ = narrow ? 60 : 66;
       const slotBtn = (it, ty, lbl, sz) => { const b = document.createElement('button'); b.className = 'eq-slot' + (it ? it.r === 4 ? ' gl4' : ' r' + it.r : ' empty') + (it && it.id === eqSel ? ' sel' : ''); b.style.backgroundImage = `url(${slotU(it ? it.r : -1)})`; if (sz) b.style.width = b.style.height = sz + 'px';
@@ -10801,7 +10811,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       box.appendChild(grid);
       if (eqSlotFilter !== null && eqSlotFilter !== undefined) { const f = document.createElement('button'); f.className = 'dev-btn'; f.style.marginTop = '8px'; f.textContent = 'Ver toda la mochila'; f.onclick = () => { eqSlotFilter = null; renderEquip(); }; box.appendChild(f); }
-      document.getElementById('equipCoins').style.display = 'none';
+      document.getElementById('equipCoins').style.display = 'none'; box.style.minHeight = '';
     }
     let eqSlotFilter = null;
 
@@ -10982,7 +10992,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       archer: { name: 'Flechas buscadoras', cd: 11, use: p => {
         if (hasU('arrow', 'bigshot')) { fireGiantArrow(p); return; }
         const near = [];
-        enemyPool.forEachActive(e => { if (hasLOS(p.x, p.y, e.x, e.y)) near.push(e); });
+        enemyPool.forEachActive(e => { if (veE(p.x, p.y, e)) near.push(e); });
         near.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
         for (let i = 0; i < 7; i++) {
           const a = arrowPool.acquire(), ang = i * 2 * Math.PI / 7;
@@ -11400,7 +11410,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       { id: 'xmage', h: 'mage', t: 'Paso arcano', d: 'Tu esquive te teletransporta y deja un meteoro gigante donde estabas. −15% de velocidad de movimiento.', f: p => { p.moveSpeed *= 0.85; } },
       { id: 'xarcher', h: 'archer', t: 'Ojo de águila', d: 'Pegas hasta el doble a los enemigos que están lejos, y 30% menos a los que tienes encima.', f: p => { } },
       { id: 'xjester', h: 'jester', t: 'El show sigue', d: 'Cada 2 s sin que te golpeen, +8% de daño, hasta +120%. Un golpe lo vuelve a cero. Recibes +25% de daño.', f: p => { } },
-      { id: 'xcount', h: 'count', t: 'Sed eterna', d: '+60% de daño. Cada oleada de murciélagos te cuesta un poco de sangre, hasta dejarte con un cuarto de tu vida.', f: p => { p.damage *= 1.6; } },
+      { id: 'xcount', h: 'count', t: 'Sed eterna', d: '+60% de daño. Cada vez que invocas murciélagos pierdes un poco de sangre, hasta dejarte con un cuarto de tu vida.', f: p => { p.damage *= 1.6; } },
       { id: 'xreaper', h: 'reaper', t: 'Libro de almas', d: '+1% de daño cada 14 bajas, hasta +100%. −20% de vida máxima.', f: p => { hpCut(p, 0.2); } },
       { id: 'xrogue', h: 'rogue', t: 'Danza de dagas', d: 'Cada esquive lanza 16 dagas a tu alrededor, y el esquive vuelve 40% más rápido. −20% de vida máxima.', f: p => { hpCut(p, 0.2); p.dashMult = (p.dashMult || 1) * 0.6; } },
       { id: 'xwolf', h: 'wolf', t: 'Luna maldita', d: 'La luna se llena el doble de rápido, y también sola. El lobo pega 50% más. En forma humana pegas 30% menos.', f: p => { } },
@@ -12309,7 +12319,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (e.charmT > 0 || e.dormant || (e.type === 'hunter' && !e.weak) || Math.hypot(e.x - o.x, e.y - o.y) > 450) return;
         let sc = Math.hypot(e.x - m.x, e.y - m.y) - e.radius + Math.hypot(e.x - o.x, e.y - o.y) * 0.35; if (e === cur) sc -= 70;
         if (MAIN_TARGET.includes(e.type)) sc -= 160; else for (let i = 0; i < state.minions.length; i++) if (state.minions[i] !== m && state.minions[i].tgt === e) sc += 25;
-        if (sc < bs && hasLOS(o.x, o.y, e.x, e.y)) { bs = sc; best = e; }
+        if (sc < bs && veE(o.x, o.y, e)) { bs = sc; best = e; }
       });
       return best;
     }
@@ -13340,7 +13350,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           s.x += s.vx * k * dt; s.y += s.vy * k * dt;
           if (blockedAt(s.x, s.y, 6)) { s.x -= s.vx * k * dt; s.y -= s.vy * k * dt; s.t = Math.max(s.t, s.flight - 0.001); }
         }
-        if (!s.ally && s.t >= s.flight && hasU('scythe', 'tether') && s.px !== undefined) { s.x += p.x - s.px + (p.x - s.x) * 0.5 * dt; s.y += p.y - s.py + (p.y - s.y) * 0.5 * dt; }
+        if (!s.ally && s.t >= s.flight && hasU('scythe', 'tether') && s.px !== undefined) { s.x += p.x - s.px; s.y += p.y - s.py; const dx = s.x - p.x, dy = s.y - p.y, d = Math.hypot(dx, dy) || 1, k = (170 - d) * Math.min(1, 1.6 * dt) / d; s.x += dx * k; s.y += dy * k; }   // v1.0.64 (Yoel): te siguen de lejos
         s.px = p.x; s.py = p.y;
         s.cd.forEach((v, e) => { if (v - dt <= 0) s.cd.delete(e); else s.cd.set(e, v - dt); });
         const tick = s.tk || (state.combos.has('danza') ? 0.2 : state.evolved ? 0.32 : 0.4), flying = s.t < s.flight;
@@ -13783,10 +13793,45 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     };
     const misKeys = () => MIS_MAP[mxTh()] || MIS_MAP.m1;
     const misShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    // 4 al azar por partida; como mucho una se repite de la partida anterior en ese mapa
+    // ===== v1.0.64 (Yoel 27/12) =====
+    // Lo último que se vio: el próximo sorteo usa primero lo que no salió y, si no alcanza, lo que salió hace más tiempo. Las partidas DEV no cuentan
+    const vioRec = (k, L, n) => { if (devRun()) return; const S = save.rec || (save.rec = {}); let A = S[k] || []; L.forEach(v => { A = A.filter(x => x !== v); A.push(v); }); S[k] = A.slice(-n); };
+    const sorteo = (K, A, n) => misShuffle(K).map((k, i) => [k, A.indexOf(k), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).slice(0, n).map(q => q[0]);
+    // Los jefes tienen mucho cuerpo: se les apunta al borde, así un árbol o una piedra pegada a ellos no los esconde y cuentan como cercanos antes
+    const cuerpoB = e => e.type === 'miniboss' || e.type === 'finalboss' ? Math.max(0, e.radius - 16) : 0;
+    const veE = (x, y, e) => { const r = cuerpoB(e); if (!r) return hasLOS(x, y, e.x, e.y); const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy), k = d > r ? (d - r) / d : 0; return hasLOS(x, y, x + dx * k, y + dy * k); };
+    // Qué hace cada habilidad, con sus números de verdad
+    const SK_TXT = {
+      warrior: 'Golpeas el suelo y dañas a todos los que te rodean con 4 veces tu daño.',
+      mage: 'Caen 10 meteoros, cada uno sobre un enemigo distinto. Contra el jefe final cae uno solo, gigante.',
+      archer: 'Salen 7 flechas en círculo que persiguen a los enemigos. Cada una pega 1,5 veces tu daño.',
+      archerG: 'Disparas una flecha gigante que atraviesa todo en línea recta y pega 5 veces tu daño.',
+      jester: 'Durante 4 segundos tus yoyós giran más del doble de rápido y llegan un 50% más lejos.',
+      count: 'Sueltas 12 murciélagos de golpe, que cazan durante 7 segundos.',
+      reaper: 'Lanzas una guadaña enorme que pega un 60% más y queda girando 3 segundos.',
+      rogue: 'Te lanzas hacia adelante: cada enemigo que atraviesas recibe 3 veces tu daño y nada te lastima durante 1,4 segundos.',
+      wolf: 'Durante 5 segundos atacas un 50% más rápido y corres un 30% más. El aullido empuja y aturde a los enemigos comunes cercanos y llena un cuarto de la luna.',
+      necro: 'Levantas 5 esqueletos más, que pelean a tu lado durante 9 segundos.',
+      cleric: 'Dejas una zona de luz durante 6 segundos: daña a los enemigos que la pisan y te cura mientras estás adentro.',
+      paladin: 'Caen 6 pilares que dañan al caer y levantan una barrera de 8 segundos. Adentro recibes la mitad de daño cuerpo a cuerpo y los proyectiles rebotan.',
+      alchemist: 'Lanzas 8 frascos seguidos que explotan y dejan charcos. Pegan un 20% más que los normales.',
+      banner: 'Clavas un estandarte durante 10 segundos: cerca de él haces un 30% más de daño y atacas un 25% más rápido.'
+    };
+    const skCd = k => `Recarga: ${SKILLS[k === 'archerG' ? 'archer' : k].cd} s`;
+    // Héroe al azar: save.heroRnd manda; save.heroSel sigue siendo siempre un héroe de verdad
+    const heroAct = () => save.heroRnd ? 'rnd' : save.heroSel;
+    const rndHero = () => { const L = HEROES.filter(x => heroUnlocked(x.id)).map(x => x.id), M = L.length > 1 ? L.filter(id => id !== save.heroSel) : L; return M[Math.floor(Math.random() * M.length)] || 'warrior'; };
+    const rndU = () => cdUrl('rndH', 160, 160, g => {   // silueta negra con borde apenas encendido y el signo de oro
+      const s = heBig('warrior', 0), t = document.createElement('canvas'); t.width = t.height = 320; const q = t.getContext('2d'); q.drawImage(s, 0, 0, 320, 320); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#c99a3a'; q.fillRect(0, 0, 320, 320);
+      g.globalAlpha = .55; [[-1.6, 0], [1.6, 0], [0, -1.6], [0, 1.6]].forEach(([x, y]) => g.drawImage(t, x, y, 160, 160)); g.globalAlpha = 1; q.fillStyle = '#07050a'; q.fillRect(0, 0, 320, 320); g.drawImage(t, 0, 0, 160, 160);
+      mapGlow(g, 80, 88, 50, '251,191,36', .4); g.font = '900 76px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#080507'; g.strokeText('?', 80, 90); g.fillStyle = mapLin(g, 0, 60, 0, 120, '#fff3c4', '#f0b83c', '#8a5a12'); g.fillText('?', 80, 90); });
+    const RND_TXT = 'Cada partida te toca un héroe distinto, al azar entre los que ya desbloqueaste.';
+    // Cofres por dificultad
+    const DIF_L = [['#46c878', '#16703c', '#04240f'], ['#f5b53a', '#a2620d', '#351a02'], ['#e2392f', '#7a0b10', '#200204']], DIF_G = [['#d8ffe4', '#22c55e', '#064a22'], ['#fff3c4', '#f59e0b', '#5e3406'], ['#ffd0c8', '#ef2b2b', '#4d0408']], DIF_RGB = ['74,222,128', '251,191,36', '248,80,72'];
+    const DROP_W = [[65, 20, 10, 5], [48, 28, 15, 9], [32, 32, 22, 14]], DROP_L = [[66, 24, 9, 1], [54, 30, 13, 3], [40, 36, 18, 6]];   // Común, Raro, Épico, Legendario (Normal: los de siempre)
+    const cofDif = c => c.d > 0 ? Math.min(2, c.d | 0) : 0;
     const makeMissionOrder = () => {
-      const L = save.misLast || (save.misLast = {}), old = L[mxTh()] || [], K = misShuffle(misKeys()), nw = K.filter(k => !old.includes(k)), A = nw.slice(0, 3), rest = K.filter(k => !A.includes(k));
-      return L[mxTh()] = misShuffle(A.concat(rest.slice(0, 4 - A.length)));
+      return misShuffle(sorteo(misKeys(), (save.rec || {}).mis || (save.misLast || {})[mxTh()] || [], 4));   // v1.0.64 (Yoel): ninguna de la partida anterior
     };
 
     const MX = {}, NK = {}, MAI = {};
@@ -14421,6 +14466,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       drape: '<path class="o" d="M4 4 H60 V11 H4 Z"/><path class="a" d="M10 11 H54 V52 L46 60 L39 52 L32 61 L25 52 L18 60 L10 52 Z"/><path class="f" d="M22 32 Q22 20 32 20 Q42 20 42 32 Q42 37 38 39 V45 H26 V39 Q22 37 22 32 Z"/><circle class="h" cx="28" cy="31" r="2.600"/><circle class="h" cx="36" cy="31" r="2.600"/>'
     });
     function startMission(type, quiet) {
+      if (!state.lab) vioRec('mis', state.missionOrder.slice(0, state.missionIdx).concat(type), 8);
       const p = state.player, rnd = (a, b) => a + Math.random() * (b - a);
       const spot = (min, max) => {
         for (let t = 0; t < 40; t++) {
@@ -15319,6 +15365,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const cmb = COMBOS.filter(c => state.combos.has(c.id)).map(c => `<div class="bpR"><b>${c.name}</b><span>${c.desc}</span></div>`).join('');
       return `<div class="bpH" style="color:${D.color || '#fde047'}">${heroFull(p.id)} · Nv. ${state.level}</div>`
         + `<div class="bpS">Arma: ${p.weapons.map(w => WEAPONS[w][0]).join(', ')} · Habilidad: ${state.pact === 'alma' ? 'Estandarte' : p.id === 'archer' && hasU('arrow', 'bigshot') ? 'Flecha colosal' : SKILLS[p.id] ? SKILLS[p.id].name : '—'}${state.evolved ? ' · Evolucionada' : ''}</div>`
+        + (SKILLS[skKey(p)] || SK_TXT[skKey(p)] ? `<div class="bpT">Habilidad</div><div class="bpR"><b style="color:#93c5fd">${skName(skKey(p))}</b><span>${SK_TXT[skKey(p)] || ''} ${skCd(skKey(p))}.</span></div>` : '')
         + `<div class="bpT">Mods (${used}/${cap})</div>${mods}`
         + (pactNow() ? `<div class="bpT">Pacto</div><div class="bpR"><b style="color:#fca5a5">${pactNow().t}</b><span>${pactNow().d}</span></div>` : '')
         + (`<div class="bpT">Trofeos</div>${!troSum() ? '<div class="bpR"><span>Vence a un minijefe para ganar uno</span></div>' : ''}${Object.keys(TROPHY).filter(troLv).map(k => `<div class="bpR"><b style="color:${TROPHY[k].color}"><img src="${troUrl(k)}" alt="" style="width:22px;height:22px;vertical-align:-6px"> ${TROPHY[k].name} ${ROM[troLv(k)]}</b><span>${TROPHY[k].d.slice(0, troLv(k)).join(' ')}</span></div>`).join('')}`)
@@ -16400,10 +16447,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.pact === 'furia' && state.player && x === state.player.x && y === state.player.y) { const L = []; enemyPool.forEachActive(e => { if (!(e.charmT > 0) && Math.hypot(e.x - x, e.y - y) < maxRange) L.push(e); }); if (L.length) return L[Math.floor(Math.random() * L.length)]; }
       let best = null, bestD = maxRange, main = null, mainD = Math.min(maxRange, FOCUS_R), near = null, nearD = EMERG_R;
       enemyPool.forEachActive(e => {
-        if (e.charmT > 0) return;
-        const d = Math.hypot(e.x - x, e.y - y), isMain = MAIN_TARGET.includes(e.type) || (e.tw && !!state.mission);   // los que atacan la torre o al aliado cuentan como objetivo principal
-        if (d < bestD && hasLOS(x, y, e.x, e.y)) { bestD = d; best = e; }
-        if (isMain) { if (d < mainD && hasLOS(x, y, e.x, e.y)) { mainD = d; main = e; } }
+        if (e.charmT > 0 || e.dormant) return;
+        const d = Math.max(0, Math.hypot(e.x - x, e.y - y) - cuerpoB(e)), isMain = MAIN_TARGET.includes(e.type) || (e.tw && !!state.mission);   // los que atacan la torre o al aliado cuentan como objetivo principal
+        if (d < bestD && veE(x, y, e)) { bestD = d; best = e; }
+        if (isMain) { if (d < mainD && veE(x, y, e)) { mainD = d; main = e; } }
         else if (d < nearD) { nearD = d; near = e; }
       });
       if (near && (!main || mainD > EMERG_R)) return near;
@@ -17003,7 +17050,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // Quién espera al final: la primera vez que ganas un mapa nunca es el corrompido; después sale a veces
     function pickFinal() {
       const id = CUR_MAP.id, won = (save.mapWins || {})[id] > 0, L = ['orc', 'bone', 'troll', 'mage'].concat(id === 'm1' ? 'twins' : []);
-      const corr = id !== 'm5' && won && save.lastWin && HERO_DEFS[save.lastWin] && Math.random() < 0.4 ? save.lastWin : null, arch = L[Math.floor(Math.random() * (corr ? 4 : L.length))];
+      const R = (save.rec || {}).fin || [], u = R[R.length - 1], v = R.filter(q => q.startsWith(id + ':')).pop(), no = k => k === (u || '').slice(3) || id + ':' + k === v;   // v1.0.64 (Yoel): ni el de la última partida ni el último de este mapa
+      const corr = id !== 'm5' && won && save.lastWin && HERO_DEFS[save.lastWin] && !no('corr') && Math.random() < 0.4 ? save.lastWin : null, A = (corr ? L.slice(0, 4) : L).filter(k => !no(k)), arch = A[Math.floor(Math.random() * A.length)];
       return { corr, arch };
     }
     Object.assign(BOSS_ARCH, {
@@ -18312,7 +18360,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const g = grid();
         B(g, '+ Cofre de victoria', () => add({ w: 1, n: 1 }), { re: true }); B(g, '+ Cofre de derrota', () => add({ w: 0, n: 1 }), { re: true });
         B(g, '+ Cofre doble', () => add({ w: 1, n: 2 }), { re: true }); B(g, '+ Cofre con Excelente', () => add({ w: 1, n: 1, exc: 1 }), { re: true });
-        B(g, '+10 cofres de victoria', () => { for (let i = 0; i < 10; i++) save.chests.push({ w: 1, n: 1 }); persist(); updEquipBadge(); T('Ahora tienes ' + save.chests.length + ' cofres'); }, { re: true, full: true });
+        B(g, '+10 cofres de victoria', () => { for (let i = 0; i < 10; i++) save.chests.push({ w: 1, n: 1, d: save.diff | 0 }); persist(); updEquipBadge(); T('Ahora tienes ' + save.chests.length + ' cofres'); }, { re: true, full: true });
         B(g, 'Cofre diario para reclamar en el menú', () => { save.daily.cyc = (save.daily.cyc % 7) + 1; save.daily.pend = { w: 1, n: 1, daily: save.daily.cyc, exc: save.daily.cyc === 7 ? 1 : 0 }; persist(); T('Cofre diario listo: día ' + save.daily.cyc + ' de 7'); }, { full: true });
         B(g, save.chests.length ? 'Abrir un cofre ahora (' + save.chests.length + ')' : 'Abrir un cofre ahora', () => { if (!save.chests.length) { T('No tienes cofres: agrega uno'); return; } openSavedChest(document.body); const o = document.body.lastElementChild; o.style.zIndex = 100000; renderDevPanel(); }, { full: true });
         B(g, 'Borrar los cofres sin abrir', () => { save.chests = []; persist(); updEquipBadge(); T('Cofres borrados'); }, { re: true, full: true });
@@ -18803,7 +18851,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
             t = null;
             enemyPool.forEachActive(e => {
               const d = Math.hypot(e.x - a.x, e.y - a.y);
-              if (d < best && !a.hitIds.has(e) && hasLOS(a.x, a.y, e.x, e.y)) { best = d; t = e; }
+              if (d < best && !a.hitIds.has(e) && veE(a.x, a.y, e)) { best = d; t = e; }
             });
             a.target = t;
           }
@@ -19256,25 +19304,25 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const box = document.getElementById('rewardBox'); box.innerHTML = '';
       if (devRun()) { box.innerHTML = '<div style="margin-bottom:10px;padding:10px;border:2px solid #64748b;border-radius:12px;background:rgba(100,116,139,.15);color:#cbd5e1;font-size:13px"><b>Partida de prueba (DEV)</b><br>No suma oro, cofres, combos, logros ni victorias.</div>'; return; }
       if (!items.length) { box.innerHTML = '<div style="color:#94a3b8;font-size:13px;margin-bottom:8px">' + (win ? 'Te subiste al corcel sin llevarte el cofre del Gran Jefe: el equipo quedó en el campo.' : 'Sin cofre esta vez. Si pierdes, hay que aguantar al menos 5:00 y tener suerte.') + '</div>'; return; }
-      box.innerHTML = `<div style="margin-bottom:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.1);color:#fde68a;font-weight:700">${items[0] && items[0].n > 1 ? '¡Cofre doble guardado! Trae ' + items[0].n + ' piezas (Fortuna Dorada)' : 'Cofre guardado'}</div>`;
+      box.innerHTML = `<div style="margin-bottom:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.1);color:#fde68a;font-weight:700">${items[0] && items[0].n > 1 ? '¡Cofre doble guardado! Trae ' + items[0].n + ' piezas (Fortuna Dorada)' : 'Cofre guardado'} <span style="color:${DIFFS[cofDif(items[0])].col}">· ${DIFFS[cofDif(items[0])].n}</span></div>${finCofHtml(CUR_MAP.id, cofDif(items[0]))}`;
     }
     // v1.0.43: abre un cofre o todos los guardados. Lo ganado queda guardado ANTES de la animación: si se cierra el juego en el medio no se pierde nada
     function openSavedChest(parent, todos) {
       if (!save.chests.length) return;
       const cs = todos ? save.chests.slice() : [save.chests[0]], c = cs[0], items = [];
       persistLote(() => cs.forEach(c => {
-        save.chests.shift(); const L = rollItems(!!c.w, c.n); aN('ch');
+        save.chests.shift(); const L = rollItems(!!c.w, c.n, cofDif(c)); aN('ch');
         if (c.exc && !L.some(i => i.r === 4)) L.unshift(randExc());   // v259: cofre del día 7
         items.push(...L);
       }));
       updEquipBadge();
-      const N = cs.length, top = items.reduce((m, i) => Math.max(m, i.r), 0), ov = document.createElement('div'), $q = s => ov.querySelector(s);
+      const N = cs.length, cd = N === 1 && c.daily ? undefined : cs.reduce((m, q) => Math.max(m, cofDif(q)), 0), top = items.reduce((m, i) => Math.max(m, i.r), 0), ov = document.createElement('div'), $q = s => ov.querySelector(s);
       if (!document.getElementById('cofCss')) { const s = document.createElement('style'); s.id = 'cofCss'; s.textContent = COF_CSS; document.head.appendChild(s); }
-      ov.className = 'cofOv'; ov.innerHTML = `<div class="cofC" style="--c:${RCOL[top]}"><i class="cofR"></i><i class="cofG"></i><img class="cA" src="${dailyU(0, 1)}" alt=""><img class="cB" src="${dailyU(1, 1)}" alt=""><i class="cofF"></i></div><div class="cofD"></div>`;
+      ov.className = 'cofOv'; ov.innerHTML = `<div class="cofC" style="--c:${RCOL[top]}"><i class="cofR"></i><i class="cofG"></i><img class="cA" src="${dailyU(0, 1, cd)}" alt=""><img class="cB" src="${dailyU(1, 1, cd)}" alt=""><i class="cofF"></i></div><div class="cofD"></div>`;
       const D = $q('.cofD'); let fase = 0;
       const abre = () => {
         if (fase) return; fase = 1; if (!ov.isConnected) return; ov.classList.add('ya'); COF.destello(top);
-        D.innerHTML = `<div class="cofT">${N > 1 ? `¡${N} cofres abiertos!` : c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : c.n > 1 ? '¡Cofre doble! 2 piezas' : '¡Equipo conseguido!'}</div>`;
+        D.innerHTML = `<div class="cofT">${N > 1 ? `¡${N} cofres abiertos!` : c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : c.n > 1 ? '¡Cofre doble! 2 piezas' : '¡Equipo conseguido!'}</div>${N === 1 && !c.daily ? `<div style="margin:-6px 0 4px;font:700 12.5px system-ui;color:${DIFFS[cd].col}">Cofre de dificultad ${DIFFS[cd].n}</div>` : ''}`;
         if (N > 1) varios(); else items.forEach((it, i) => {
           const row = document.createElement('div'); row.className = 'cofP' + (it.r === 4 ? ' gl4' : ''); row.style.cssText = `border-color:${RCOL[it.r]};box-shadow:${gearGlow(it.r)};animation-delay:${.12 + i * .35}s`;
           row.appendChild(gearCanvas(it.slot, it.r, 68, it.set)); row.insertAdjacentHTML('beforeend', ficha(it)); D.appendChild(row);
@@ -20022,7 +20070,20 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         [-1, 1].forEach(q => { const d = `M${q * 20} -40 Q${q * 32} -30 ${q * 50} -40`; ln(d, MAP_OUT, 6.500); g.setLineDash([5, 3]); ln(d, '#b8c1cb', 3.300); g.setLineDash([]); });
       }
     });
-    function drawGoldChest(c, t) { if (VCH[CUR_MAP.id]) itD(c, vicChest(CUR_MAP.id), 0, 7, .43); else itD(c, chestSp(1), 0, 8, .74); for (let i = 0; i < 4; i++) { const a = t * 1.3 + i * 1.57, s = .5 + .5 * Math.abs(Math.sin(t * 3 + i * 2)), x = Math.cos(a) * 21, y = -9 + Math.sin(a) * 12; c.fillStyle = `rgba(255,243,190,${s})`; c.beginPath(); c.moveTo(x, y - 3.200 * s); c.lineTo(x + .9, y - .9); c.lineTo(x + 3.200 * s, y); c.lineTo(x + .9, y + .9); c.lineTo(x, y + 3.200 * s); c.lineTo(x - .9, y + .9); c.lineTo(x - 3.200 * s, y); c.lineTo(x - .9, y - .9); c.fill(); } }
+    // v1.0.64: el mismo cofre de siempre teñido con el color de la dificultad (una sola vez por cofre y dificultad)
+    // lo dorado y lo claro (herrajes, hueso, brillos) queda casi igual; madera, tela y hierro toman el color
+    const difIT = (o, k, d) => ITC[k + '~' + d] || (ITC[k + '~' + d] = Object.assign({}, o, { im: mapSprite(o.w, o.h, g => {
+      const c = document.createElement('canvas'), W = c.width = Math.ceil(o.w * 2), H = c.height = Math.ceil(o.h * 2), q = c.getContext('2d'); q.drawImage(o.im, 0, 0, W, H);
+      const D = q.getImageData(0, 0, W, H), a = D.data, T = [[74, 222, 128], [255, 160, 30], [248, 80, 72]][d], tl = (T[0] * .3 + T[1] * .59 + T[2] * .11) / 255;
+      for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const r = a[i] / 255, v = a[i + 1] / 255, b = a[i + 2] / 255, mx = Math.max(r, v, b), mn = Math.min(r, v, b), l = r * .3 + v * .59 + b * .11, s = mx ? (mx - mn) / mx : 0;
+        const oro = r >= v && v > b * 1.35 && v > r * .62 ? Math.max(0, Math.min(1, (l - .3) / .16)) : 0, claro = s < .4 ? Math.max(0, Math.min(1, (l - .52) / .2)) : 0, k = .96 * (1 - .9 * Math.max(oro, claro * .8)), f = Math.pow(l, .82) * .98 / tl;
+        for (let n = 0; n < 3; n++) a[i + n] = Math.min(255, a[i + n] * (1 - k) + T[n] * f * k); }
+      q.putImageData(D, 0, 0); g.drawImage(c, 0, 0, o.w, o.h); }) }));
+    const finCof = (m, d) => VCH[m] ? difIT(vicChest(m), 'vch' + m, d) : difIT(chestSp(1), 'chest1', d);
+    // el cofre del mapa para la pantalla del final
+    const finU = (m, d) => cdUrl('finc' + m + d, 220, 200, g => { g.translate(110, 168); if (m === 'm5') { g.scale(.76, .76); itD(g, difIT(arkBody(), 'arkB', d), 0, 0, 1); itD(g, difIT(arkLid(), 'arkL', d), 0, -69, 1); [-20, 20].forEach(x => { mapGlow(g, x, -96, 20, '168,85,247', .9); g.fillStyle = '#f3e0ff'; g.beginPath(); g.ellipse(x, -96, 4.5, 2.8, x > 0 ? -.4 : .4, 0, 6.3); g.fill(); }); } else itD(g, finCof(m, d), 0, 0, VCH[m] ? 1.25 : 2.7); });
+    const finCofHtml = (m, d) => `<div class="finC" style="--c:${DIFFS[d].col}"><i class="r"></i><i class="g"></i><img src="${finU(m, d)}" alt=""><i class="s" style="left:20%;top:26%"></i><i class="s" style="left:76%;top:18%;animation-delay:-.8s"></i><i class="s" style="left:67%;top:70%;animation-delay:-1.5s"></i></div>`;
+    function drawGoldChest(c, t) { const o = finCof(CUR_MAP.id, state.diff | 0); if (VCH[CUR_MAP.id]) itD(c, o, 0, 7, .43); else itD(c, o, 0, 8, .74); for (let i = 0; i < 4; i++) { const a = t * 1.3 + i * 1.57, s = .5 + .5 * Math.abs(Math.sin(t * 3 + i * 2)), x = Math.cos(a) * 21, y = -9 + Math.sin(a) * 12; c.fillStyle = `rgba(255,243,190,${s})`; c.beginPath(); c.moveTo(x, y - 3.200 * s); c.lineTo(x + .9, y - .9); c.lineTo(x + 3.200 * s, y); c.lineTo(x + .9, y + .9); c.lineTo(x, y + 3.200 * s); c.lineTo(x - .9, y + .9); c.lineTo(x - 3.200 * s, y); c.lineTo(x - .9, y - .9); c.fill(); } }
     const XPC = [['#b9ffce', '#22b455', '#0a4a22', '34,197,94'], ['#c8f7ff', '#1fb4d6', '#0a4356', '34,211,238'], ['#efdcff', '#9a4be8', '#3b1168', '168,85,247'], ['#fff2b0', '#e0961a', '#5e3406', '250,204,21'], ['#ffd9ae', '#ea6a16', '#5e1f05', '249,115,22'], ['#ffc4cc', '#d61f45', '#520519', '244,63,94']];
     const xpSp = i => IT('xp' + i, 40, 44, 20, 22, (g, R, L) => { const c = XPC[i], big = i > 2; mapGlow(g, 0, 0, 19, c[3], big ? .75 : i === 2 ? .6 : .42); const f = (d, a, b) => { g.fillStyle = L(...a, ...b); g.fill(new Path2D(d)); };   // cristal tallado
       if (big) mapShape(g, R, 'M-5 9 L-12 3 L-11 -6 L-6 -2 Z M6 9 L12 2 L10 -8 L5 -3 Z', L(-10, -8, 10, 9, c[0], c[1], c[2]), 1.400);
@@ -20275,7 +20336,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       .btn-primary{color:#241203!important;text-shadow:0 1px 0 rgba(255,240,190,.55)!important}
       .bIron,.setBtn,.setBtn2,.ctlB,#heroBtn,.menu-btn,.mp-arrow,.df-btn,#heroClose,#treeClose,#equipClose,#comboClose,#histClose,#saveClose,#cfgClose,#volClose,#ctlClose,#ctlReset,#rstBtn,#fsBtn,#quitBtn,#runDrop,#dailyOk,#shellLater,#exNo,#skipBtn{border-image-source:${pIron}!important;color:#f0dfb8!important;text-shadow:0 2px 2px #000!important}
       .bRed,#treeReset,#histClear,#exYes{border-image-source:${pRed}!important;color:#ffe3d3!important;text-shadow:0 2px 2px #000!important}
-      .bVio,#heroRnd{border-image-source:${pVio}!important;color:#f3ebff!important;text-shadow:0 2px 2px #000!important}
+      .bVio{border-image-source:${pVio}!important;color:#f3ebff!important;text-shadow:0 2px 2px #000!important}
       .bBro{border-image-source:${pBronze}!important;color:#fff0d9!important;text-shadow:0 2px 2px #000!important}
       .setBtn.off,.btn-primary:disabled,#heroGo.locked,#selPlay.locked{border-image-source:${pDim}!important;color:#978f80!important;text-shadow:0 1px 2px #000!important;opacity:1!important;filter:none!important}
       .setBtn b{color:#f2c75c!important;opacity:1!important}.setBtn.off b{color:#a3705f!important}.setBtn:not(.off):not([data-set=joy]):not([data-set=hpst]):not([data-set=xpst]):not([data-set=btnf]):not([data-set=fps]) b{color:#7ee08f!important}
@@ -20387,15 +20448,15 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const throneI = () => `<img src="${cdUrl('thr', 100, 126, g => { g.translate(0, 5); paintThroneI(cdKit(g)); })}" alt="" style="width:100%;height:100%;display:block">`;
     const chestU = () => cdUrl('uchest', 60, 52, g => { const o = chestSp(1); g.drawImage(o.im, -2, -3, o.w, o.h); });
     // v336: cofre diario propio: laca carmesí, herrajes de oro pulido y esmeraldas; abierto (con luz) cuando hay uno para reclamar
-    const dailyU = (open, gr) => cdUrl('dchest' + (open ? 1 : 0) + (gr ? 'g' : ''), gr ? 96 : 72, gr ? 96 : 72, g => { if (gr) g.translate(12, 16); const R = mapRnd(23), L = (...a) => mapLin(g, ...a), S = (d, f, w, i) => mapShape(g, R, d, f, w, i), G = ['#fffbd6', '#ffd85a', '#c98a1a', '#6d4208'], W = ['#d2304a', '#8c1027', '#33040d'];
+    const dailyU = (open, gr, dd) => cdUrl('dchest' + (open ? 1 : 0) + (gr ? 'g' : '') + (dd === undefined ? '' : 'd' + dd), gr ? 96 : 72, gr ? 96 : 72, g => { if (gr) g.translate(12, 16); const R = mapRnd(23), L = (...a) => mapLin(g, ...a), S = (d, f, w, i) => mapShape(g, R, d, f, w, i), G = dd === undefined ? ['#fffbd6', '#ffd85a', '#c98a1a', '#6d4208'] : ['#f6f8fa', '#b9c1c9', '#6d767f', '#2a2f35'], W = dd === undefined ? ['#d2304a', '#8c1027', '#33040d'] : DIF_L[dd], GM = dd === undefined ? ['#c8ffe0', '#19b36b', '#064a2c'] : DIF_G[dd];
       const gem = (x, y, r, a, b, c) => { S(`M${x} ${y - r} L${x + r * .85} ${y} L${x} ${y + r} L${x - r * .85} ${y} Z`, L(x - r, y - r, x + r, y + r, a, b, c), 1.1); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(x - r * .25, y - r * .35, r * .2, 0, 6.3); g.fill(); };
       g.translate(36, 58); g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.ellipse(0, 5, 31, 6, 0, 0, 6.3); g.fill();
       const lid = () => { S('M-29 -22 Q-30 -48 0 -49 Q30 -48 29 -22 Z', L(-20, -48, 20, -20, ...W), 2.2, () => { mapGrain(g, R, -29, -49, 58, 28, 40); g.fillStyle = 'rgba(255,210,215,.35)'; g.beginPath(); g.ellipse(-8, -43, 15, 3.4, -.12, 0, 6.3); g.fill(); g.strokeStyle = 'rgba(255,216,90,.7)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-10, -30); g.quadraticCurveTo(0, -42, 10, -30); g.quadraticCurveTo(0, -34, -10, -30); g.stroke(); });
-        [-20, 20].forEach(x => { S(`M${x - 4.5} -22 V-44 Q${x} -48 ${x + 4.5} -44 V-22 Z`, L(x - 5, 0, x + 5, 0, ...G), 1.4); gem(x, -34, 3.6, '#c8ffe0', '#19b36b', '#064a2c'); }); S('M-31 -25 H31 V-19 H-31 Z', L(0, -25, 0, -19, ...G), 1.6); };
+        [-20, 20].forEach(x => { S(`M${x - 4.5} -22 V-44 Q${x} -48 ${x + 4.5} -44 V-22 Z`, L(x - 5, 0, x + 5, 0, ...G), 1.4); gem(x, -34, 3.6, ...GM); }); S('M-31 -25 H31 V-19 H-31 Z', L(0, -25, 0, -19, ...G), 1.6); };
       S('M-28 -21 H28 L26 4 H-26 Z', L(-26, -20, 24, 4, ...W), 2.2, () => { mapGrain(g, R, -28, -21, 56, 25, 40); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(-28, -21, 56, 4); g.strokeStyle = 'rgba(255,216,90,.6)'; g.lineWidth = 1.2; g.strokeRect(-13, -14, 26, 14); });
       [-20, 20].forEach(x => { S(`M${x - 4.5} -21 H${x + 4.5} V4 H${x - 4.5} Z`, L(x - 5, 0, x + 5, 0, ...G), 1.4); [-14, 0].forEach(y => itRivet(g, x, y, 1.2)); }); S('M-29 1 H29 V6 H-29 Z', L(0, 1, 0, 6, ...G), 1.5);
       if (open) { S('M-28 -22 L-25 -32 H25 L28 -22 Z', L(0, -32, 0, -20, '#fffef0', '#ffe680', '#ffb31a'), 1.5); g.save(); g.translate(-29, -24); g.rotate(-.2); g.translate(29, 18); lid(); g.restore(); g.globalCompositeOperation = 'lighter'; mapGlow(g, 0, -26, 34, '255,220,110', .75); g.globalCompositeOperation = 'source-over'; [[-14, -23], [-5, -25], [5, -24], [14, -23]].forEach(([x, y]) => { g.fillStyle = MAP_OUT; g.beginPath(); g.ellipse(x, y, 5.4, 3.6, 0, 0, 6.3); g.fill(); g.fillStyle = L(x - 4, y - 3, x + 4, y + 3, ...G); g.beginPath(); g.ellipse(x, y, 4.6, 2.9, 0, 0, 6.3); g.fill(); }); } else lid();
-      S('M-8 -27 H8 V-12 L0 -6 L-8 -12 Z', L(-8, -27, 8, -8, ...G), 1.7); gem(0, -18, 6, '#ffd0d6', '#e01f3d', '#5a0413'); });
+      S('M-8 -27 H8 V-12 L0 -6 L-8 -12 Z', L(-8, -27, 8, -8, ...G), 1.7); gem(0, -18, 6, ...(dd === undefined ? ['#ffd0d6', '#e01f3d', '#5a0413'] : GM)); });
     const dailyHtml = () => `<i class="dc-rays"></i><span class="dc-in" style="--ch:url(${dailyU(save.daily.pend)})"><img src="${dailyU(save.daily.pend)}" alt=""><i class="dc-sh"><i></i></i></span><i class="dc-st" style="left:8%;top:16%"></i><i class="dc-st" style="left:84%;top:30%;animation-delay:-.7s"></i><i class="dc-st" style="left:62%;top:4%;animation-delay:-1.4s"></i>`;
     // v336: casilleros de piedra con marco de metal del color de la rareza (-1 = vacío) y placas para la pantalla de equipo
     const SLOT_FR = [['#8f8b86', '#55514d', '#201e1c'], ['#d6cfc6', '#8a837b', '#35302c'], ['#8fdcff', '#1f86bd', '#0a2c42'], ['#e2b8ff', '#8b46cf', '#2c0f4a'], ['#ffe08a', '#d18b16', '#4d2c04'], ['#ff8c9c', '#cf1b39', '#430510']];
@@ -20526,10 +20587,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.save(); ctx.translate(q.x, q.y); ctx.scale(K, K); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = .5 + .16 * pu + .3 * u; ctx.drawImage(glowSpr('#f5a623'), -210, -230, 420, 340); ctx.globalAlpha = .4 + .2 * pu; ctx.drawImage(glowSpr('#8b2ff0'), -165, -200, 330, 230);
       for (let i = 0; i < 9; i++) { const a = -1.2 + i * .3 + Math.sin(t * .5 + i * 1.7) * .09; ctx.save(); ctx.translate(0, -52); ctx.rotate(a); ctx.globalAlpha = (.24 + .16 * Math.sin(t * 1.7 + i * 2.1)) * (1 + 1.4 * u); itD(ctx, arkRay(), 0, 0, 1 + .5 * u); ctx.restore(); }
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; itD(ctx, arkBody(), 0, 0, 1);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; itD(ctx, difIT(arkBody(), 'arkB', state.diff | 0), 0, 0, 1);
       const up = 3 + pu + u * 13;   // v359: se abre apenas, solo una rendija por donde sale la luz, y ahí termina la partida
       ctx.fillStyle = '#1d1005'; ctx.fillRect(-88, -66 - up, 176, up); ctx.fillStyle = mapLin(ctx, 0, -66 - up, 0, -62, '#ffb72e', '#fff3b8'); ctx.fillRect(-86, -65 - up, 172, up);
-      ctx.save(); ctx.translate(0, -66 - up); itD(ctx, arkLid(), 0, 0, 1);
+      ctx.save(); ctx.translate(0, -66 - up); itD(ctx, difIT(arkLid(), 'arkL', state.diff | 0), 0, 0, 1);
       ctx.globalCompositeOperation = 'lighter'; [-20, 20].forEach(x => { const s = 17 + 6 * pu + 14 * u; ctx.globalAlpha = 1; ctx.drawImage(glowSpr('#a855f7'), x - s, -27 - s, s * 2, s * 2); ctx.fillStyle = '#f3e0ff'; ctx.beginPath(); ctx.ellipse(x, -27, 4.500, 2.800, x > 0 ? -.4 : .4, 0, 6.3); ctx.fill(); }); ctx.restore();
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, .5 + .25 * pu + .4 * u); ctx.drawImage(glowSpr('#ffc94a'), -120 - 40 * u, -96 - up * .5 - 22 * u, 240 + 80 * u, 56 + up + 44 * u); ctx.globalAlpha = 1;
       for (let i = 0; i < 16; i++) { const k = (t * (.32 + (i % 4) * .06) + i * .37) % 1, x = Math.sin(i * 2.4) * 92 + Math.sin(t * 1.5 + i) * 7, y = -24 - k * 165, z = (2.4 + (i % 3) * 1.6) * Math.sin(k * 3.14); ctx.fillStyle = i % 3 ? '#ffe9a0' : '#d9a6ff'; ctx.beginPath(); ctx.moveTo(x, y - z * 1.8); ctx.lineTo(x + z * .4, y); ctx.lineTo(x, y + z * 1.8); ctx.lineTo(x - z * .4, y); ctx.fill(); }
@@ -20546,7 +20607,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.translate(pos.x, pos.y);
       if (c.big) {
         const t = performance.now() / 1000, gl = ctx.createRadialGradient(0, -12, 4, 0, -12, 90 + Math.sin(t * 3) * 10);
-        gl.addColorStop(0, 'rgba(253,224,71,.65)'); gl.addColorStop(0.5, `rgba(${(VCH[CUR_MAP.id] || ['', '74,222,128'])[1]},.3)`); gl.addColorStop(1, 'rgba(253,224,71,0)');
+        gl.addColorStop(0, 'rgba(253,224,71,.65)'); gl.addColorStop(0.5, `rgba(${DIF_RGB[state.diff | 0]},.42)`); gl.addColorStop(1, 'rgba(253,224,71,0)');
         ctx.fillStyle = gl; ctx.fillRect(-100, -110, 200, 200);
         ctx.save(); ctx.translate(0, -14); ctx.rotate(t * 0.6); ctx.fillStyle = 'rgba(253,224,71,.18)';
         for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-9, -70); ctx.lineTo(9, -70); ctx.closePath(); ctx.fill(); } ctx.restore();
@@ -21220,7 +21281,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     };
 
     document.getElementById('retryBtn').onclick = () => {   // misma partida de nuevo: mismo héroe y mismo mapa
-      const hid = state.player.id, mid = state.mapId, dv = state.devIni;
+      const mid = state.mapId, dv = state.devIni, hid = save.heroRnd && !dv ? rndHero() : state.player.id; if (save.heroRnd && !dv) { save.heroSel = hid; persist(); }   // con Aleatorio, cada partida es otro héroe
       resetJoystick(); state.dev.open = false; devDrawer.style.display = 'none';
       document.getElementById('gameOverScreen').classList.add('hidden');
       devMapPick = mid; (dv ? devStart : startGame)(hid);
@@ -21267,7 +21328,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         [stI('area'), 'Tamaño', pct(p.area)], [stI('range'), 'Rango', pct(p.range || 1)], [stI('extraProjectiles'), 'Proyectiles', 1 + p.extraProjectiles], [stI('critChance'), 'Crítico', pct(p.critChance)],
         [stI('critDamage'), 'Daño crítico', '+' + pct(critDmgOf(p))], [stI('armour'), 'Armadura', Math.round(statNow(p, 'armour')) + '/' + CAP.armour], [stI('regen'), 'Regeneración', statNow(p, 'regen').toFixed(1) + '/s'],
         [stI('luck'), 'Suerte', statNow(p, 'luck') + '/20'], [stI('dodge'), 'Esquiva', statNow(p, 'dodge') + '%'], [stI('mag'), 'Recolección', Math.round(p.pickupRadius)]];
-      const L = [['Arma', WEAPONS[p.weapons[0]][0] + (state.evolved ? ' (evolucionada)' : ' · evoluciona en nivel 10')], ['Trofeos', troList()], ['Mods', modList()], ...(syn ? [['Extra', syn]] : []), ['Combos', comboList()]];
+      const L = [['Arma', WEAPONS[p.weapons[0]][0] + (state.evolved ? ' (evolucionada)' : ' · evoluciona en nivel 10')], ['Habilidad', `<b>${skName(skKey(p))}</b> (${skCd(skKey(p))}). ${SK_TXT[skKey(p)] || ''}`], ['Trofeos', troList()], ['Mods', modList()], ...(syn ? [['Extra', syn]] : []), ['Combos', comboList()]];
       openPause(`${heroFull(p.id)} · Nivel ${state.level}`,
         '<div class="st-grid">' + T.map(([ic, k, v]) => `<div class="st-tile"><span class="st-ic">${ic}</span><span class="st-k">${k}</span><b>${v}</b></div>`).join('') + '</div>'
         + '<div class="st-list">' + L.map(([k, v]) => `<div><span>${k}</span> ${v}</div>`).join('') + '</div>'
@@ -21304,7 +21365,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     { let fN = 0, fT = performance.now(); const tick = now => { fN++; if (now - fT >= 500) { if (save.set.fps) { const f = Math.round(Pace.n * 1000 / (now - fT)), wo = Math.round(Pace.worst); fpsBox.textContent = f + ' FPS' + (f > 0 && wo > 1700 / f && wo > 24 ? ' · traba ' + wo + ' ms' : ''); fpsBox.style.color = f >= 50 ? '#4ade80' : f >= 30 ? '#facc15' : '#f87171'; } fN = 0; fT = now; Pace.n = 0; Pace.worst = 0; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
     applyFps();
-    const HP_STYLES = ['Clásica', 'Corazones', 'Bloques', 'Porcentaje', 'Orbe', 'Gemas'], BTN_SHAPES = ['Círculo', 'Cuadrado', 'Rombo', 'Gota'];
+    const HP_STYLES = { 0: 'Clásica', 3: 'Porcentaje' }   /* v1.0.64 (Yoel): solo estas dos; a las otras las tapaban los marcos */, BTN_SHAPES = ['Círculo', 'Cuadrado', 'Rombo', 'Gota'];
     function applyBtnShape() { document.body.dataset.btnf = save.set.btnf | 0; }
     applyBtnShape();
     const btnPrev = st => `<span class="pvS pvS${st}"></span>`;
@@ -21346,7 +21407,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       const b = ev.target.closest && ev.target.closest('.setBtn'); if (!b) return;
       const k = b.dataset.set;
-      if (k === 'joy') { const j = uiCfg.joy, i = j.h ? -1 : JOY_SZ.findIndex(q => q.s === j.s); if (!j.h && i === 2) j.h = 1; else { j.h = 0; j.s = JOY_SZ[i + 1].s; } applyJoySize(); uiSave(); } else if (k === 'hpst') { save.set.hpst = ((save.set.hpst | 0) + 1) % HP_STYLES.length; hpKey = ''; if (state.player) syncHud(); } else if (k === 'xpst') { save.set.xpst = ((save.set.xpst | 0) + 1) % XP_STYLES.length; XB.k = ''; if (state.player) syncHud(); } else if (k === 'gfx') { AutoQ.off = 0; if (save.set.gqA) { save.set.gqA = 0; setGQ(3); } else if (!GQ) { save.set.gqA = 1; setGQ(3); } else setGQ(GQ - 1); if (state.player && state.mode === 'paused') render(); } else if (k === 'fps') { save.set.fps = ((save.set.fps | 0) + 1) % (FPS_POS.length - (fpsAt ? 0 : 1)); applyFps(); } else if (k === 'btnf') { save.set.btnf = ((save.set.btnf | 0) + 1) % BTN_SHAPES.length; applyBtnShape(); } else { save.set[k] = save.set[k] ? 0 : 1; if (k === 'vib' && save.set.vib) { try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} } }
+      if (k === 'joy') { const j = uiCfg.joy, i = j.h ? -1 : JOY_SZ.findIndex(q => q.s === j.s); if (!j.h && i === 2) j.h = 1; else { j.h = 0; j.s = JOY_SZ[i + 1].s; } applyJoySize(); uiSave(); } else if (k === 'hpst') { save.set.hpst = save.set.hpst === 3 ? 0 : 3; hpKey = ''; if (state.player) syncHud(); } else if (k === 'xpst') { save.set.xpst = ((save.set.xpst | 0) + 1) % XP_STYLES.length; XB.k = ''; if (state.player) syncHud(); } else if (k === 'gfx') { AutoQ.off = 0; if (save.set.gqA) { save.set.gqA = 0; setGQ(3); } else if (!GQ) { save.set.gqA = 1; setGQ(3); } else setGQ(GQ - 1); if (state.player && state.mode === 'paused') render(); } else if (k === 'fps') { save.set.fps = ((save.set.fps | 0) + 1) % (FPS_POS.length - (fpsAt ? 0 : 1)); applyFps(); } else if (k === 'btnf') { save.set.btnf = ((save.set.btnf | 0) + 1) % BTN_SHAPES.length; applyBtnShape(); } else { save.set[k] = save.set[k] ? 0 : 1; if (k === 'vib' && save.set.vib) { try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} } }
       persist(); b.outerHTML = configHtml().match(new RegExp('<button[^>]*data-set="' + k + '"[\\s\\S]*?</button>'))[0];
     }
     $('pauseBody').addEventListener('click', onSettingsClick);
@@ -21662,7 +21723,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function renderDiffBar() {
       const d = DIFFS[save.diff], f = v => String(v).replace('.', ',');
       $('diffBar').innerHTML = `<div class="df-row">${DIFFS.map((x, i) => `<button class="df-btn${i === save.diff ? ' on' : ''}" data-d="${i}" style="--c:${x.col}"><span>${uiI(['shield', 'swords', 'skull'][i])}</span><b>${x.n}</b></button>`).join('')}</div>`
-        + `<div class="df-sub">${['Experiencia estándar.', 'Jefes más rápidos, más recompensa.', 'Jefes aún más rápidos. Solo para los más valientes.'][save.diff] || ''}</div>`;
+        + `<div class="df-sub">${['Experiencia estándar.', 'Jefes más rápidos, más oro y mejores cofres.', 'Jefes aún más rápidos y los mejores cofres. Solo para valientes.'][save.diff] || ''}</div>`;
       $('diffBar').querySelectorAll('.df-btn').forEach(b => b.onclick = () => { save.diff = +b.dataset.d; persist(); renderDiffBar(); });
     }
     // v355: dibuja de a poquito, mientras estás en la portada o el menú, lo que antes se dibujaba recién al abrir cada pantalla (por eso la primera vez tardaba)
@@ -21738,7 +21799,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const fsLabel = () => { $('fsBtn').textContent = fsEl() ? 'Salir de pantalla completa' : 'Pantalla completa'; };
     $('fsBtn').onclick = fsToggle;
     document.addEventListener('fullscreenchange', fsLabel); document.addEventListener('webkitfullscreenchange', fsLabel);
-    setMap(save.mapOwned[save.mapSel] ? save.mapSel : 'm1'); renderMapBar(); renderDiffBar(); renderHeroSel(); updMenuCoins(); $('selPlay').onclick = () => { if (!mapPlayable()) { showToast('Ese mapa está bloqueado: cómpralo o elige otro'); return; } launchHero(save.heroSel); };
+    setMap(save.mapOwned[save.mapSel] ? save.mapSel : 'm1'); renderMapBar(); renderDiffBar(); renderHeroSel(); updMenuCoins(); $('selPlay').onclick = () => { if (!mapPlayable()) { showToast('Ese mapa está bloqueado: cómpralo o elige otro'); return; } launchHero(save.heroRnd ? rndHero() : save.heroSel); };
     if (save.treeRefund) { const rf = save.treeRefund; delete save.treeRefund; persist(); setTimeout(() => showToast(`Árbol rediseñado: te devolvimos ${rf} monedas para que lo armes de nuevo`), 900); }
     // --- pantalla de inicio ---
     // ---- v342: portada viva: el salón de Vorgath con los jefes y los héroes; los que faltan desbloquear son siluetas ----
@@ -22268,17 +22329,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         e.preventDefault(); if (orig) orig.call(el, e); el._mt = performance.now();
       });
     });
-    updEquipBadge(); $('equipBtn').onclick = () => { renderEquip(); $('equipScreen').classList.remove('hidden'); };
+    updEquipBadge(); $('equipBtn').onclick = () => { renderEquip(); $('equipScreen').classList.remove('hidden'); $('equipBody').closest('.card-panel').scrollTop = 0; };
     $('equipClose').onclick = () => { eqPopClose(); eqSel = null; $('equipScreen').classList.add('hidden'); };
-    $('heroBtn').onclick = () => { heroPick = save.heroSel; renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
+    $('heroBtn').onclick = () => { heroPick = heroAct(); renderHeroScreen(); $('heroScreen').classList.remove('hidden'); };
     $('heroClose').onclick = () => { $('heroScreen').classList.add('hidden'); renderHeroSel(); };
-    $('heroRnd').onclick = () => {   // elige un héroe desbloqueado al azar (distinto del actual si hay más de uno)
-      const L = HEROES.filter(x => heroUnlocked(x.id)).map(x => x.id), M = L.length > 1 ? L.filter(id => id !== save.heroSel) : L;
-      if (!M.length) return;
-      heroPick = M[Math.floor(Math.random() * M.length)]; save.heroSel = heroPick; persist(); renderHeroScreen(); try { renderHeroSel(); } catch (e) { }
-      sfx(520, 0.12, 'triangle', 0.05);
-    };
-    $('heroGo').onclick = () => { if (!heroUnlocked(heroPick)) { showToast(SOON.has(heroPick) ? 'Próximamente' : 'Héroe bloqueado: ' + HERO_UNLOCK[heroPick].txt); return; } save.heroSel = heroPick; persist(); renderHeroSel(); renderHeroScreen(); };
+    $('heroGo').onclick = () => { if (heroPick === 'rnd') { save.heroRnd = 1; persist(); renderHeroSel(); renderHeroScreen(); return; } if (!heroUnlocked(heroPick)) { showToast(SOON.has(heroPick) ? 'Próximamente' : 'Héroe bloqueado: ' + HERO_UNLOCK[heroPick].txt); return; } save.heroSel = heroPick; delete save.heroRnd; persist(); renderHeroSel(); renderHeroScreen(); };
     $('treeBtn').onclick = () => { renderTree(); $('treeScreen').classList.remove('hidden'); };
     function renderCombos() {
       const n = COMBOS.filter(c => save.combos[c.id]).length;
