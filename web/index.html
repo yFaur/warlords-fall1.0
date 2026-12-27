@@ -1113,7 +1113,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.64</div>
+    <div id="titleVer">v1.0.65</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1134,7 +1134,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.64</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.65</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -3745,7 +3745,8 @@
     const BT_BASE = { dmg: 1, cap: 0.03, capMul: 1, helpMax: 18, helpMul: 1, rate: 1, gap: 0, rush: 999, entryHeal: 0, cdmg: 1, contactCd: 0.65 };
     const BT_MINI = { dmg: 0.75, cap: 0.06, helpMax: 6, helpMul: 2, rate: 1.5, gap: 2.2, rush: 40, entryHeal: 0.6, cdmg: 0.6, contactCd: 0.9 };
     const BTUNE = { 1: Object.assign({}, BT_MINI), 2: Object.assign({}, BT_MINI, { dmg: 0.65, helpMax: 5, rate: 1.6 }), 3: Object.assign({}, BT_MINI), 4: Object.assign({}, BT_MINI), 5: { dmg: 1.2, rate: 0.8, gap: 0.8 } };
-    const ownMb = e => e.type === 'miniboss' && !e.custodio && !e.summoned, mbN = e => Math.max(1, Math.min(4, e.bi || 1));   // los 4 minijefes de la partida
+    const ownMb = e => e.type === 'miniboss' && !e.custodio && !e.summoned, mbN = e => Math.max(1, Math.min(4, e.bi || 1)), ramSuave = e => e.arch === 'ram' && ownMb(e) && mbN(e) === 1;   // v1.0.65 (Yoel): si sale primero, 'tiene mucha vida y mucho movimiento'
+      // los 4 minijefes de la partida
     const mbMin = e => 15 + gearK() * (9 + 4 * (mbN(e) - 1));   // v1.0.19 (Yoel): segundos que aguanta como mínimo, del 1.º al 4.º: 24, 28, 32 y 36 con todo el equipo y el árbol; sin nada siguen siendo 15, como antes
     const bossRes = e => e.summoned ? 1 : ownMb(e) ? 3 : 1.5;   // segundos de tope que se juntan mientras no le pegas
     const btOf = e => Object.assign({}, BT_BASE, BTUNE[e && (ownMb(e) ? mbN(e) : e.bi)] || {});
@@ -8682,9 +8683,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       } else {
         const minMark = Math.max(2, Math.floor(state.time / 60));
         b.pname = takeBossName(); b.bossLabel = `${bossNm(b.arch)[0]} · ${b.pname}${labelOverride && labelOverride !== 'summon' ? ' (DEV)' : ''}`;
-        b.speedMult = A.spd;
+        b.speedMult = A.spd * (ramSuave(b) ? 0.82 : 1);
         b.radius = 38;
-        b.maxHp = Math.round(mbVida(A) * D().hp);
+        b.maxHp = Math.round(mbVida(ramSuave(b) ? { hp: 0.8 } : A) * D().hp);
       }
 
       b.elems = pickBossElems(kind, b.arch); if (b.vorgath) b.elems = [];   // v308: Vorgath no usa elementos (todo violeta)
@@ -11015,6 +11016,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       alchemist: { name: 'Lluvia de frascos', cd: 12, use: p => {   // 8 frascos escalonados, cada uno a un enemigo/lugar distinto
         const near = []; enemyPool.forEachActive(e => { if (Math.hypot(e.x - p.x, e.y - p.y) < FLASK_RANGE) near.push(e); });
         for (let i = near.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [near[i], near[j]] = [near[j], near[i]]; }
+        const jf = jefeCerca(p.x, p.y, FLASK_BOSS * (p.range || 1)), nr = jf ? near.filter(e => e !== jf) : near; near.length = 0; for (let i = 0; i < 8; i++) if (jf && (i % 2 === 0 || !nr.length)) near.push(jf); else if (nr.length && (jf || i < nr.length)) near.push(nr[(jf ? i >> 1 : i) % nr.length]);   // v1.0.65: con un jefe a la vista, la mitad es para él
         for (let i = 0; i < 8; i++) {
           const t = near.length ? near[i % near.length] : null, a = Math.random() * 6.283, d = 60 + Math.random() * 200, jt = i >= near.length && near.length ? 110 : 60;
           throwFlask(p, t ? { x: t.x + (Math.random() - 0.5) * jt, y: t.y + (Math.random() - 0.5) * jt } : { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d }, 0.45 + i * 0.32, 1.2);
@@ -12305,6 +12307,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     const pickEnemyNear = (p, r) => findClosestEnemy(p.x, p.y, r);
     const FLASK_XTRA = 0.55, FLASK_RANGE = 330;   // lo que entra en pantalla
+    // v1.0.65 (Yoel): los jefes se paran a 320-420 y con 330 hasta el centro no les llegaba ningún frasco; a ellos se les tira desde más lejos, medido hasta el borde
+    const FLASK_BOSS = 460;
+    const jefeCerca = (x, y, r) => { let b = null, bd = r; enemyPool.forEachActive(e => { if ((e.type !== 'finalboss' && e.type !== 'miniboss') || e.charmT > 0 || e.dormant || !(e.hp > 0)) return; const d = Math.hypot(e.x - x, e.y - y) - cuerpoB(e); if (d < bd) { bd = d; b = e; } }); return b; };
     function spawnMinion(p, tmp, ph) {
       const a = ph !== undefined ? ph : Math.random() * 6.283;
       state.minions.push({ x: p.x + Math.cos(a) * 40, y: p.y + Math.sin(a) * 30, life: tmp ? 9 : 1e9, tmp: !!tmp, cd: 0.3, ph: a, face: 1, wp: Math.random() * 6, tgt: null, rt: 0 });
@@ -12642,11 +12647,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (hasW('flask')) {
         state.flaskT -= dt;
         if (state.flaskT <= 0) {
-          const tg = findClosestEnemy(p.x, p.y, FLASK_RANGE);
+          const tg = findClosestEnemy(p.x, p.y, FLASK_RANGE) || jefeCerca(p.x, p.y, FLASK_BOSS * (p.range || 1)), jf = p.extraProjectiles > 0 && tg && !cuerpoB(tg) ? jefeCerca(p.x, p.y, FLASK_BOSS * (p.range || 1)) : null;
           if (!tg) state.flaskT = 0;
           else {
             const f1 = throwFlask(p, { x: tg.x, y: tg.y }, 0.5, 1, true);
-            for (let i = 0; i < p.extraProjectiles; i++) { const a = i * 2.4 + Math.random() * 0.8; throwFlask(p, { x: tg.x + Math.cos(a) * 88, y: tg.y + Math.sin(a) * 66 }, 0.55 + i * 0.07, FLASK_XTRA); }   // v367: antes no le servían
+            for (let i = 0; i < p.extraProjectiles; i++) { const a = i * 2.4 + Math.random() * 0.8, o = jf && i % 2 === 0 ? jf : tg; throwFlask(p, { x: o.x + Math.cos(a) * 88, y: o.y + Math.sin(a) * 66 }, 0.55 + i * 0.07, FLASK_XTRA); }   // v367: antes no le servían; v1.0.65: si el principal va a un común, los de más van al jefe
             if (hasU('flask', 'twinf')) { const a = Math.random() * 6.283; throwFlask(p, { x: tg.x + Math.cos(a) * 70, y: tg.y + Math.sin(a) * 50 }, 0.6, 1, false, f1.el); }
             state.flaskT = Math.max(0.4, 1.7 / (p.attackSpeed * wfast('flask')));
           }
@@ -13799,7 +13804,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const sorteo = (K, A, n) => misShuffle(K).map((k, i) => [k, A.indexOf(k), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).slice(0, n).map(q => q[0]);
     // Los jefes tienen mucho cuerpo: se les apunta al borde, así un árbol o una piedra pegada a ellos no los esconde y cuentan como cercanos antes
     const cuerpoB = e => e.type === 'miniboss' || e.type === 'finalboss' ? Math.max(0, e.radius - 16) : 0;
-    const veE = (x, y, e) => { const r = cuerpoB(e); if (!r) return hasLOS(x, y, e.x, e.y); const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy), k = d > r ? (d - r) / d : 0; return hasLOS(x, y, x + dx * k, y + dy * k); };
+    const veE = (x, y, e) => { const r = cuerpoB(e); if (!r) return hasLOS(x, y, e.x, e.y); const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy); if (d - r < 170 || hasW('flask') || hasW('meteor')) return true; const k = d > r ? (d - r) / d : 0; return hasLOS(x, y, x + dx * k, y + dy * k); };
     // Qué hace cada habilidad, con sus números de verdad
     const SK_TXT = {
       warrior: 'Golpeas el suelo y dañas a todos los que te rodean con 4 veces tu daño.',
@@ -13814,7 +13819,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       necro: 'Levantas 5 esqueletos más, que pelean a tu lado durante 9 segundos.',
       cleric: 'Dejas una zona de luz durante 6 segundos: daña a los enemigos que la pisan y te cura mientras estás adentro.',
       paladin: 'Caen 6 pilares que dañan al caer y levantan una barrera de 8 segundos. Adentro recibes la mitad de daño cuerpo a cuerpo y los proyectiles rebotan.',
-      alchemist: 'Lanzas 8 frascos seguidos que explotan y dejan charcos. Pegan un 20% más que los normales.',
+      alchemist: 'Lanzas 8 frascos seguidos que explotan y dejan charcos. Pegan un 20% más que los normales. Si hay un jefe cerca, la mitad va hacia él.',
       banner: 'Clavas un estandarte durante 10 segundos: cerca de él haces un 30% más de daño y atacas un 25% más rápido.'
     };
     const skCd = k => `Recarga: ${SKILLS[k === 'archerG' ? 'archer' : k].cd} s`;
@@ -16445,16 +16450,17 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function findClosestEnemy(x, y, maxRange = 560) {
       { const P = state.player; if (P && x === P.x && y === P.y && P.range) maxRange *= P.range; }   // Alcance: el héroe busca más lejos
       if (state.pact === 'furia' && state.player && x === state.player.x && y === state.player.y) { const L = []; enemyPool.forEachActive(e => { if (!(e.charmT > 0) && Math.hypot(e.x - x, e.y - y) < maxRange) L.push(e); }); if (L.length) return L[Math.floor(Math.random() * L.length)]; }
-      let best = null, bestD = maxRange, main = null, mainD = Math.min(maxRange, FOCUS_R), near = null, nearD = EMERG_R;
+      let best = null, bestD = maxRange, main = null, mainD = Math.min(maxRange, FOCUS_R), near = null, nearD = EMERG_R, jefe = null, jefeD = maxRange;
       enemyPool.forEachActive(e => {
         if (e.charmT > 0 || e.dormant) return;
         const d = Math.max(0, Math.hypot(e.x - x, e.y - y) - cuerpoB(e)), isMain = MAIN_TARGET.includes(e.type) || (e.tw && !!state.mission);   // los que atacan la torre o al aliado cuentan como objetivo principal
         if (d < bestD && veE(x, y, e)) { bestD = d; best = e; }
+        if (d < jefeD && cuerpoB(e)) { jefeD = d; jefe = e; }
         if (isMain) { if (d < mainD && veE(x, y, e)) { mainD = d; main = e; } }
         else if (d < nearD) { nearD = d; near = e; }
       });
       if (near && (!main || mainD > EMERG_R)) return near;
-      return main || best;
+      return main || best || jefe;
     }
 
     function triggerMageMeteors(player) {
@@ -16781,7 +16787,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const own = Object.keys(state.trophies || {}).map(t => TROPHY[t] && TROPHY[t].arch).filter(a => MIM_COPY[a]), all = Object.keys(MIM_COPY), L = own.length ? own : all, a = L[Math.floor(Math.random() * L.length)]; mboAdd({ k: 'mask', e, T: 1, sp: mbSprite(a) }); burst(e.x, e.y, 18, H.col, 230); sfx(740, 0.3, 'triangle', 0.05); return MB_K[MIM_COPY[a]](e, H);
       },
       thunder(e, H) {   // corre a tu alrededor juntando carga y embiste: donde choca se abren rayos
-        const p = state.player; e.mbs = { k: 'thunder', t: 0, a: Math.atan2(e.y - p.y, e.x - p.x), r: Math.max(190, H.dist), s: Math.random() < 0.5 ? 1 : -1, T1: H.rage ? 1.3 : 1.6, n: H.rage ? 8 : 6 }; sfx(90, 1.2, 'sawtooth', 0.05); return 3.4;
+        const p = state.player; e.mbs = { k: 'thunder', t: 0, a: Math.atan2(e.y - p.y, e.x - p.x), r: Math.max(190, H.dist), s: Math.random() < 0.5 ? 1 : -1, T1: ramSuave(e) ? 0.95 : H.rage ? 1.3 : 1.6, n: H.rage ? 8 : 6 }; sfx(90, 1.2, 'sawtooth', 0.05); return 3.4;
       },
       fork(e, H) {   // un rayo que se abre en ramas como un árbol
         const A = H.rage ? [H.aim() - 0.62, H.aim() + 0.62] : [H.aim()], t = 0.95, L = []; e.cast = 1; const go = (x, y, a, l, d) => { const x1 = x + Math.cos(a) * l, y1 = y + Math.sin(a) * l; mbLine(H, x, y, x1, y1, d ? 21 : 27, t); L.push([x, y, x1, y1, d]); if (d < 2) [-1, 1].forEach(k => go(x1, y1, a + k * (d ? 0.36 : 0.46), l * 0.94, d + 1)); };
@@ -16803,7 +16809,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       },
       mimic(e, H, hop) { const a = H.aim() + (Math.random() < 0.5 ? 1.5708 : -1.5708); mboAdd({ k: 'ghost', x: e.x, y: e.y, T: 0.45, fc: e.facing }); hop(e.x + Math.cos(a) * 230, e.y + Math.sin(a) * 230, 0.24, 6); sfx(440, 0.15, 'sine', 0.05); return 3.4; },   // esquiva de costado, como tú
       ram(e, H, hop) {   // se vuelve rayo y te atraviesa
-        const p = state.player, a = H.aim(), q = projectOpen(p.x + Math.cos(a) * 320, p.y + Math.sin(a) * 320, 60), x = e.x, y = e.y; mbLine(H, x, y, q.x, q.y, 30, 0.6, { dmg: H.D * 0.8 }); H.later(0.55, () => { mboAdd({ k: 'bolts', L: [[x, y, q.x, q.y, 0]], T: 0.4 }); sfx(1400, 0.14, 'sawtooth', 0.06); }); e.cast = 0; hop(q.x, q.y, 0.62, 4); e.fadeT = 0.62; return 5.5;
+        const p = state.player, a = H.aim(), q = projectOpen(p.x + Math.cos(a) * 320, p.y + Math.sin(a) * 320, 60), x = e.x, y = e.y; mbLine(H, x, y, q.x, q.y, 30, 0.6, { dmg: H.D * 0.8 }); H.later(0.55, () => { mboAdd({ k: 'bolts', L: [[x, y, q.x, q.y, 0]], T: 0.4 }); sfx(1400, 0.14, 'sawtooth', 0.06); }); e.cast = 0; hop(q.x, q.y, 0.62, 4); e.fadeT = 0.62; return ramSuave(e) ? 10 : 5.5;
       }
     });
     const MB_TK = {   // lo que cada uno lleva en cuenta todo el tiempo
@@ -16826,14 +16832,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       thunder(e, dt, H, M) {
         const p = state.player; e.walkPhase += dt * 20;
         if (M.t < M.T1) {   // vueltas alrededor
-          M.r += (285 - M.r) * Math.min(1, dt * 3); M.a += M.s * dt * 1.75; const q = projectOpen(p.x + Math.cos(M.a) * M.r, p.y + Math.sin(M.a) * M.r, 60), d = Math.hypot(q.x - e.x, q.y - e.y) || 1, v = Math.min(d, 620 * dt); if (Math.abs(q.x - e.x) > 1) e.facing = q.x > e.x ? 1 : -1; e.x += (q.x - e.x) / d * v; e.y += (q.y - e.y) / d * v;
+          const sv = ramSuave(e); M.r += ((sv ? 230 : 285) - M.r) * Math.min(1, dt * 3); M.a += M.s * dt * (sv ? 1.3 : 1.75); const q = projectOpen(p.x + Math.cos(M.a) * M.r, p.y + Math.sin(M.a) * M.r, 60), d = Math.hypot(q.x - e.x, q.y - e.y) || 1, v = Math.min(d, (sv ? 430 : 620) * dt); if (Math.abs(q.x - e.x) > 1) e.facing = q.x > e.x ? 1 : -1; e.x += (q.x - e.x) / d * v; e.y += (q.y - e.y) / d * v;
           if ((M.d = (M.d || 0) - dt) <= 0) { M.d = 0.06; burst(e.x, e.y, 2, '#a9bcff', 150); } return true;
         }
         if (!M.go) { const a = H.aim(), d = Math.hypot(p.x - e.x, p.y - e.y), L = Math.min(760, d + 200), q = projectOpen(e.x + Math.cos(a) * L, e.y + Math.sin(a) * L, 60); M.go = 1; M.w = M.t + 0.85; M.x1 = q.x; M.y1 = q.y; M.L = Math.hypot(q.x - e.x, q.y - e.y); M.x0 = e.x; M.y0 = e.y; mbLine(H, e.x, e.y, q.x, q.y, 46, 0.85 + M.L / 900, { dmg: 0 }); e.facing = q.x >= e.x ? 1 : -1; sfx(170, 0.6, 'sawtooth', 0.07); }
         if (M.t < M.w) { burst(e.x - e.facing * 26, e.y, 1, '#a9bcff', 130); return true; }
         const u = Math.min(1, (M.t - M.w) * 900 / Math.max(1, M.L)); e.x = M.x0 + (M.x1 - M.x0) * u; e.y = M.y0 + (M.y1 - M.y0) * u; burst(e.x, e.y, 2, '#a9bcff', 170);
         if (!M.hit && Math.hypot(p.x - e.x, p.y - e.y) < 58 + p.radius * 0.6) { M.hit = 1; hurtPlayer(H.D); }
-        if (u >= 1) { e.mbs = null; e.cast = 0.8; const a0 = Math.random() * 6.28, L = [], x = e.x, y = e.y; for (let i = 0; i < M.n; i++) { const a = a0 + i * 6.2832 / M.n, r = 330, x1 = x + Math.cos(a) * r, y1 = y + Math.sin(a) * r; mbLine(H, x, y, x1, y1, 24, 0.65, { dmg: H.D * 0.8 }); L.push([x, y, x1, y1, 0]); } H.later(0.65, () => { mboAdd({ k: 'bolts', L, T: 0.45 }); sfx(1500, 0.14, 'sawtooth', 0.06); }); state.shake = Math.max(state.shake, 11); burst(x, y, 26, '#c7d4ff', 330); sfx(55, 0.5, 'square', 0.09); state.rings.push({ x, y, r0: 20, r1: 150, life: 0.35, max: 0.35, c: H.rgb, w: 8 }); }
+        if (u >= 1) { e.mbs = null; e.cast = ramSuave(e) ? 2.2 : 0.8; const a0 = Math.random() * 6.28, L = [], x = e.x, y = e.y; for (let i = 0; i < M.n; i++) { const a = a0 + i * 6.2832 / M.n, r = 330, x1 = x + Math.cos(a) * r, y1 = y + Math.sin(a) * r; mbLine(H, x, y, x1, y1, 24, 0.65, { dmg: H.D * 0.8 }); L.push([x, y, x1, y1, 0]); } H.later(0.65, () => { mboAdd({ k: 'bolts', L, T: 0.45 }); sfx(1500, 0.14, 'sawtooth', 0.06); }); state.shake = Math.max(state.shake, 11); burst(x, y, 26, '#c7d4ff', 330); sfx(55, 0.5, 'square', 0.09); state.rings.push({ x, y, r0: 20, r1: 150, life: 0.35, max: 0.35, c: H.rgb, w: 8 }); }
         return true;
       }
     };
