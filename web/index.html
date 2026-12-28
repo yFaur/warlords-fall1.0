@@ -625,6 +625,9 @@
     .sel-bar .menu-btn .mi { font-size: 22px; }
     .cofQ { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; margin: -4px 0 10px; font-size: 12.5px; font-weight: 700; } .cofQ span { display: inline-flex; align-items: center; gap: 4px; } .cofQ img { width: 22px; height: 22px; }
     .finP { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 10px; padding: 8px 12px; border: 2px solid #57493c; border-radius: 12px; background: #15100c; color: #cfc2ae; font-size: 13px; line-height: 1.45; text-align: left; } .finP img { width: 76px; height: 76px; flex: none; margin: -8px 0 0; } .finP b { color: #eadcc4; font-size: 14.5px; } .finP.no { color: #a99e8f; } .finP.no img { width: 60px; height: 60px; opacity: .55; }
+    .exR, .exR > i { position: absolute; pointer-events: none; } .exR { left: -16.7%; top: -22.2%; width: 133.4%; height: 133.4%; z-index: 2; } .exR > i { inset: 0; background: center/100% 100% no-repeat; opacity: 0; animation: exR 1.11s linear infinite; } @keyframes exR { 0% { opacity: 1; } 20% { opacity: .85; } 24% { opacity: 0; } 29% { opacity: .7; } 38%, 99% { opacity: 0; } }
+    .exW { position: relative; flex: none; display: block; line-height: 0; } .finC .exR { left: 0; top: 0; width: 176px; height: 160px; } .cofC .exR { left: -16.7%; top: -16.7%; } .cofOv.ya .exR { opacity: .55; } .cofOv.exc .cofG { background: radial-gradient(circle, rgba(255,50,75,.6), rgba(220,20,50,.2) 45%, transparent 70%); }
+    .finX { color: #ff6b80 !important; font-weight: 800; } .finC.exc .g { background: radial-gradient(circle, rgba(255,150,150,.75), rgba(230,25,55,.5) 42%, transparent 70%); }
     .finC { position: relative; width: 176px; height: 156px; margin: 2px auto 12px; } .finC img { position: absolute; left: 0; top: 0; width: 176px; height: 160px; animation: finB 2.6s ease-in-out infinite; }
     .finC .r, .finC .g, .finC .s { position: absolute; pointer-events: none; } .finC .r { inset: -26px -16px; border-radius: 50%; background: repeating-conic-gradient(var(--c) 0 8deg, transparent 8deg 26deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 66%); mask: radial-gradient(circle, #000 12%, transparent 66%); opacity: .42; animation: dcSpin 18s linear infinite; }
     .finC .g { inset: -4px 2px; border-radius: 50%; background: radial-gradient(circle, rgba(255,236,170,.75), color-mix(in srgb, var(--c) 45%, transparent) 42%, transparent 70%); animation: finG 1.8s ease-in-out infinite; }
@@ -1124,7 +1127,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.71</div>
+    <div id="titleVer">v1.0.72</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1145,7 +1148,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.71</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.72</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -8114,7 +8117,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.scars = []; state.brk = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
       state.pact = null; state.swapFx = null; state.flag = null; state.bannerIn = false; state.almaW = null; state.noHealT = 0; state.alientoUsed = false; state.infRoll = 0; state.legNext = 0; state.swapTo = null;
       state.mission = null; state.missionIdx = 0; state.missionsDone = 0; state.mpre = null; shoutClear(); state.ann = new Set(); state.pickTot = 0;
-      state.silence = false; state.realT = 0; state.ending = null; state.vault = null; state.vDoor = 0; state.vBlack = 0; state.vaultCoins = 0; state.duelCut = null; state.duelLim = false; state.redK = 0; state.debil = null; state.endT = 0; state.endWhite = false; state.bossDefeated = false; state.mbVio = []; state.bossPlan = shuffleArch(); state.finalArch = state.finArch0; state.hazards = []; state.hatch = null; state.horse = null; state.bigOpened = false; state.hatchIn = 0; state.altar = null; state.altarCd = 0;
+      state.silence = false; state.realT = 0; state.ending = null; state.vault = null; state.vDoor = 0; state.vBlack = 0; state.vaultCoins = 0; state.duelCut = null; state.duelLim = false; state.redK = 0; state.debil = null; state.endT = 0; state.endWhite = false; state.bossDefeated = false; state.mbVio = []; state.finE = null; state.bossPlan = shuffleArch(); state.finalArch = state.finArch0; state.hazards = []; state.hatch = null; state.horse = null; state.bigOpened = false; state.hatchIn = 0; state.altar = null; state.altarCd = 0;
       state.missionOrder = makeMissionOrder();
       misBarOff();
       state.rolls = []; state.dashN = 0; state.backT = 0; state.ambN = 0; state.bondCd = 0; state.meteors = []; state.thrown = []; state.juggles = []; state.reapN = 0; state.ghostN = 0; state.flaskN = 0; state.smokes = []; state.stuck = []; state.shadeT = 0; state.fogs = []; state.batN = 0; state.nightCd = 8; state.nightT = 0; state.fogN = 0; state.manaN = 0; state.snipN = 0; state.fury = 0; state.stormT = 0; state.stormCd = 0; state.stormTick = 0; state.whirlT = 0; state.whirlCd = 3; state.novaCd = 4; state.throwCd = 1.5; state.metN = 0; state.yoN = 0; state.modCap = MOD_CAP;
@@ -9407,9 +9410,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         // T: caída de cada pieza, giro, choque en el centro y revelación (segundos)
         ritual(T) {
           const g = corre((k, t) => {
-            T.cae.forEach((L, i) => { const x = t + L; k.aire(x - 0.3, 0.3, 500, 2400, 0.1, 0.24); k.bombo(x, 0.3, 105 + i * 12); k.metal([294, 349, 440][i], x, 1.5, 0.12); k.aire(x, 0.07, 5200, 2200, 0.16); });   // re, fa, la: cada pieza suma su nota
+            T.cae.forEach((L, i) => { const x = t + L; k.aire(x - 0.3, 0.3, 500, 2400, 0.1, 0.24); k.bombo(x, 0.3, 105 + i * 12); k.metal([294, 349, 440, 523, 587][i], x, 1.5, T.cae.length > 3 ? 0.08 : 0.12); k.aire(x, 0.07, 5200, 2200, 0.16); });   // re, fa, la: cada pieza suma su nota
             const o = t + T.gira, c = t + T.choca, r = t + T.fin, dg = T.choca - T.gira;
-            k.tono(73.4, t + T.cae[2], T.fin - T.cae[2], 0.16, { w: 'sawtooth', a: 1.4, lp: 160, lpTo: 900 }); k.tono(36.7, t + T.cae[2], T.fin - T.cae[2], 0.2, { a: 1.2 });
+            k.tono(73.4, t + T.cae[T.cae.length - 1], T.fin - T.cae[T.cae.length - 1], 0.16, { w: 'sawtooth', a: 1.4, lp: 160, lpTo: 900 }); k.tono(36.7, t + T.cae[T.cae.length - 1], T.fin - T.cae[T.cae.length - 1], 0.2, { a: 1.2 });
             [0, 5, -6].forEach((z, i) => k.tono([147, 220, 294][i], o, dg + 0.05, 0.05, { w: 'sawtooth', det: z, to: [294, 440, 587][i], a: dg * 0.85, lp: 400, lpTo: 4200, q: 2 }));
             for (let i = 0, x = 0; x < dg; i++) { k.aire(o + x, 0.22, 700 + x * 1500, 1800 + x * 2600, 0.09 + x * 0.09, 0.09); x += Math.max(0.07, 0.3 - i * 0.032); }   // las piezas giran cada vez más rápido
             k.bombo(c, 0.42, 95); k.aire(c, 0.35, 3600, 300, 0.2); k.metal(147, c, 1.1, 0.07);
@@ -10381,7 +10384,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function dailyAfterRun() {
       if (!state.player || state.player.id !== heroOfDay() || save.daily.done === todayKey()) return;
       save.daily.done = todayKey(); save.daily.cyc = (save.daily.cyc % 7) + 1; aN('dc');
-      save.daily.pend = { w: 1, n: 1, daily: save.daily.cyc, exc: save.daily.cyc === 7 ? 1 : 0 };   // v262: queda para reclamar en el menú (el cofre brilla fuerte)
+      save.daily.pend = { w: 1, n: 1, daily: save.daily.cyc, exc: save.daily.cyc === 7 ? 1 : 0 }; cofSella();   // v262: queda para reclamar en el menú (el cofre brilla fuerte)
       state.dailyMsg = `¡Cofre diario listo (día ${save.daily.cyc} de 7)! Reclámalo en el menú.`;
     }
     if (!save.prog) {   // migración: se reconstruye el progreso desde el historial guardado
@@ -10426,7 +10429,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       colmillo: { name: 'Colmillo Carmesí', suf: 'Carmesí', col: '#f87171', sec: ['dmg', 2], key: 'exec', keyName: 'Ejecución', keyTxt: 'los enemigos con menos del 15% de vida mueren de un golpe (no jefes ni campeones)', bon: [[3, [['dmg', 6]]], [4, [['crit', 6]]], [5, [['dmg', 10], ['atk', 6]]]], slots: [0, 1, 2, 3, 4], max: 5 },
       bastion: { name: 'Bastión Eterno', suf: 'Eterno', col: '#60a5fa', sec: ['hp', 3], key: 'revive', keyName: 'Segundo aliento', keyTxt: 'una vez por partida, al morir revives con el 50% de vida', bon: [[3, [['hp', 6]]], [4, [['arm', 16]]], [5, [['hp', 8], ['regen', 2], ['dodge', 4]]]], slots: [0, 1, 2, 3, 4], max: 5 },
       viento: { name: 'Viento Errante', suf: 'Errante', col: '#a5f3fc', sec: ['mov', 2], key: 'dashBlast', keyName: 'Esquive explosivo', keyTxt: 'tu esquive daña en área a los enemigos cercanos', bon: [[3, [['mov', 6]]], [4, [['atk', 7]]], [5, [['mov', 8], ['dodge', 6], ['area', 10]]]], slots: [0, 1, 2, 3, 4], max: 5 },
-      fortuna: { name: 'Fortuna Dorada', suf: 'Dorado', col: '#fde047', sec: ['luck', 1], key: 'doubleChest', keyName: 'Cofre doble', keyTxt: 'el cofre de recompensa final da 2 piezas de equipo', bon: [[3, [['luck', 3]]], [4, [['crit', 4]]], [5, [['luck', 4], ['dmg', 7], ['hp', 7]]]], slots: [0, 1, 2, 3, 4], max: 5 },
+      fortuna: { name: 'Fortuna Dorada', suf: 'Dorado', col: '#fde047', sec: ['luck', 1], key: 'doubleChest', keyName: 'Dos cofres', keyTxt: 'el cofre de recompensa del final viene con otro más', bon: [[3, [['luck', 3]]], [4, [['crit', 4]]], [5, [['luck', 4], ['dmg', 7], ['hp', 7]]]], slots: [0, 1, 2, 3, 4], max: 5 },
       // v287: combos de joyas (2 anillos + pendiente) y de espalda (capa + alas)
       cazador: { name: 'Ojo del Cazador', suf: 'Certero', col: '#fb923c', sec: ['crit', 2], key: 'critBleed', keyName: 'Crítico sangrante', keyTxt: 'tus críticos hacen sangrar', bon: [[2, [['cdmg', 20]]], [3, [['crit', 3]]]], slots: [5, 6], max: 3 },
       elemental: { name: 'Sello de Conquista', suf: 'Conquistador', col: '#c084fc', sec: ['dmg', 2], key: 'statusLong', keyName: 'Trofeos duraderos', keyTxt: 'la escarcha, las telarañas, los tornados y los aturdimientos de tus trofeos duran 50% más', bon: [[2, [['key', 'elemUp']]], [3, [['dmg', 5]]]], slots: [5, 6], max: 3 },
@@ -10493,22 +10496,17 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (win && !state.bigOpened) return [];   // ganaste pero dejaste el cofre del jefe
       if (!win && state.time < 300) return [];
       if (!win && Math.random() > 0.5) return [];
-      const c = { w: win ? 1 : 0, n: p.key && p.key.doubleChest ? 2 : 1, d: state.diff | 0 };   // el cofre se guarda sin abrir: se abre en el menú Equipo
-      save.chests.push(c); persist(); updEquipBadge(); return [c];
+      const c = { w: win ? 1 : 0, n: 1, d: state.diff | 0 }, L = [c];   // el cofre se guarda sin abrir: se abre en el menú Equipo
+      if (win) { c.x = 1; if (finExc()) { c.exc = 1; save.exc = 0; } }
+      if (p.key && p.key.doubleChest) L.push({ w: c.w, n: 1, d: c.d });   // Fortuna Dorada: dos cofres, cada uno con su objeto
+      save.chests.push(...L); cofSella(); persist(); updEquipBadge(); return L;
     }
     function updEquipBadge() { const b = document.getElementById('equipBadge'); if (!b) return; const n = save.chests.length; b.textContent = n; b.style.display = n ? '' : 'none'; }
-    function rollItems(win, n, dif) {
+    function rollItems(win, n, dif) {   // los Excelentes ya no se sortean acá: ver cofSella (v1.0.72)
       const w = (win ? DROP_W : DROP_L)[dif | 0], out = [];   // v1.0.64 (Yoel): cuanto más difícil, mejores piezas
       for (let i = 0; i < n; i++) {
         let x = Math.random() * 100, r = 0; while (r < 3 && x >= w[r]) { x -= w[r]; r++; }
         out.push(makeItem(Math.floor(Math.random() * 9), r));
-      }
-      // pieza Excelente: base 2% (30% de eso si pierdes) + el contador de mala suerte que sube con cada partida
-      const chance = save.exc || 0;   // el % sube al terminar cada partida (ver finishMatch)
-      if (Math.random() * 100 < chance) {
-        const it = randExc();
-        const last = out.pop(); if (last) { save.inv = save.inv.filter(i => i !== last); if (save.equip[last.slot] === last.id) { delete save.equip[last.slot]; const f = save.inv.find(i => i.slot === last.slot && i !== it); if (f) save.equip[last.slot] = f.id; if (last.slot === 5 && save.equip[9] === last.id) delete save.equip[9]; } }
-        out.unshift(it); save.exc = 0;
       }
       persist(); return out;
     }
@@ -10582,14 +10580,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ov.onclick = e => { if (e.target === ov && !busy) close(); };
       const btn = (t, st, fn, dis) => { const b = document.createElement('button'); b.className = 'btn-primary ' + (st || ''); b.textContent = t; b.style.cssText = 'margin:0;padding:10px 12px;flex:1;'; if (dis) { b.disabled = true; b.style.opacity = '.4'; } else b.onclick = fn; return b; };
       const fuseAnim = (used, ok, it, done) => {   // v336: ritual de fusión en un lienzo: runas, órbita, carga y revelación (tocar = saltar)
-        const from = used[0].r, up = ok, C0 = RCOL[from], C1 = up ? RCOL[it.r] : RCOL[from], CN = RCOL[Math.min(4, from + 1)], T_LAND = [.45, .68, .91], T_ORB = 1.35, T_IN = 2.45, T_REV = 3.25, T_END = up ? 4.7 : 4.4;
+        const from = used[0].r, up = ok, C0 = RCOL[from], C1 = up ? RCOL[it.r] : RCOL[from], CN = RCOL[Math.min(4, from + 1)], NP = used.length, T_LAND = NP > 3 ? [.4, .55, .7, .85, 1] : [.45, .68, .91], T_ORB = 1.35, T_IN = 2.45, T_REV = 3.25, T_END = up ? 4.7 : 4.4;
         bx.innerHTML = '<div style="font:900 17px Georgia,serif;color:#fdba74;margin-bottom:8px;letter-spacing:.4px">Forja de fusión</div>';
         const W = Math.max(240, Math.min(368, bx.clientWidth - 32)), H = 290, D = Math.min(2, window.devicePixelRatio || 1), cx = W / 2, cy = 146, RR = 98;
         const cv = document.createElement('canvas'); cv.width = W * D; cv.height = H * D; cv.style.cssText = `display:block;margin:0 auto;width:${W}px;height:${H}px;border-radius:10px;border:2px solid #5b4520;cursor:pointer`; bx.appendChild(cv);
         bx.insertAdjacentHTML('beforeend', '<div style="font-size:11px;color:#8c7a52;margin-top:6px">Toca para saltar</div>');
         const g = cv.getContext('2d'), lite = !save.set.gfx;
         const mkC = f => { const c = document.createElement('canvas'); c.width = W * D; c.height = H * D; const q = c.getContext('2d'); q.scale(D, D); q.lineJoin = q.lineCap = 'round'; f(q); return c; };
-        const R = mapRnd(71), ang = i => -Math.PI / 2 + i * Math.PI * 2 / 3;
+        const R = mapRnd(71), ang = i => -Math.PI / 2 + i * Math.PI * 2 / NP;
         const bg = mkC(q => {   // piso de piedra con el círculo tallado
           q.fillStyle = '#0c0908'; q.fillRect(0, 0, W, H);
           for (let y = 0, r = 0; y < H; y += 34, r++) for (let x = -(r % 2) * 32; x < W; x += 64) { const v = R(0, 10) | 0; q.fillStyle = `rgb(${28 + v},${23 + v},${21 + v})`; q.fillRect(x + 1.5, y + 1.5, 61, 31); q.fillStyle = 'rgba(255,230,200,.05)'; q.fillRect(x + 1.5, y + 1.5, 61, 2); }
@@ -10597,14 +10595,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           const S = q.createRadialGradient(cx, cy - 20, 20, cx, cy, 128); S.addColorStop(0, '#4b433f'); S.addColorStop(.8, '#2b2523'); S.addColorStop(1, '#171311'); q.fillStyle = S; q.beginPath(); q.arc(cx, cy, 126, 0, 6.3); q.fill(); q.strokeStyle = '#060404'; q.lineWidth = 4; q.stroke();
           q.save(); q.clip(); mapGrain(q, R, cx - 126, cy - 126, 252, 252, 520); [[-80, -60], [60, 70], [84, -30]].forEach(([a, b]) => mapCrack(q, R, cx + a, cy + b, 9, 5)); q.restore();
           q.strokeStyle = 'rgba(0,0,0,.7)'; q.lineWidth = 3; [118, 74].forEach(r => { q.beginPath(); q.arc(cx, cy, r, 0, 6.3); q.stroke(); });
-          for (let i = 0; i < 3; i++) { const x = cx + Math.cos(ang(i)) * RR, y = cy + Math.sin(ang(i)) * RR; q.fillStyle = '#0a0706'; q.beginPath(); q.arc(x, y, 31, 0, 6.3); q.fill(); q.strokeStyle = '#7d5b2c'; q.lineWidth = 3; q.stroke(); q.strokeStyle = 'rgba(246,217,138,.45)'; q.lineWidth = 1; q.beginPath(); q.arc(x, y, 32, 3.4, 5.4); q.stroke(); }
+          for (let i = 0; i < NP; i++) { const x = cx + Math.cos(ang(i)) * RR, y = cy + Math.sin(ang(i)) * RR; q.fillStyle = '#0a0706'; q.beginPath(); q.arc(x, y, 31, 0, 6.3); q.fill(); q.strokeStyle = '#7d5b2c'; q.lineWidth = 3; q.stroke(); q.strokeStyle = 'rgba(246,217,138,.45)'; q.lineWidth = 1; q.beginPath(); q.arc(x, y, 32, 3.4, 5.4); q.stroke(); }
           const V = q.createRadialGradient(cx, cy, 90, cx, cy, 230); V.addColorStop(0, 'rgba(0,0,0,0)'); V.addColorStop(1, 'rgba(0,0,0,.85)'); q.fillStyle = V; q.fillRect(0, 0, W, H);
         });
         const runes = col => mkC(q => {   // surcos encendidos
           q.strokeStyle = col; q.lineWidth = 2; [118, 74].forEach(r => { q.beginPath(); q.arc(cx, cy, r, 0, 6.3); q.stroke(); });
-          q.lineWidth = 1.6; q.beginPath(); for (let i = 0; i < 4; i++) { const a = ang(i % 3) + Math.PI; q.lineTo(cx + Math.cos(a) * 74, cy + Math.sin(a) * 74); } q.stroke(); q.beginPath(); for (let i = 0; i < 4; i++) { const a = ang(i % 3); q.lineTo(cx + Math.cos(a) * 74, cy + Math.sin(a) * 74); } q.stroke();
+          q.lineWidth = 1.6; q.beginPath(); for (let i = 0; i <= NP; i++) { const a = ang(NP > 3 ? i * 2 % NP : i % NP) + Math.PI; q.lineTo(cx + Math.cos(a) * 74, cy + Math.sin(a) * 74); } q.stroke(); q.beginPath(); for (let i = 0; i <= NP; i++) { const a = ang(NP > 3 ? i * 2 % NP : i % NP); q.lineTo(cx + Math.cos(a) * 74, cy + Math.sin(a) * 74); } q.stroke();
           const G = ['M-4 -6 V6 M-4 -6 L4 0 L-4 2', 'M-4 6 L0 -6 L4 6 M-2 1 H2', 'M0 -6 V6 M-4 -3 L0 0 L4 -3', 'M-4 -6 L4 6 M4 -6 L-4 6', 'M-3 -6 V6 M3 -6 V6 M-3 0 L3 -3', 'M-4 0 L0 -6 L4 0 L0 6 Z'];
-          for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283 + .13; if (Math.abs(Math.sin((a - ang(0)) * 1.5)) < .5) continue; q.save(); q.translate(cx + Math.cos(a) * 96, cy + Math.sin(a) * 96); q.rotate(a + 1.571); q.stroke(new Path2D(G[i % 6])); q.restore(); }
+          for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283 + .13; if (Math.abs(Math.sin((a - ang(0)) * NP / 2)) < .5) continue; q.save(); q.translate(cx + Math.cos(a) * 96, cy + Math.sin(a) * 96); q.rotate(a + 1.571); q.stroke(new Path2D(G[i % 6])); q.restore(); }
         });
         const rn0 = runes(C0), rn1 = up ? runes(C1) : rn0, pcs = used.map(u => gearCanvas(u.slot, u.r, 60, u.set, 1)), out = gearCanvas(it.slot, it.r, 110, it.set, 1), g0 = glowSpr(C0), g1 = glowSpr(C1), gN = glowSpr(CN), gW = glowSpr('#ffffff');
         const glow = (s, x, y, r, a) => { if (a <= 0 || r <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(s, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; };
@@ -10613,26 +10611,26 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const EM = []; for (let i = 0; i < (lite ? 8 : 20); i++) EM.push([R(0, W), R(0, 1), R(.18, .4), R(.8, 2)]);
         const pos = (i, t) => {   // dónde está cada pieza
           const a0 = ang(i), sx = cx + Math.cos(a0) * RR, sy = cy + Math.sin(a0) * RR, L = T_LAND[i];
-          if (t < T_ORB) { const k = eo((t - L + .45) / .45), fx = cx + (i - 1) * 90; return [fx + (sx - fx) * k, H + 50 + (sy - H - 50) * k - Math.sin(k * 3.14) * 26, 1.35 - .35 * k, (1 - k) * (i % 2 ? 2.5 : -2.5)]; }
+          if (t < T_ORB) { const k = eo((t - L + .45) / .45), fx = cx + (i - (NP - 1) / 2) * 180 / (NP - 1); return [fx + (sx - fx) * k, H + 50 + (sy - H - 50) * k - Math.sin(k * 3.14) * 26, 1.35 - .35 * k, (1 - k) * (i % 2 ? 2.5 : -2.5)]; }
           const u = cl((t - T_ORB) / (T_IN - T_ORB)), a = a0 + u * u * u * 13, r = RR * (1 - Math.pow(u, 2.6)); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1 - .62 * u * u, u * u * 5];
         };
         const rays = (n, len, rot, col, a, w) => { if (a <= 0) return; g.save(); g.translate(cx, cy); g.rotate(rot); g.globalAlpha = Math.min(1, a); const F = g.createRadialGradient(0, 0, len * .1, 0, 0, len); F.addColorStop(0, col); F.addColorStop(.5, col); F.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = F; for (let i = 0; i < n; i++) { g.rotate(6.283 / n); const l = len * (i % 2 ? 1 : .68); g.beginPath(); g.moveTo(-1.5, 0); g.lineTo(-w, -l); g.lineTo(w, -l); g.lineTo(1.5, 0); g.fill(); } g.restore(); g.globalAlpha = 1; };
         const draw = t => {
           g.setTransform(D, 0, 0, D, 0, 0); const ch = cl((t - T_IN) / (T_REV - T_IN)), q = t - T_REV, sh = q < 0 ? (t > T_ORB ? cl((t - T_ORB) / 1.9) * 2.6 * (ch > 0 ? 1.4 : .6) : 0) : Math.max(0, (up ? 9 : 5) * (1 - q / .4));
           g.fillStyle = '#080605'; g.fillRect(0, 0, W, H); if (sh > .1) g.translate(Math.sin(t * 91) * sh, Math.cos(t * 77) * sh); g.drawImage(bg, 0, 0, W, H);
-          const lit = T_LAND.reduce((n, L) => n + (t >= L ? 1 : 0), 0) / 3, pu = .75 + .25 * Math.sin(t * 9);
+          const lit = T_LAND.reduce((n, L) => n + (t >= L ? 1 : 0), 0) / NP, pu = .75 + .25 * Math.sin(t * 9);
           g.globalCompositeOperation = 'lighter'; g.globalAlpha = q >= 0 ? (up ? 1 : Math.max(0, .5 - q * .5)) : lit * pu; g.drawImage(q >= 0 ? rn1 : rn0, 0, 0, W, H); g.globalAlpha = 1;
           EM.forEach(([x, k, v, r]) => { const y = 1 - ((k + t * v) % 1); g.globalAlpha = y * .7 * lit; g.fillStyle = '#ffb15c'; g.beginPath(); g.arc(x + Math.sin(t * 2 + k * 9) * 7, y * H, r, 0, 6.3); g.fill(); }); g.globalAlpha = 1;
           if (q < 0) {
             T_LAND.forEach((L, i) => { const k = t - L; if (k > 0 && t < T_ORB + .3) { const x = cx + Math.cos(ang(i)) * RR, y = cy + Math.sin(ang(i)) * RR; glow(g0, x, y, 52, .75); if (k < .35) { g.strokeStyle = C0; g.lineWidth = 3 * (1 - k / .35); g.beginPath(); g.arc(x, y, 30 + k * 90, 0, 6.3); g.stroke(); } } });
-            if (t > T_LAND[2] && t < T_IN) for (let i = 0; i < 3; i++) {   // hilos de energía hacia el centro
-              const [x, y] = pos(i, t), a = cl((t - T_LAND[2]) / .3); for (let j = 0; j < 2; j++) { g.beginPath(); g.moveTo(x, y); for (let s = 1; s < 7; s++) { const u = s / 7, w = Math.sin(t * 38 + s * 2.4 + i * 3 + j * 5) * 8 * Math.sin(u * 3.14); g.lineTo(x + (cx - x) * u + (cy - y) / RR * w, y + (cy - y) * u - (cx - x) / RR * w); } g.lineTo(cx, cy); g.globalAlpha = a * (j ? .9 : .45); g.strokeStyle = j ? '#fff' : C0; g.lineWidth = j ? 1.1 : 4; g.stroke(); } g.globalAlpha = 1; }
-            const grow = cl((t - T_LAND[2]) / (T_IN - T_LAND[2]));
+            if (t > T_LAND[NP - 1] && t < T_IN) for (let i = 0; i < NP; i++) {   // hilos de energía hacia el centro
+              const [x, y] = pos(i, t), a = cl((t - T_LAND[NP - 1]) / .3); for (let j = 0; j < 2; j++) { g.beginPath(); g.moveTo(x, y); for (let s = 1; s < 7; s++) { const u = s / 7, w = Math.sin(t * 38 + s * 2.4 + i * 3 + j * 5) * 8 * Math.sin(u * 3.14); g.lineTo(x + (cx - x) * u + (cy - y) / RR * w, y + (cy - y) * u - (cx - x) / RR * w); } g.lineTo(cx, cy); g.globalAlpha = a * (j ? .9 : .45); g.strokeStyle = j ? '#fff' : C0; g.lineWidth = j ? 1.1 : 4; g.stroke(); } g.globalAlpha = 1; }
+            const grow = cl((t - T_LAND[NP - 1]) / (T_IN - T_LAND[NP - 1]));
             if (ch > 0) { const fl = Math.sin(ch * ch * 46) > 0; rays(12, 60 + 110 * ch, t * 2.2, fl ? CN : C0, ch * .5, 4 + 9 * ch); glow(fl ? gN : g0, cx, cy, 60 + 62 * ch, 1); glow(gW, cx, cy, 24 + 40 * ch * ch, .95); }   // ¿sube o no sube? el núcleo duda entre las dos rarezas
             else { glow(g0, cx, cy, 20 + 52 * grow, grow); glow(gW, cx, cy, 8 + 16 * grow, grow * .9); }
           }
           g.globalCompositeOperation = 'source-over';
-          if (t < T_IN) for (let i = 0; i < 3; i++) for (let j = t > T_ORB + .35 && !lite ? 4 : 0; j >= 0; j--) { const [x, y, s, r] = pos(i, t - j * .028); if (y > H + 40) continue; g.save(); g.globalAlpha = j ? .26 - j * .05 : 1; g.translate(x, y); g.rotate(r); g.drawImage(pcs[i], -26 * s, -26 * s, 52 * s, 52 * s); g.restore(); }
+          if (t < T_IN) for (let i = 0; i < NP; i++) for (let j = t > T_ORB + .35 && !lite ? 4 : 0; j >= 0; j--) { const [x, y, s, r] = pos(i, t - j * .028); if (y > H + 40) continue; g.save(); g.globalAlpha = j ? .26 - j * .05 : 1; g.translate(x, y); g.rotate(r); g.drawImage(pcs[i], -26 * s, -26 * s, 52 * s, 52 * s); g.restore(); }
           if (q >= 0) {
             const k = back(q / .5), fall = up ? 0 : Math.abs(Math.cos(cl(q / .7) * 4.7)) * (1 - cl(q / .7)) * 30, bob = up ? Math.sin(q * 3) * 3 : 0;
             g.globalCompositeOperation = 'lighter';
@@ -10653,28 +10651,73 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const step = () => { if (over) return; if (!cv.isConnected) return end(); const t = (performance.now() - t0) / 1000; while (si < snd.length && t >= snd[si][0]) snd[si++][1](); if (t >= T_END) return end(); draw(t); requestAnimationFrame(step); };
         step(); setTimeout(end, T_END * 1000 + 1500);   // por si el cuadro no corre
       };
+      // v1.0.72 (Yoel): "un auto fusión para que se fusione todo lo del inventario automáticamente sin contar los excelentes"
+      const fusTodo = () => {
+        const antes = [0, 1, 2, 3].map(r => eligible(r).length), nuevas = []; let n = 0, sube = 0, mejor = null;
+        persistLote(() => { for (let r = 0; r < 4; r++) {
+          const P = eligible(r), fuera = new Set();
+          while (P.length >= FUSE_N) {
+            const used = P.splice(0, FUSE_N), up = Math.random() < FUSE_UP[r]; used.forEach(u => fuera.add(u.id)); aN('fu'); n++; if (up) sube++;
+            const it = up && r === 3 ? randExc() : makeItem(Math.floor(Math.random() * 9), up ? r + 1 : r); nuevas.push(it); if (!up && !isOn(it)) P.push(it);
+            if (!mejor || up && (!mejor.up || it.r > mejor.it.r)) mejor = { used, up, it };
+          }
+          save.inv = save.inv.filter(i => !fuera.has(i.id));
+        } });
+        if (!mejor) return; const q = new Set(save.inv.map(i => i.id)), L = nuevas.filter(i => q.has(i.id)).sort((a, b) => b.r - a.r || a.slot - b.slot);
+        sel = new Set(); busy = true; Music.baja(ov); fuseAnim(mejor.used, mejor.up, mejor.it, () => { busy = false; result = { todo: 1, n, sube, antes, L }; render(); });
+      };
+      const verTodo = R => {
+        bx.insertAdjacentHTML('beforeend', `<div style="font:900 19px Georgia,serif;color:#fde047;margin-bottom:2px">¡Inventario fusionado!</div><div style="font-size:12.5px;color:#b9a67c;margin-bottom:8px">${R.n} ${R.n === 1 ? 'fusión' : 'fusiones'}, ${R.sube} ${R.sube === 1 ? 'subió' : 'subieron'} de rareza</div>
+          <div style="display:flex;gap:5px;margin-bottom:8px">${[0, 1, 2, 3].map(r => `<div style="flex:1;min-width:0;padding:5px 2px;border:1px solid ${RCOL[r]}66;border-radius:6px;background:#120d08;font-size:11px;color:${RCOL[r]}">${RARITY[r]}<br><span style="color:#8c7a52">${R.antes[r]}</span> → <b style="font-size:13px">${eligible(r).length}</b></div>`).join('')}</div>
+          <div style="font-size:12px;color:#b9a67c;margin-bottom:4px">Lo que te quedó (${R.L.length})</div>`);
+        const g = document.createElement('div'), d = document.createElement('div'); g.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,52px);gap:6px;justify-content:center;max-height:min(230px,30vh);overflow-y:auto;padding:8px;border:2px solid #8a6a2b;border-radius:8px;background:#0d0907;margin-bottom:8px'; d.style.cssText = 'display:flex;gap:10px;align-items:center;text-align:left;min-height:66px;padding:6px 10px;margin-bottom:10px;border:2px solid;border-radius:10px;background:#120d08;box-sizing:border-box'; let on = null;
+        const ver = (it, b) => { if (on) on.classList.remove('sel'); (on = b).classList.add('sel'); d.style.borderColor = RCOL[it.r]; d.innerHTML = ''; d.appendChild(gearCanvas(it.slot, it.r, 52, it.set)); d.insertAdjacentHTML('beforeend', `<div><b style="color:${RCOL[it.r]}">${it.set ? '✦ ' : ''}${it.name}</b><br><small>Grado: ${RARITY[it.r]}${it.set ? ' · ' + EXC_SETS[it.set].name : ''} · ${gearLine(it)}${isOn(it) ? ' · equipada' : ''}</small></div>`); };
+        R.L.forEach((it, i) => { const b = document.createElement('button'); b.className = 'eq-slot ' + (it.r === 4 ? 'gl4' : 'r' + it.r); b.style.cssText = `width:52px;height:52px;background-image:url(${slotU(it.r)})`; b.appendChild(gearCanvas(it.slot, it.r, 44, it.set, 1)); b.onclick = () => ver(it, b); g.appendChild(b); if (!i) ver(it, b); });
+        bx.appendChild(g); bx.appendChild(d); const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px'; row.appendChild(btn('Cerrar', 'bIron', close)); row.appendChild(btn('Volver a la fusión', 'bBro', () => { Music.baja(null); result = null; render(); })); bx.appendChild(row);
+      };
+      // v1.0.72 (Yoel): "5 piezas por 1 elegida por nosotros"
+      const CAM_N = 5; let cSet = null, cSlot = null, cVer = null;
+      const tengo = (k, s) => save.inv.filter(i => i.set === k && i.slot === s).length;
+      const cambio = (items, grid) => {
+        const E = EXC_SETS, chico = 'font-size:12px;color:#b9a67c;margin:0 0 5px';
+        grid.insertAdjacentHTML('beforebegin', `<div style="${chico}"><b style="color:#f3dfae">1.</b> Marca las ${CAM_N} que entregas (${sel.size}/${CAM_N})${cVer ? ` · <b style="color:${E[cVer.set] ? E[cVer.set].col : RCOL[4]}">${cVer.name}</b>` : ''}</div>`);
+        bx.insertAdjacentHTML('beforeend', `<div style="${chico}"><b style="color:#f3dfae">2.</b> Elige la que quieres</div>`);
+        const cs = document.createElement('div'); cs.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px'; const cnt = k => new Set(save.inv.filter(i => i.set === k).map(i => i.slot)).size;
+        Object.keys(E).forEach(k => { const b = document.createElement('button'), n = cnt(k), T = E[k].slots.length; b.className = 'dev-btn'; b.dataset.pgrp = 'camb'; if (k === cSet) b.dataset.pon = '1'; b.style.cssText = `padding:6px 4px;font-size:12px;border:2px solid ${k === cSet ? '#fff' : E[k].col + '99'};color:${E[k].col}`; b.innerHTML = `${E[k].name} <small style="opacity:.8">${n}/${T}</small>`; b.onclick = () => { cSet = k; cSlot = null; render(); }; cs.appendChild(b); }); bx.appendChild(cs);
+        if (cSet) { const f = document.createElement('div'); f.style.cssText = 'display:flex;justify-content:center;gap:6px;margin-bottom:8px';
+          E[cSet].slots.forEach(s => { const b = document.createElement('button'), n = tengo(cSet, s); b.className = 'eq-slot' + (s === cSlot ? ' sel' : ''); b.style.cssText = `width:62px;height:74px;flex:none;flex-direction:column;background-image:url(${slotU(4)});background-size:100% 100%`; b.appendChild(gearCanvas(s, 4, 44, cSet, 1)); b.insertAdjacentHTML('beforeend', `<span style="position:absolute;left:0;right:0;bottom:4px;font-size:10px;font-weight:700;color:${n ? '#4ade80' : '#fca5a5'};text-shadow:0 0 3px #000,0 0 3px #000">${n ? 'Tienes ' + n : 'Te falta'}</span>`); b.onclick = () => { cSlot = s; render(); }; f.appendChild(b); }); bx.appendChild(f);
+          bx.insertAdjacentHTML('beforeend', `<div style="min-height:34px;margin-bottom:8px;font-size:12.5px;color:#b9a67c">${cSlot === null ? 'Toca la parte que necesitas' : `<b style="color:${E[cSet].col}">✦ ${excName(cSet, cSlot)}</b><br>${gearLine({ slot: cSlot, r: 4, set: cSet })}`}</div>`); }
+        const listo = sel.size === CAM_N && cSet && cSlot !== null, row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px'; row.appendChild(btn('Cerrar', 'bIron', close));
+        row.appendChild(btn(`Intercambiar (${sel.size}/${CAM_N})`, 'bBro', () => { const k = cSet, s = cSlot, used = items.filter(i => sel.has(i.id)); if (used.length !== CAM_N) return;
+          confirmBox(`¿Entregar estas ${CAM_N} piezas Excelentes por <b style="color:${E[k].col}">${excName(k, s)}</b>?<br><small style="color:#b9a67c">${used.map(u => u.name).join(', ')}.<br>No se puede deshacer.</small>`, 'Intercambiar', () => {
+            if (busy || used.some(u => !save.inv.includes(u) || isOn(u))) return; let it; const ids = new Set(used.map(u => u.id));
+            persistLote(() => { it = makeExc(k, s); save.inv = save.inv.filter(i => !ids.has(i.id)); achSets(); });
+            sel = new Set(); cVer = null; busy = true; Music.baja(ov); fuseAnim(used, true, it, () => { busy = false; result = { it, from: 4, cam: 1 }; render(); }); }); }, !listo)); bx.appendChild(row);
+      };
       const render = () => {
+        if (!result && !busy) { const y0 = bx.scrollTop; queueMicrotask(() => { bx.scrollTop = y0; }); }   // que no salte arriba al elegir
         bx.innerHTML = '';
+        if (result && result.todo) return verTodo(result);
         if (result) {   // resultado
-          const it = result.it, up = it.r > result.from;
-          bx.insertAdjacentHTML('beforeend', `<div class="fz-res" style="font-size:19px;font-weight:900;letter-spacing:.3px;color:${up ? '#fde047' : '#f87171'};text-shadow:0 0 12px ${up ? '#f59e0b' : '#7f1d1d'};margin-bottom:2px">${up ? '¡Fusión exitosa!' : 'Falló la fusión'}</div><div style="font-size:12px;color:#b9a67c;margin-bottom:8px">${up ? `Subió a ${RARITY[it.r]}` : `Quedó del mismo tier: ${RARITY[it.r]}`}</div>`);
+          const it = result.it, cam = result.cam, up = cam || it.r > result.from;
+          bx.insertAdjacentHTML('beforeend', `<div class="fz-res" style="font-size:19px;font-weight:900;letter-spacing:.3px;color:${up ? '#fde047' : '#f87171'};text-shadow:0 0 12px ${up ? '#f59e0b' : '#7f1d1d'};margin-bottom:2px">${cam ? '¡Intercambio hecho!' : up ? '¡Fusión exitosa!' : 'Falló la fusión'}</div><div style="font-size:12px;color:#b9a67c;margin-bottom:8px">${cam ? 'Esta es la pieza que elegiste' : up ? `Subió a ${RARITY[it.r]}` : `Quedó del mismo tier: ${RARITY[it.r]}`}</div>`);
           const cv = gearCanvas(it.slot, it.r, 104, it.set); cv.style.margin = '0 auto 6px'; cv.style.display = 'block'; cv.style.boxShadow = gearGlow(it.r); cv.style.border = `2px solid ${RCOL[it.r]}`; cv.style.borderRadius = '6px';
           const stg = document.createElement('div'); stg.style.cssText = 'position:relative;overflow:hidden;border-radius:10px;border:1px solid #5b4520;background:radial-gradient(circle,#2e211a,#0c0908 75%);padding:20px 0 14px;margin-bottom:8px'; if (up) stg.innerHTML = `<i style="position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px;border-radius:50%;background:repeating-conic-gradient(${RCOL[it.r]}77 0 7deg,transparent 15deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 12%,transparent 68%);mask-image:radial-gradient(circle,#000 12%,transparent 68%);animation:dcSpin 16s linear infinite"></i>`; cv.style.position = 'relative'; stg.appendChild(cv); bx.appendChild(stg);
           bx.insertAdjacentHTML('beforeend', `<div style="font-size:15px"><b style="color:${RCOL[it.r]}">${it.name}</b></div><div style="font-size:12.5px;color:#b9a67c;margin-bottom:12px">Grado: ${RARITY[it.r]}<br>${gearLine(it)}</div>`);
           const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px';
           row.appendChild(btn('Cerrar', 'bIron', close));
-          row.appendChild(btn('Fusionar otra vez', 'bBro', () => { Music.baja(null); result = null; sel = new Set(); const okR = [0, 1, 2, 3].find(r => eligible(r).length >= FUSE_N); if (eligible(fr).length < FUSE_N && okR !== undefined) fr = okR; render(); }));
+          row.appendChild(btn(cam ? 'Volver' : 'Fusionar otra vez', 'bBro', () => { Music.baja(null); result = null; sel = new Set(); if (cam) return render(); const okR = [0, 1, 2, 3].find(r => eligible(r).length >= FUSE_N); if (eligible(fr).length < FUSE_N && okR !== undefined) fr = okR; render(); }));
           bx.appendChild(row); return;
         }
-        bx.insertAdjacentHTML('beforeend', `<div class="muT">Fusionar piezas</div><div style="font-size:12px;color:#b9a67c;margin:4px 0 10px">Elige ${FUSE_N} piezas de la misma rareza (pueden ser de partes distintas). Obtienes 1 pieza de <b>cualquier parte</b>, de la misma rareza o de una mayor.</div>`);
+        bx.insertAdjacentHTML('beforeend', `<div class="muT">${fr === 4 ? 'Intercambiar Excelentes' : 'Fusionar piezas'}</div><div style="font-size:12px;color:#b9a67c;margin:4px 0 10px">${fr === 4 ? `Entrega ${CAM_N} piezas Excelentes que no uses y llévate <b>la que tú elijas</b>.` : `Elige ${FUSE_N} piezas de la misma rareza (pueden ser de partes distintas). Obtienes 1 pieza de <b>cualquier parte</b>, de la misma rareza o de una mayor.`}</div>`);
         const tabs = document.createElement('div'); tabs.style.cssText = 'display:flex;gap:5px;margin-bottom:10px';
-        [0, 1, 2, 3].forEach(r => {
-          const n = eligible(r).length, t = document.createElement('button'); t.className = 'dev-btn';
-          t.style.cssText = `flex:1;padding:6px 2px;font-size:11px;border:2px solid ${r === fr ? '#fff' : RCOL[r]};color:${RCOL[r]};opacity:${n >= FUSE_N ? 1 : 0.45}`;
-          t.dataset.pgrp = 'fuse'; if (r === fr) t.dataset.pon = '1'; t.innerHTML = `${RARITY[r]}<br><b>${n}</b>`; t.onclick = () => { fr = r; sel = new Set(); render(); }; tabs.appendChild(t);
+        [0, 1, 2, 3, 4].forEach(r => {
+          const n = eligible(r).length, FN = r === 4 ? CAM_N : FUSE_N, t = document.createElement('button'); t.className = 'dev-btn';
+          t.style.cssText = `flex:1 1 auto;min-width:0;padding:6px 1px;font-size:clamp(9.5px,2.75vw,11px);border:2px solid ${r === fr ? '#fff' : RCOL[r]};color:${RCOL[r]};opacity:${n >= FN || r === fr ? 1 : 0.45}`;
+          t.dataset.pgrp = 'fuse'; if (r === fr) t.dataset.pon = '1'; t.innerHTML = `${RARITY[r]}<br><b>${n}</b>`; t.onclick = () => { fr = r; sel = new Set(); cVer = null; render(); }; tabs.appendChild(t);
         });
         bx.appendChild(tabs);
-        const items = eligible(fr).sort((a, b) => a.slot - b.slot);
+        const TOPE = fr === 4 ? CAM_N : FUSE_N, items = eligible(fr).sort((a, b) => a.slot - b.slot || (a.set || '').localeCompare(b.set || ''));
         const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:6px;border:2px solid #8a6a2b;border-radius:6px;background:#0d0907;min-height:60px;margin-bottom:10px';
         if (!items.length) grid.innerHTML = '<div style="grid-column:1/-1;font-size:12px;color:#8c7a52;padding:14px 4px">No tienes piezas sueltas de esta rareza.</div>';
         items.forEach(it => {
@@ -10682,9 +10725,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           c.className = 'eq-slot' + (on ? ' sel' : ''); c.style.aspectRatio = '1'; c.style.backgroundImage = `url(${slotU(it.r)})`;
           c.appendChild(gearCanvas(it.slot, it.r, 50, it.set, 1));
           if (on) c.insertAdjacentHTML('beforeend', '<span style="position:absolute;top:1px;right:3px;color:#4ade80;font-weight:900;font-size:14px;text-shadow:0 0 3px #000">✓</span>');
-          c.onclick = () => { if (on) sel.delete(it.id); else if (sel.size < FUSE_N) sel.add(it.id); render(); }; grid.appendChild(c);
+          c.onclick = () => { if (on) sel.delete(it.id); else if (sel.size < TOPE) sel.add(it.id); cVer = it; const y = grid.scrollTop; render(); const G = bx.querySelector('[data-pz]'); if (G) G.scrollTop = y; }; if (fr === 4 && tengo(it.set, it.slot) > 1) c.insertAdjacentHTML('beforeend', `<span style="position:absolute;bottom:1px;left:4px;color:#fde047;font-weight:800;font-size:10.5px;text-shadow:0 0 3px #000,0 0 3px #000">×${tengo(it.set, it.slot)}</span>`); grid.appendChild(c);
         });
-        bx.appendChild(grid);
+        bx.appendChild(grid); grid.dataset.pz = 1; if (fr === 4) { grid.style.maxHeight = 'min(190px,26vh)'; grid.style.overflowY = 'auto'; return cambio(items, grid); }
         const pu = Math.round(FUSE_UP[fr] * 100), nx = RARITY[fr + 1] + (fr === 3 ? ' (pieza de set)' : '');
         bx.insertAdjacentHTML('beforeend', `<div style="margin-bottom:10px;padding:8px;border:1px solid #5b4520;border-radius:8px;background:#120d08;font-size:13px">
           <div style="color:#b9a67c;font-size:11.5px;margin-bottom:4px">Probabilidades de la fusión (${sel.size}/${FUSE_N} elegidas)</div>
@@ -10706,7 +10749,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         row.appendChild(btn(`Fusionar (${sel.size}/${FUSE_N})`, 'bBro', () => doFuse(items.filter(i => sel.has(i.id))), sel.size !== FUSE_N));
         const arow = document.createElement('div'); arow.style.cssText = 'display:flex;margin-bottom:8px';
         arow.appendChild(btn(items.length >= FUSE_N ? `Auto fusión · ${FUSE_N} de ${RARITY[fr]}` : `Auto fusión (necesitas ${FUSE_N} de ${RARITY[fr]})`, 'bVio', () => doFuse(items.slice(0, FUSE_N)), items.length < FUSE_N));
-        bx.appendChild(arow); bx.appendChild(row);
+        const sueltas = [0, 1, 2, 3].reduce((a, r) => a + eligible(r).length, 0), hay = [0, 1, 2, 3].some(r => eligible(r).length >= FUSE_N), trow = document.createElement('div'); trow.style.cssText = 'display:flex;margin-bottom:8px';
+        trow.appendChild(btn(hay ? `Fusionar todo el inventario (${sueltas})` : 'Fusionar todo (no te alcanzan)', '', () => confirmBox(`¿Fusionar <b>todo el inventario</b>?<br><small style="color:#b9a67c">Tus ${sueltas} piezas sueltas se fusionan de a ${FUSE_N}, de Común a Legendario, hasta que no alcancen. No se tocan las que tienes puestas ni las Excelentes.<br>No se puede deshacer.</small>`, 'Fusionar todo', () => { if (!busy) fusTodo(); }), !hay));
+        bx.insertBefore(trow, tabs); bx.appendChild(arow); bx.appendChild(row);
       };
       render();
     }
@@ -10967,10 +11012,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!box._eqScroll) { box._eqScroll = 1; const sc = box.closest('.card-panel'); if (sc) sc.addEventListener('scroll', () => { if (document.getElementById('eqPop')) { eqPopClose(); eqSel = null; } }, { passive: true }); }
       const sel = save.inv.find(i => i.id === eqSel);
       if (save.chests.length) {
+        if (cofSella()) { persist(); updEquipBadge(); }
         const n = save.chests.length, fila = document.createElement('div'); fila.style.cssText = 'display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:12px';
-        const bot = (t, todos) => { const b = document.createElement('button'); b.className = 'btn-primary'; b.style.cssText = 'margin:0;padding:7px 6px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 0 14px rgba(251,191,36,.6)'; b.innerHTML = `<img src="${cofU(todos ? cofMejor(save.chests) : save.chests[0], todos ? 1 : 0, 0)}" alt="" style="width:34px;height:34px;flex:none">${t}`; b.onclick = () => openSavedChest(null, todos); fila.appendChild(b); };
+        const bot = (t, todos) => { const b = document.createElement('button'); b.className = 'btn-primary'; b.style.cssText = 'margin:0;padding:7px 6px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 0 14px rgba(251,191,36,.6)'; const mj = todos ? cofMejor(save.chests) : save.chests[0]; b.innerHTML = `<span class="exW"><img src="${cofU(mj, todos ? 1 : 0, 0)}" alt="" style="width:34px;height:34px;flex:none">${mj.exc ? exrHtml() : ''}</span>${t}`; b.onclick = () => openSavedChest(null, todos); fila.appendChild(b); };
         bot(`Abrir cofre (${n})`); if (n > 1) bot('Abrir todos', true); box.appendChild(fila);
-        { const q = [0, 0, 0, 0, 0, 0]; save.chests.forEach(c => q[cofDif(c) + (esDerr(c) ? 3 : 0)]++); if (q.filter(v => v).length > 1) box.insertAdjacentHTML('beforeend', `<div class="cofQ">${q.map((v, i) => { const d = i % 3; return v ? `<span style="color:${DIFFS[d].col}"><img src="${cofU({ w: i < 3 ? 1 : 0, d }, 0, 0)}" alt="">${i < 3 ? '' : 'Derrota '}${DIFFS[d].n} <b>${v}</b></span>` : ''; }).join('')}</div>`); }   // v1.0.71: los de derrota, aparte
+        { const q = [0, 0, 0, 0, 0, 0]; let qx = 0; save.chests.forEach(c => c.exc ? qx++ : q[cofDif(c) + (esDerr(c) ? 3 : 0)]++); if (q.filter(v => v).length + (qx ? 1 : 0) > 1) box.insertAdjacentHTML('beforeend', `<div class="cofQ">${qx ? `<span style="color:${RCOL[4]}"><img src="${cofU({ w: 1, exc: 1 }, 0, 0)}" alt="">Con Excelente <b>${qx}</b></span>` : ''}${q.map((v, i) => { const d = i % 3; return v ? `<span style="color:${DIFFS[d].col}"><img src="${cofU({ w: i < 3 ? 1 : 0, d }, 0, 0)}" alt="">${i < 3 ? '' : 'Derrota '}${DIFFS[d].n} <b>${v}</b></span>` : ''; }).join('')}</div>`); }   // v1.0.71: los de derrota, aparte
       }
       const narrow = window.innerWidth < 640, SZ = narrow ? 60 : 66;
       const slotBtn = (it, ty, lbl, sz) => { const b = document.createElement('button'); b.className = 'eq-slot' + (it ? it.r === 4 ? ' gl4' : ' r' + it.r : ' empty') + (it && it.id === eqSel ? ' sel' : ''); b.style.backgroundImage = `url(${slotU(it ? it.r : -1)})`; if (sz) b.style.width = b.style.height = sz + 'px';
@@ -18806,6 +18852,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         ALTAR_OFFERS.filter(o => !o.h || o.h === p.id).forEach(o => B(g2, o.t, () => { pactSeal(o); T('Pacto: ' + o.t); checkPendingCardDrafts(); }, { full: true }));
       } else if (key === '3.ev') {
         const g = grid();
+        B(g, 'Cofre final con Excelente', () => { state.finE = 1; state.chests.push({ x: p.x + 140, y: p.y, bob: 0, isFinal: true, big: true }); closeDev(); });
         B(g, 'Cofre final + corcel', () => { state.chests.push({ x: p.x + 140, y: p.y, bob: 0, isFinal: true, big: true }); state.hatchIn = HORSE_ON ? 5 : 0; closeDev(); });
         B(g, 'Imán', () => { state.magnets = [{ x: p.x + 150, y: p.y, bob: 0 }]; closeDev(); }); B(g, 'Poción', () => { state.pots.push({ x: p.x - 150, y: p.y, t: 0 }); closeDev(); });
         B(g, '30 orbes de experiencia', () => { for (let i = 0; i < 30; i++) { const o = xpPool.acquire(), a = i * 2.4, r = 130 + i * 5; Object.assign(o, { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, value: [3, 15, 60][i % 3], big: false, radius: 6, magnetized: false }); } closeDev(); });
@@ -18841,12 +18888,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (bak) B(g2, 'Recuperar mi progreso', () => ask(`¿Volver a tu progreso guardado?<br><small style="color:#b9a67c">Monedas: ${bak.save.coins || 0} · Piezas: ${(bak.save.inv || []).length} · Copia del ${new Date(bak.at).toLocaleString('es-AR')}<br>Reemplaza lo que hiciste después.</small>`, 'Recuperar', () => { try { if (!savePisar(bak.save)) return; localStorage.removeItem('horde-bak'); } catch (e) { return; } devReload(true); }), { full: true, keep: true });
         note('Bloquear también pone en cero los objetivos de desbloqueo, así no se vuelven a abrir solos. El menú DEV queda a mano después de reiniciar.');
       } else if (key === '4.cof') {   // v343 (Yoel): cofres cuando quieras
-        const add = c => { save.chests.push(c); persist(); updEquipBadge(); T('Cofre guardado: tienes ' + save.chests.length); };
-        note(`Cofres sin abrir: <b>${save.chests.length}</b>. También se abren en el menú Equipo.`);
+        const add = c => { c.d = save.diff | 0; save.chests.push(c); cofSella(); persist(); updEquipBadge(); T('Cofre guardado: tienes ' + save.chests.length); };
+        note(`Cofres sin abrir: <b>${save.chests.length}</b>. También se abren en el menú Equipo.<br>Se agregan con la dificultad elegida: <b>${DIFFS[save.diff | 0].n}</b>.`);
         const g = grid();
         B(g, '+ Cofre de victoria', () => add({ w: 1, n: 1 }), { re: true }); B(g, '+ Cofre de derrota', () => add({ w: 0, n: 1 }), { re: true });
-        B(g, '+ Cofre doble', () => add({ w: 1, n: 2 }), { re: true }); B(g, '+ Cofre con Excelente', () => add({ w: 1, n: 1, exc: 1 }), { re: true });
-        B(g, '+10 cofres de victoria', () => { for (let i = 0; i < 10; i++) save.chests.push({ w: 1, n: 1, d: save.diff | 0 }); persist(); updEquipBadge(); T('Ahora tienes ' + save.chests.length + ' cofres'); }, { re: true, full: true });
+        B(g, '+ Victoria con Excelente', () => add({ w: 1, n: 1, exc: 1 }), { re: true }); B(g, '+ Derrota con Excelente', () => add({ w: 0, n: 1, exc: 1 }), { re: true });
+        B(g, '+10 cofres de victoria', () => { for (let i = 0; i < 10; i++) save.chests.push({ w: 1, n: 1, d: save.diff | 0 }); cofSella(); persist(); updEquipBadge(); T('Ahora tienes ' + save.chests.length + ' cofres'); }, { re: true, full: true });
         B(g, 'Cofre diario para reclamar en el menú', () => { save.daily.cyc = (save.daily.cyc % 7) + 1; save.daily.pend = { w: 1, n: 1, daily: save.daily.cyc, exc: save.daily.cyc === 7 ? 1 : 0 }; persist(); T('Cofre diario listo: día ' + save.daily.cyc + ' de 7'); }, { full: true });
         B(g, save.chests.length ? 'Abrir un cofre ahora (' + save.chests.length + ')' : 'Abrir un cofre ahora', () => { if (!save.chests.length) { T('No tienes cofres: agrega uno'); return; } openSavedChest(document.body); const o = document.body.lastElementChild; o.style.zIndex = 100000; renderDevPanel(); }, { full: true });
         B(g, 'Borrar los cofres sin abrir', () => { save.chests = []; persist(); updEquipBadge(); T('Cofres borrados'); }, { re: true, full: true });
@@ -19790,26 +19837,25 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const box = document.getElementById('rewardBox'); box.innerHTML = '';
       if (devRun()) { box.innerHTML = '<div style="margin-bottom:10px;padding:10px;border:2px solid #64748b;border-radius:12px;background:rgba(100,116,139,.15);color:#cbd5e1;font-size:13px"><b>Partida de prueba (DEV)</b><br>No suma oro, cofres, combos, logros ni victorias.</div>'; return; }
       if (!items.length) { box.innerHTML = win ? '<div style="color:#94a3b8;font-size:13px;margin-bottom:8px">Te subiste al corcel sin llevarte el cofre del Gran Jefe: el equipo quedó en el campo.</div>' : `<div class="finP no"><img src="${derrU(1, 0, cofDif({ d: state.diff }))}" alt=""><div><b>Sin cofre esta vez</b><br>${state.time < 300 ? `Al perder, solo sale si aguantas al menos 5:00. Llegaste a ${formatTime(state.time)}.` : 'Al perder, el cofre sale en la mitad de las partidas. Al ganar, siempre.'}</div></div>`; return; }
-      if (!win) { const c = items[0], d = cofDif(c); box.innerHTML = `<div class="finP" style="border-color:${DIFFS[d].col}66"><img src="${derrU(0, 0, d)}" alt=""><div><b>${c.n > 1 ? 'Cofre de derrota doble (' + c.n + ' piezas)' : 'Cofre de derrota guardado'}</b> <span style="color:${DIFFS[d].col};font-weight:700">· ${DIFFS[d].n}</span><br>Ábrelo en el menú Equipo.</div></div>`; return; }   // v1.0.71: chico y sin brillo
-      box.innerHTML = `<div style="margin-bottom:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.1);color:#fde68a;font-weight:700">${items[0] && items[0].n > 1 ? '¡Cofre doble guardado! Trae ' + items[0].n + ' piezas (Fortuna Dorada)' : 'Cofre guardado'} <span style="color:${DIFFS[cofDif(items[0])].col}">· ${DIFFS[cofDif(items[0])].n}</span></div>${finCofHtml(CUR_MAP.id, cofDif(items[0]))}`;
+      const MJ = cofMejor(items), XT = MJ.exc ? `<br><span class="finX">${items.length > 1 ? '¡Uno trae una pieza Excelente!' : '¡Trae una pieza Excelente!'}</span>` : '';
+      if (!win) { const c = MJ, d = cofDif(c); box.innerHTML = `<div class="finP" style="border-color:${c.exc ? RCOL[4] : DIFFS[d].col + '66'}"><span class="exW"><img src="${cofU(c, 0, 0)}" alt="">${c.exc ? exrHtml() : ''}</span><div><b>${items.length > 1 ? items.length + ' cofres de derrota guardados' : 'Cofre de derrota guardado'}</b> <span style="color:${DIFFS[d].col};font-weight:700">· ${DIFFS[d].n}</span>${XT}<br>${items.length > 1 ? 'Ábrelos' : 'Ábrelo'} en el menú Equipo.</div></div>`; return; }   // v1.0.71: chico y sin brillo
+      box.innerHTML = `<div style="margin-bottom:10px;padding:10px;border:2px solid ${MJ.exc ? RCOL[4] : '#fbbf24'};border-radius:12px;background:${MJ.exc ? 'rgba(238,43,71,.13)' : 'rgba(251,191,36,.1)'};color:#fde68a;font-weight:700">${items.length > 1 ? '¡' + items.length + ' cofres guardados! (Fortuna Dorada)' : 'Cofre guardado'} <span style="color:${DIFFS[cofDif(items[0])].col}">· ${DIFFS[cofDif(items[0])].n}</span>${XT}</div>${finCofHtml(CUR_MAP.id, cofDif(items[0]), MJ.exc)}`;
     }
     // v1.0.43: abre un cofre o todos los guardados. Lo ganado queda guardado ANTES de la animación: si se cierra el juego en el medio no se pierde nada
     function openSavedChest(parent, todos) {
       if (!save.chests.length) return;
-      const cs = todos ? save.chests.slice() : [save.chests[0]], c = cs[0], items = [];
+      cofSella(); const cs = todos ? save.chests.slice() : [save.chests[0]], c = cs[0], items = [];
       persistLote(() => cs.forEach(c => {
-        save.chests.shift(); const L = rollItems(!!c.w, c.n, cofDif(c)); aN('ch');
-        if (c.exc && !L.some(i => i.r === 4)) L.unshift(randExc());   // v259: cofre del día 7
-        items.push(...L);
+        save.chests.shift(); aN('ch'); items.push(...(c.exc ? [randExc()] : rollItems(!!c.w, 1, cofDif(c))));   // un cofre, un objeto
       }));
       updEquipBadge();
       const N = cs.length, cd = N === 1 && c.daily ? undefined : cs.reduce((m, q) => Math.max(m, cofDif(q)), 0), top = items.reduce((m, i) => Math.max(m, i.r), 0), ov = document.createElement('div'), $q = s => ov.querySelector(s), CM = cofMejor(cs), PD = esDerr(CM);
       if (!document.getElementById('cofCss')) { const s = document.createElement('style'); s.id = 'cofCss'; s.textContent = COF_CSS; document.head.appendChild(s); }
-      ov.className = 'cofOv' + (PD ? ' perd' : ''); ov.innerHTML = `<div class="cofC" style="--c:${RCOL[top]}"><i class="cofR"></i><i class="cofG"></i><img class="cA" src="${PD ? cofU(CM, 0, 1) : dailyU(0, 1, cd)}" alt=""><img class="cB" src="${PD ? cofU(CM, 1, 1) : dailyU(1, 1, cd)}" alt=""><i class="cofF"></i></div><div class="cofD"></div>`;
+      ov.className = 'cofOv' + (PD ? ' perd' : '') + (CM.exc ? ' exc' : ''); ov.innerHTML = `<div class="cofC" style="--c:${RCOL[top]}"><i class="cofR"></i><i class="cofG"></i><img class="cA" src="${PD || CM.exc ? cofU(CM, 0, 1) : dailyU(0, 1, cd)}" alt=""><img class="cB" src="${PD || CM.exc ? cofU(CM, 1, 1) : dailyU(1, 1, cd)}" alt="">${CM.exc ? exrHtml() : ''}<i class="cofF"></i></div><div class="cofD"></div>`;
       const D = $q('.cofD'); let fase = 0;
       const abre = () => {
         if (fase) return; fase = 1; if (!ov.isConnected) return; ov.classList.add('ya'); COF.destello(top);
-        D.innerHTML = `<div class="cofT">${N > 1 ? `¡${N} cofres abiertos!` : c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : c.n > 1 ? '¡Cofre doble! 2 piezas' : '¡Equipo conseguido!'}</div>${N === 1 && !c.daily ? `<div style="margin:-6px 0 4px;font:700 12.5px system-ui;color:${DIFFS[cd].col}">Cofre de ${PD ? 'derrota ·' : 'dificultad'} ${DIFFS[cd].n}</div>` : ''}`;
+        D.innerHTML = `<div class="cofT">${N > 1 ? `¡${N} cofres abiertos!` : c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : '¡Equipo conseguido!'}</div>${N === 1 && !c.daily ? `<div style="margin:-6px 0 4px;font:700 12.5px system-ui;color:${DIFFS[cd].col}">Cofre de ${PD ? 'derrota ·' : 'dificultad'} ${DIFFS[cd].n}</div>` : ''}`;
         if (N > 1) varios(); else items.forEach((it, i) => {
           const row = document.createElement('div'); row.className = 'cofP' + (it.r === 4 ? ' gl4' : ''); row.style.cssText = `border-color:${RCOL[it.r]};box-shadow:${gearGlow(it.r)};animation-delay:${.12 + i * .35}s`;
           row.appendChild(gearCanvas(it.slot, it.r, 68, it.set)); row.insertAdjacentHTML('beforeend', ficha(it)); D.appendChild(row);
@@ -20562,16 +20608,16 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // lo dorado y lo claro (herrajes, hueso, brillos) queda casi igual; madera, tela y hierro toman el color
     const difIT = (o, k, d) => ITC[k + '~' + d] || (ITC[k + '~' + d] = Object.assign({}, o, { im: mapSprite(o.w, o.h, g => {
       const c = document.createElement('canvas'), W = c.width = Math.ceil(o.w * 2), H = c.height = Math.ceil(o.h * 2), q = c.getContext('2d'); q.drawImage(o.im, 0, 0, W, H);
-      const D = q.getImageData(0, 0, W, H), a = D.data, T = [[74, 222, 128], [255, 160, 30], [248, 80, 72]][d], tl = (T[0] * .3 + T[1] * .59 + T[2] * .11) / 255;
+      const D = q.getImageData(0, 0, W, H), a = D.data, T = [[74, 222, 128], [255, 160, 30], [248, 80, 72], [235, 22, 52]][d], tl = (T[0] * .3 + T[1] * .59 + T[2] * .11) / 255;
       for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const r = a[i] / 255, v = a[i + 1] / 255, b = a[i + 2] / 255, mx = Math.max(r, v, b), mn = Math.min(r, v, b), l = r * .3 + v * .59 + b * .11, s = mx ? (mx - mn) / mx : 0;
-        const oro = r >= v && v > b * 1.35 && v > r * .62 ? Math.max(0, Math.min(1, (l - .3) / .16)) : 0, claro = s < .4 ? Math.max(0, Math.min(1, (l - .52) / .2)) : 0, k = .96 * (1 - .9 * Math.max(oro, claro * .8)), f = Math.pow(l, .82) * .98 / tl;
+        const oro = r >= v && v > b * 1.35 && v > r * .62 ? Math.max(0, Math.min(1, (l - .3) / .16)) : 0, claro = s < .4 ? Math.max(0, Math.min(1, (l - .52) / .2)) : 0, k = .96 * (1 - (d === 3 ? .5 : .9) * Math.max(oro, claro * .8)), f = Math.pow(l, d === 3 ? 1.25 : .82) * (d === 3 ? .92 : .98) / tl;
         for (let n = 0; n < 3; n++) a[i + n] = Math.min(255, a[i + n] * (1 - k) + T[n] * f * k); }
       q.putImageData(D, 0, 0); g.drawImage(c, 0, 0, o.w, o.h); }) }));
     const finCof = (m, d) => VCH[m] ? difIT(vicChest(m), 'vch' + m, d) : difIT(chestSp(1), 'chest1', d);
     // el cofre del mapa para la pantalla del final
     const finU = (m, d) => cdUrl('finc' + m + d, 220, 200, g => { g.translate(110, 168); if (m === 'm5') { g.scale(.76, .76); itD(g, difIT(arkBody(), 'arkB', d), 0, 0, 1); itD(g, difIT(arkLid(), 'arkL', d), 0, -69, 1); [-20, 20].forEach(x => { mapGlow(g, x, -96, 20, '168,85,247', .9); g.fillStyle = '#f3e0ff'; g.beginPath(); g.ellipse(x, -96, 4.5, 2.8, x > 0 ? -.4 : .4, 0, 6.3); g.fill(); }); } else itD(g, finCof(m, d), 0, 0, VCH[m] ? 1.25 : 2.7); });
-    const finCofHtml = (m, d) => `<div class="finC" style="--c:${DIFFS[d].col}"><i class="r"></i><i class="g"></i><img src="${finU(m, d)}" alt=""><i class="s" style="left:20%;top:26%"></i><i class="s" style="left:76%;top:18%;animation-delay:-.8s"></i><i class="s" style="left:67%;top:70%;animation-delay:-1.5s"></i></div>`;
-    function drawGoldChest(c, t) { const o = finCof(CUR_MAP.id, state.diff | 0); if (VCH[CUR_MAP.id]) itD(c, o, 0, 7, .43); else itD(c, o, 0, 8, .74); for (let i = 0; i < 4; i++) { const a = t * 1.3 + i * 1.57, s = .5 + .5 * Math.abs(Math.sin(t * 3 + i * 2)), x = Math.cos(a) * 21, y = -9 + Math.sin(a) * 12; c.fillStyle = `rgba(255,243,190,${s})`; c.beginPath(); c.moveTo(x, y - 3.200 * s); c.lineTo(x + .9, y - .9); c.lineTo(x + 3.200 * s, y); c.lineTo(x + .9, y + .9); c.lineTo(x, y + 3.200 * s); c.lineTo(x - .9, y + .9); c.lineTo(x - 3.200 * s, y); c.lineTo(x - .9, y - .9); c.fill(); } }
+    const finCofHtml = (m, d, ex) => `<div class="finC${ex ? ' exc' : ''}" style="--c:${ex ? RCOL[4] : DIFFS[d].col}"><i class="r"></i><i class="g"></i><img src="${finU(m, ex ? 3 : d)}" alt="">${ex ? exrHtml(1) : ''}<i class="s" style="left:20%;top:26%"></i><i class="s" style="left:76%;top:18%;animation-delay:-.8s"></i><i class="s" style="left:67%;top:70%;animation-delay:-1.5s"></i></div>`;
+    function drawGoldChest(c, t, ex) { const o = finCof(CUR_MAP.id, ex ? 3 : state.diff | 0); if (VCH[CUR_MAP.id]) itD(c, o, 0, 7, .43); else itD(c, o, 0, 8, .74); if (ex) { c.save(); c.translate(0, 7); exrC(c, t, .36); c.restore(); } for (let i = 0; i < 4; i++) { const a = t * 1.3 + i * 1.57, s = .5 + .5 * Math.abs(Math.sin(t * 3 + i * 2)), x = Math.cos(a) * 21, y = -9 + Math.sin(a) * 12; c.fillStyle = `rgba(255,243,190,${s})`; c.beginPath(); c.moveTo(x, y - 3.200 * s); c.lineTo(x + .9, y - .9); c.lineTo(x + 3.200 * s, y); c.lineTo(x + .9, y + .9); c.lineTo(x, y + 3.200 * s); c.lineTo(x - .9, y + .9); c.lineTo(x - 3.200 * s, y); c.lineTo(x - .9, y - .9); c.fill(); } }
     const XPC = [['#b9ffce', '#22b455', '#0a4a22', '34,197,94'], ['#c8f7ff', '#1fb4d6', '#0a4356', '34,211,238'], ['#efdcff', '#9a4be8', '#3b1168', '168,85,247'], ['#fff2b0', '#e0961a', '#5e3406', '250,204,21'], ['#ffd9ae', '#ea6a16', '#5e1f05', '249,115,22'], ['#ffc4cc', '#d61f45', '#520519', '244,63,94']];
     const xpSp = i => IT('xp' + i, 40, 44, 20, 22, (g, R, L) => { const c = XPC[i], big = i > 2; mapGlow(g, 0, 0, 19, c[3], big ? .75 : i === 2 ? .6 : .42); const f = (d, a, b) => { g.fillStyle = L(...a, ...b); g.fill(new Path2D(d)); };   // cristal tallado
       if (big) mapShape(g, R, 'M-5 9 L-12 3 L-11 -6 L-6 -2 Z M6 9 L12 2 L10 -8 L5 -3 Z', L(-10, -8, 10, 9, c[0], c[1], c[2]), 1.400);
@@ -20963,19 +21009,45 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const throneI = () => `<img src="${cdUrl('thr', 100, 126, g => { g.translate(0, 5); paintThroneI(cdKit(g)); })}" alt="" style="width:100%;height:100%;display:block">`;
     const chestU = () => cdUrl('uchest', 60, 52, g => { const o = chestSp(1); g.drawImage(o.im, -2, -3, o.w, o.h); });
     // v336: cofre diario propio: laca carmesí, herrajes de oro pulido y esmeraldas; abierto (con luz) cuando hay uno para reclamar
-    const dailyU = (open, gr, dd) => cdUrl('dchest' + (open ? 1 : 0) + (gr ? 'g' : '') + (dd === undefined ? '' : 'd' + dd), gr ? 96 : 72, gr ? 96 : 72, g => { if (gr) g.translate(12, 16); const R = mapRnd(23), L = (...a) => mapLin(g, ...a), S = (d, f, w, i) => mapShape(g, R, d, f, w, i), G = dd === undefined ? ['#fffbd6', '#ffd85a', '#c98a1a', '#6d4208'] : ['#f6f8fa', '#b9c1c9', '#6d767f', '#2a2f35'], W = dd === undefined ? ['#d2304a', '#8c1027', '#33040d'] : DIF_L[dd], GM = dd === undefined ? ['#c8ffe0', '#19b36b', '#064a2c'] : DIF_G[dd];
+    const dailyU = (open, gr, dd) => cdUrl('dchest' + (open ? 1 : 0) + (gr ? 'g' : '') + (dd === undefined ? '' : 'd' + dd), gr ? 96 : 72, gr ? 96 : 72, g => { if (gr) g.translate(12, 16); const R = mapRnd(23), L = (...a) => mapLin(g, ...a), S = (d, f, w, i) => mapShape(g, R, d, f, w, i), G = dd === 3 ? EXP.G : dd === undefined ? ['#fffbd6', '#ffd85a', '#c98a1a', '#6d4208'] : ['#f6f8fa', '#b9c1c9', '#6d767f', '#2a2f35'], W = dd === 3 ? EXP.W : dd === undefined ? ['#d2304a', '#8c1027', '#33040d'] : DIF_L[dd], GM = dd === 3 ? EXP.GM : dd === undefined ? ['#c8ffe0', '#19b36b', '#064a2c'] : DIF_G[dd];
       const gem = (x, y, r, a, b, c) => { S(`M${x} ${y - r} L${x + r * .85} ${y} L${x} ${y + r} L${x - r * .85} ${y} Z`, L(x - r, y - r, x + r, y + r, a, b, c), 1.1); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(x - r * .25, y - r * .35, r * .2, 0, 6.3); g.fill(); };
       g.translate(36, 58); g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.ellipse(0, 5, 31, 6, 0, 0, 6.3); g.fill();
-      const lid = () => { S('M-29 -22 Q-30 -48 0 -49 Q30 -48 29 -22 Z', L(-20, -48, 20, -20, ...W), 2.2, () => { mapGrain(g, R, -29, -49, 58, 28, 40); g.fillStyle = 'rgba(255,210,215,.35)'; g.beginPath(); g.ellipse(-8, -43, 15, 3.4, -.12, 0, 6.3); g.fill(); g.strokeStyle = 'rgba(255,216,90,.7)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-10, -30); g.quadraticCurveTo(0, -42, 10, -30); g.quadraticCurveTo(0, -34, -10, -30); g.stroke(); });
+      const lid = () => { S('M-29 -22 Q-30 -48 0 -49 Q30 -48 29 -22 Z', L(-20, -48, 20, -20, ...W), 2.2, () => { mapGrain(g, R, -29, -49, 58, 28, 40); g.fillStyle = 'rgba(255,210,215,.35)'; g.beginPath(); g.ellipse(-8, -43, 15, 3.4, -.12, 0, 6.3); g.fill(); if (dd === 3) exGrieta(g, ['M-13 -47 L-10 -41 L-14 -36 L-9 -31 L-12 -26', 'M-10 -41 L-3 -38', 'M12 -47 L9 -40 L14 -35 L10 -27', 'M9 -40 L3 -43']); else { g.strokeStyle = 'rgba(255,216,90,.7)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-10, -30); g.quadraticCurveTo(0, -42, 10, -30); g.quadraticCurveTo(0, -34, -10, -30); g.stroke(); } });
         [-20, 20].forEach(x => { S(`M${x - 4.5} -22 V-44 Q${x} -48 ${x + 4.5} -44 V-22 Z`, L(x - 5, 0, x + 5, 0, ...G), 1.4); gem(x, -34, 3.6, ...GM); }); S('M-31 -25 H31 V-19 H-31 Z', L(0, -25, 0, -19, ...G), 1.6); };
-      S('M-28 -21 H28 L26 4 H-26 Z', L(-26, -20, 24, 4, ...W), 2.2, () => { mapGrain(g, R, -28, -21, 56, 25, 40); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(-28, -21, 56, 4); g.strokeStyle = 'rgba(255,216,90,.6)'; g.lineWidth = 1.2; g.strokeRect(-13, -14, 26, 14); });
+      S('M-28 -21 H28 L26 4 H-26 Z', L(-26, -20, 24, 4, ...W), 2.2, () => { mapGrain(g, R, -28, -21, 56, 25, 40); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(-28, -21, 56, 4); if (dd === 3) exGrieta(g, ['M-14 -15 L-10 -9 L-13 -4 L-9 2', 'M13 -16 L10 -10 L14 -5 L11 1', 'M10 -10 L6 -5']); else { g.strokeStyle = 'rgba(255,216,90,.6)'; g.lineWidth = 1.2; g.strokeRect(-13, -14, 26, 14); } });
       [-20, 20].forEach(x => { S(`M${x - 4.5} -21 H${x + 4.5} V4 H${x - 4.5} Z`, L(x - 5, 0, x + 5, 0, ...G), 1.4); [-14, 0].forEach(y => itRivet(g, x, y, 1.2)); }); S('M-29 1 H29 V6 H-29 Z', L(0, 1, 0, 6, ...G), 1.5);
-      if (open) { S('M-28 -22 L-25 -32 H25 L28 -22 Z', L(0, -32, 0, -20, '#fffef0', '#ffe680', '#ffb31a'), 1.5); g.save(); g.translate(-29, -24); g.rotate(-.2); g.translate(29, 18); lid(); g.restore(); g.globalCompositeOperation = 'lighter'; mapGlow(g, 0, -26, 34, '255,220,110', .75); g.globalCompositeOperation = 'source-over'; [[-14, -23], [-5, -25], [5, -24], [14, -23]].forEach(([x, y]) => { g.fillStyle = MAP_OUT; g.beginPath(); g.ellipse(x, y, 5.4, 3.6, 0, 0, 6.3); g.fill(); g.fillStyle = L(x - 4, y - 3, x + 4, y + 3, ...G); g.beginPath(); g.ellipse(x, y, 4.6, 2.9, 0, 0, 6.3); g.fill(); }); } else lid();
-      S('M-8 -27 H8 V-12 L0 -6 L-8 -12 Z', L(-8, -27, 8, -8, ...G), 1.7); gem(0, -18, 6, ...(dd === undefined ? ['#ffd0d6', '#e01f3d', '#5a0413'] : GM)); });
+      if (open) { S('M-28 -22 L-25 -32 H25 L28 -22 Z', L(0, -32, 0, -20, ...(dd === 3 ? ['#fff4f0', '#ff9a8a', '#e01f3d'] : ['#fffef0', '#ffe680', '#ffb31a'])), 1.5); g.save(); g.translate(-29, -24); g.rotate(-.2); g.translate(29, 18); lid(); g.restore(); g.globalCompositeOperation = 'lighter'; mapGlow(g, 0, -26, 34, dd === 3 ? '255,60,80' : '255,220,110', .75); g.globalCompositeOperation = 'source-over'; [[-14, -23], [-5, -25], [5, -24], [14, -23]].forEach(([x, y]) => { g.fillStyle = MAP_OUT; g.beginPath(); g.ellipse(x, y, 5.4, 3.6, 0, 0, 6.3); g.fill(); g.fillStyle = L(x - 4, y - 3, x + 4, y + 3, ...G); g.beginPath(); g.ellipse(x, y, 4.6, 2.9, 0, 0, 6.3); g.fill(); }); } else lid();
+      S('M-8 -27 H8 V-12 L0 -6 L-8 -12 Z', L(-8, -27, 8, -8, ...G), 1.7); gem(0, -18, 6, ...(dd === undefined ? ['#ffd0d6', '#e01f3d', '#5a0413'] : GM)); if (dd === 3 && !open) exRayos(g, 0, 33, 50, 1.1); });
     // v1.0.71 (Yoel: "El cofre por derrota también debe ser diferente al cofre de victoria en cuanto a tamaño y brillo"): arcón bajo de tablas viejas, hierro oxidado y sin luz. La dificultad queda en la cinta y el lacre
+    // ===== v1.0.72 (Yoel: "Los cofres que traigan cosas excelentes deberían ser de un color rojizo con rayos de electricidad", "un cofre no puede dar más de 1 objeto") =====
+    // si el cofre trae un Excelente se decide al ganarlo (c.exc) y no al abrirlo: así se ve antes. c.x = ya decidido. Un cofre viejo doble pasa a ser dos cofres
+    function cofSella() {
+      let ch = 0; const un = c => { if (c.x) return; c.x = 1; ch = 1; if (c.exc) return; if (Math.random() * 100 < (save.exc || 0)) { c.exc = 1; save.exc = 0; } };
+      const out = []; save.chests.forEach(c => { const n = Math.max(1, Math.min(9, c.n | 0)); c.n = 1; un(c); out.push(c); for (let i = 1; i < n; i++) { const q = Object.assign({}, c); delete q.x; delete q.exc; un(q); out.push(q); } });
+      if (out.length !== save.chests.length) save.chests = out; if (save.daily && save.daily.pend) { save.daily.pend.n = 1; un(save.daily.pend); } return ch;
+    }
+    // el cofre del final se decide al verlo caer (state.finE), con la misma chance que tendría al terminar
+    const finExc = () => { if (state.finE === undefined || state.finE === null) state.finE = !devRun() && Math.random() * 100 < Math.min(25, (save.exc || 0) + .5) ? 1 : 0; return state.finE; };
+    // rayo en zigzag con ramas: halo rojo, cuerpo rosado y centro blanco
+    function exRayo(g, R, x0, y0, x1, y1, w, ram) {
+      const n = Math.max(4, Math.round(Math.hypot(x1 - x0, y1 - y0) / 7)), dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, P = [[x0, y0]];
+      for (let i = 1; i < n; i++) { const k = i / n, o = R(-1, 1) * l * .11; P.push([x0 + dx * k - dy / l * o, y0 + dy * k + dx / l * o]); } P.push([x1, y1]);
+      g.lineJoin = 'miter'; [[w * 5, 'rgba(255,30,60,.22)'], [w * 2.4, 'rgba(255,70,100,.75)'], [w, '#fff4f6']].forEach(([a, c]) => { g.lineWidth = a; g.strokeStyle = c; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }); g.lineJoin = 'round';
+      if (ram) for (let i = 0; i < ram; i++) { const p = P[1 + (R(0, n - 2) | 0)], a = Math.atan2(dy, dx) + (R() < .5 ? -1 : 1) * R(.6, 1.2), q = l * R(.22, .4); exRayo(g, R, p[0], p[1], p[0] + Math.cos(a) * q, p[1] + Math.sin(a) * q, w * .6, 0); }
+    }
+    // 3 dibujos de rayos alrededor de una caja de medio ancho a y alto h, con el piso en (0,0)
+    const EXR_N = 3, exRayos = (g, i, a, h, w) => { const R = mapRnd(410 + i * 37);
+      [[[-1.05, -.1, -.95, -1.12], [.2, -1.05, 1.12, -.62], [.62, -.42, 1.1, .02]], [[1.05, -.1, .9, -1.15], [-.25, -1.02, -1.14, -.55], [-.55, -.35, .3, -.62]], [[-.9, -.98, .62, -1.16], [1.08, -.72, .98, .02], [-1.12, -.5, -.72, .04]]][i].forEach(([x0, y0, x1, y1], k) => exRayo(g, R, x0 * a, y0 * h, x1 * a, y1 * h, w * (k ? .8 : 1), k ? 1 : 2)); };
+    const exrU = i => cdUrl('exr' + i, 96, 96, g => { g.translate(48, 74); exRayos(g, i, 34, 54, 1.25); }), exrF = i => cdUrl('exrf' + i, 220, 200, g => { g.translate(110, 168); exRayos(g, i, 74, 112, 2.1); });
+    const exrHtml = f => `<i class="exR">${[0, 1, 2].map(i => `<i style="background-image:url(${(f ? exrF : exrU)(i)});animation-delay:${-i * .37}s"></i>`).join('')}</i>`;
+    // los mismos rayos, en la partida
+    const exrC = (c, t, s) => { const k = t * 2.7, i = Math.floor(k) % EXR_N, u = k % 1; if (u > .62 && u < .74) return; const o = IT('exrW' + i, 220, 200, 110, 168, g => exRayos(g, i, 74, 112, 2.1)); c.globalAlpha = u < .62 ? 1 : .6; itD(c, o, 0, 0, s); c.globalAlpha = 1; };
+    // grietas encendidas sobre la madera
+    const exGrieta = (g, L) => { g.save(); g.lineCap = 'round'; [[3.2, 'rgba(255,40,60,.45)'], [1.5, '#ff6a6a'], [.6, '#fff0e6']].forEach(([w, c]) => { g.lineWidth = w; g.strokeStyle = c; L.forEach(d => g.stroke(new Path2D(d))); }); g.restore(); };
+    const EXP = { W: ['#e2303f', '#7d0719', '#1c0106'], G: ['#8b767c', '#3a292e', '#0f080a'], GM: ['#ffffff', '#ff7d96', '#a80f30'] };
     const esDerr = c => !c.w && !c.daily;
-    const derrU = (open, gr, d) => cdUrl('dperd' + (open || 0) + (gr ? 'g' : '') + d, gr ? 96 : 72, gr ? 96 : 72, g => {
-      if (gr) g.translate(12, 16); const R = mapRnd(61), L = (...a) => mapLin(g, ...a), S = (p, f, w, i) => mapShape(g, R, p, f, w, i), H = ['#8a7467', '#54433a', '#1d1511'], W = ['#7a6350', '#4a3829', '#18100a'], C = DIF_L[d];
+    const derrU = (open, gr, d, ex) => cdUrl('dperd' + (open || 0) + (gr ? 'g' : '') + d + (ex ? 'x' : ''), gr ? 96 : 72, gr ? 96 : 72, g => {
+      if (gr) g.translate(12, 16); const R = mapRnd(61), L = (...a) => mapLin(g, ...a), S = (p, f, w, i) => mapShape(g, R, p, f, w, i), H = ex ? EXP.G : ['#8a7467', '#54433a', '#1d1511'], W = ex ? ['#b8303a', '#650a18', '#180105'] : ['#7a6350', '#4a3829', '#18100a'], C = DIF_L[d];
       g.translate(36, 58); g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.ellipse(0, 4, 26, 5, 0, 0, 6.3); g.fill();
       const tablas = (x, y, w, h, n) => { for (let i = 1; i < n; i++) { g.strokeStyle = 'rgba(8,4,2,.75)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y + h * i / n + R(-.6, .6)); g.lineTo(x + w, y + h * i / n + R(-.6, .6)); g.stroke(); g.strokeStyle = 'rgba(230,205,170,.16)'; g.lineWidth = .8; g.beginPath(); g.moveTo(x, y + h * i / n + 1.4); g.lineTo(x + w, y + h * i / n + 1.4); g.stroke(); } mapGrain(g, R, x, y, w, h, 60); };
       const lid = () => { S('M-24 -17 L-22 -29 Q0 -34 22 -29 L24 -17 Z', L(-18, -32, 18, -16, ...W), 2.1, () => { tablas(-24, -33, 48, 17, 3); g.fillStyle = '#0a0604'; g.beginPath(); g.moveTo(7, -33); g.lineTo(12, -24); g.lineTo(9, -23); g.lineTo(13, -16); g.lineTo(5, -23); g.lineTo(8, -25); g.fill(); });
@@ -20983,10 +21055,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       S('M-23 -16 H23 L22 4 H-22 Z', L(-20, -16, 20, 5, ...W), 2.1, () => { tablas(-23, -16, 46, 20, 3); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(-23, -16, 46, 3); });
       [-16, 17].forEach(x => { S(`M${x - 3.6} -16 H${x + 3.6} V4 H${x - 3.6} Z`, L(x - 4, 0, x + 4, 0, ...H), 1.3); [-10, -1].forEach(y => itRivet(g, x, y, 1.1)); }); S('M-23.5 1.500 H23.500 V5.500 H-23.500 Z', L(0, 1, 0, 6, ...H), 1.3);
       if (open) { S('M-23 -16 L-20 -23 H20 L23 -16 Z', L(0, -24, 0, -15, '#050302', '#120b07', '#231710'), 1.4); g.save(); g.translate(-24, -18); g.rotate(-.34); g.translate(24, 13); lid(); g.restore(); } else { lid(); S('M-26 -11 Q0 -7 26 -11 L25.500 -6 Q0 -2 -25.500 -6 Z', L(0, -12, 0, -2, C[0], C[1], C[2]), 1.3); }   // cinta del color de la dificultad
-      if (!open) { S('M-7 -13 Q0 -17 7 -13 Q9 -6 5 -1 Q0 2 -5 -1 Q-9 -6 -7 -13 Z', L(-6, -14, 6, 1, C[0], C[1], C[2]), 1.5); g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 1.3; g.stroke(new Path2D('M-3 -9 L3 -4 M3 -9 L-3 -4')); } });
-    const cofMejor = L => L.reduce((m, c) => esDerr(m) !== esDerr(c) ? (esDerr(m) ? c : m) : cofDif(c) > cofDif(m) ? c : m);
-    const cofU = (c, open, gr) => esDerr(c) ? derrU(open, gr, cofDif(c)) : dailyU(open, gr, cofDif(c));
-    const dailyHtml = () => `<i class="dc-rays"></i><span class="dc-in" style="--ch:url(${dailyU(save.daily.pend)})"><img src="${dailyU(save.daily.pend)}" alt=""><i class="dc-sh"><i></i></i></span><i class="dc-st" style="left:8%;top:16%"></i><i class="dc-st" style="left:84%;top:30%;animation-delay:-.7s"></i><i class="dc-st" style="left:62%;top:4%;animation-delay:-1.4s"></i>`;
+      if (!open) { S('M-7 -13 Q0 -17 7 -13 Q9 -6 5 -1 Q0 2 -5 -1 Q-9 -6 -7 -13 Z', L(-6, -14, 6, 1, C[0], C[1], C[2]), 1.5); g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 1.3; g.stroke(new Path2D('M-3 -9 L3 -4 M3 -9 L-3 -4')); } if (ex) { if (!open) exGrieta(g, ['M-8 -30 L-5 -25 L-9 -21', 'M4 -31 L7 -26 L5 -21']); exGrieta(g, ['M-9 -1 L-6 3', 'M9 -15 L7 -11']); if (!open) exRayos(g, 0, 28, 36, 1); } });
+    const cofMejor = L => L.reduce((m, c) => !m.exc !== !c.exc ? (c.exc ? c : m) : esDerr(m) !== esDerr(c) ? (esDerr(m) ? c : m) : cofDif(c) > cofDif(m) ? c : m);
+    const cofU = (c, open, gr) => esDerr(c) ? derrU(open, gr, cofDif(c), c.exc) : dailyU(open, gr, c.exc ? 3 : cofDif(c));
+    const diaU = () => dailyU(save.daily.pend, 0, save.daily.pend && save.daily.pend.exc ? 3 : undefined), diaR = () => save.daily.pend && save.daily.pend.exc ? exrHtml() : '';
+    const dailyHtml = () => `<i class="dc-rays"></i><span class="dc-in" style="--ch:url(${diaU()})"><img src="${diaU()}" alt=""><i class="dc-sh"><i></i></i>${diaR()}</span><i class="dc-st" style="left:8%;top:16%"></i><i class="dc-st" style="left:84%;top:30%;animation-delay:-.7s"></i><i class="dc-st" style="left:62%;top:4%;animation-delay:-1.4s"></i>`;
     // v336: casilleros de piedra con marco de metal del color de la rareza (-1 = vacío) y placas para la pantalla de equipo
     const SLOT_FR = [['#8f8b86', '#55514d', '#201e1c'], ['#d6cfc6', '#8a837b', '#35302c'], ['#8fdcff', '#1f86bd', '#0a2c42'], ['#e2b8ff', '#8b46cf', '#2c0f4a'], ['#ffe08a', '#d18b16', '#4d2c04'], ['#ff8c9c', '#cf1b39', '#430510']];
     const slotU = r => cdUrl('eqs' + r, 64, 64, g => { const R = mapRnd(31 + r), F = SLOT_FR[r + 1], L = (...a) => mapLin(g, ...a);
@@ -21115,15 +21188,16 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function drawArk(c) {
       const q = worldToScreen(c.x, c.y), t = performance.now() / 1000, u = state.endT > 0 ? easeIO((2 + ARK_T - state.endT) / ARK_T) : 0, pu = .5 + .5 * Math.sin(t * 2.6), K = 0.86; if (q.x < -320 || q.x > canvas.width + 320 || q.y < -320 || q.y > canvas.height + 320) return;
       ctx.save(); ctx.translate(q.x, q.y); ctx.scale(K, K); ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = .5 + .16 * pu + .3 * u; ctx.drawImage(glowSpr('#f5a623'), -210, -230, 420, 340); ctx.globalAlpha = .4 + .2 * pu; ctx.drawImage(glowSpr('#8b2ff0'), -165, -200, 330, 230);
+      ctx.globalAlpha = .5 + .16 * pu + .3 * u; ctx.drawImage(glowSpr(finExc() ? '#ee2b47' : '#f5a623'), -210, -230, 420, 340); ctx.globalAlpha = .4 + .2 * pu; ctx.drawImage(glowSpr('#8b2ff0'), -165, -200, 330, 230);
       for (let i = 0; i < 9; i++) { const a = -1.2 + i * .3 + Math.sin(t * .5 + i * 1.7) * .09; ctx.save(); ctx.translate(0, -52); ctx.rotate(a); ctx.globalAlpha = (.24 + .16 * Math.sin(t * 1.7 + i * 2.1)) * (1 + 1.4 * u); itD(ctx, arkRay(), 0, 0, 1 + .5 * u); ctx.restore(); }
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; itD(ctx, difIT(arkBody(), 'arkB', state.diff | 0), 0, 0, 1);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; itD(ctx, difIT(arkBody(), 'arkB', finExc() ? 3 : state.diff | 0), 0, 0, 1);
       const up = 3 + pu + u * 13;   // v359: se abre apenas, solo una rendija por donde sale la luz, y ahí termina la partida
       ctx.fillStyle = '#1d1005'; ctx.fillRect(-88, -66 - up, 176, up); ctx.fillStyle = mapLin(ctx, 0, -66 - up, 0, -62, '#ffb72e', '#fff3b8'); ctx.fillRect(-86, -65 - up, 172, up);
-      ctx.save(); ctx.translate(0, -66 - up); itD(ctx, difIT(arkLid(), 'arkL', state.diff | 0), 0, 0, 1);
+      ctx.save(); ctx.translate(0, -66 - up); itD(ctx, difIT(arkLid(), 'arkL', finExc() ? 3 : state.diff | 0), 0, 0, 1);
       ctx.globalCompositeOperation = 'lighter'; [-20, 20].forEach(x => { const s = 17 + 6 * pu + 14 * u; ctx.globalAlpha = 1; ctx.drawImage(glowSpr('#a855f7'), x - s, -27 - s, s * 2, s * 2); ctx.fillStyle = '#f3e0ff'; ctx.beginPath(); ctx.ellipse(x, -27, 4.500, 2.800, x > 0 ? -.4 : .4, 0, 6.3); ctx.fill(); }); ctx.restore();
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, .5 + .25 * pu + .4 * u); ctx.drawImage(glowSpr('#ffc94a'), -120 - 40 * u, -96 - up * .5 - 22 * u, 240 + 80 * u, 56 + up + 44 * u); ctx.globalAlpha = 1;
       for (let i = 0; i < 16; i++) { const k = (t * (.32 + (i % 4) * .06) + i * .37) % 1, x = Math.sin(i * 2.4) * 92 + Math.sin(t * 1.5 + i) * 7, y = -24 - k * 165, z = (2.4 + (i % 3) * 1.6) * Math.sin(k * 3.14); ctx.fillStyle = i % 3 ? '#ffe9a0' : '#d9a6ff'; ctx.beginPath(); ctx.moveTo(x, y - z * 1.8); ctx.lineTo(x + z * .4, y); ctx.lineTo(x, y + z * 1.8); ctx.lineTo(x - z * .4, y); ctx.fill(); }
+      if (finExc()) { ctx.globalCompositeOperation = 'source-over'; exrC(ctx, t, 1.35); }
       ctx.restore();
     }
     function drawChest25D(c) {
@@ -21136,14 +21210,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.save();
       ctx.translate(pos.x, pos.y);
       if (c.big) {
-        const t = performance.now() / 1000, gl = ctx.createRadialGradient(0, -12, 4, 0, -12, 90 + Math.sin(t * 3) * 10);
-        gl.addColorStop(0, 'rgba(253,224,71,.65)'); gl.addColorStop(0.5, `rgba(${DIF_RGB[state.diff | 0]},.42)`); gl.addColorStop(1, 'rgba(253,224,71,0)');
+        const ex = c.isFinal && finExc(), t = performance.now() / 1000, gl = ctx.createRadialGradient(0, -12, 4, 0, -12, 90 + Math.sin(t * 3) * 10);
+        gl.addColorStop(0, ex ? 'rgba(255,120,120,.6)' : 'rgba(253,224,71,.65)'); gl.addColorStop(0.5, ex ? 'rgba(230,20,50,.5)' : `rgba(${DIF_RGB[state.diff | 0]},.42)`); gl.addColorStop(1, ex ? 'rgba(230,20,50,0)' : 'rgba(253,224,71,0)');
         ctx.fillStyle = gl; ctx.fillRect(-100, -110, 200, 200);
-        ctx.save(); ctx.translate(0, -14); ctx.rotate(t * 0.6); ctx.fillStyle = 'rgba(253,224,71,.18)';
+        ctx.save(); ctx.translate(0, -14); ctx.rotate(t * 0.6); ctx.fillStyle = ex ? 'rgba(255,60,80,.2)' : 'rgba(253,224,71,.18)';
         for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-9, -70); ctx.lineTo(9, -70); ctx.closePath(); ctx.fill(); } ctx.restore();
         ctx.scale(2.1, 2.1);
         ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, 5, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.translate(0, ((c.grounded || c.carried) ? -4 : -10 + hover / 2.1) - (c.z || 0) / 2.1); drawGoldChest(ctx, t); ctx.restore(); return;
+        ctx.translate(0, ((c.grounded || c.carried) ? -4 : -10 + hover / 2.1) - (c.z || 0) / 2.1); drawGoldChest(ctx, t, ex); ctx.restore(); return;
       }
       { const k = 1 + hover / 26; ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(0, 4, 17 * k, 6 * k, 0, 0, 6.3); ctx.fill(); }
       ctx.globalAlpha = .6; ctx.drawImage(glowSpr('#f59e0b'), -36, -46 + hover, 72, 72); ctx.globalAlpha = 1; itD(ctx, chestSp(0), 0, -3 + hover, .82);
@@ -23055,15 +23129,15 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }, 40);
     }
     // v259: botón del cofre diario (brilla si todavía no ganaste el cofre de hoy)
-    function updDaily() { const b = document.getElementById('menuDailyBtn'); if (!b) return; const h = !!save.daily.pend + ''; if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = dailyHtml(); } b.classList.toggle('claim', !!save.daily.pend); b.classList.toggle('ready', !save.daily.pend && save.daily.done !== todayKey()); }
+    function updDaily() { const b = document.getElementById('menuDailyBtn'); if (!b) return; const h = !!save.daily.pend + '' + (save.daily.pend && save.daily.pend.exc ? 'x' : ''); if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = dailyHtml(); } b.classList.toggle('claim', !!save.daily.pend); b.classList.toggle('ready', !save.daily.pend && save.daily.done !== todayKey()); }
     function openDaily() {
-      if (document.getElementById('dailyAsk')) return;
+      if (document.getElementById('dailyAsk')) return; if (cofSella()) { persist(); updDaily(); }
       const H = HERO_DEFS[heroOfDay()], got = save.daily.done === todayKey(), cyc = save.daily.cyc % 7 === 0 && !got ? 0 : save.daily.cyc;
       const tiles = [1, 2, 3, 4, 5, 6, 7].map(n => `<div class="dTile${n <= cyc ? ' on' : n === 7 ? ' sp' : ''}"><b>${n}</b><br>${n <= cyc ? '✓' : n === 7 ? '✦' : '·'}</div>`).join('');
       const d = document.createElement('div'); d.id = 'dailyAsk'; d.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(5,3,10,.82);display:flex;align-items:center;justify-content:center;padding:16px';
       d.innerHTML = `<div class="ironPan" style="width:min(370px,94vw);max-height:94vh;overflow:auto;padding:8px;color:#f3dfae;text-align:center;font-size:13px;line-height:1.45">
         <div class="muT">Cofre diario</div>
-        <div class="${save.daily.pend ? 'claim' : got ? '' : 'ready'}" style="position:relative;width:84px;height:84px;margin:2px auto 12px;display:flex;align-items:center;justify-content:center"><i class="dc-rays"></i><span class="dc-in" style="width:84px;height:84px;--ch:url(${dailyU(save.daily.pend)})"><img src="${dailyU(save.daily.pend)}" alt=""><i class="dc-sh"><i></i></i></span></div>
+        <div class="${save.daily.pend ? 'claim' : got ? '' : 'ready'}" style="position:relative;width:84px;height:84px;margin:2px auto 12px;display:flex;align-items:center;justify-content:center"><i class="dc-rays"></i><span class="dc-in" style="width:84px;height:84px;--ch:url(${diaU()})"><img src="${diaU()}" alt=""><i class="dc-sh"><i></i></i>${diaR()}</span></div>
         <div style="display:flex;gap:4px;margin-bottom:10px">${tiles}</div>
         <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 10px"><img src="${SPRITE_SOURCES[H.id]}" style="width:60px;height:60px"><div style="text-align:left"><b style="color:#fde047">Héroe del cofre: ${H.name}</b><br><small>Héroe del oro (+10%): ${HERO_DEFS[goldHeroOfDay()].name}</small></div></div>
         <div style="color:${got ? '#4ade80' : '#fde68a'};margin-bottom:12px">${save.daily.pend ? '¡Tienes un cofre para reclamar!' : got ? 'Ya reclamaste el cofre de hoy. Vuelve mañana.' : `Juega una partida con ${H.name} (ganes o pierdas) para ganar el cofre de hoy.`}</div>
