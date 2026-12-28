@@ -1127,7 +1127,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.72</div>
+    <div id="titleVer">v1.0.73</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1148,7 +1148,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.72</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.73</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -18897,6 +18897,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         B(g, 'Cofre diario para reclamar en el menú', () => { save.daily.cyc = (save.daily.cyc % 7) + 1; save.daily.pend = { w: 1, n: 1, daily: save.daily.cyc, exc: save.daily.cyc === 7 ? 1 : 0 }; persist(); T('Cofre diario listo: día ' + save.daily.cyc + ' de 7'); }, { full: true });
         B(g, save.chests.length ? 'Abrir un cofre ahora (' + save.chests.length + ')' : 'Abrir un cofre ahora', () => { if (!save.chests.length) { T('No tienes cofres: agrega uno'); return; } openSavedChest(document.body); const o = document.body.lastElementChild; o.style.zIndex = 100000; renderDevPanel(); }, { full: true });
         B(g, 'Borrar los cofres sin abrir', () => { save.chests = []; persist(); updEquipBadge(); T('Cofres borrados'); }, { re: true, full: true });
+        const suel = save.inv.filter(i => !isOn(i)), gB = devMoch(), tras = t => { persist(); if (!document.getElementById('equipScreen').classList.contains('hidden')) renderEquip(); renderDevPanel(); T(t); };
+        B(g, suel.length ? 'Vaciar la mochila (' + suel.length + ')' : 'Mochila vacía', () => { if (!suel.length) { T('No tienes piezas sueltas'); return; } const nx = suel.filter(i => i.r === 4).length;
+          confirmBox(`¿Vaciar la <b>mochila</b>?<br><small style="color:#b9a67c">Se quitan ${suel.length} piezas sueltas${nx ? `, con <b style="color:${RCOL[4]}">${nx} ${nx === 1 ? 'Excelente' : 'Excelentes'}</b>` : ''}. Las que tienes puestas se quedan.<br>Puedes recuperarlas desde este mismo menú.</small>`, 'Vaciar', () => {
+            const L = save.inv.filter(i => !isOn(i)); try { localStorage.setItem('horde-moch', JSON.stringify(devMoch().concat(L))); } catch (e) { T('No se pudo guardar la copia: la mochila queda como estaba'); return; }
+            save.inv = save.inv.filter(isOn); tras('Mochila vacía: se quitaron ' + L.length + ' piezas'); }); }, { full: true });
+        if (gB.length) B(g, 'Recuperar la mochila (' + gB.length + ')', () => { devMoch().forEach(i => save.inv.push(Object.assign({}, i, { id: save.nid++ }))); try { localStorage.removeItem('horde-moch'); } catch (e) {} tras('Volvieron tus piezas'); }, { full: true });
       } else if (key === '4.sis') {
         const g = grid();
         B(g, 'Música: ' + (Music.force === null ? 'Auto' : 'fija ' + Music.force + '/7'), () => { Music.force = Music.force === null ? 0 : Music.force >= Music.levels - 1 ? null : Music.force + 1; Music.start(); if (Music._ready()) Music._control(0.3); }, { re: true, full: true });
@@ -18905,6 +18911,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
     }
     // copia del progreso antes de tocarlo desde DEV: la primera copia es la buena y no se pisa hasta recuperarla
+    const devMoch = () => { try { const L = JSON.parse(localStorage.getItem('horde-moch') || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } };   // lo que se sacó de la mochila desde DEV
     const devBak = () => { try { const o = JSON.parse(localStorage.getItem('horde-bak') || 'null'); return o && o.save ? o : null; } catch (e) { return null; } };
     function devBakUp() { if (devBak()) return; try { localStorage.setItem('horde-bak', JSON.stringify({ at: Date.now(), save })); } catch (e) {} }
     const devProg0 = () => ({ maxTime: 0, kills: 0, bossTotal: 0, maxBossRun: 0, wins: 0, winHeroes: {}, hardWin: 0 });
