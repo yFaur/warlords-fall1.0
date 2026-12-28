@@ -623,7 +623,9 @@
     #heroDetail .hd-skill { color: #93c5fd; }
     .sel-bar .menu-btn { font-size: 10.5px; padding: 8px 0 6px; line-height: 1.1; text-align: center; }
     .sel-bar .menu-btn .mi { font-size: 22px; }
-    .cofQ { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; margin: -4px 0 10px; font-size: 12.5px; font-weight: 700; } .cofQ span { display: inline-flex; align-items: center; gap: 4px; } .cofQ img { width: 22px; height: 22px; }
+    .cofG2 { display: flex; flex-direction: column; gap: 7px; margin-bottom: 9px; } .cofFi { display: flex; justify-content: center; gap: 7px; }
+    .cofCa { position: relative; flex: 1 1 0; min-width: 0; max-width: 104px; padding: 7px 2px 6px; border: 2px solid color-mix(in srgb, var(--c) 45%, #1a120c); border-radius: 9px; background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--c) 20%, #17100b), #0d0907 78%); font-family: inherit; line-height: 1.15; cursor: pointer; display: flex; flex-direction: column; align-items: center; -webkit-tap-highlight-color: transparent; } .cofCa.on { border-color: #fff; background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--c) 42%, #17100b), #140d09 82%); }
+    .cofCa img { width: 46px; height: 46px; } .cofCa small { margin-top: 3px; font-size: 10.5px; color: #b9a67c; } .cofCa b { font-size: 12.5px; color: var(--c); } .cofNu { position: absolute; z-index: 3; top: 4px; right: 5px; min-width: 19px; padding: 2px 4px; box-sizing: border-box; border-radius: 10px; background: #0a0705; border: 1px solid var(--c); color: #fff; font: 800 11.5px/1.1 system-ui; text-align: center; }
     .finP { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 10px; padding: 8px 12px; border: 2px solid #57493c; border-radius: 12px; background: #15100c; color: #cfc2ae; font-size: 13px; line-height: 1.45; text-align: left; } .finP img { width: 76px; height: 76px; flex: none; margin: -8px 0 0; } .finP b { color: #eadcc4; font-size: 14.5px; } .finP.no { color: #a99e8f; } .finP.no img { width: 60px; height: 60px; opacity: .55; }
     .exR, .exR > i { position: absolute; pointer-events: none; } .exR { left: -16.7%; top: -22.2%; width: 133.4%; height: 133.4%; z-index: 2; } .exR > i { inset: 0; background: center/100% 100% no-repeat; opacity: 0; animation: exR 1.11s linear infinite; } @keyframes exR { 0% { opacity: 1; } 20% { opacity: .85; } 24% { opacity: 0; } 29% { opacity: .7; } 38%, 99% { opacity: 0; } }
     .exW { position: relative; flex: none; display: block; line-height: 0; } .finC .exR { left: 0; top: 0; width: 176px; height: 160px; } .cofC .exR { left: -16.7%; top: -16.7%; } .cofOv.ya .exR { opacity: .55; } .cofOv.exc .cofG { background: radial-gradient(circle, rgba(255,50,75,.6), rgba(220,20,50,.2) 45%, transparent 70%); }
@@ -1127,7 +1129,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.73</div>
+    <div id="titleVer">v1.0.74</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1148,7 +1150,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.73</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.74</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -11006,6 +11008,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       put(3, cx, 192, 1.42); put(4, cx + 15, 243, .95); put(4, cx - 15, 243, .95, 1); put(1, cx, 122, 1.72); put(2, cx + 44, 163, .92, 0, 12); put(2, cx - 44, 163, .92, 1, 12); put(6, cx, 101, .72); put(0, cx, 44, 1.32); put(5, cx - 45, 178, .32); put(9, cx + 45, 178, .32);
       return c;
     }
+    // grupo de cada cofre: 0 con Excelente, 1 a 3 victoria (Pesadilla, Difícil, Normal), 4 a 6 derrota
+    let cofSel = 0; const cofGr = c => c.exc ? 0 : (esDerr(c) ? 4 : 1) + 2 - cofDif(c);
     function renderEquip() {
       eqPopClose();
       const box = document.getElementById('equipBody'); if (box.offsetHeight) box.style.minHeight = box.offsetHeight + 'px'; box.innerHTML = '';   // v1.0.64: guarda el alto mientras se rearma, así la pantalla no salta arriba
@@ -11013,10 +11017,18 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const sel = save.inv.find(i => i.id === eqSel);
       if (save.chests.length) {
         if (cofSella()) { persist(); updEquipBadge(); }
-        const n = save.chests.length, fila = document.createElement('div'); fila.style.cssText = 'display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:12px';
-        const bot = (t, todos) => { const b = document.createElement('button'); b.className = 'btn-primary'; b.style.cssText = 'margin:0;padding:7px 6px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 0 14px rgba(251,191,36,.6)'; const mj = todos ? cofMejor(save.chests) : save.chests[0]; b.innerHTML = `<span class="exW"><img src="${cofU(mj, todos ? 1 : 0, 0)}" alt="" style="width:34px;height:34px;flex:none">${mj.exc ? exrHtml() : ''}</span>${t}`; b.onclick = () => openSavedChest(null, todos); fila.appendChild(b); };
-        bot(`Abrir cofre (${n})`); if (n > 1) bot('Abrir todos', true); box.appendChild(fila);
-        { const q = [0, 0, 0, 0, 0, 0]; let qx = 0; save.chests.forEach(c => c.exc ? qx++ : q[cofDif(c) + (esDerr(c) ? 3 : 0)]++); if (q.filter(v => v).length + (qx ? 1 : 0) > 1) box.insertAdjacentHTML('beforeend', `<div class="cofQ">${qx ? `<span style="color:${RCOL[4]}"><img src="${cofU({ w: 1, exc: 1 }, 0, 0)}" alt="">Con Excelente <b>${qx}</b></span>` : ''}${q.map((v, i) => { const d = i % 3; return v ? `<span style="color:${DIFFS[d].col}"><img src="${cofU({ w: i < 3 ? 1 : 0, d }, 0, 0)}" alt="">${i < 3 ? '' : 'Derrota '}${DIFFS[d].n} <b>${v}</b></span>` : ''; }).join('')}</div>`); }   // v1.0.71: los de derrota, aparte
+        // v1.0.74 (Yoel): "organizar los cofres por grupos ya que están todos juntos y son diferentes": un casillero por tipo y se abre lo del grupo elegido
+        const GR = [0, 1, 2, 3, 4, 5, 6].map(k => ({ k, L: save.chests.filter(c => cofGr(c) === k) })).filter(x => x.L.length), n = save.chests.length, varios = GR.length > 1; if (!GR.some(x => x.k === cofSel)) cofSel = GR[0].k;
+        const ac = GR.find(x => x.k === cofSel), m = ac.L.length;
+        if (varios) {
+          const cj = document.createElement('div'); cj.className = 'cofG2';
+          (GR.length > 4 && window.innerWidth < 700 ? [GR.filter(x => x.k < 4), GR.filter(x => x.k > 3)] : [GR]).filter(f => f.length).forEach(f => { const r = document.createElement('div'); r.className = 'cofFi'; f.forEach(x => { const c = x.L[0], d = cofDif(c), b = document.createElement('button'); b.className = 'cofCa' + (x.k === cofSel ? ' on' : ''); b.style.setProperty('--c', c.exc ? RCOL[4] : DIFFS[d].col); b.setAttribute('aria-pressed', x.k === cofSel);
+            b.innerHTML = `<span class="exW"><img src="${cofU(c, 0, 0)}" alt="">${c.exc ? exrHtml() : ''}</span><small>${c.exc ? 'Trae un' : esDerr(c) ? 'Derrota' : 'Victoria'}</small><b>${c.exc ? 'Excelente' : DIFFS[d].n}</b><i class="cofNu">${x.L.length}</i>`; b.onclick = () => { cofSel = x.k; renderEquip(); }; r.appendChild(b); }); cj.appendChild(r); }); box.appendChild(cj);
+        }
+        const fila = document.createElement('div'); fila.style.cssText = 'display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:' + (varios ? 8 : 12) + 'px';
+        const bot = (t, todos) => { const b = document.createElement('button'), c = ac.L[0]; b.className = 'btn-primary'; b.style.cssText = 'margin:0;padding:7px 6px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 0 14px rgba(251,191,36,.6)'; b.innerHTML = `<span class="exW"><img src="${cofU(c, todos ? 1 : 0, 0)}" alt="" style="width:34px;height:34px;flex:none">${c.exc ? exrHtml() : ''}</span>${t}`; b.onclick = () => openSavedChest(null, todos, cofSel); fila.appendChild(b); };
+        bot(varios ? 'Abrir uno' : `Abrir cofre (${n})`); if (m > 1) bot(varios ? `Abrir los ${m}` : 'Abrir todos', true); box.appendChild(fila);
+        if (varios) { const b = document.createElement('button'); b.className = 'btn-primary bIron'; b.style.cssText = 'display:block;width:100%;margin:0 0 12px;padding:9px 6px;font-size:13px'; b.textContent = `Abrir todos los grupos (${n})`; b.onclick = () => openSavedChest(null, true); box.appendChild(b); }
       }
       const narrow = window.innerWidth < 640, SZ = narrow ? 60 : 66;
       const slotBtn = (it, ty, lbl, sz) => { const b = document.createElement('button'); b.className = 'eq-slot' + (it ? it.r === 4 ? ' gl4' : ' r' + it.r : ' empty') + (it && it.id === eqSel ? ' sel' : ''); b.style.backgroundImage = `url(${slotU(it ? it.r : -1)})`; if (sz) b.style.width = b.style.height = sz + 'px';
@@ -19849,11 +19861,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       box.innerHTML = `<div style="margin-bottom:10px;padding:10px;border:2px solid ${MJ.exc ? RCOL[4] : '#fbbf24'};border-radius:12px;background:${MJ.exc ? 'rgba(238,43,71,.13)' : 'rgba(251,191,36,.1)'};color:#fde68a;font-weight:700">${items.length > 1 ? '¡' + items.length + ' cofres guardados! (Fortuna Dorada)' : 'Cofre guardado'} <span style="color:${DIFFS[cofDif(items[0])].col}">· ${DIFFS[cofDif(items[0])].n}</span>${XT}</div>${finCofHtml(CUR_MAP.id, cofDif(items[0]), MJ.exc)}`;
     }
     // v1.0.43: abre un cofre o todos los guardados. Lo ganado queda guardado ANTES de la animación: si se cierra el juego en el medio no se pierde nada
-    function openSavedChest(parent, todos) {
+    function openSavedChest(parent, todos, gr) {   // gr: solo los de ese grupo
       if (!save.chests.length) return;
-      cofSella(); const cs = todos ? save.chests.slice() : [save.chests[0]], c = cs[0], items = [];
+      cofSella(); const pl = gr === undefined ? save.chests : save.chests.filter(c => cofGr(c) === gr), cs = todos ? pl.slice() : pl.slice(0, 1), c = cs[0], items = []; if (!c) return;
       persistLote(() => cs.forEach(c => {
-        save.chests.shift(); aN('ch'); items.push(...(c.exc ? [randExc()] : rollItems(!!c.w, 1, cofDif(c))));   // un cofre, un objeto
+        save.chests.splice(save.chests.indexOf(c), 1); aN('ch'); items.push(...(c.exc ? [randExc()] : rollItems(!!c.w, 1, cofDif(c))));   // un cofre, un objeto
       }));
       updEquipBadge();
       const N = cs.length, cd = N === 1 && c.daily ? undefined : cs.reduce((m, q) => Math.max(m, cofDif(q)), 0), top = items.reduce((m, i) => Math.max(m, i.r), 0), ov = document.createElement('div'), $q = s => ov.querySelector(s), CM = cofMejor(cs), PD = esDerr(CM);
