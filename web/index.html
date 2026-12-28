@@ -1113,7 +1113,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.66</div>
+    <div id="titleVer">v1.0.67</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1134,7 +1134,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.66</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.67</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -7678,7 +7678,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // ---- colores de héroe: solo cambia la tela (y en el de oro, también el metal); la cara, el cuero y los ojos quedan igual
     const HE_R = { warrior: [[338, 372, .34]], mage: [[205, 268, .26]], archer: [[95, 172, .16]], jester: [[250, 365, .3]], count: [[335, 366, .4]], reaper: [[238, 296, .14]], fabi: [[345, 366, .5], [215, 235, .3]], rogue: [[205, 262, .1]], wolf: [[205, 250, .1], [10, 45, .06, .34]], wolfH: [[205, 250, .12], [8, 45, .05, .27]], necro: [[250, 306, .2], [100, 172, .1, .3]], cleric: [[36, 54, .34]], paladin: [[205, 240, .42]], alchemist: [[8, 34, .2]] };
     // [nombre, precio, tono, saturación, luz]
-    const TINTES = [['Su color de siempre'], ['Azul medianoche', 500, 218, .72, .86], ['Cobre', 1500, 22, .78, 1.02], ['Rosa imperial', 1500, 326, .66, 1.04], ['Turquesa', 1500, 180, .7, .98], ['Marfil', 1500, 40, .2, 1.5], ['Oro negro', 10000, 42, .25, .42]];
+    const TINTES = [['Su color de siempre'], ['Azul medianoche', 500, 218, .72, .86], ['Cobre', 500, 22, .78, 1.02], ['Rosa imperial', 500, 326, .66, 1.04], ['Turquesa', 500, 180, .7, .98], ['Marfil', 500, 40, .2, 1.5], ['Oro negro', 5000, 42, .25, .42]];
     function heRec(src, id, c) {   // repinta un dibujo ya hecho
       const n = src.width, m = src.height, a = document.createElement('canvas'); a.width = n; a.height = m; const g = a.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0); const D = g.getImageData(0, 0, n, m), d = D.data, T = TINTES[c], oro = c === 6, L = HE_R[id] || [];
       for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 8) continue; const r = d[i] / 255, q = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, q, b), mn = Math.min(r, q, b), l = (mx + mn) / 2, df = mx - mn; let h = 0, s = 0; if (df > .004) { s = df / (1 - Math.abs(2 * l - 1) || 1); h = mx === r ? ((q - b) / df + 6) % 6 : mx === q ? (b - r) / df + 2 : (r - q) / df + 4; h *= 60; }
@@ -7693,7 +7693,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const heUrl = id => { const c = shOn('he', heId(id)); return c && HERO_ART[id] ? _heU[id + c] || (_heU[id + c] = heBig(id, c).toDataURL()) : SPRITE_SOURCES[id]; };
     // ---- habilidad con otro color: cada cosa que nace con la habilidad lleva su color (tc) y se estampa ya teñida
     const ORO_N = '#ffc23a', ORO_R = '255,194,58';   // la habilidad de oro negro: fondo de obsidiana y trazos de oro
-    const HABS = [['Su color de siempre'], ['Rosa', 500, '#f472b6'], ['Turquesa', 1500, '#2dd4bf'], ['Cobre', 1500, '#fb923c'], ['Azul real', 1500, '#4f8dff'], ['Plata lunar', 1500, '#dbe4ff'], ['Prisma', 10000, ''], ['Oro negro', 12000, ORO_N]];
+    const HABS = [['Su color de siempre'], ['Rosa', 500, '#f472b6'], ['Turquesa', 500, '#2dd4bf'], ['Cobre', 500, '#fb923c'], ['Azul real', 500, '#4f8dff'], ['Plata lunar', 500, '#dbe4ff'], ['Prisma', 500, ''], ['Oro negro', 5000, ORO_N]];
     let hbN = 0; const hbHx = i => !i ? '' : HABS[i][2] || HABS[1 + hbN % 5][2], hbHex = id => hbHx(shOn('hb', heId(id))), _skT = new WeakMap(), hbRgb = h => skRgb(h);
     // ===== v1.0.38: ORO NEGRO (pedido de Yoel: que se note lo que vale). Todo se pinta una vez al empezar la partida y después solo se estampa =====
     const ORO_LUT = (() => { const S = [[0, 6, 5, 7], [.36, 20, 18, 25], [.56, 46, 34, 22], [.7, 146, 92, 18], [.84, 242, 178, 46], [.94, 255, 224, 136], [1, 255, 251, 226]], L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const t = i / 255; let k = 0; while (k < S.length - 2 && t > S[k + 1][0]) k++; const a = S[k], b = S[k + 1], u = (t - a[0]) / (b[0] - a[0]); for (let j = 0; j < 3; j++) L[i * 3 + j] = a[j + 1] + (b[j + 1] - a[j + 1]) * u; } return L; })();
@@ -7846,7 +7846,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         g.fillStyle = mapLin(g, 0, fy - 26 * u, 0, h, '#2a2630', '#121016', '#040305'); g.fillRect(0, fy - 26 * u, w, h - fy + 26 * u); g.lineWidth = 1.500 * u; for (let i = -8; i < 9; i++) { g.strokeStyle = i % 2 ? 'rgba(224,165,46,.6)' : 'rgba(0,0,0,.6)'; g.beginPath(); g.moveTo(cx + i * 27 * u, fy - 26 * u); g.lineTo(cx + i * 78 * u, h); g.stroke(); } for (let y = fy - 12 * u, s = 14 * u, i = 0; y < h; y += s, s *= 1.4, i++) { g.strokeStyle = i % 2 ? 'rgba(224,165,46,.55)' : 'rgba(0,0,0,.6)'; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } g.save(); g.translate(cx, fy + 24 * u); g.scale(1, .26); mapGlow(g, 0, 0, 170 * u, '255,195,80', .5); g.restore();
         [-1, 1].forEach(s => { g.save(); g.translate(cx + s * 126 * u, fy + 20 * u); g.scale(u * s, u); g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.ellipse(0, 4, 34, 8, 0, 0, 6.3); g.fill(); mapGlow(g, 0, -62, 70, '255,170,50', .65); mapShape(g, R, 'M-20 4 L-13 -8 H13 L20 4 Z M-6 -8 L-4 -34 H4 L6 -8 Z', mapLin(g, -18, 0, 18, 0, ...N), 2.200); mapShape(g, R, 'M-27 -46 H27 L16 -32 H-16 Z', mapLin(g, -26, 0, 26, 0, ...O), 2.200); cdKit(g).flame(-9, -56, .8); cdKit(g).flame(10, -55, .75); cdKit(g).flame(0, -62, 1.250); g.restore(); }); for (let i = 0; i < 46; i++) mapGlow(g, cx + R(-190, 190) * u, R(4, fy), R(1.300, 3.400) * u + .5, '255,215,110', .95); }, '255,215,110']
     ];
-    const FO_ORD = [0, 4, 7, 1, 8, 2, 9, 3, 10, 5, 6, 11], FO_MAP = { 4: 'm1', 7: 'm1', 1: 'm2', 8: 'm2', 2: 'm3', 9: 'm3', 3: 'm4', 10: 'm4', 5: 'm5', 6: 'm5' }, shLeg = (k, i) => !!i && SHOP[k][2][i][1] >= 10000;   // orden en que se muestran: de a dos por mapa
+    const FO_ORD = [0, 4, 7, 1, 8, 2, 9, 3, 10, 5, 6, 11], FO_MAP = { 4: 'm1', 7: 'm1', 1: 'm2', 8: 'm2', 2: 'm3', 9: 'm3', 3: 'm4', 10: 'm4', 5: 'm5', 6: 'm5' }, shLeg = (k, i) => !!i && SHOP[k][2][i][1] >= (shPer(k) ? 5000 : 10000);   // orden en que se muestran: de a dos por mapa
     const SHOP = { he: ['Color del héroe', 'Colores del héroe', TINTES, 'Color'], hb: ['Habilidad', 'Colores de la habilidad', HABS, 'Habilidad'], ma: ['Marco', 'Marcos de la barra de vida', MARCOS, 'Marco'], fo: ['Fondo', 'Fondos del menú', FONDOS, 'Fondo'] };
     // ---- casilleros, vista previa y compra
     const shBar = (i, w, h, fr) => { const c = document.createElement('canvas'); maVer = i; try { barPaint(c, 'hp', save.set.hpst | 0, w, h, 2, fr, 0, ''); } finally { maVer = undefined; } return c; };
