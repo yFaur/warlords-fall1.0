@@ -1130,7 +1130,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.75</div>
+    <div id="titleVer">v1.0.76</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1151,7 +1151,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.75</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.76</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -10424,7 +10424,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const EXC_FEM = [0, 1, 0, 1, 1, 0, 0, 1, 1], EXC_PLU = [0, 0, 1, 1, 1, 0, 0, 0, 1];   // género y número de cada pieza, para que el nombre concuerde
     function agree(adj, fem, plu) {
       if (/o$/.test(adj)) return adj.slice(0, -1) + (fem ? 'a' : 'o') + (plu ? 's' : '');
-      return plu ? adj + (/í$/.test(adj) ? 'es' : 's') : adj;
+      return plu && !/í$/.test(adj) ? adj + 's' : adj;   // Carmesí no cambia en plural (Yoel)
     }
     const excName = (setId, slot) => EXC_BASE[slot] + ' ' + agree(EXC_SETS[setId].suf, EXC_FEM[slot], EXC_PLU[slot]);
     const STAT_LBL = { dmg: '% daño', hp: '% vida máx.', atk: '% vel. ataque', mov: '% vel. mov.', arm: ' armadura', crit: '% crítico', luck: ' suerte', dodge: '% esquiva', regen: ' vida/s', area: '% área', cdmg: '% daño crítico' };
@@ -11051,7 +11051,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         det.style.borderColor = RCOL[sel.r]; det.style.boxShadow = gearGlow(sel.r); if (sel.r === 4) det.classList.add('gl4'); det.appendChild(info);
         const col = document.createElement('div'); col.style.cssText = 'display:flex;flex-direction:column;gap:5px';
         const bt = (txt, fn, c) => { const b = document.createElement('button'); b.className = 'dev-btn'; b.textContent = txt; b.style.cssText = `padding:6px 8px;border-color:${c}`; b.onclick = fn; col.appendChild(b); };
-        bt(on ? 'Quitar' : 'Equipar', () => { if (on) { if (save.equip[sel.slot] === sel.id) delete save.equip[sel.slot]; else delete save.equip[9]; } else { const pos = sel.slot === 5 ? (save.equip[5] === undefined ? 5 : save.equip[9] === undefined ? 9 : 5) : sel.slot; save.equip[pos] = sel.id; } persist(); renderEquip(); }, on ? '#fde047' : '#4ade80');
+        bt(on ? 'Quitar' : 'Equipar', () => { if (on) { eqSel = null; if (save.equip[sel.slot] === sel.id) delete save.equip[sel.slot]; else delete save.equip[9]; } else { const pos = sel.slot === 5 ? (save.equip[5] === undefined ? 5 : save.equip[9] === undefined ? 9 : 5) : sel.slot; save.equip[pos] = sel.id; } persist(); renderEquip(); }, on ? '#fde047' : '#4ade80');
         bt(`Romper +${DISMANTLE[sel.r]}`, () => confirmBox(`¿Romper <b style="color:${RCOL[sel.r]}">${sel.name}</b> (${RARITY[sel.r]}) por <b style="color:#fde047">+${DISMANTLE[sel.r]} monedas</b>?<br><small style="color:#b9a67c">No se puede deshacer.</small>`, 'Romper', () => { save.inv = save.inv.filter(i => i !== sel); if (save.equip[sel.slot] === sel.id) delete save.equip[sel.slot]; if (save.equip[9] === sel.id) delete save.equip[9]; save.coins += DISMANTLE[sel.r]; eqSel = null; persist(); renderEquip(); }), '#f87171');
         det.appendChild(col);
       }
