@@ -1130,7 +1130,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.76</div>
+    <div id="titleVer">v1.0.77</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1151,7 +1151,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.76</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.77</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -10289,6 +10289,15 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     save.mapOwned = save.mapOwned || { m1: 1 }; save.mapWins = save.mapWins || {}; save.best = save.best || {}; { const c = save.ach && save.ach.n && save.ach.n.cust; if (c && !(save.best.m5 || {}).custodio) (save.best.m5 = save.best.m5 || {}).custodio = c; } save.endlessBest = save.endlessBest || {}; save.mapSel = save.mapSel || 'm1';
     if (save.mapWins.m1 === undefined) save.mapWins.m1 = (save.history || []).filter(x => !x.dev && x.res === 'win').length;
     save.combos = save.combos || {}; save.chests = save.chests || []; save.inv = save.inv || []; save.equip = save.equip || {}; save.nid = save.nid || 1;
+    // v1.0.77: un lugar que apunta a una pieza que ya no existe se veía vacío pero no dejaba equipar. No borra ninguna pieza
+    const eqHay = s => save.inv.some(i => i.id === save.equip[s] && i.slot === (+s === 9 ? 5 : +s));
+    (function eqSano() {
+      const ty = s => +s === 9 ? 5 : +s, on = {}, vis = new Set(), max = save.inv.reduce((m, i) => Math.max(m, +i.id || 0), 0);
+      if (!(save.nid > max)) save.nid = max + 1;
+      Object.keys(save.equip).forEach(s => { const it = save.inv.find(i => i.id === save.equip[s] && i.slot === ty(s)); if (it && !(+s === 9 && on[5] === it)) on[s] = it; });
+      save.inv.forEach(i => { if (i.id === undefined || i.id === null || vis.has(i.id)) i.id = save.nid++; vis.add(i.id); });   // dos piezas con el mismo número: la segunda recibe uno nuevo
+      Object.keys(save.equip).forEach(s => { if (on[s]) save.equip[s] = on[s].id; else delete save.equip[s]; });
+    })();
     if (!save.tree2) {   // migración: se devuelven las monedas gastadas en el árbol viejo
       const old = save.tree || [0, 0, 0], oc = [20, 40, 80, 150, 250, 400];
       save.coins = (save.coins || 0) + old.reduce((t, n) => t + oc.slice(0, n).reduce((a, c) => a + c, 0), 0);
@@ -10470,7 +10479,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     function makeExc(setId, slot) {
       const S = EXC_SETS[setId], it = { id: save.nid++, slot, r: 4, set: setId, name: excName(setId, slot) };
-      save.inv.push(it); if (save.equip[slot] === undefined) save.equip[slot] = it.id; else if (slot === 5 && save.equip[9] === undefined) save.equip[9] = it.id; return it;
+      save.inv.push(it); if (!eqHay(slot)) save.equip[slot] = it.id; else if (slot === 5 && !eqHay(9)) save.equip[9] = it.id; return it;
     }
     save.inv.forEach(i => { if (i.set && EXC_SETS[i.set]) i.name = excName(i.set, i.slot); });   // corrige nombres guardados sin concordancia
     function applyEquip(p) {
@@ -10492,7 +10501,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (it.set) { const [sk, sv] = EXC_SETS[it.set].sec; addStat(p, sk, sv); }
       });
     }
-    function makeItem(slot, r) { const it = { id: save.nid++, slot, r, name: GEAR_NAMES[slot][r] }; save.inv.push(it); if (save.equip[slot] === undefined) save.equip[slot] = it.id; else if (slot === 5 && save.equip[9] === undefined) save.equip[9] = it.id; if (r === 3) aN('g3'); return it; }
+    function makeItem(slot, r) { const it = { id: save.nid++, slot, r, name: GEAR_NAMES[slot][r] }; save.inv.push(it); if (!eqHay(slot)) save.equip[slot] = it.id; else if (slot === 5 && !eqHay(9)) save.equip[9] = it.id; if (r === 3) aN('g3'); return it; }
     const isOn = it => save.equip[it.slot] === it.id || (it.slot === 5 && save.equip[9] === it.id);
     function rollReward(win, p) {
       if (devRun()) return [];
@@ -11051,7 +11060,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         det.style.borderColor = RCOL[sel.r]; det.style.boxShadow = gearGlow(sel.r); if (sel.r === 4) det.classList.add('gl4'); det.appendChild(info);
         const col = document.createElement('div'); col.style.cssText = 'display:flex;flex-direction:column;gap:5px';
         const bt = (txt, fn, c) => { const b = document.createElement('button'); b.className = 'dev-btn'; b.textContent = txt; b.style.cssText = `padding:6px 8px;border-color:${c}`; b.onclick = fn; col.appendChild(b); };
-        bt(on ? 'Quitar' : 'Equipar', () => { if (on) { eqSel = null; if (save.equip[sel.slot] === sel.id) delete save.equip[sel.slot]; else delete save.equip[9]; } else { const pos = sel.slot === 5 ? (save.equip[5] === undefined ? 5 : save.equip[9] === undefined ? 9 : 5) : sel.slot; save.equip[pos] = sel.id; } persist(); renderEquip(); }, on ? '#fde047' : '#4ade80');
+        bt(on ? 'Quitar' : 'Equipar', () => { if (on) { eqSel = null; if (save.equip[sel.slot] === sel.id) delete save.equip[sel.slot]; else delete save.equip[9]; } else { const gr = s => save.inv.find(i => i.id === save.equip[s]).r, pos = sel.slot === 5 ? (!eqHay(5) ? 5 : !eqHay(9) ? 9 : gr(9) < gr(5) ? 9 : 5) : sel.slot; save.equip[pos] = sel.id; } persist(); renderEquip(); }, on ? '#fde047' : '#4ade80');
         bt(`Romper +${DISMANTLE[sel.r]}`, () => confirmBox(`¿Romper <b style="color:${RCOL[sel.r]}">${sel.name}</b> (${RARITY[sel.r]}) por <b style="color:#fde047">+${DISMANTLE[sel.r]} monedas</b>?<br><small style="color:#b9a67c">No se puede deshacer.</small>`, 'Romper', () => { save.inv = save.inv.filter(i => i !== sel); if (save.equip[sel.slot] === sel.id) delete save.equip[sel.slot]; if (save.equip[9] === sel.id) delete save.equip[9]; save.coins += DISMANTLE[sel.r]; eqSel = null; persist(); renderEquip(); }), '#f87171');
         det.appendChild(col);
       }
