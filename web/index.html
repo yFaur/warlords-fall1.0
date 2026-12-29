@@ -206,6 +206,13 @@
     .df-btn { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 9px 4px; font-size: 13px; border-radius: 10px; border: 2px solid #4a3a1f; background: rgba(20,13,6,.85); color: #c9b27a; cursor: pointer; }
     .df-btn b { font-weight: 800; }
     .df-btn.on { border-color: var(--c); color: #fff; background: color-mix(in srgb, var(--c) 22%, #140d06); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 45%, transparent); }
+    .corB { display: flex; gap: 6px; margin-top: 6px; align-items: stretch; }
+    .corP { flex: 0 0 42px; font-size: 22px; line-height: 1; font-weight: 800; color: #d1fae5; background: #10190f; border: 2px solid #2f5d3f; border-radius: 9px; cursor: pointer; padding: 0; } .corP:disabled { opacity: .35; }
+    .corM { flex: 1; min-width: 0; padding: 5px 8px; text-align: center; color: #cfe8d6; background: linear-gradient(#13200f, #0a1109); border: 2px solid #2f5d3f; border-radius: 9px; cursor: pointer; } .corM b { display: block; font-size: 13.5px; color: #a7f3c0; } .corM small { display: block; font-size: 11.5px; line-height: 1.25; color: #b7c9b6; min-height: 2.5em; }
+    .corB.on .corM { border-color: #4ade80; box-shadow: 0 0 10px rgba(74,222,128,.35); } .corB.nu .corM { animation: corNu 1.6s ease-in-out infinite alternate; } @keyframes corNu { to { border-color: #4ade80; box-shadow: 0 0 14px rgba(74,222,128,.6); } }
+    .corSe { color: #86efac; white-space: nowrap; } .corSe::before { content: '· '; color: #8a7a55; }
+    .corH { text-align: center; font-weight: 800; font-size: 16px; color: #a7f3c0; } .corN { text-align: center; font-size: 12px; color: #b9a67c; margin: 4px 0 8px; }
+    .corL { display: flex; gap: 8px; align-items: center; padding: 5px 7px; margin: 3px 0; border-radius: 7px; background: rgba(0,0,0,.28); font-size: 12.5px; line-height: 1.25; text-align: left; } .corL i { flex: 0 0 24px; text-align: center; font-style: normal; font-weight: 800; color: #86efac; } .corL i .ui { width: 16px; height: 16px; } .corL span { flex: 1; } .corL b { color: #4ade80; flex: 0 0 14px; } .corL.on { background: rgba(34,120,64,.34); } .corL.no { opacity: .5; }
     .df-sub { margin-top: 5px; text-align: center; font-size: 11.5px; color: #b9a46c; }
     .hb { pointer-events: auto; }
     #skills { position: fixed; inset: 0; pointer-events: none; }
@@ -1131,7 +1138,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.85</div>
+    <div id="titleVer">v1.0.86</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1152,7 +1159,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.85</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.86</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -1893,7 +1900,7 @@
       const blue = (a, b, c, d) => lin(a, b, c, d, '#3f69b8', '#1f3b78', '#0b1734');
       g.save(); g.translate(0, up); shp(`M46 46 C34 60 ${26 + cw} 86 ${20 + cw} 114 L${29 + cw} 110 L${37 + cw * .8} 117 L${46 + cw * .6} 110 L60 114 L86 48 Z`, blue(30, 50, 62, 116), 2, () => { [[46, 32], [54, 44]].forEach(([a, b]) => { lne(`M${a} 56 Q${a - 8} 84 ${b + cw * .7} 114`, 'rgba(2,4,14,.55)', 3.5); lne(`M${a - 3} 56 Q${a - 12} 84 ${b - 4 + cw * .7} 112`, 'rgba(140,175,240,.3)', 1.2); }); });
       // martillo al hombro
-      g.save(); g.translate(26, 80); g.rotate(-.2 + sn * .05); shp('M-2.4 30 L-2.2 -52 L2.2 -52 L2.4 30 Z', hide(3, -40, -3, 30), 1.7); [-4, 4].forEach(y => lne(`M-2 ${y} L2 ${y + 3}`, '#a88a4c', 1.4)); dot(0, 31, 3.4, brass(3, 28, -3, 34), 1.4);
+      g.save(); g.translate(26, 82); g.rotate(-.1 + sn * .04); shp('M-2.4 30 L-2.2 -52 L2.2 -52 L2.4 30 Z', hide(3, -40, -3, 30), 1.7); [-4, 4].forEach(y => lne(`M-2 ${y} L2 ${y + 3}`, '#a88a4c', 1.4)); dot(0, 31, 3.4, brass(3, 28, -3, 34), 1.4);
       shp('M-14 -66 L-9 -70 L9 -70 L13 -66 L13 -52 L9 -48 L-9 -48 L-14 -52 Z', steel(13, -70, -13, -48), 2, () => { nick(['M-9 -64 L-4 -58', 'M6 -54 L10 -58']); lne('M-9 -69 L-9 -49 M9 -69 L9 -49', 'rgba(5,7,12,.6)', 1.4); }); shp('M-4.5 -71 L4.5 -71 L4.5 -47 L-4.5 -47 Z', brass(4, -70, -4, -48), 1.5); dot(0, -59, 2.6, '#8fd4ff', 1); shp('M-3 -70 L0 -78 L3 -70 Z', steel(3, -78, -3, -70), 1.4); g.restore();
       g.restore();
       [[55, -sn, true], [77, sn, false]].forEach(([x, s, b]) => step(x, s, b, (fx, fy) => {
@@ -2038,7 +2045,7 @@
       const dagger = (x, y, r, k) => { g.save(); g.translate(x, y); g.rotate(r); g.scale(k || 1, 1); shp('M-3.5 -5 Q-6 -22 5 -37 Q5 -20 3.5 -5 Z', steel(5, -34, -4, -5), 1.8, () => { lne('M.5 -8 Q-1 -22 4 -33', 'rgba(8,10,18,.6)', 1.2); fil('M5 -37 Q-3 -26 -4 -16 L0 -20 Z', 'rgba(70,200,90,.45)'); nick(['M-3.5 -14 L-1 -13']); }); shp('M-8 -6 Q0 -8 8 -6 L7 -2.5 Q0 -4 -7 -2.5 Z', brass(8, -7, -7, -2), 1.4); shp('M-2.2 -3 L2.2 -3 L2 10 L-2 10 Z', '#23160f', 1.3); dot(0, 12, 2.6, brass(2, 9, -2, 15), 1.2); g.restore(); };
       g.save(); g.translate(0, up);
       shp(`M44 46 C32 58 ${22 + cw * .6} 82 ${12 + cw} 104 L${21 + cw} 101 L${23 + cw} 112 L${32 + cw * .8} 103 L${38 + cw * .6} 114 L${47 + cw * .4} 103 L62 108 L84 48 Z`, clo(26, 48, 62, 112), 2, () => { lne(`M46 54 Q32 80 ${25 + cw} 110`, 'rgba(1,2,8,.6)', 3.5); lne(`M42 54 Q28 78 ${19 + cw} 102`, 'rgba(155,175,210,.3)', 1.2); lne(`M54 58 Q44 84 ${39 + cw * .6} 112`, 'rgba(1,2,8,.55)', 3); });
-      dagger(22, 82, -.75 + sn * .12, -1);
+      dagger(22, 82, -.36 + sn * .1, -1);
       g.restore();
       [[55, -sn, true], [77, sn, false]].forEach(([x, s, b]) => step(x, s, b, (fx, fy) => {
         shp(`M-8 ${80 + up} L8 ${80 + up} L${6 + fx} ${104 + fy} L${-6 + fx} ${104 + fy} Z`, clo(8, 80, -8, 104), 1.9, () => { if (b) fil('M-20 70 L20 70 L20 110 L-20 110 Z', 'rgba(0,0,0,.35)'); lne('M-8 88 L8 90 M-8 92 L8 94', '#5b4630', 1.6); }); g.translate(fx, fy);
@@ -2058,7 +2065,7 @@
       shp('M39 56 C33 32 42 8 66 4 Q80 3 90 16 L99 30 L94 38 L91 52 Q92 36 85 28 Q71 19 58 27 Q50 36 53 48 L59 57 Q48 63 39 56 Z', clo(96, 6, 44, 58), 2.1, () => { lne('M45 54 Q40 32 60 12', 'rgba(1,2,8,.6)', 3.5); lne('M50 15 Q64 6 82 12', 'rgba(170,190,225,.45)', 1.5); lne('M90 44 Q91 34 83.5 26.5 Q70 17 56.5 25.5 Q48 35 50.5 48', 'rgba(1,2,8,.55)', 1.6); });
       shp('M38 54 Q48 60 60 57 Q73 62 92 51 L96 58 Q84 68 70 65 Q50 69 36 62 Z', clo(94, 50, 40, 68), 1.9, () => lne('M41 58 Q54 64 68 61 Q84 62 93 55', 'rgba(170,190,225,.3)', 1.2)); 
       shp('M84 56 Q96 50 102 61 L100 71 Q91 73 85 67 Z', lea(102, 52, 86, 72), 1.9, () => lne('M86 62 Q94 65 101 61 M87 67.5 Q94 70 100 67.5', 'rgba(215,200,225,.35)', 1.1)); shp('M98 58 L107 52 L102 65 Z', steel(106, 52, 98, 65), 1.3);
-      dagger(110, 80, .3 + sn * .1);
+      dagger(110, 80, .2 + sn * .08);
       shp('M89 66 L99 66 L106 76 L101 84 L90 76 Z', clo(104, 66, 90, 82), 1.8); shp('M96 70 L106 71 L111 77 L105 85 L96 81 Z', lea(110, 68, 96, 84), 1.7, () => lne('M100 71 L100 82 M104 72 L104 84', '#77603c', 1.4)); shp('M105 76 Q111 72 116 77 Q117 84 111 86 Q104 85 105 76 Z', lea(116, 74, 105, 86), 1.6); lne('M107.5 79 L115 79 M108 82.5 L114.5 82.5', 'rgba(190,170,190,.4)', .9);
       g.restore(); finish();
     }
@@ -3851,13 +3858,13 @@
     const bossRes = e => e.summoned ? 1 : ownMb(e) ? 3 : 1.5;   // segundos de tope que se juntan mientras no le pegas
     const btOf = e => Object.assign({}, BT_BASE, BTUNE[e && (ownMb(e) ? mbN(e) : e.bi)] || {});
     let BK = 1;
-    function dmgFor(kind) { return DMG[kind] * (1 + state.time / DMG_GROWTH) * D().dmg * BK * (kind === 'boss' && state.pact === 'marca' ? 1.5 : 1); }
-    const bossDmg = e => dmgFor('boss') * (e && e.type === 'finalboss' ? (state.wlDmg || 1) : 1) * (e && e.vorgath ? 1.25 : 1);   // v308: Vorgath pega 25% más   // v304: el castigo por misiones falladas sube también los ataques especiales
+    function dmgFor(kind) { return (kind !== 'boss' && BK <= 1 && state.cor >= 8 ? COR_DMG : 1) * DMG[kind] * (1 + state.time / DMG_GROWTH) * D().dmg * BK * (kind === 'boss' && state.pact === 'marca' ? 1.5 : 1); }
+    const bossDmg = e => dmgFor('boss') * (state.cor >= 8 && corMb(e) ? COR_DMG : 1) * (e && e.type === 'finalboss' ? (state.wlDmg || 1) : 1) * (e && e.vorgath ? 1.25 : 1);   // v308: Vorgath pega 25% más   // v304: el castigo por misiones falladas sube también los ataques especiales
     const wlN = () => CUR_MAP.id === 'm5' ? 'Warlord' : 'general';   // v316: el héroe corrompido es un nuevo general, no el Warlord   // v304: en los mapas 1 a 4 el jefe final es un general
     const finDuel = e => e.type === 'finalboss' && state.duel;   // el Gran Jefe del duelo pega menos y más espaciado
     function enemyDamage(e) {
       const t = e.type;
-      if (t === 'miniboss' || t === 'finalboss') { const b = btOf(e); return dmgFor('boss') * b.dmg * b.cdmg * (t === 'finalboss' ? (state.wlDmg || 1) : 1) * (e.vorgath ? 1.25 : 1); }
+      if (t === 'miniboss' || t === 'finalboss') { const b = btOf(e); return dmgFor('boss') * (state.cor >= 8 && corMb(e) ? COR_DMG : 1) * b.dmg * b.cdmg * (t === 'finalboss' ? (state.wlDmg || 1) : 1) * (e.vorgath ? 1.25 : 1); }
       if (t === 'champion') return dmgFor('champion');
       if (t === 'shooter') return dmgFor('shooter');
       if (t === 'mini') return dmgFor('mini');
@@ -7395,7 +7402,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ['Jirones de estandarte', 99, K => { K.S('M-26 -34 L22 -38 L26 -4 L17 8 L21 24 L10 16 L4 38 L-4 18 L-15 30 L-16 8 L-27 2 Z', K.L(-26, -30, 24, 30, '#c0282c', '#7a1216', '#2e0507'), 3.6, () => { K.line('rgba(20,2,3,.5)', 3, [-10, -36], [-6, 34]); K.line('rgba(20,2,3,.4)', 2.4, [9, -38], [10, 20]); K.line('#e0b04a', 5, [-28, -28], [26, -31]); }); K.skull(0, -8, 10); }, 0, 1, K => { K.S('M-20 -26 L14 -30 L24 4 L8 10 L10 28 L-3 14 L-16 24 L-14 4 L-24 -4 Z', K.L(-20, -26, 20, 24, '#a51f24', '#4a0a0d'), 3.6, () => { K.line('#e0b04a', 5, [-24, -19], [22, -23]); K.line('rgba(20,2,3,.5)', 3, [-6, -26], [-2, 20]); }); }, 'ws', 3],
       ['Grietas de la Fragua', 99, K => { K.glow('255,110,20', 46, .9); const P = [[[0, 0], [-10, -16], [-4, -28], [-14, -42]], [[0, 0], [15, -9], [22, -24], [36, -28]], [[0, 0], [18, 10], [22, 24], [36, 32]], [[0, 0], [-5, 18], [5, 28], [0, 42]], [[0, 0], [-18, 7], [-24, 20], [-38, 22]], [[0, 0], [-20, -6], [-38, -12]]]; [['#120805', 13], ['#ff6a14', 6.5], ['#ffe9a6', 2.6]].forEach(([c, w]) => P.forEach(p => K.line(c, w, ...p))); K.S('M-9 -7 L6 -10 L11 4 L1 11 L-10 6 Z', K.L(-8, -8, 8, 10, '#fff3c4', '#ff8a24'), 3); }, 0, 2, null, 'wm4', 4],
       ['Sombras del trono', 99, K => { K.glow('110,50,200', 46, .7); K.S('M-24 34 Q-32 -4 -18 -24 L-22 -40 L-8 -31 Q0 -35 8 -31 L22 -40 L18 -24 Q32 -4 24 34 Q16 24 11 38 Q4 26 0 40 Q-5 26 -11 38 Q-16 24 -24 34 Z', K.L(0, -34, 0, 38, '#2a1846', '#120822', '#05020a'), 3); K.S('M-15 -12 L-4 -6 L-13 -3 Z', '#d6b3ff', .01); K.S('M15 -12 L4 -6 L13 -3 Z', '#d6b3ff', .01); }, 0, 0, null, 'nhf', 2],
-      ['Astillas de la Corona', 99, K => { K.glow('168,110,255', 44, .75); K.S('M-15 30 L-19 -4 L-4 -40 L9 -8 L15 26 L2 36 Z', K.L(-16, -30, 14, 32, '#9c95a8', '#3a3543', '#0d0b12'), 3.2, () => { K.line('rgba(255,255,255,.55)', 2.6, [-4, -38], [-9, 0], [-7, 30]); K.line('#c08bff', 5, [-18, 18], [14, 15]); }); K.S('M-2 4 L4 12 L-1 20 L-7 12 Z', K.L(-6, 4, 4, 20, '#ff8a8a', '#7a0d14'), 2); }, 0, 1, K => { K.glow('168,110,255', 36, .7); K.S('M-10 22 L-6 -16 L4 -30 L12 0 L6 26 Z', K.L(-10, -26, 12, 24, '#8a8396', '#2c2834', '#0b0910'), 3.2, () => K.line('rgba(255,255,255,.5)', 2.4, [3, -28], [-1, 0], [0, 24])); K.S('M20 22 L16 8 L26 2 L30 16 Z', '#6d6679', 2.4); }, 'wpm', 3]
+      ['Astillas de la Corona', 99, K => { K.glow('168,110,255', 44, .75); K.S('M-15 30 L-19 -4 L-4 -40 L9 -8 L15 26 L2 36 Z', K.L(-16, -30, 14, 32, '#9c95a8', '#3a3543', '#0d0b12'), 3.2, () => { K.line('rgba(255,255,255,.55)', 2.6, [-4, -38], [-9, 0], [-7, 30]); K.line('#c08bff', 5, [-18, 18], [14, 15]); }); K.S('M-2 4 L4 12 L-1 20 L-7 12 Z', K.L(-6, 4, 4, 20, '#ff8a8a', '#7a0d14'), 2); }, 0, 1, K => { K.glow('168,110,255', 36, .7); K.S('M-10 22 L-6 -16 L4 -30 L12 0 L6 26 Z', K.L(-10, -26, 12, 24, '#8a8396', '#2c2834', '#0b0910'), 3.2, () => K.line('rgba(255,255,255,.5)', 2.4, [3, -28], [-1, 0], [0, 24])); K.S('M20 22 L16 8 L26 2 L30 16 Z', '#6d6679', 2.4); }, 'wpm', 3],
+      // por la corrupción (v1.0.86)
+      ['Raíces corruptas', 99, K => { K.glow('74,222,128', 45, .75); [0, 2.0944, 4.1888].forEach(r => K.at(0, 0, 1, r, () => { K.S('M-9 3 Q-13 -14 2 -25 Q12 -32 25 -29 Q13 -22 9 -11 Q6 -1 9 5 Z', K.L(-10, -28, 14, 4, '#6a6472', '#2a2630', '#08070a'), 3.6, () => K.line('#6ee7a0', 3.6, [-2, 2], [0, -12], [10, -23])); K.S('M-8 -8 L-22 -14 L-7 -16 Z', '#1a171f', 2.4); })); K.S('M-7 0 A7 7 0 1 0 7 0 A7 7 0 1 0 -7 0 Z', '#d9ffe6', 3); }, 0, 1, K => { K.glow('74,222,128', 36, .6); K.at(0, 0, 1.15, .5, () => { K.S('M-4 34 Q-16 10 -5 -8 Q2 -20 14 -36 Q15 -14 9 2 Q4 16 8 32 Z', K.L(-12, -30, 14, 30, '#6a6472', '#2a2630', '#08070a'), 3.6, () => K.line('#6ee7a0', 3.8, [1, 32], [-2, 10], [8, -22])); K.S('M7 4 L24 -4 L8 -8 Z', '#1a171f', 2.4); K.S('M-8 12 L-22 8 L-8 1 Z', '#1a171f', 2.4); }); }, '#cor', 3]
     ];
     const trSp = (i, v) => { const b = v && TRAILS[i][5]; return fxS('trl' + i + (b ? 'b' : ''), 28, 28, g => { g.translate(14, 14); g.scale(.3, .3); (b || TRAILS[i][2])(cdKit(g)); }); };
     const trGira = i => TRAILS[i][4] === 1 || (i > 1 && i < 6);
@@ -7423,6 +7432,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function cosDisc(g, im, r, rot, a) { g.save(); g.globalAlpha = a; g.scale(1, .5); g.rotate(rot); g.drawImage(im, -r, -r, r * 2, r * 2); g.restore(); }
     const cosOrb = (g, n, t, fr, f) => { for (let i = 0; i < n; i++) { const a = i * 6.2832 / n + t, s = Math.sin(a); if ((s > 0) !== !!fr) continue; f(i, Math.cos(a), s); } };   // mitad de atrás y mitad de adelante del héroe
     const COS_ART = {
+      // v1.0.86: premios de la corrupción (niveles 3, 6 y 10 de cualquier mapa)
+      cCoA: () => cosSp('cCoA', 96, 104, (K, g) => { K.glow('74,222,128', 46, .34); [[-15, -30, -20, -41, 9], [2, -32, 4, -43, 11], [16, -27, 24, -37, 8]].forEach(([x, y, X, Y, w]) => { K.line('#050806', w + 4, [x, y + 12], [x, y], [X, Y]); K.line('#3a2230', w, [x, y + 12], [x, y], [X, Y]); K.line('#7d4a5c', w * .28, [x - w * .2, y + 10], [x - w * .2, y], [X - w * .2, Y + 2]); });
+        K.S('M-6 40 Q-34 20 -34 -8 Q-34 -30 -16 -30 Q-6 -30 0 -22 Q8 -32 20 -29 Q36 -24 33 0 Q29 24 -6 40 Z', K.L(-28, -28, 24, 34, '#6e3a4c', '#321722', '#0c0508'), 3.4, () => { mapGrain(g, K.R, -36, -32, 72, 76, 160); g.fillStyle = 'rgba(0,0,0,.34)'; g.beginPath(); g.ellipse(17, 14, 22, 34, .5, 0, 6.3); g.fill(); K.line('rgba(255,205,215,.4)', 3.4, [-26, -2], [-24, -18], [-14, -25]); K.line('rgba(8,2,5,.7)', 2.4, [0, -22], [-5, -8], [2, 4]); });
+        [[-37, 13, 36, -13], [-31, 25, 30, 14]].forEach(([a, b, c, d]) => { const L = Math.hypot(c - a, d - b); g.save(); g.translate(a, b); g.rotate(Math.atan2(d - b, c - a)); for (let i = 0; i < 2; i++) for (let x = i * 6.4 + 3; x < L; x += 12.8) { g.beginPath(); if (i) { g.moveTo(x - 4.6, 0); g.lineTo(x + 4.6, 0); } else g.ellipse(x, 0, 5.8, 4, 0, 0, 6.3); g.lineCap = 'round'; g.strokeStyle = '#07090a'; g.lineWidth = i ? 6.4 : 6; g.stroke(); g.strokeStyle = i ? '#c3ccd4' : '#87929c'; g.lineWidth = i ? 2.8 : 2.6; g.stroke(); } g.restore(); }); }),
+      cCoB: () => cosSp('cCoB', 96, 104, K => { const P = [[[-20, -16], [-13, -8], [-17, 1], [-8, 6]], [[-13, -8], [-4, -11]], [[14, -24], [10, -14], [17, -8], [12, -2]], [[17, -8], [25, -10]], [[-14, 24], [-5, 21], [-2, 30]], [[6, 10], [13, 14], [11, 22]]]; [['rgba(34,197,94,.45)', 9], ['#22c55e', 4.6], ['#d9ffe6', 1.8]].forEach(([c, w]) => P.forEach(p => K.line(c, w, ...p))); }),
+      cPu: j => cosSp('cPu' + j, 34, 78, (K, g) => { K.S(['M-9 34 L-11 6 L-7 -8 L-2 -36 L3 -10 L9 2 L10 34 Z', 'M-10 34 L-9 2 L-3 -12 L4 -36 L6 -8 L11 8 L9 34 Z', 'M-9 34 L-12 10 L-5 -4 L1 -36 L4 -14 L10 -2 L11 34 Z'][j], K.L(-10, -20, 10, 26, '#77717f', '#302c37', '#08070a'), 2.6, () => { mapGrain(g, K.R, -13, -36, 26, 72, 70); K.line('rgba(235,230,245,.5)', 1.6, [-6, 28], [-6, 4], [-1, -26]); K.line('rgba(34,197,94,.55)', 4.4, [2, 34], [-1, 20], [4, 8], [1, -4]); K.line('#86efac', 1.7, [2, 34], [-1, 20], [4, 8], [1, -4]); }); }),
+      cPi: () => cosSp('cPi', 120, 120, (K, g) => { const R = K.R; K.glow('74,222,128', 58, .5); K.arc(46, 0, 6.3, '#050705', 13); K.arc(46, 0, 6.3, '#3b3742', 8.4); K.arc(48.6, 0, 6.3, '#8a8494', 1.8); K.arc(42.6, 0, 6.3, 'rgba(0,0,0,.6)', 1.8); for (let i = 0; i < 9; i++) { let a = i * .698 + .2, r = 12; const L = [[Math.cos(a) * r, Math.sin(a) * r]]; for (let k = 0; k < 3; k++) { r += 9; a += (R() - .5) * .5; L.push([Math.cos(a) * r, Math.sin(a) * r]); } K.line('rgba(3,12,6,.9)', 5, ...L); K.line('rgba(74,222,128,.9)', 1.6, ...L); } for (let i = 0; i < 18; i++) { const a = i * .349; g.fillStyle = '#0c0b0f'; g.beginPath(); g.arc(Math.cos(a) * 46, Math.sin(a) * 46, 1.7, 0, 6.3); g.fill(); } }),
       sello: () => cosSp('sello', 100, 100, (K, g) => { const c = '139,150,255'; K.glow(c, 48, .4); [[45, 2.6], [40, 1.2], [27, 1.6]].forEach(([r, w]) => K.arc(r, 0, 6.3, `rgba(${c},.95)`, w)); for (let i = 0; i < 12; i++) K.at(0, 0, 1, i * .5236, () => K.line('#dfe3ff', 1.5, i % 3 === 0 ? [-3, -31] : [-2.5, -37], i % 2 ? [2.5, -31] : [0, -37], i % 3 === 1 ? [3, -36] : [3, -31])); [0, 1.0472].forEach(r => K.at(0, 0, 1, r, () => { g.strokeStyle = `rgba(${c},.9)`; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < 4; i++) g.lineTo(Math.sin(i * 2.0944) * 27, -Math.cos(i * 2.0944) * 27); g.stroke(); })); }),
       luna: () => cosSp('luna', 90, 90, K => K.moon(0, 0, 27, '196,214,255')),
       hielo: () => cosSp('hielo', 100, 100, (K, g) => { K.glow('150,225,255', 46, .45); for (let i = 0; i < 6; i++) K.at(0, 0, 1, i * 1.0472, () => { K.line('#e6faff', 2.6, [0, 0], [0, -43]); [[-14, 7], [-24, 9], [-34, 6]].forEach(([y, l]) => K.line('#bdeeff', 1.9, [-l, y - l * .8], [0, y], [l, y - l * .8])); }); K.arc(44, 0, 6.3, 'rgba(190,238,255,.7)', 1.6); }),
@@ -7501,7 +7517,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ['Almas en pena', '', 500, (g, t, fr) => { if (!fr) { g.save(); g.globalCompositeOperation = 'lighter'; cosDisc(g, glowSpr('#3fe0be'), 46, 0, .22 + .06 * Math.sin(t * 1.8)); g.restore(); } cosOrb(g, 4, t * 1.35, fr, (i, c, s) => { const z = .86 + s * .12; g.save(); g.translate(c * 40, s * 15 - 24 - 7 * (i & 1) + Math.sin(t * 2.2 + i * 1.7) * 5); g.scale(s > 0 ? -z : z, z); g.globalAlpha = fr ? .95 : .72; g.drawImage(COS_ART.alma((i + Math.floor(t * 5)) % 3), -32, -15, 45, 30); g.restore(); }); }],
       ['Círculo de runas', '', 1500, (g, t, fr) => { if (!fr) { g.save(); g.globalCompositeOperation = 'lighter'; cosDisc(g, glowSpr('#ff9a30'), 46, 0, .3 + .08 * Math.sin(t * 2)); g.restore(); } cosOrb(g, 6, t * .8, fr, (i, c, s) => { const z = 1 + s * .16; g.save(); g.translate(c * 39, s * 15 - 24 + Math.sin(t * 2.1 + i * 1.7) * 4); g.rotate(Math.sin(t * 1.3 + i) * .16); g.drawImage(COS_ART.runaA(i), -10.500 * z, -12.500 * z, 21 * z, 25 * z); g.restore(); }); }],
       ['Cuervos vigilantes', '', 1500, (g, t, fr) => cosOrb(g, 3, t * 1.25, fr, (i, c, s) => { g.save(); g.translate(c * 45, s * 12 - 58 + Math.sin(t * 1.9 + i * 2) * 5); g.scale(s > 0 ? -.92 : .92, .92); g.rotate(-.12); cuervo(g, t * 1.15 + i * .9); g.restore(); })],
-      ['Ojo de la tormenta', '', 10000, (g, t, fr) => { if (!fr) { cosDisc(g, COS_ART.torm(), 62, t * 1.5, .95); if (cosR(Math.floor(t * 9)) > .72) { g.save(); g.globalCompositeOperation = 'lighter'; cosDisc(g, glowSpr('#8fc0ff'), 58, 0, .55); g.restore(); } } cosOrb(g, 9, t * 1.9, fr, (i, c, s) => { const z = 13 + 7 * cosR(i); g.globalAlpha = fr ? .55 : .75; g.drawImage(fxTex.smoke(i % 3 ? '46,56,78' : '135,155,190'), c * 45 - z, s * 19 - 5 - z * .8, z * 2, z * 1.6); g.globalAlpha = 1; }); g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const q = t * 1.5 + i * .37, n = Math.floor(q), u = q - n, a = cosR(n * 3 + i) * 6.2832, s = Math.sin(a); if (u > .34 || (s > 0) !== !!fr) continue; g.globalAlpha = (1 - u / .34) * (Math.floor(u * 40) & 1 ? .65 : 1); g.save(); g.translate(Math.cos(a) * 41, s * 17 - 26); g.drawImage(COS_ART.rayo((n + i) & 3), -15, -27.500, 30, 55); g.restore(); } g.restore(); }]
+      ['Ojo de la tormenta', '', 10000, (g, t, fr) => { if (!fr) { cosDisc(g, COS_ART.torm(), 62, t * 1.5, .95); if (cosR(Math.floor(t * 9)) > .72) { g.save(); g.globalCompositeOperation = 'lighter'; cosDisc(g, glowSpr('#8fc0ff'), 58, 0, .55); g.restore(); } } cosOrb(g, 9, t * 1.9, fr, (i, c, s) => { const z = 13 + 7 * cosR(i); g.globalAlpha = fr ? .55 : .75; g.drawImage(fxTex.smoke(i % 3 ? '46,56,78' : '135,155,190'), c * 45 - z, s * 19 - 5 - z * .8, z * 2, z * 1.6); g.globalAlpha = 1; }); g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const q = t * 1.5 + i * .37, n = Math.floor(q), u = q - n, a = cosR(n * 3 + i) * 6.2832, s = Math.sin(a); if (u > .34 || (s > 0) !== !!fr) continue; g.globalAlpha = (1 - u / .34) * (Math.floor(u * 40) & 1 ? .65 : 1); g.save(); g.translate(Math.cos(a) * 41, s * 17 - 26); g.drawImage(COS_ART.rayo((n + i) & 3), -15, -27.500, 30, 55); g.restore(); } g.restore(); }],
+      ['Corona de la Corrupción', '#cor', 10, (g, t, fr) => { if (!fr) { cosDisc(g, COS_ART.cPi(), 56, 0, .96); g.save(); g.globalCompositeOperation = 'lighter'; cosDisc(g, glowSpr('#4ade80'), 46, 0, .3 + .16 * Math.sin(t * 2.2)); g.restore(); } const o = (t * 5.2) % 13; for (let i = 0; i < 13; i++) { const a = i * .48332 + .24, s = Math.sin(a); if ((s > 0) !== !!fr) continue; const x = Math.cos(a) * 45, y = s * 20 + 3, d = Math.min(Math.abs(i - o), 13 - Math.abs(i - o)), on = Math.max(0, 1 - d / 2.4), h = (s > 0 ? 24 : 44) * (.86 + .1 * Math.sin(t * 1.7 + i * 2.1) + .16 * on), w = s > 0 ? 13 : 16; if (on > 0) { g.save(); g.globalCompositeOperation = 'lighter'; cosG(g, '#4ade80', x, y - h * .55, 17, on * .75); g.restore(); } g.save(); g.translate(x, y); g.rotate(Math.cos(a) * .3); g.drawImage(COS_ART.cPu(i % 3), -w / 2, -h, w, h); g.restore(); } g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const a = i * 1.0472 + t * .3, s = Math.sin(a); if ((s > 0) !== !!fr) continue; const u = (t * .42 + cosR(i)) % 1; cosG(g, '#7dfcaf', Math.cos(a) * (38 - 10 * u), s * 16 - u * 74, 5.5 * (1 - u * .5), .9 * Math.sin(u * 3.1416)); } g.restore(); }]
     ];
     // compañeros: solo cosas del juego (Yoel, 26/12). Los lugares de la lista no cambian: quien ya tenía uno, tiene el que lo reemplaza
     const petIm = (g, im, w, h, x, y) => g.drawImage(im, (x || 0) - w / 2, (y || 0) - h / 2, w, h);
@@ -7518,7 +7535,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ['Hacha de guerra', '', 500, (g, t) => { g.scale(.46, .46); g.rotate(.3 + Math.sin(t * 1.5) * .16); petIm(g, COS_ART.hacha(), 100, 130, -8, 0); }],
       ['Farol del enterrador', '', 1500, (g, t) => { g.scale(.47, .47); const k = .75 + .14 * Math.sin(t * 9) + .11 * Math.sin(t * 14.3), a0 = g.globalAlpha; g.translate(0, -47); g.rotate(Math.sin(t * 1.8) * .17); g.translate(0, 47); petIm(g, COS_ART.farol(), 90, 120); g.globalCompositeOperation = 'lighter'; cosG(g, '#ffb347', 0, 5, 58, .5 * k * a0); cosG(g, '#fff0c0', 0, 7, 20, .6 * k * a0); }],
       ['Martillo de la Fragua', '', 1500, (g, t) => { g.scale(.46, .46); g.rotate(-.2 + Math.sin(t * 1.4) * .13); petIm(g, COS_ART.marti(), 110, 130); const a0 = g.globalAlpha; g.globalCompositeOperation = 'lighter'; cosG(g, '#ff7a1a', 33, -36, 40, a0 * (.4 + .2 * Math.sin(t * 3.1))); for (let i = 0; i < 4; i++) { const u = (t * .8 + i / 4) % 1; cosG(g, '#ffd27a', 34 + Math.sin(i * 2.3 + t) * 14 * u, -46 + u * u * 62 - u * 34, 7 * (1 - u), a0 * (1 - u)); } }],
-      ['Yelmo del rey caído', '', 10000, (g, t) => { g.scale(.52, .52); const a0 = g.globalAlpha, P = fr => petOrb(g, 5, t * 1.3, 46, (i, x, y) => { g.save(); g.globalCompositeOperation = 'lighter'; cosG(g, '#ffd76a', x, y + 10 + Math.sin(t * 2 + i) * 9, 9, a0 * .9); g.restore(); }, fr); P(false); g.save(); g.globalCompositeOperation = 'lighter'; cosG(g, '#ffc24a', 0, -4, 62, a0 * (.28 + .1 * Math.sin(t * 2))); g.restore(); g.globalAlpha = a0; g.save(); g.rotate(Math.sin(t * 1.2) * .08); petIm(g, COS_ART.yelmo(), 110, 120); g.globalCompositeOperation = 'lighter'; const k = .75 + .25 * Math.sin(t * 7); [-12, 12].forEach((x, i) => { cosG(g, '#3f8bff', x, 2 - k, 15, a0 * k); cosG(g, '#e6f3ff', x, 2, 4.500, a0); for (let j = 0; j < 2; j++) { const u = (t * 1.3 + j / 2 + i * .3) % 1; cosG(g, '#5aa2ff', x + (i ? 5 : -5) * u, 0 - u * 20, 8 * (1 - u), a0 * (1 - u) * .8); } }); g.restore(); P(true); }]
+      ['Yelmo del rey caído', '', 10000, (g, t) => { g.scale(.52, .52); const a0 = g.globalAlpha, P = fr => petOrb(g, 5, t * 1.3, 46, (i, x, y) => { g.save(); g.globalCompositeOperation = 'lighter'; cosG(g, '#ffd76a', x, y + 10 + Math.sin(t * 2 + i) * 9, 9, a0 * .9); g.restore(); }, fr); P(false); g.save(); g.globalCompositeOperation = 'lighter'; cosG(g, '#ffc24a', 0, -4, 62, a0 * (.28 + .1 * Math.sin(t * 2))); g.restore(); g.globalAlpha = a0; g.save(); g.rotate(Math.sin(t * 1.2) * .08); petIm(g, COS_ART.yelmo(), 110, 120); g.globalCompositeOperation = 'lighter'; const k = .75 + .25 * Math.sin(t * 7); [-12, 12].forEach((x, i) => { cosG(g, '#3f8bff', x, 2 - k, 15, a0 * k); cosG(g, '#e6f3ff', x, 2, 4.500, a0); for (let j = 0; j < 2; j++) { const u = (t * 1.3 + j / 2 + i * .3) % 1; cosG(g, '#5aa2ff', x + (i ? 5 : -5) * u, 0 - u * 20, 8 * (1 - u), a0 * (1 - u) * .8); } }); g.restore(); P(true); }],
+      ['Corazón corrupto', '#cor', 6, (g, t) => { g.scale(.5, .5); const u = (t * .95) % 1, L = Math.exp(-((u - .1) ** 2) / .0022) + .7 * Math.exp(-((u - .3) ** 2) / .003), a0 = g.globalAlpha; g.save(); g.globalCompositeOperation = 'lighter'; cosG(g, '#4ade80', 0, 2, 50 + 12 * L, a0 * (.2 + .45 * L)); g.restore(); g.globalAlpha = a0; g.rotate(Math.sin(t * 1.3) * .07); g.scale(1 + .1 * L, 1 + .07 * L); petIm(g, COS_ART.cCoA(), 96, 104); g.globalAlpha = a0 * (.5 + .5 * Math.min(1, L)); petIm(g, COS_ART.cCoB(), 96, 104); g.globalAlpha = a0; g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const q = (t * .55 + i / 3) % 1; cosG(g, '#6ee7a0', Math.sin(i * 2.4 + 1) * 15, 36 + q * q * 34, 6 * (1 - q), a0 * (1 - q)); } }]
     ];
     // entradas: [.., cuánto dura, momento del dibujo fijo, desde cuándo se ve al héroe, dibujo]
     const sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -7750,13 +7768,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const COS = { tr: ['Estela', 'Estelas', TRAILS, 'conseguidas'], au: ['Aura', 'Auras', AURAS, 'conseguidas'], co: ['Compañero', 'Compañeros', PETS, 'conseguidos'], en: ['Entrada', 'Entradas', ENTRIES, 'conseguidas'], re: ['Remate', 'Remates', FINS, 'conseguidos'], es: ['Esquiva', 'Esquivas', DASHES, 'conseguidas'] };
     const cosReq = (k, i) => { const c = COS[k][2][i]; return !i || !c || cosPr(k, i) ? null : k === 'tr' ? (c[6] ? [c[6], c[7]] : null) : [c[1], c[2]]; };   // logro y nivel que lo dan
     const cosPr = (k, i) => { const c = COS[k][2][i]; return !c || !i ? 0 : k === 'tr' ? c[3] | 0 : c[1] === '' ? c[2] : 0; }, cosLeg = (k, i) => cosPr(k, i) >= 10000;   // precio en oro (0 = se gana con logros). Lo comprado queda en save.shop.o como 'au9'
-    const cosHas = (k, i) => { const c = COS[k][2][i]; if (!c) return false; if (!i) return true; if (cosPr(k, i)) return shHas(k, i); const q = cosReq(k, i); return q ? !!achOw()[k + i] || (achS().c[q[0]] || 0) >= q[1] : achRank() >= c[1]; };
+    const cosHas = (k, i) => { const c = COS[k][2][i]; if (!c) return false; if (!i) return true; if (cosPr(k, i)) return shHas(k, i); const q = cosReq(k, i); if (q && q[0] === '#cor') return corMejor() >= q[1]; return q ? !!achOw()[k + i] || (achS().c[q[0]] || 0) >= q[1] : achRank() >= c[1]; };
     const COS_V0 = { au1: 2, au2: 2, au3: 2, au4: 2, au6: 2, au7: 2, au8: 2, co1: 1, co2: 2, co3: 2, co5: 2, en1: 2, en7: 1 };   // nivel que pedían hasta la 1.0.31
     function achOw() { const S = achS(); if (!S.ow || typeof S.ow !== 'object') { S.ow = {}; Object.keys(COS_V0).forEach(q => { const c = COS[q.slice(0, 2)][2][+q.slice(2)]; if ((S.c[c[1]] || 0) >= COS_V0[q]) S.ow[q] = 1; }); } return S.ow; }
     const cosPut = (k, i) => { achS()[k] = k === 'tr' && i > 10 ? 'n' + i : i; };   // las estelas nuevas van como 'n11': una versión anterior a la 1.0.30 lee 0 y no se rompe
     const cosOn = k => { const v = save.ach && save.ach[k], i = (typeof v === 'string' ? v.slice(1) : v) | 0; return i > 0 && COS[k][2][i] && (!cosPr(k, i) || shHas(k, i)) ? i : 0; };   // un número desconocido (guardado de otra versión) cuenta como "nada puesto", pero no se borra
     const cosN = k => COS[k][2].reduce((n, _, i) => n + (i && cosHas(k, i) ? 1 : 0), 0);
-    const cosHow = (k, i) => { const c = COS[k][2][i]; if (cosPr(k, i)) return cosLeg(k, i) ? 'Pieza legendaria. Se compra con oro y sirve para todos tus héroes.' : 'Se compra con oro y sirve para todos tus héroes.'; const q = cosReq(k, i); if (!q) return `Se consigue al llegar al rango <b>${rkName(c[1])}</b>.`; const a = ACH_BY[q[0]]; return `${achTxt(a, q[1] - 1)}. Logro <b>${achNm(a)}</b>, nivel ${q[1]}.`; };
+    const cosHow = (k, i) => { const c = COS[k][2][i]; if (cosPr(k, i)) return cosLeg(k, i) ? 'Pieza legendaria. Se compra con oro y sirve para todos tus héroes.' : 'Se compra con oro y sirve para todos tus héroes.'; const q = cosReq(k, i); if (!q) return `Se consigue al llegar al rango <b>${rkName(c[1])}</b>.`; if (q[0] === '#cor') return `Gana la <b>Corrupción ${q[1]}</b> en cualquier mapa.`; const a = ACH_BY[q[0]]; return `${achTxt(a, q[1] - 1)}. Logro <b>${achNm(a)}</b>, nivel ${q[1]}.`; };
     const cosBy = (id, n0, n1) => ['tr', 'au', 'co', 'en', 're', 'es'].flatMap(k => COS[k][2].map((c, i) => [k, i, c, cosReq(k, i)]).filter(q => q[3] && q[3][0] === id && q[3][1] > n0 && q[3][1] <= n1 && !achOw()[q[0] + q[1]]));   // premios de un logro entre dos niveles
     // ---- en la partida ----
     let cosEnt = null, cosPet = null, cosT = 0, cosFin = 0, cosPend = 0; const cosEspera = () => !!cosEnt || cosT < cosFin; const cosVis = () => !(state.duelCut || state.vCine || state.vWake || state.ending || state.betrayal || state.dying || state.betrayFall > 0);   // en las escenas no se ve nada de esto
@@ -8092,9 +8110,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     function startGame(heroId) {
       clearRun();
-      canvas.style.filter = ''; state.dying = null; state.diff = save.diff | 0;
+      canvas.style.filter = ''; state.dying = null; state.diff = save.diff | 0; state.corMsg = '';
       const def = HERO_DEFS[heroId];
       setMap(devMapPick || (save.mapOwned && save.mapOwned[save.mapSel] ? save.mapSel : 'm1')); devMapPick = null;
+      state.cor = state.diff === 2 && !state.lab ? corEleg(CUR_MAP.id) : 0; state.corAv = 0; state.corB = []; state.corCh = null; state.corCo = null;
       state.mode = 'playing';
       if (state.lab) { state.dev.labOn = 1; state.dev.noSpawn = true; state.dev.godMode = true; } else { state.dev.labOn = 0; state.dev.noSpawn = false; state.dev.godMode = false; }   // v376; 1.0.27: Modo Dios y Spawn pausado no pasan a la partida siguiente
       state.tut = !state.lab && (save.tutForce || (!save.tut && !(save.history && save.history.length))) ? { i: 0 } : null; if (!state.lab) save.tutForce = 0;   // v279: tutorial corto en la primera partida
@@ -8485,7 +8504,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (enemy.hp <= 0) {
         if (jL) enemy = jL; if (enemy.jau) jauFin(enemy);
         enemy._nd = enemy.nitroN || 0; enemy.active = false; enemy.juN = 0; enemy.juT = -9; enemy.nitroN = 0; enemy.markT = 0; enemy.tangleT = 0; enemy.charmT = 0; enemy.fogT = 0; enemy.smokeT = 0; enemy.stuckT = 0; enemy.curseT = 0; enemy.holyT = 0; enemy.acidT = 0;
-        state.kills += 1; if (enemy.wave) state.hvK = (state.hvK || 0) + 1; deathFx(enemy); if (enemy.hvT > 0 || enemy.hexT > 0) troDie(enemy); if (enemy.stoneT > 0) troStoneBreak(enemy); if (state.tfx && SRC !== 'tr:bolt') state.tfx.blN++;
+        state.kills += 1; if (enemy.cr) corMuere(enemy); if (enemy.wave) state.hvK = (state.hvK || 0) + 1; deathFx(enemy); if (enemy.hvT > 0 || enemy.hexT > 0) troDie(enemy); if (enemy.stoneT > 0) troStoneBreak(enemy); if (state.tfx && SRC !== 'tr:bolt') state.tfx.blN++;
         if (enemy.poisonStk > 0 && hasU('minion', 'plague')) {   // v337: Peste contagia al morir
           let n = 0; enemyPool.forEachActive(o => { if (n >= 5 || o === enemy || Math.hypot(o.x - enemy.x, o.y - enemy.y) > 110) return; n++; o.poisonStk = Math.min(yoFixed(o) ? 5 : 8, Math.max(o.poisonStk || 0, Math.ceil(enemy.poisonStk / 2)) + 1); o.poisonT = 4; o.poisonDps = Math.max(o.poisonDps || 0, enemy.poisonDps || 0); });
           if (n && state.rings.length < 40) state.rings.push({ x: enemy.x, y: enemy.y, r0: 8, r1: 110, life: 0.35, max: 0.35, c: '132, 204, 22', w: 4 });
@@ -8592,7 +8611,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const pos = at || getOffscreenSpawnPosition(90);
       const e = enemyPool.acquire();
       e.x = pos.x;
-      e.y = pos.y; e.tv = rollTint(); e.jau = 0; e.jm = null; e.custodio = 0; e.cg = 0; e.vorgath = 0; e.bell = 0; e.awake = 1; e.aimF = -9; e.mai = ''; e.shad = 0; e.sh = 0; e.loot = 0; e.sw = 0; e.bellT = 0; e.blin = 0; e.tg = null; e.work = 0;   // v309: que no queden marcas de jefes del pool
+      e.y = pos.y; e.tv = rollTint(); e.cr = state.cor >= 7 && Math.random() < COR_POP.p ? 1 : 0; e.cF = 0; e.comp = 0; e.jau = 0; e.jm = null; e.custodio = 0; e.cg = 0; e.vorgath = 0; e.bell = 0; e.awake = 1; e.aimF = -9; e.mai = ''; e.shad = 0; e.sh = 0; e.loot = 0; e.sw = 0; e.bellT = 0; e.blin = 0; e.tg = null; e.work = 0;   // v309: que no queden marcas de jefes del pool
 
       const minuteFactor = 1 + state.time / 70;
       const roll = Math.random();
@@ -8616,13 +8635,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         e.maxHp = 90 * minuteFactor;
       }
 
-      if (state.time > 100 && state.champCd <= 0 && Math.random() < 0.025 && !champAlive()) { e.type = 'champion'; e.speedMult = 0.95; e.radius = 27; }
+      if (state.time > 100 && state.champCd <= 0 && Math.random() < 0.025 && !champAlive()) { e.type = 'champion'; e.speedMult = 0.95; e.radius = 27; if (corN(4)) state.corCh = { x: e.x, y: e.y }; }
       else if (state.time > 45 && Math.random() < 0.1) { e.type = 'shooter'; e.speedMult = 0.85; }
       else if (state.time > 60 && Math.random() < 0.1) { e.type = 'splitter'; e.speedMult = 0.9; e.radius = 21; }
       else if (state.time > 120 && Math.random() < 0.06) { e.type = 'bomber'; e.speedMult = 1.0; e.radius = 17; }
       else if (state.time > 70 && Math.random() < 0.08) { e.type = 'ember'; }
       else if (state.time > 70 && Math.random() < 0.08) { e.type = 'frost'; }
-      e.maxHp = state.time < 30 ? 30 : Math.round(hpBase(state.time) * (HP_MULT[e.type] || 1));
+      e.maxHp = state.time < 30 ? 30 : Math.round(hpBase(state.time) * corHp() * (HP_MULT[e.type] || 1));
       e.orcy = !!CUR_MAP.skin && ['grunt', 'runner', 'brute', 'shooter'].includes(e.type) && Math.random() < ORC_MIX;
       e.mixK = ''; e.elite = 0;
       if (CUR_MAP.id === 'm5' && ORC_T.includes(e.type)) { const r = Math.random(); if (r < 0.14 && e.type !== 'brute') { e.mixK = 'ghost'; e.speedMult *= 1.3; e.maxHp = Math.round(e.maxHp * 0.7); } else if (r < 0.6) { e.elite = 1; e.maxHp = Math.round(e.maxHp * 1.5); } }   // v313: guardia real, acorazados y sombras del trono (sin duendes ni esqueletos)
@@ -8640,6 +8659,54 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
   return e;
     }
 
+    // ===== v1.0.86 (Yoel, 29/12): NIVELES DE CORRUPCIÓN. Se abren por mapa al ganarlo en Pesadilla; cada nivel suma una regla y las anteriores siguen. save.cor[mapa] = nivel más alto ganado (existir = abierto), save.corS[mapa] = nivel elegido =====
+    const COR_MAX = 10, COR_COL = '#4ade80', COR_RGB = '74, 222, 128', COR_HP = 1.2, COR_HEAL = 0.7, COR_FUR = 0.7, COR_RAGE = 0.4, COR_MIS = 0.8, COR_DMG = 1.15, COR_POP = { p: 0.16, r: 62, t: 1, k: 1.5, max: 8 };
+    const COR_TXT = ['Pesadilla, sin reglas extra', 'Los enemigos comunes tienen 20% más de vida', 'Te curas 30% menos', 'La Furia del mapa despierta antes', 'Los campeones llegan de a dos', 'Los minijefes se enfurecen al 40% de vida y atacan más seguido', 'Las misiones dan 20% menos de tiempo', 'Algunos enemigos corruptos estallan al morir', 'Comunes y minijefes pegan 15% más', 'El último minijefe llega acompañado', 'El jefe del mapa pelea enfurecido desde el principio'];
+    const corTx = (n, id) => n === 10 && id === 'm5' ? 'Los dos últimos minijefes llegan acompañados' : COR_TXT[n];
+    const corN = n => (state.cor | 0) >= n;   // ¿está activa la regla n en esta partida?
+    const corMejor = () => Math.max(0, ...Object.values(save.cor || {}).map(v => v | 0));   // el nivel más alto ganado en cualquier mapa
+    const corHp = () => corN(1) ? COR_HP : 1, corGanado = id => Math.max(0, Math.min(COR_MAX, (save.cor || {})[id] | 0)), corAbierta = id => !!save.cor && id in save.cor, corTope = id => Math.min(COR_MAX, corGanado(id) + 1), corEleg = id => corAbierta(id) ? Math.max(0, Math.min(corTope(id), (save.corS || {})[id] | 0)) : 0;
+    const corMb = e => e && e.type === 'miniboss' && !e.custodio;   // los Custodios y Vorgath no cambian (Yoel)
+    const COR_SOBREV = new Set(['assassins', 'hunter', 'colossus']);   // misiones de aguantar: con menos tiempo serían más fáciles
+    const corPops = () => fxS('corPop', 160, 160, g => { const R = mapRnd(77); g.translate(80, 80); const G = g.createRadialGradient(0, 0, 8, 0, 0, 74); G.addColorStop(0, 'rgba(6,30,14,.85)'); G.addColorStop(.7, 'rgba(18,84,40,.6)'); G.addColorStop(1, `rgba(${COR_RGB},.28)`); g.fillStyle = G; g.beginPath(); g.arc(0, 0, 74, 0, 6.3); g.fill();
+      g.lineCap = 'round'; for (let i = 0; i < 9; i++) { let a = i * .698 + R() * .3, x = Math.cos(a) * 10, y = Math.sin(a) * 10; const P = new Path2D(); P.moveTo(x, y); for (let j = 0; j < 4; j++) { a += (R() - .5) * .8; x += Math.cos(a) * 15; y += Math.sin(a) * 15; P.lineTo(x, y); } g.strokeStyle = 'rgba(4,14,8,.9)'; g.lineWidth = 5; g.stroke(P); g.strokeStyle = `rgba(${COR_RGB},.85)`; g.lineWidth = 1.8; g.stroke(P); }
+      g.strokeStyle = 'rgba(4,14,8,.9)'; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 73, 0, 6.3); g.stroke(); g.strokeStyle = COR_COL; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 73, 0, 6.3); g.stroke(); });
+    function corMuere(e) {   // nivel 7: el común corrupto deja una marca que estalla
+      if (!e.cr || !corN(7) || !hordeMob(e) || finFight() || cineLock()) return; const B = state.corB = state.corB || [], p = state.player; if (B.length >= COR_POP.max || Math.hypot(e.x - p.x, e.y - p.y) > 760) return; B.push({ x: e.x, y: e.y, t: 0 });
+    }
+    function corTick(dt) {
+      if (!state.cor) return; const p = state.player;
+      if (!state.corAv && state.time > 2.5 && !inScene()) { state.corAv = 1; shout({ t: 'CORRUPCIÓN ' + state.cor, s: corTx(state.cor, CUR_MAP.id), secs: 4 }); }
+      const c = state.corCh; if (c) {   // nivel 4: el segundo campeón entra al lado del primero
+        state.corCh = null; if (hordeTime()) { const q = projectOpen(c.x + (Math.random() < .5 ? -80 : 80), c.y + 40, 40), e = spawnEnemy(q); if (e) { Object.assign(e, { type: 'champion', speedMult: 0.95, radius: 27, bossLabel: '', mixK: '', elite: 0, orcy: false, wave: 1, cr: 0 }); e.maxHp = e.hp = Math.round(hpBase(state.time) * HP_MULT.champion); } state.corCh = null; }
+      }
+      const k = state.corCo; if (k && !inScene() && (k.t -= dt) <= 0) {   // niveles 9 y 10: el que acompaña al minijefe
+        state.corCo = null; const usados = new Set((state.mbVio || []).concat(state.bossPlan || [])), L = MB_ARCH.filter(a => !usados.has(a)), a = L.length ? L[Math.random() * L.length | 0] : null;
+        if (a) { (state.bossPlan = state.bossPlan || []).unshift(a); const mb = spawnBoss('miniboss', 'summon', true); if (mb) { mb.summoned = 1; mb.comp = 1; mb.dormant = false; const s = k.x < p.x ? 1 : -1, q = projectOpen(p.x + s * (canvas.width * .5 + 120), p.y + 60, 60); mb.x = q.x; mb.y = q.y; shout({ t: '¡NO VINO SOLO!', s: mb.pname + ', ' + bossNm(a)[0].toLowerCase(), secs: 3.5 }); state.shake = Math.max(state.shake, 10); sfx(62, .8, 'sawtooth', .09); } }
+      }
+      const B = state.corB; if (B && B.length) {
+        if (cineLock() || state.bossDefeated) B.length = 0;
+        for (const z of B) { z.t += dt; if (z.t < COR_POP.t) continue; z.done = 1; if (state.blasts.length < 30) state.blasts.push({ x: z.x, y: z.y, radius: COR_POP.r, life: .28, c: COR_RGB }); burst(z.x, z.y, 9, COR_COL, 190); sfx(120, .16, 'sawtooth', .045); if (Math.hypot(p.x - z.x, p.y - z.y) < COR_POP.r + p.radius * .3) hurtPlayer(dmgFor('normal') * COR_POP.k); }
+        state.corB = B.filter(z => !z.done);
+      }
+    }
+    function corDibuja() {
+      const B = state.corB; if (!B || !B.length) return; const im = corPops(), r = COR_POP.r;
+      for (const z of B) { const q = worldToScreen(z.x, z.y); if (q.x < -90 || q.x > canvas.width + 90 || q.y < -90 || q.y > canvas.height + 90) continue; const u = z.t / COR_POP.t, k = Math.min(1, z.t / .12), d = r * 80 / 74 * k; ctx.globalAlpha = .62 + .38 * u; ctx.drawImage(im, q.x - d, q.y - d * ISO_TILT_Y, d * 2, d * 2 * ISO_TILT_Y); ctx.globalAlpha = .75 * u; ctx.fillStyle = COR_COL; ctx.beginPath(); ctx.ellipse(q.x, q.y, r * u, r * u * ISO_TILT_Y, 0, 0, 6.2832); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    }
+    function corGana() {   // al ganar en Pesadilla: abre la corrupción del mapa o anota el nivel ganado. Devuelve el cartel del final
+      const id = state.mapId || 'm1'; if ((state.diff | 0) < 2 || devRun() || state.lab) return ''; save.cor = save.cor || {}; const c = state.cor | 0, box = (t, s) => `<div style="margin:8px 0;padding:9px;border:1px solid ${COR_COL};border-radius:10px;background:rgba(20,83,45,.28);color:#d1fae5;font-size:13px"><b style="color:${COR_COL}">${t}</b><br>${s}</div>`;
+      const antes = corMejor(), nueva = !(id in save.cor), sube = c > (save.cor[id] | 0); if (nueva) save.cor[id] = 0; if (sube) save.cor[id] = Math.min(COR_MAX, c);
+      if (nueva && !c) return box('Se abrió la corrupción de este mapa', 'Elige el nivel junto a la dificultad, en Pesadilla'); if (!sube) return '';
+      const pr = [[3, 'Estela: Raíces corruptas'], [6, 'Compañero: Corazón corrupto'], [10, 'Aura: Corona de la Corrupción']].filter(q => antes < q[0] && c >= q[0]).map(q => `<div style="margin-top:6px;color:#fde68a"><b>Premio nuevo</b> · ${q[1]}<br><small>Está en Equipo, Apariencia</small></div>`).join('');
+      return box(`Corrupción ${c} superada`, (c >= COR_MAX ? 'Este mapa ya no tiene nada más oscuro que mostrarte' : `Se abrió el nivel ${c + 1}: ${corTx(c + 1, id).replace(/^./, q => q.toLowerCase())}`) + pr);
+    }
+    function corLista(id) {   // las diez reglas, para mirarlas antes de jugar
+      const ov = document.createElement('div'); ov.className = 'confirm-box'; ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(4,2,1,.8);display:flex;align-items:center;justify-content:center;padding:14px'; const g = corGanado(id), t = corTope(id), n = corEleg(id), bx = document.createElement('div'); bx.className = 'ironPan'; bx.style.cssText = 'width:min(400px,100%);max-height:100%;overflow:auto;padding:12px 10px;color:#e9dcc0;box-shadow:0 10px 30px rgba(0,0,0,.8)';
+      bx.innerHTML = `<div class="corH">Corrupción · ${MAPS[id].name}</div><div class="corN">Cada nivel suma su regla a las anteriores. +10% de oro por nivel y mejores cofres.</div>${COR_TXT.slice(1).map((_, i) => { const k = i + 1; return `<div class="corL${k <= n ? ' on' : ''}${k > t ? ' no' : ''}"><i>${k > t ? uiI('lock') : k}</i><span>${corTx(k, id)}</span><b>${k <= g ? '✓' : ''}</b></div>`; }).join('')}`;
+      const b = document.createElement('button'); b.className = 'btn-primary bIron'; b.style.cssText = 'display:block;width:100%;margin:10px 0 0;padding:10px'; b.textContent = 'Cerrar'; b.onclick = () => ov.remove(); bx.appendChild(b); ov.appendChild(bx); ov.onclick = e => { if (e.target === ov) ov.remove(); }; document.body.appendChild(ov);
+    }
     // ===== v1.0.17: tope de enemigos vivos. Antes no había ninguno: escapando en círculos se juntaban más de 600 y dibujar cada cuadro costaba 5 veces más =====
     const HORDE_CAP = [90, 110, 130, 150];   // según el nivel de gráficos
     const hordeMob = e => !e.dormant && !e.dummy && !e.mai && !e.helper && !e.cg && !e.loot && !e.bell && !e.corrupt && !(e.charmT > 0) && !['miniboss', 'finalboss', 'champion', 'hunter', 'nest', 'gold'].includes(e.type);
@@ -8653,7 +8720,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const HV_T0 = 240, HV_EYE = { m1: '255, 74, 40', m2: '255, 206, 60', m3: '120, 240, 205', m4: '255, 84, 34', m5: '196, 124, 255' }, HV_XP = 0.2;   // cada enemigo de una oleada deja menos experiencia: son muchos más
     const gearK = () => { let q = 0; for (let s = 0; s < 10; s++) { const it = save.inv.find(i => i.id === save.equip[s]); if (it) q += (it.r + 1) / 4; } return Math.min(1, q / 10 * 0.6 + (save.tree2 || []).reduce((a, b) => a + b, 0) / 24 * 0.4); };   // 0: sin equipo ni árbol; 1: todo legendario y el árbol completo
     const hvNew = () => ({ mx: 0.65 + 1.55 * gearK(), k: 0, dm: 0, h0: state.stats ? state.stats.hurt : 0, t: 6, w: null, last: '', n: 0 });
-    function hvType(e, ty) { Object.assign(e, { type: ty, radius: { brute: 23, runner: 14, grunt: 17, shooter: 17 }[ty], bossLabel: '', mixK: '', elite: 0 }); e.speedMult = { brute: 0.8, runner: 1.25, grunt: 1, shooter: 0.85 }[ty]; e.maxHp = e.hp = Math.round(hpBase(state.time) * HP_MULT[ty]); }
+    function hvType(e, ty) { Object.assign(e, { type: ty, radius: { brute: 23, runner: 14, grunt: 17, shooter: 17 }[ty], bossLabel: '', mixK: '', elite: 0 }); e.speedMult = { brute: 0.8, runner: 1.25, grunt: 1, shooter: 0.85 }[ty]; e.maxHp = e.hp = Math.round(hpBase(state.time) * corHp() * HP_MULT[ty]); }
     function hvPut(x, y, ty) {   // si ese lugar quedó a la vista (borde del mapa), entra por otro lado
       let q = projectOpen(x, y, 40); const c = worldToScreen(q.x, q.y); if (c.x > -24 && c.x < canvas.width + 24 && c.y > -24 && c.y < canvas.height + 24) q = getOffscreenSpawnPosition(90);
       const e = hordeSpawn(q); if (!e) return; if (ty && e.type !== 'champion') hvType(e, ty); const h = Math.max(0, state.hv.k - 1); e.wave = 1 + 0.6 * h; if (h > 0 && e.type !== 'champion') e.maxHp = e.hp = Math.round(e.maxHp * (1 + 0.8 * h)); return e;   // al que le sobra fuerza le llegan más duros
@@ -8670,7 +8737,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         for (let i = 0; i < n; i++) { let u = (g0 + gap + (P - gap) * (i + 0.5) / n) % P, s = 0; while (u > A[s].L * 2) { u -= A[s].L * 2; s++; } const E = A[s], o = u - E.L; hvPut(E.x - E.ny * o, E.y + E.nx * o); }
       }
     };
-    function hvChamp(s) { const E = hvEdge(s), e = hvPut(E.x, E.y); if (!e) return; Object.assign(e, { type: 'champion', speedMult: 0.95, radius: 27, bossLabel: '', mixK: '', elite: 0 }); e.maxHp = e.hp = Math.round(hpBase(state.time) * HP_MULT.champion); }   // al frente viene un campeón
+    function hvChamp(s) { const E = hvEdge(s), e = hvPut(E.x, E.y); if (!e) return; Object.assign(e, { type: 'champion', speedMult: 0.95, radius: 27, bossLabel: '', mixK: '', elite: 0 }); e.maxHp = e.hp = Math.round(hpBase(state.time) * HP_MULT.champion); if (corN(4)) state.corCh = { x: e.x, y: e.y }; }   // al frente viene un campeón
     const HV_SIDES = { pinza: s => [s, (s + 2) % 4], anillo: () => [0, 1, 2, 3] };
     function hvLaunch(V, f, dev) {
       const p = state.player, u = Math.max(0, Math.min(1, (state.time - HV_T0) / 300)), k = dev ? 1 : V.k, L = k < 0.4 ? ['muro', 'jauria'] : ['muro', 'jauria', 'pinza', 'falange', 'anillo'].filter(q => q !== V.last);
@@ -8781,13 +8848,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function updateWrath(dt) {
       const p = state.player, W = state.wr || (state.wr = { x: p.x, y: p.y, zx: 0, zy: 0, id: 'm1', t: 0, on: 0, k: 0, cd: 0, n: 0, said: 0, px: p.x, py: p.y, go: 0 }), dev = state.dev.wr, mv = p.isMoving || p.dashT > 0 ? Math.hypot(p.x - (W.px || 0), p.y - (W.py || 0)) : 0; W.px = p.x; W.py = p.y; W.go = W.go || 0;
       W.k = Math.max(0, Math.min(1, W.k + (W.on ? dt / 0.35 : -dt / 0.6)));
-      const live = (state.time >= WR_T0 && hordeTime()) || (dev && !cineLock() && !hasBoss());
+      const live = (state.time >= (corN(3) ? 180 : WR_T0) && hordeTime()) || (dev && !cineLock() && !hasBoss());
       if (!live || Math.hypot(p.x - W.x, p.y - W.y) > WR_R) { W.x = p.x; W.y = p.y; W.t = W.on = 0; return; }
       const u = wrU(), K = WRATH[wrId()];
       // v1.0.40: el tiempo corre solo con el héroe quieto. Un paso corto (WR_STEP, unos 0,2 s caminando) vuelve la cuenta a cero; que te empujen o caminar contra un árbol no cuenta como moverse
       if (!W.on) {
         if (mv > dt * 25) { W.go += mv; if (W.go >= WR_STEP) { W.go = W.t = 0; W.x = p.x; W.y = p.y; } return; }
-        W.t += dt; if (W.t < (dev ? 1.5 : 5 - 1.5 * u) || skyBusy()) return;
+        W.t += dt; if (W.t < (dev ? 1.5 : (5 - 1.5 * u) * (corN(3) ? COR_FUR : 1)) || skyBusy()) return;
         W.on = 1; W.go = 0; W.zx = W.x = p.x; W.zy = W.y = p.y; W.id = wrId(); W.n = W.cd = 0; state.shake = Math.max(state.shake, 4); sfx(46, 1, 'sawtooth', 0.07); sfx(61, 0.8, 'square', 0.03); burst(p.x, p.y, 10, K.col, 150);
         state.texts.push({ x: p.x, y: p.y - 52, v: '¡Muévete!', c: K.col, life: 1.3 }); if (!W.said) { W.said = 1; const N = save.wrS = save.wrS || {}, id = W.id; if ((N[id] || 0) < 3) { N[id] = (N[id] || 0) + 1; shout({ t: '¡NO TE QUEDES QUIETO!', s: K.say, secs: 3 }); } }   // el cartel, las tres primeras partidas de cada mapa
       }
@@ -8886,7 +8953,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const b = enemyPool.acquire();
       b.x = pos.x;
       b.y = pos.y;
-      b.jau = 0; b.jm = null; b.corrupt = null; b.custodio = 0; b.cg = 0; b.awake = 1; b.rage = 0; b.shT = 9; b.summoned = 0; b.mixK = ''; b.elite = 0; b.vorgath = 0; b.descend = 0; b.seat = 0; b.lp = null; b.sw = null; b.ecl = 0; b.axOut = 0; b.vBag = null; b.vNext = null; b.vLast = ''; b.hq = []; b.hcCd = 0; b.sum30 = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.blinkCd = 2; b.blinkFx = 0; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : labelOverride && labelOverride !== 'summon' ? Math.max(1, Math.min(4, Math.round(state.time / 120))) : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
+      b.cF = 0; b.cr = 0; b.comp = 0; b.jau = 0; b.jm = null; b.corrupt = null; b.custodio = 0; b.cg = 0; b.awake = 1; b.rage = 0; b.shT = 9; b.summoned = 0; b.mixK = ''; b.elite = 0; b.vorgath = 0; b.descend = 0; b.seat = 0; b.lp = null; b.sw = null; b.ecl = 0; b.axOut = 0; b.vBag = null; b.vNext = null; b.vLast = ''; b.hq = []; b.hcCd = 0; b.sum30 = 0; b.xCd = 9; b.xT = 0; b.xKind = ''; b.blinkCd = 2; b.blinkFx = 0; b.type = kind; b.tw = false; b.bi = kind === 'finalboss' ? 5 : labelOverride && labelOverride !== 'summon' ? Math.max(1, Math.min(4, Math.round(state.time / 120))) : (state.mbCount = (state.mbCount || 0) + 1); b.gcd = 0;
 
       if (!state.bossPlan || !state.bossPlan.length) state.bossPlan = shuffleArch();
       if (!state.finalArch) state.finalArch = CUR_MAP.id === 'm5' ? 'orc' : pickFinal().arch;
@@ -8960,6 +9027,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if ((!labelOverride || labelOverride === 'summon') && !state.lab && !b.vorgath && state.custodio !== 'on') { if (kind === 'miniboss') { state.mbVio = (state.mbVio || []).concat(b.arch); vioRec('mb', state.mbVio, 12); } else vioRec('fin', [CUR_MAP.id + ':' + (b.corrupt ? 'corr' : b.arch)], 6); }
       if (state.stats && labelOverride !== 'summon') (state.stats.bosses = state.stats.bosses || []).push({ a: b.corrupt ? 'c:' + b.corrupt : b.vorgath ? 'v' : b.arch, n: b.pname, f: kind === 'finalboss' ? 1 : 0, k: 0 });
       showToast(`¡Apareció ${b.bossLabel}!${state.pendArena && state.pendArena.boss === b ? ' · Sigue la flecha' : ''}`);   // v262: sin nombres de elementos (la barra muestra los íconos)
+      if (kind === 'miniboss' && !labelOverride && !state.lab && state.custodio !== 'on' && ((corN(9) && b.bi === 4) || (corN(10) && b.bi === 3 && CUR_MAP.id === 'm5'))) state.corCo = { t: 2.6, x: b.x };
       if (kind === 'finalboss' && b.arch === 'twins' && !b.corrupt) jauNace(b);
       return b;
     }
@@ -9283,7 +9351,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const ty = s.type === 'brute' ? 'brute' : s.type === 'runner' ? 'runner' : 'grunt';
       Object.assign(e, { type: ty, radius: ty === 'brute' ? 23 : ty === 'runner' ? 14 : 17, bossLabel: '' }); e.speedMult = ty === 'brute' ? 0.8 : ty === 'runner' ? 1.25 : 1;
       if (tag === 'helper' && ty === 'brute') { Object.assign(e, { type: 'grunt', radius: 17 }); e.speedMult = 1; }
-      e.maxHp = state.time < 30 ? 30 : Math.round(hpBase(state.time) * (HP_MULT[e.type] || 1)); e.hp = e.maxHp; e[tag] = true;
+      e.maxHp = state.time < 30 ? 30 : Math.round(hpBase(state.time) * corHp() * (HP_MULT[e.type] || 1)); e.hp = e.maxHp; e[tag] = true;
       if (tag === 'helper') { state.rings.push({ x: s.x, y: s.y, r0: 8, r1: 40, life: 0.3, max: 0.3, c: '239, 68, 68', w: 3 }); if (state.texts.length < 60) state.texts.push({ x: s.x, y: s.y, dx: 0, v: '¡Va!', c: '#fca5a5', life: 0.9 }); }
       return e;
     }
@@ -10351,13 +10419,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       if (o) {   // un dato suelto con forma rara no puede impedir que el juego abra
         ['inv', 'chests', 'history', 'tree', 'tree2'].forEach(k => { if (o[k] != null && !Array.isArray(o[k])) delete o[k]; });
-        ['mapOwned', 'mapWins', 'best', 'endlessBest', 'combos', 'equip', 'set', 'ctl', 'unlocked', 'daily', 'prog', 'ach', 'story', 'thrones', 'mbk', 'shop', 'ver'].forEach(k => { if (k in o && (!o[k] || typeof o[k] !== 'object')) delete o[k]; });
+        ['mapOwned', 'mapWins', 'best', 'endlessBest', 'combos', 'equip', 'set', 'ctl', 'unlocked', 'daily', 'prog', 'ach', 'story', 'thrones', 'mbk', 'shop', 'ver', 'cor', 'corS'].forEach(k => { if (k in o && (!o[k] || typeof o[k] !== 'object')) delete o[k]; });
         o.coins = Number.isFinite(+o.coins) ? +o.coins : 0; save = o; sq0 = +o.sq || 0; kills0 = +(o.prog || {}).kills || 0;
       }
     }
     try { if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); } catch (e) {}   // le pide al navegador que no borre lo guardado (Firefox lo pregunta con un cartel: ahí no)
     save.mapOwned = save.mapOwned || { m1: 1 }; save.mapWins = save.mapWins || {}; save.best = save.best || {}; { const c = save.ach && save.ach.n && save.ach.n.cust; if (c && !(save.best.m5 || {}).custodio) (save.best.m5 = save.best.m5 || {}).custodio = c; } save.endlessBest = save.endlessBest || {}; save.mapSel = save.mapSel || 'm1';
     if (save.mapWins.m1 === undefined) save.mapWins.m1 = (save.history || []).filter(x => !x.dev && x.res === 'win').length;
+    save.cor = save.cor || {}; save.corS = save.corS || {}; Object.keys(((save.ach || {}).m || {}).wpm || {}).forEach(k => { if (!(k in save.cor)) save.cor[k] = 0; });   // v1.0.86: quien ya ganó un mapa en Pesadilla tiene su corrupción abierta
     save.combos = save.combos || {}; save.chests = save.chests || []; save.inv = save.inv || []; save.equip = save.equip || {}; save.nid = save.nid || 1;
     // v1.0.79: el menú se va mostrando de a poco. Quien ya jugó alguna vez (cualquier rastro de progreso) ve todo como siempre: ver.all
     if (!save.ver) save.ver = save.coins > 0 || +(save.prog || {}).kills > 0 || (save.history || []).length || save.inv.length || save.chests.length || Object.values(save.mapWins).some(n => n > 0) || (save.tree2 || save.tree || []).some(n => n > 0) || Object.keys((save.ach || {}).n || {}).length || Object.keys(save.combos).length || Object.keys(save.best).length ? { all: 1 } : {};
@@ -10499,7 +10568,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     function bankCoins(win = false) {
       if (devRun()) { persist(); return 0; }   // 1.0.27 (Yoel): las partidas DEV no dan oro, cofres, combos ni suben el % de Excelente
-      const pl = state.player || {}, mult = (pl.coinMult || 1) * D().coin * (pl.id && pl.id === goldHeroOfDay() ? 1.1 : 1);   // v264: héroe del día +10% de oro
+      const pl = state.player || {}, mult = (pl.coinMult || 1) * D().coin * (1 + .1 * (state.cor | 0)) * (pl.id && pl.id === goldHeroOfDay() ? 1.1 : 1);   // v264: héroe del día +10% de oro
       const coins = Math.floor((Math.floor((state.kills - (state.hvK || 0) * (1 - HV_XP)) / 60) + (state.endless ? Math.floor((state.time - state.endless.t0) / 60) * 8 : 0) + state.bossKills * 5 + state.missionsDone * (5 + (pl.missionCoin || 0)) + (win ? 25 : 0)) * mult) + (win ? state.vaultCoins || 0 : 0);
       save.coins += coins; aN('co', coins);
       persist();
@@ -10599,14 +10668,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (win && !state.bigOpened) return [];   // ganaste pero dejaste el cofre del jefe
       if (!win && state.time < 300) return [];
       if (!win && Math.random() > 0.5) return [];
-      const c = { w: win ? 1 : 0, n: 1, d: state.diff | 0 }, L = [c];   // el cofre se guarda sin abrir: se abre en el menú Equipo
+      const c = { w: win ? 1 : 0, n: 1, d: state.diff | 0 }, L = [c]; if (state.cor) c.cr = state.cor;   // el cofre se guarda sin abrir: se abre en el menú Equipo
       if (win) { c.x = 1; if (finExc()) { c.exc = 1; save.exc = 0; } }
-      if (p.key && p.key.doubleChest) L.push({ w: c.w, n: 1, d: c.d });   // Fortuna Dorada: dos cofres, cada uno con su objeto
+      if (p.key && p.key.doubleChest) L.push({ w: c.w, n: 1, d: c.d, ...(c.cr ? { cr: c.cr } : {}) });   // Fortuna Dorada: dos cofres, cada uno con su objeto
       save.chests.push(...L); cofSella(); persist(); updEquipBadge(); return L;
     }
     function updEquipBadge() { const b = document.getElementById('equipBadge'); if (!b) return; const n = save.chests.length; b.textContent = n; b.style.display = n ? '' : 'none'; verPinta(); }
-    function rollItems(win, n, dif) {   // los Excelentes ya no se sortean acá: ver cofSella (v1.0.72)
-      const w = (win ? DROP_W : DROP_L)[dif | 0], out = [];   // v1.0.64 (Yoel): cuanto más difícil, mejores piezas
+    function rollItems(win, n, dif, cr) {   // los Excelentes ya no se sortean acá: ver cofSella (v1.0.72)
+      const k = Math.max(0, Math.min(COR_MAX, cr | 0)), w = (win ? DROP_W : DROP_L)[dif | 0].map((v, i) => v + k * (win ? [-1.8, 0, .6, 1.2] : [-1, 0, .6, .4])[i]), out = [];   // v1.0.86: en corrupción 10, 14% común, 32% raro, 28% épico y 26% legendario   // v1.0.64 (Yoel): cuanto más difícil, mejores piezas
       for (let i = 0; i < n; i++) {
         let x = Math.random() * 100, r = 0; while (r < 3 && x >= w[r]) { x -= w[r]; r++; }
         out.push(makeItem(Math.floor(Math.random() * 9), r));
@@ -11064,7 +11133,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         bx.querySelectorAll('[data-i]').forEach(q => { const b = q.classList.contains('shB') ? q.firstChild : q; b.classList.toggle('on', worn(+q.dataset.i)); b.classList.toggle('mira', +q.dataset.i === cur && !worn(cur)); }); const ok = has(cur), pz = ti ? 0 : cosPr(k, cur); let nm, how, pr = '';
         if (ti) { const t = T[cur]; nm = t ? t.n : 'Sin título'; if (!t) how = 'Sobre tu héroe no se ve ningún título.'; else if (t.a) { const m = t.a.lv.length; how = `${achTxt(t.a, m - 1)}. Logro <b>${achNm(t.a)}</b>.`; if (!ok) pr = bar(t.a, t.a.lv[m - 1]); } else { const r = RK_N.indexOf(t.n) * 3; how = `Se consigue al llegar al rango <b>${rkName(r)}</b>.`; } }
         else { nm = L[cur][0]; how = cur ? cosHow(k, cur) : k === 're' ? 'Se ve al derrotar a un minijefe o a un gran jefe.' : k === 'es' ? 'Se ve cada vez que usas el esquive.' : 'No llevas nada en este lugar.'; if (pz && !ok) { const c = Math.floor(save.coins || 0); pr = c < pz ? `<div class="acBar"><i style="width:${Math.min(100, c / pz * 100)}%"></i><span>${nf(c)} / ${nf(pz)}</span></div><u>Te faltan ${nf(pz - c)} de oro</u>` : `<button class="acC shC">Comprar <i>${COINS_SVG}</i>${nf(pz)}</button>`; } else if (cur && !ok && cosReq(k, cur)) { const q = cosReq(k, cur), a = ACH_BY[q[0]]; pr = bar(a, a.lv[q[1] - 1]); } }
-        const rq = !ok && !ti && cur ? cosReq(k, cur) : null, rec = rq && achLv(ACH_BY[rq[0]]) >= rq[1]; I.innerHTML = `<b>${nm}</b><p>${how}</p>${rec ? '<u class="si">¡Ya puedes reclamarlo en Logros!</u>' : pr || (ok ? `<u class="si">${cur > (ti ? -1 : 0) ? { tr: 'La llevas puesta', au: 'La llevas puesta', co: 'Te acompaña', en: 'La llevas puesta', re: 'Lo llevas puesto', es: 'La llevas puesta', ti: 'Lo llevas puesto' }[k] : ''}</u>` : '<u>Todavía no lo tienes</u>')}`; const cb = I.querySelector('.shC'); if (cb) cb.onclick = () => { const j = cur; shBuy(k, j, '', () => { const b = bx.querySelector(`.shB[data-i="${j}"]`); b.lastChild.className = 'ya'; b.lastChild.textContent = tuyo; b.firstChild.style.backgroundImage = `url(${slotU(cosLeg(k, j) ? 4 : 3)})`; bx.querySelector('.bk-h span').textContent = `${cosTot(k)}/${n}`; bx.querySelector('.shF .shOr').outerHTML = shOro(); cosSeen(k); info(); }); };
+        const rq = !ok && !ti && cur ? cosReq(k, cur) : null, rec = rq && ACH_BY[rq[0]] && achLv(ACH_BY[rq[0]]) >= rq[1]; I.innerHTML = `<b>${nm}</b><p>${how}</p>${rec ? '<u class="si">¡Ya puedes reclamarlo en Logros!</u>' : pr || (ok ? `<u class="si">${cur > (ti ? -1 : 0) ? { tr: 'La llevas puesta', au: 'La llevas puesta', co: 'Te acompaña', en: 'La llevas puesta', re: 'Lo llevas puesto', es: 'La llevas puesta', ti: 'Lo llevas puesto' }[k] : ''}</u>` : '<u>Todavía no lo tienes</u>')}`; const cb = I.querySelector('.shC'); if (cb) cb.onclick = () => { const j = cur; shBuy(k, j, '', () => { const b = bx.querySelector(`.shB[data-i="${j}"]`); b.lastChild.className = 'ya'; b.lastChild.textContent = tuyo; b.firstChild.style.backgroundImage = `url(${slotU(cosLeg(k, j) ? 4 : 3)})`; bx.querySelector('.bk-h span').textContent = `${cosTot(k)}/${n}`; bx.querySelector('.shF .shOr').outerHTML = shOro(); cosSeen(k); info(); }); };
       };
       bx.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { cur = +b.dataset.i; t0 = performance.now() / 1000; if (has(cur)) { if (ti) { S.ti = cur < 0 ? '' : T[cur].n; tiPinta(); } else cosPut(k, cur); persist(); sfx(720, .08, 'triangle', .04); } info(); });
       info(); if (cv) cosLive(cv, t => { const g = cv.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); cosView(g, 132, 132, k, cur, t - t0); }); const o = bx.querySelector('.on'); if (o && (ti || cosPr(k, cur))) o.scrollIntoView({ block: 'center' });
@@ -11682,7 +11751,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const h = Math.min(n, p.maxHp - p.hp, p.stealPool, healBudget(p));
       if (!(h > 0)) return 0;
       p.hp += h; p.stealPool -= h; healSpend(p, h);
-      if (h >= 0.5 && state.texts.length < 70) state.texts.push({ x, y, dx, v: '+' + Math.round(h), c: '#4ade80', life: 0.7 });
+      if (h >= 0.5 && state.texts.length < 70) state.texts.push({ x, y, dx, v: '+' + Math.round(h * (corN(2) ? COR_HEAL : 1)), c: '#4ade80', life: 0.7 });
       return h;
     }
     // v243: todo lo que cura (regeneración, robo de vida, vampirismo, combos, aliados) comparte un tope de 10 de vida por segundo. Las pociones no cuentan.
@@ -11947,13 +12016,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     function pactTick(dt) {
       const p = state.player; if (p && (state.flag || state.bannerIn)) bannerTick(dt);
-      if (!p || !state.pact && !(state.noHealT > 0)) return;
+      const cH = corN(2) && !state.dev.godMode; if (!p || !state.pact && !(state.noHealT > 0) && !cH) return;
       if (state.noHealT > 0) state.noHealT -= dt;
       if (p._nh !== undefined && p.hp > p._nh) {
         if (noHealNow()) p.hp = p._nh;   // sin curación: la vida nunca sube
         else if (pact('aliento') && !state.alientoUsed) p.hp = p._nh + (p.hp - p._nh) * 0.5;   // hasta usarlo, todo cura la mitad
+        if (cH && p.hp > p._nh) { const v = Math.max(0, p.maxHp - (p._nm || p.maxHp)), h = p.hp - p._nh - v; if (h > 0) p.hp = p._nh + v + h * COR_HEAL; }   // v1.0.86: corrupción 2. La vida que suma una carta de vida máxima no es curación
       }
-      p._nh = p.hp;
+      p._nh = p.hp; p._nm = p.maxHp;
       if (state.mode !== 'playing' || inScene() || noArms()) return;
       const K = pkN(); if (state.pact === 'xwarrior') { if (K.t > 0) K.t -= dt; }
       else if (state.pact === 'xjester') { if (K.n < 15 && (K.t += dt) >= 2) { K.t = 0; K.n++; if (K.n === 15 && state.texts.length < 60) { state.texts.push({ x: p.x, y: p.y - 44, v: '¡Ovación!', c: '#fde047', life: 1.2 }); sfx(880, 0.25, 'triangle', 0.06); } } }
@@ -14242,7 +14312,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     const MX = {}, NK = {}, MAI = {};
     const mxNest = (m, kind, q, k, r, o) => { const e = spawnEnemy(); if (!e) return null; Object.assign(e, { type: 'nest', x: q.x, y: q.y, radius: r || 34, speedMult: 0, bossLabel: '', bell: kind, bellT: 0, nestCd: 2, bk: undefined, bkT: undefined, cutT: undefined, mixK: '', orcy: false }, o || {}); e.maxHp = e.hp = Math.max(260, Math.round(hpBase(state.time) * k * mxI([.42, .8], 1))); m.nests.push(e); return e; };
-    const mxMob = (q, o, hk) => { const e = spawnEnemy(q); if (!e) return null; gruntify(e); Object.assign(e, o || {}); if (hk) e.maxHp = e.hp = Math.round(hpBase(state.time) * hk * mxI([.6, .85], 1)); return e; };
+    const mxMob = (q, o, hk) => { const e = spawnEnemy(q); if (!e) return null; gruntify(e); Object.assign(e, o || {}); if (hk) e.maxHp = e.hp = Math.round(hpBase(state.time) * corHp() * hk * mxI([.6, .85], 1)); return e; };
     const mxCount = f => { let n = 0; enemyPool.forEachActive(e => { if (!f || f(e)) n++; }); return n; };
     const mxPop = (x, y, c, n) => { burst(x, y - 12, n || 18, c, 220); };
     const mxRing = (x, y, r1, c, w) => state.rings.push({ x, y, r0: 14, r1, life: .5, max: .5, c, w: w || 6 });
@@ -14990,7 +15060,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       } else { if (at(.4)) { state.shake = Math.max(state.shake, 14); sfx(60, .8, 'sawtooth', .11); mxPop(c.x, c.y, '#a8a29e', 34); mxRing(c.x, c.y, 260, '168, 162, 158', 9); } if (m.ft >= 1.3) { endMission(false); return true; } }
     }
     function n8ColEnd(m, ok) { m.phase = ok ? 'fall' : 'gone'; m.ft = 0; m.left = 9; m.lobs = []; m.waves = []; state.hazards = state.hazards.filter(z => !z.col8); m.co.at = ''; m.co.mv = 0; if (!ok) showToast('¡El coloso escapó!'); }
-    NK.coloso = { ic: 'chainm', hh: 432, col: '#fb923c', dead: '¡El coloso cayó!', c: '#fb923c', bw: 150, off: 420,
+    NK.coloso = { ic: 'chainm', hh: 462, col: '#fb923c', dead: '¡El coloso cayó!', c: '#fb923c', bw: 150, off: 420,
       tick(e, dt) {
         const m = state.mission; if (!m || m.phase !== 'free' || !m.co) return; const c = m.co, p = state.player, d = mxP(e, p); c.x = e.x; c.y = e.y; c.mv = 0;
         if (c.at) {
@@ -15019,15 +15089,15 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       start(m) { const c = n8At(420, 620, 390); n8Clear(c, 390); m.c = c; m.left = m.total = mxI([36, 40], 45); m.phase = 'go'; m.go = 40; m.sp = 0; m.hop = 9; m.fT = 3; m.lost = 0; m.pts = [0, 1, 2, 3].map(i => { const a = i * 1.5708 + .7854; return { x: c.x + Math.cos(a) * MX.colossus.R, y: c.y + Math.sin(a) * MX.colossus.R, k: 0, st: 0, n: 0, sw: 9 }; }); },
       tick(m, dt) {
         const p = state.player, S = MX.colossus; m.hop += dt; if (m.co) { m.pts.forEach(o => { o.sw += dt; o.n = 0; }); return n8ColTick(m, dt); }
-        if (m.phase === 'go') { m.left = m.total; if ((m.go -= dt) <= 0 || mxP(p, m.c) < 400) { m.phase = 'on'; mxRing(m.c.x, m.c.y, 260, '251, 146, 60', 9); sfx(62, .9, 'sawtooth', .08); showToast('¡Vienen a soltarlo!'); } return; }
+        if (m.phase === 'go') { m.left = m.total; if ((m.go -= dt) <= 0 || mxP(p, m.c) < 400) { m.phase = 'on'; m.q0 = 4; mxRing(m.c.x, m.c.y, 260, '251, 146, 60', 9); sfx(62, .9, 'sawtooth', .08); showToast('¡Vienen a soltarlo!'); } return; }
         if ((m.sp -= dt) <= 0) {
-          m.sp = mxI([3.2, 3.2], 3); if (mxCount(e => e.mai === 'breaker') < mxI([3, 3], 4) && m.left > 3) {
-            const A = m.pts.filter(o => !o.st).map(o => ({ o, n: mxCount(e => e.mai === 'breaker' && e.tg === o) + Math.random() })).sort((a, b) => a.n - b.n)[0]; if (A) { const o = A.o, a = Math.atan2(o.y - m.c.y, o.x - m.c.x) + (Math.random() - .5) * 1.1, q = projectOpen(o.x + Math.cos(a) * 400, o.y + Math.sin(a) * 400, 40); mxMob(q, { type: 'brute', mixK: '', orcy: false, mai: 'breaker', tg: o, radius: 22 }, mxI([1.2, 1.1], 1.1)); }
+          m.sp = m.q0 > 0 ? .25 : mxI([2.3, 2.8], 3); m.q0--; if (mxCount(e => e.mai === 'breaker') < mxI([6, 5], 5) && m.left > 3) {
+            const A = m.pts.filter(o => !o.st).map(o => ({ o, n: mxCount(e => e.mai === 'breaker' && e.tg === o) + Math.random() })).sort((a, b) => a.n - b.n)[0]; if (A) { const o = A.o, a = Math.atan2(o.y - m.c.y, o.x - m.c.x) + (Math.random() - .5) * 1.1, q = projectOpen(o.x + Math.cos(a) * 400, o.y + Math.sin(a) * 400, 40); mxMob(q, { type: 'brute', mixK: '', orcy: false, mai: 'breaker', tg: o, radius: 22 }, mxI([3.4, 1.8], 1.15)); }
           }
         }
         m.pts.forEach(o => {
           o.sw += dt; if (o.st) return; o.n = 0; enemyPool.forEachActive(e => { if (e.mai === 'breaker' && e.tg === o && e.work) o.n++; });
-          o.sv = mxP(p, o) < 92; if (o.n && !o.sv) { const k0 = o.k; o.k = Math.min(1, o.k + dt * (1 + (o.n - 1) * .6) / mxI([11, 11.5], 11.5)); if (Math.floor(k0 * 9) !== Math.floor(o.k * 9)) { sfx(620, .06, 'square', .035); burst(o.x, o.y - 22, 5, '#fde68a', 150); } } else o.k = Math.max(0, o.k - dt * (o.sv ? .2 : .07));
+          o.sv = mxP(p, o) < 92; if (o.n && !o.sv) { const k0 = o.k; o.k = Math.min(1, o.k + dt * (1 + (o.n - 1) * .6) / mxI([7.5, 9.5], 10.5)); if (Math.floor(k0 * 9) !== Math.floor(o.k * 9)) { sfx(620, .06, 'square', .035); burst(o.x, o.y - 22, 5, '#fde68a', 150); } } else o.k = Math.max(0, o.k - dt * (o.sv ? .2 : .02));
           if (o.k >= 1) { o.st = 1; o.sw = 0; m.lost++; m.hop = 0; m.fT = 2.2; enemyPool.forEachActive(e => { if (e.tg === o) { e.tg = null; e.work = 0; } }); mxPop(o.x, o.y, '#cbd5e1', 30); state.shake = Math.max(state.shake, 13); sfx(50, .9, 'sawtooth', .11); showToast('¡Soltaron una cadena! Quedan ' + (4 - m.lost)); if (m.lost < 4) mxWave(m, m.c.x, m.c.y, { v: 225, max: 520, gw: .5, rgb: '251,146,60' }); }
         });
         if (m.lost && (m.fT -= dt) <= 0) { m.fT = 5.2 - m.lost * .9; if (mxP(p, m.c) < 560) { m.hop = 0; state.hazards.push({ x: p.x, y: p.y, r: 82, t: 1.3, max: 1.3, col: '#fb923c', rgb: '251, 146, 60', bcol: '#a8a29e', dmg: dmgFor('normal') * .9, col8: 1 }); sfx(90, .4, 'sawtooth', .05); } }
@@ -15220,33 +15290,59 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     function n8Watch(m, T) { const q = worldToScreen(T.x, T.y); if (cmOff(q, 240)) return; const r = m.al > 0 ? 1 : 0; itD(ctx, n8WatS(), q.x, q.y, 1); const u = T.lx > T.x ? 1 : -1; const im = enemyFrame('irBow', -1, false); if (im) { ctx.save(); ctx.beginPath(); ctx.rect(q.x - 60, q.y - 230, 120, 68); ctx.clip(); ctx.translate(q.x - u * 13, q.y - 150); ctx.scale(u, 1); ctx.drawImage(im, -26, -48, 52, 52); ctx.restore(); } itD(ctx, n8Lamp(r), q.x + u * 18, q.y - 184, .95); n8Glow(q.x + u * 18, q.y - 184, 110, 110, r ? '#ff5a3c' : '#ffd76a', .55); }
 
-    // el coloso: gigante de piedra y hierro, de rodillas, con cuatro cadenas
-    const n8Arm = s => IT('n8Arm' + s, 130, 190, 65, 176, (g, R, L) => { const f = s ? 1 : -1; g.scale(f, 1); mxS(g, R, 'M-8 -160 Q28 -168 38 -132 L42 -62 Q44 -36 34 -26 L8 -28 Q-2 -70 -12 -110 Z', L(-10, -160, 44, -30, '#8a857c', '#504b45', '#211e1b'), 3, () => { mapGrain(g, R, -14, -166, 60, 144, 260); mapCrack(g, R, 14, -140, 7, 6); mapCrack(g, R, 26, -84, 6, 5); }); mxS(g, R, 'M4 -84 L46 -82 L45 -58 L6 -60 Z', L(4, 0, 46, 0, ...IRON), 2.6, () => mapGrain(g, R, 4, -84, 42, 26, 40)); [12, 38].forEach(x => itRivet(g, x, -71, 3)); mxS(g, R, 'M-10 -32 Q-2 -44 22 -42 Q48 -42 50 -20 Q52 2 34 6 L-4 6 Q-18 -8 -10 -32 Z', L(-10, -42, 50, 6, '#7d776e', '#443f39', '#1a1715'), 3, () => { mapGrain(g, R, -14, -44, 66, 52, 120); [4, 18, 32].forEach(x => n8Ln(g, x, -16, x + 1, 8, 'rgba(6,5,5,.85)', 3)); }); });
-    const n8ColS = () => n8ColT(1), n8ColT = kn => IT(kn ? 'n8Col' : 'n8ColT', 300, 300, 150, 272, (g, R, L) => {
-      if (kn) itSh(g, 118, 30, 6); const ST = ['#928c82', '#544f48', '#25211e', '#0f0d0c'];
-      if (kn) [-1, 1].forEach(s => { g.save(); g.scale(s, 1); mxS(g, R, 'M10 -70 Q60 -86 88 -46 Q100 -20 92 6 H20 Q4 -20 10 -70 Z', L(10, -80, 96, 6, ...ST), 3, () => { mapGrain(g, R, 6, -84, 94, 92, 260); mapCrack(g, R, 56, -60, 8, 6); }); mxS(g, R, 'M56 -52 Q78 -62 90 -38 L82 -20 Q66 -14 56 -28 Z', L(56, -56, 90, -18, ...IRON), 2.6, () => mapGrain(g, R, 54, -58, 38, 40, 40)); itRivet(g, 72, -38, 3.4); g.restore(); });
-      mxS(g, R, 'M-86 -186 Q-60 -214 0 -214 Q60 -214 86 -186 Q92 -130 62 -66 Q30 -44 0 -44 Q-30 -44 -62 -66 Q-92 -130 -86 -186 Z', L(-80, -210, 84, -50, ...ST), 3.4, () => { mapGrain(g, R, -92, -216, 184, 174, 700); [[-50, -170], [44, -150], [-16, -96], [30, -90], [-60, -110]].forEach(([x, y]) => mapCrack(g, R, x, y, 10, 7)); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-92, -92, 184, 50); });
-      // grietas de brasa: es el color de la fortaleza
-      for (const [c, w] of [['#160603', 7], ['#c2410c', 4], ['#ffb14a', 1.6]]) { g.strokeStyle = c; g.lineWidth = w; g.stroke(new Path2D('M-34 -150 L-20 -136 L-26 -118 L-10 -104 M36 -158 L24 -140 L34 -122 L20 -106 M-2 -128 L4 -112 L-4 -98 L2 -80')); } mapGlow(g, 0, -122, 58, '255,110,30', .35);
-      mxS(g, R, 'M-80 -92 L80 -92 L74 -68 L-74 -68 Z', L(0, -92, 0, -68, ...IRON), 2.8, () => mapGrain(g, R, -80, -92, 160, 24, 90)); mapSkull(g, 0, -80, 15, ['#c9ced4', '#6f767e', '#23272b']); [-58, -38, 38, 58].forEach(x => itRivet(g, x, -80, 3.6));
-      [-1, 1].forEach(s => { g.save(); g.scale(s, 1); mxS(g, R, 'M46 -216 Q92 -230 112 -194 Q120 -166 102 -152 Q74 -150 52 -170 Z', L(46, -226, 116, -152, '#8b939d', '#454c54', '#16191c'), 3, () => { mapGrain(g, R, 44, -228, 76, 78, 170); n8Ln(g, 56, -180, 108, -168, 'rgba(6,7,8,.7)', 2.4); }); [[66, -204], [92, -200], [104, -176]].forEach(([x, y]) => itRivet(g, x, y, 3.4)); mxS(g, R, 'M74 -222 L88 -252 L96 -218 Z', L(74, -250, 96, -218, ...IRON), 2.4); g.restore(); });
+    // el coloso (rehecho en v1.0.86, Yoel 29/12): titán de losas de basalto con brasa adentro; los orcos lo dominaron con hierro remachado, bozal y grilletes
+    const N8BAS = ['#8b8480', '#4d4744', '#231f1d'];
+    function n8Rk(g, R, L, P, o) {   // losa tallada: cara del frente y bordes con luz de arriba a la izquierda
+      o = o || {}; const xs = P.map(p => p[0]), ys = P.map(p => p[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys), n = P.length; let X = 0, Y = 0; P.forEach(p => { X += p[0] / n; Y += p[1] / n; }); const k = o.k || .66, Q = P.map(p => [X + (p[0] - X) * k + (R() - .5) * 3, Y + (p[1] - Y) * k + (R() - .5) * 3]);
+      mxS(g, R, 'M' + P.map(p => p[0] + ' ' + p[1]).join(' L') + ' Z', L(a, c, a + (b - a) * .55, d, ...(o.c || N8BAS)), o.w || 3, () => {
+        P.forEach((p, i) => { const j = (i + 1) % n, q = P[j], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; let nx = (q[1] - p[1]) / l, ny = -(q[0] - p[0]) / l; if (nx * (p[0] - X) + ny * (p[1] - Y) < 0) { nx = -nx; ny = -ny; } const v = -(nx * .55 + ny * .83); g.fillStyle = v > 0 ? `rgba(255,236,214,${(v * .36).toFixed(3)})` : `rgba(0,0,0,${(-v * .5).toFixed(3)})`; g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.lineTo(...Q[j]); g.lineTo(...Q[i]); g.fill(); });
+        mapGrain(g, R, a - 2, c - 2, b - a + 4, d - c + 4, (b - a) * (d - c) / 26); for (let i = 0; i < (o.cr === undefined ? 2 : o.cr); i++) mapCrack(g, R, X + (R() - .5) * (b - a) * .5, Y + (R() - .5) * (d - c) * .5, 8, 6); if (o.in) o.in(); });
+    }
+    const n8Em = (g, d, k) => { for (const [c, w] of [['#140502', 7], ['#c2410c', 4], ['#ff8a2a', 2.2], ['#ffe0a0', .9]]) { g.strokeStyle = c; g.lineWidth = w * (k || 1); g.lineJoin = 'round'; g.stroke(new Path2D(d)); } };
+    const n8Lav = (g, R, L, d, x, y, r) => { mxS(g, R, d, '#1a0703', 3, () => { const G = g.createRadialGradient(x, y, 4, x, y, r); G.addColorStop(0, '#ffd27a'); G.addColorStop(.3, '#ff7a1a'); G.addColorStop(.7, '#8f2408'); G.addColorStop(1, '#200803'); g.fillStyle = G; g.fillRect(x - r * 2, y - r * 2, r * 4, r * 4); }); };
+    const n8Pl = (g, R, L, d, a, b, c, e, rv) => { mxS(g, R, d, L(a, b, a + (c - a) * .6, e, '#8d959f', '#474d55', '#14171a'), 2.8, () => { mapGrain(g, R, a, b, c - a, e - b, (c - a) * (e - b) / 20); g.fillStyle = 'rgba(112,52,22,.3)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(a + R() * (c - a), b + R() * (e - b), 2 + R() * 8, 1 + R() * 4, R() * 3, 0, 6.3); g.fill(); } }); (rv || []).forEach(([x, y]) => itRivet(g, x, y, 3.2)); };
+    const n8Arm = s => IT('n8Arm' + s, 190, 220, 95, 196, (g, R, L) => { g.scale(s ? 1 : -1, 1);
+      n8Lav(g, R, L, 'M-6 -164 L32 -158 L44 -110 L48 -60 L40 -24 L4 -26 L-8 -90 Z', 18, -100, 60);
+      n8Rk(g, R, L, [[-14, -168], [12, -178], [36, -164], [42, -132], [30, -112], [2, -110], [-14, -132]]); n8Em(g, 'M-4 -122 L10 -114 L24 -122 L36 -114', .8);
+      n8Rk(g, R, L, [[-12, -104], [8, -114], [40, -112], [58, -94], [64, -58], [54, -30], [2, -28], [-14, -60]], { cr: 3, in: () => n8Em(g, 'M12 -104 L20 -92 L14 -80 L26 -66', .7) }); n8Rk(g, R, L, [[44, -112], [66, -128], [62, -96], [56, -84]], { cr: 0, w: 2.6 });
+      n8Pl(g, R, L, 'M-14 -84 L62 -88 L64 -60 L-12 -54 Z', -14, -88, 64, -54, [[-3, -70], [16, -72], [36, -73], [53, -74]]); g.strokeStyle = MAP_OUT; g.lineWidth = 8; g.beginPath(); g.arc(27, -58, 10, .2, 2.9); g.stroke(); g.strokeStyle = '#8a929d'; g.lineWidth = 4; g.stroke();
+      n8Rk(g, R, L, [[-14, -34], [10, -44], [44, -42], [62, -28], [60, -8], [44, 4], [-2, 4], [-18, -12]], { cr: 1 }); [[-16, 0], [4, 5], [24, 5], [44, 0]].forEach(([x, y], i) => n8Rk(g, R, L, [[x - 2, y - 20], [x + 14, y - 22], [x + 19, y - 8], [x + 14, y + 10], [x + 1, y + 11], [x - 3, y - 4]], { cr: 0, w: 2.4 })); n8Em(g, 'M0 -20 L18 -23 L38 -22 L56 -18', .7); });
+    const n8ColS = () => n8ColT(1), n8ColT = kn => IT(kn ? 'n8Col' : 'n8ColT', 380, 350, 190, 322, (g, R, L) => {
+      if (kn) { itSh(g, 126, 30, 6); [-1, 1].forEach(s => { g.save(); g.scale(s, 1); n8Lav(g, R, L, 'M10 -64 L70 -72 L98 -30 L90 2 H18 Z', 50, -36, 56); n8Rk(g, R, L, [[6, -62], [34, -84], [66, -78], [76, -46], [60, -22], [20, -20]], { cr: 2 }); n8Rk(g, R, L, [[62, -50], [92, -52], [112, -26], [106, 6], [58, 7], [54, -18]], { cr: 1 }); n8Rk(g, R, L, [[14, -22], [50, -24], [58, -4], [48, 7], [14, 7]], { cr: 0 }); n8Pl(g, R, L, 'M52 -62 L80 -72 L98 -50 L90 -28 L62 -24 Z', 52, -72, 98, -24, [[66, -54], [84, -56], [76, -34]]); mxS(g, R, 'M70 -62 L92 -88 L86 -56 Z', L(70, -84, 92, -56, ...IRON), 2.4); g.restore(); }); }
+      // columnas de basalto que le crecen en la espalda, con las lanzas rotas de los que lo cazaron
+      [[-58, -300, -.38, 26], [62, -292, .42, 24], [-30, -316, -.16, 30], [34, -310, .2, 28], [2, -320, .02, 32]].forEach(([x, y, a, w]) => { g.save(); g.translate(x * .8, -196); g.rotate(a); const h = -(y + 196); n8Rk(g, R, L, [[-w / 2, 0], [-w / 2 - 1, -h * .72], [-w * .1, -h], [w * .32, -h * .9], [w / 2 + 1, -h * .66], [w / 2, 0]], { cr: 1, k: .5, c: ['#6d6764', '#393432', '#191615'] }); g.restore(); });
+      [[-84, -214, -.75, 92], [80, -222, .95, 80]].forEach(([x, y, a, h]) => { g.save(); g.translate(x, y); g.rotate(a); mxS(g, R, `M-3.5 0 L-3 ${-h} L1 ${-h - 7} L3.500 ${-h + 3} L3.500 0 Z`, L(-4, 0, 4, 0, ...WOOD), 2.4); mxS(g, R, `M-5 -34 H5 V-26 H-5 Z`, L(-5, 0, 5, 0, ...IRON), 1.8); g.restore(); }); mxS(g, R, 'M-146 -262 Q-168 -250 -170 -222 L-160 -230 L-156 -212 L-146 -226 L-138 -214 Q-134 -240 -140 -258 Z', L(-168, -260, -134, -214, '#a3242a', '#5c0f14', '#210406'), 2.4, () => mapGrain(g, R, -172, -264, 40, 54, 60));
+      // cuerpo: la brasa se ve entre las losas
+      n8Lav(g, R, L, 'M-92 -208 L-40 -228 L40 -228 L92 -208 L86 -140 L58 -64 L-58 -64 L-86 -140 Z', 0, -146, 92); mapGlow(g, 0, -146, 80, '255,120,30', .45);
+      n8Rk(g, R, L, [[-90, -210], [-48, -230], [-6, -222], [-8, -176], [-18, -146], [-58, -140], [-88, -166]], { cr: 3, in: () => n8Em(g, 'M-70 -204 L-56 -190 L-62 -172 L-44 -160', .8) }); n8Rk(g, R, L, [[90, -210], [50, -230], [4, -222], [2, -178], [14, -148], [56, -138], [86, -164]], { cr: 3, in: () => n8Em(g, 'M66 -206 L52 -192 L60 -176 L48 -156', .8) });
+      n8Rk(g, R, L, [[-78, -146], [-50, -132], [-44, -104], [-56, -84], [-68, -104]], { cr: 1 }); n8Rk(g, R, L, [[78, -146], [48, -130], [44, -102], [56, -84], [68, -104]], { cr: 1 }); n8Rk(g, R, L, [[-40, -134], [-16, -140], [-4, -130], [-6, -108], [-38, -106]], { cr: 1, w: 2.6 }); n8Rk(g, R, L, [[40, -132], [14, -142], [4, -130], [4, -108], [36, -104]], { cr: 1, w: 2.6 }); n8Rk(g, R, L, [[-36, -102], [-4, -103], [-3, -84], [-34, -84]], { cr: 0, w: 2.6 }); n8Rk(g, R, L, [[36, -100], [4, -103], [3, -84], [34, -84]], { cr: 0, w: 2.6 });
+      // cinturón de hierro con calavera y trapos del color de la fortaleza
+      mxS(g, R, kn ? 'M-34 -72 L34 -72 L38 -30 L28 -38 L22 -14 L10 -30 L0 -6 L-12 -28 L-22 -12 L-28 -36 L-38 -28 Z' : 'M-34 -72 L34 -72 L40 -14 L28 -26 L22 6 L9 -14 L-1 14 L-13 -12 L-24 8 L-28 -22 L-40 -10 Z', L(-34, -72, 30, 6, '#9c1f26', '#560d12', '#1d0305'), 2.8, () => { mapGrain(g, R, -42, -74, 84, 90, 160); [-18, 2, 20].forEach(x => n8Ln(g, x, -66, x + 3, -20, 'rgba(10,0,0,.5)', 2.6)); });
+      n8Pl(g, R, L, 'M-68 -92 L-30 -86 L30 -86 L68 -92 L66 -66 L28 -58 L-28 -58 L-66 -66 Z', -68, -92, 68, -58, [[-58, -79], [-40, -75], [40, -75], [58, -79]]); mxS(g, R, 'M-24 -92 L24 -92 L28 -70 L0 -48 L-28 -70 Z', L(-24, -92, 24, -50, '#a9b0b8', '#565d66', '#1a1d21'), 2.8); mapSkull(g, 0, -75, 14, ['#d8d0bd', '#857b66', '#2f291f']);
+      // hombros: de un lado placas de hierro con púas, del otro la roca viva
+      n8Rk(g, R, L, [[52, -196], [58, -238], [84, -262], [112, -246], [134, -212], [130, -172], [100, -152], [64, -162]], { cr: 4, in: () => n8Em(g, 'M78 -246 L92 -226 L84 -206 L104 -190 L100 -170', 1) }); n8Rk(g, R, L, [[104, -246], [124, -276], [140, -236], [132, -214]], { cr: 1 }); n8Rk(g, R, L, [[70, -246], [78, -284], [98, -254], [90, -240]], { cr: 1 });
+      n8Pl(g, R, L, 'M-138 -178 L-130 -214 L-100 -236 L-62 -226 L-50 -190 L-64 -156 L-108 -146 L-134 -156 Z', -138, -236, -50, -146, [[-124, -166], [-104, -158], [-82, -160], [-66, -170]]); mxS(g, R, 'M-132 -206 L-98 -230 L-64 -220 L-54 -198 Q-92 -206 -136 -184 Z', L(-132, -230, -54, -184, '#a7afb8', '#5a616a', '#1c1f23'), 2.6, () => mapGrain(g, R, -138, -232, 86, 50, 80)); [['M-128 -210 L-150 -246 L-110 -226 Z'], ['M-104 -230 L-104 -274 L-82 -230 Z']].forEach(([d]) => mxS(g, R, d, L(-140, -270, -84, -214, '#c3cad1', '#5d646d', '#1b1e22'), 2.6)); n8Ln(g, -126, -174, -60, -186, 'rgba(5,6,7,.75)', 2.6);
     });
-    const n8ColH = () => IT('n8ColH', 130, 130, 65, 96, (g, R, L) => {   // cabeza gacha, con argolla en el cuello
-      mxS(g, R, 'M-40 -2 Q-44 -52 -22 -72 Q0 -84 22 -72 Q44 -52 40 -2 L28 22 H-28 Z', L(-40, -78, 40, 20, '#a19a8f', '#5a544d', '#26221f'), 3.2, () => { mapGrain(g, R, -44, -84, 88, 108, 260); mapCrack(g, R, -14, -66, 8, 6); mapCrack(g, R, 24, -40, 6, 5); }); mxS(g, R, 'M-45 -34 L-30 -46 L0 -36 L30 -46 L45 -34 L40 -18 L14 -20 L0 -28 L-14 -20 L-40 -18 Z', L(0, -46, 0, -18, '#7d776e', '#3a3530', '#151210'), 2.6);
-      [-1, 1].forEach(s => { g.save(); g.scale(s, 1); g.fillStyle = '#080505'; g.beginPath(); g.moveTo(8, -18); g.lineTo(32, -25); g.lineTo(29, -10); g.lineTo(12, -8); g.fill(); mapGlow(g, 21, -16, 17, '255,110,30', .95); g.fillStyle = '#ffd08a'; g.beginPath(); g.moveTo(13, -16); g.lineTo(28, -20); g.lineTo(25, -12); g.fill(); mxS(g, R, 'M34 -52 Q62 -60 58 -92 Q44 -80 26 -70 Z', L(28, -90, 60, -52, '#c9bfa8', '#7a6d55', '#2f281c'), 2.6); g.restore(); });
-      mxS(g, R, 'M-24 6 L-18 -4 H18 L24 6 L16 14 H-16 Z', '#0a0706', 2.4); [-13, -4.5, 4.5, 13].forEach(x => mxS(g, R, `M${x - 3.6} -3 H${x + 3.6} L${x} 8 Z`, '#b9ae97', 1.3)); mxS(g, R, 'M-44 18 Q0 34 44 18 L42 32 Q0 48 -42 32 Z', L(0, 18, 0, 44, ...IRON), 2.8, () => mapGrain(g, R, -44, 18, 88, 28, 60)); [-28, 0, 28].forEach(x => itRivet(g, x, 32 - Math.abs(x) * .12, 3));
+    const n8ColH = () => IT('n8ColH', 170, 170, 85, 116, (g, R, L) => {   // cabeza hundida entre los hombros, con bozal de hierro
+      g.translate(0, 22); n8Lav(g, R, L, 'M-34 -58 L34 -58 L38 6 L20 28 H-20 L-38 6 Z', 0, -14, 40);
+      // cuernos: uno entero, el otro partido
+      mxS(g, R, 'M-32 -52 Q-66 -50 -72 -78 Q-74 -98 -58 -110 Q-60 -88 -46 -80 Q-34 -76 -20 -70 Z', L(-70, -108, -22, -50, '#d9cdb2', '#857558', '#2d2517'), 3, () => { mapGrain(g, R, -76, -112, 58, 64, 90); [[-50, -56, -44, -76], [-62, -64, -50, -82], [-70, -80, -57, -90]].forEach(q => n8Ln(g, ...q, 'rgba(20,14,6,.65)', 2.4)); }); mxS(g, R, 'M32 -52 Q52 -50 62 -62 L56 -70 L60 -78 L48 -76 Q36 -74 20 -70 Z', L(20, -78, 62, -50, '#cfc3a8', '#7a6b50', '#2a2216'), 3, () => mapGrain(g, R, 18, -80, 46, 32, 40));
+      n8Rk(g, R, L, [[-38, -56], [-22, -76], [0, -82], [22, -76], [38, -56], [30, -40], [0, -34], [-30, -40]], { cr: 2, in: () => n8Em(g, 'M8 -80 L2 -66 L10 -54 L4 -40', .8) }); [-1, 1].forEach(s => { g.save(); g.scale(s, 1); n8Rk(g, R, L, [[22, -16], [40, -30], [48, -12], [40, 12], [26, 16]], { cr: 1, w: 2.6 }); g.restore(); });
+      [-1, 1].forEach(s => { g.save(); g.scale(s, 1); g.fillStyle = '#090302'; g.beginPath(); g.moveTo(5, -18); g.lineTo(34, -34); g.lineTo(32, -14); g.lineTo(12, -8); g.fill(); mapGlow(g, 21, -20, 19, '255,120,30', 1); g.fillStyle = '#ffe2a0'; g.beginPath(); g.moveTo(10, -16); g.lineTo(30, -27); g.lineTo(26, -16); g.lineTo(14, -12); g.fill(); g.restore(); });
+      n8Rk(g, R, L, [[-48, -44], [-22, -42], [0, -26], [22, -42], [48, -44], [44, -28], [16, -20], [0, -8], [-16, -20], [-44, -28]], { cr: 0, k: .7, c: ['#a09994', '#554e4a', '#282320'] });
+      n8Pl(g, R, L, 'M-42 -8 L-28 -2 L-10 -8 L0 0 L10 -8 L28 -2 L42 -8 L36 20 L18 36 L0 42 L-18 36 L-36 20 Z', -42, -8, 42, 42, [[-33, 4], [33, 4], [-25, 24], [25, 24]]); [-15, -5, 5, 15].forEach(x => { const h = 24 - Math.abs(x) * .5; g.fillStyle = '#0b0403'; g.fillRect(x - 3, 6, 6, h); g.fillStyle = '#ff7a1a'; g.fillRect(x - 1.6, 8, 3.2, h - 4); }); mapGlow(g, 0, 18, 26, '255,120,30', .3);
     });
     const n8PosS = b => IT('n8Pos' + b, 90, 110, 45, 88, (g, R, L) => { itSh(g, 32, 11, 4); mapBlock(g, R, -28, -10, 56, 17, ST_DARK, { cr: 2 }); if (b) { mxS(g, R, 'M-14 -10 L-13 -28 L-5 -22 L2 -34 L8 -25 L14 -30 V-10 Z', L(-14, 0, 14, 0, ...IRON), 2.4, () => mapGrain(g, R, -14, -34, 28, 24, 26)); return; } mxS(g, R, 'M-15 -8 L-12 -62 H12 L15 -8 Z', L(-15, 0, 15, 0, ...IRON), 2.6, () => mapGrain(g, R, -15, -62, 30, 54, 60)); mxS(g, R, 'M-19 -60 L-13 -76 H13 L19 -60 L13 -52 H-13 Z', L(-19, -76, 19, -52, ...IRON), 2.4); for (const [c, w] of [[MAP_OUT, 9], ['#8a929d', 5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, -36, 13, 0, 6.3); g.stroke(); } mapSkull(g, 0, -65, 7); });
     function n8ColG(m) { const q = worldToScreen(m.c.x, m.c.y); if (cmOff(q, 300)) return; n8Glow(q.x, q.y, 420, 280, '#ff6a1a', .22 + .1 * m.lost + .05 * Math.sin(performance.now() / 300)); if (m.phase === 'go') cmRing(q, 395, 0, false, '251,146,60'); m.pts.forEach(o => { const p = worldToScreen(o.x, o.y); if (!o.st && !cmOff(p, 100)) cmRing(p, 92, o.k, o.n > 0 || o.sv, o.sv ? '134,239,172' : o.n || o.k > .02 ? '239,68,68' : '251,191,36'); }); }
     // el coloso de pie: mismas piedras, más piernas y cadenas cortadas en las muñecas
-    const n8Leg = s => IT('n8Leg' + s, 130, 160, 60, 24, (g, R, L) => { g.scale(s ? 1 : -1, 1); const ST = ['#8c867c', '#504b45', '#24201d', '#0f0d0c'];
-      mxS(g, R, 'M-24 96 Q6 84 40 98 Q52 110 48 122 L-28 122 Q-34 108 -24 96 Z', L(-26, 90, 46, 122, ...ST), 3, () => { mapGrain(g, R, -32, 88, 84, 38, 120); [4, 18, 32].forEach(x => n8Ln(g, x, 106, x + 2, 122, 'rgba(6,5,5,.8)', 3)); });
-      mxS(g, R, 'M-20 54 Q6 46 28 54 L34 104 L-22 104 Z', L(-20, 54, 34, 100, ...ST), 3, () => { mapGrain(g, R, -24, 48, 60, 58, 140); mapCrack(g, R, 10, 74, 7, 6); });
-      mxS(g, R, 'M-24 -10 Q4 -22 28 -6 Q38 24 30 58 L-18 58 Q-30 22 -24 -10 Z', L(-24, -16, 34, 56, ...ST), 3, () => { mapGrain(g, R, -30, -20, 66, 80, 200); mapCrack(g, R, -2, 8, 8, 6); mapCrack(g, R, 18, 34, 6, 5); });
-      mxS(g, R, 'M-22 46 Q6 34 34 48 L32 70 Q6 58 -20 70 Z', L(0, 36, 0, 70, ...IRON), 2.8, () => mapGrain(g, R, -24, 36, 58, 36, 50)); [-10, 6, 22].forEach(x => itRivet(g, x, 54, 3.2)); });
+    const n8Leg = s => IT('n8Leg' + s, 150, 170, 70, 30, (g, R, L) => { g.scale(s ? 1 : -1, 1);
+      n8Lav(g, R, L, 'M-20 -8 L28 -8 L32 40 L30 104 H-20 L-22 40 Z', 6, 46, 46);
+      n8Rk(g, R, L, [[-28, -14], [6, -26], [34, -10], [42, 22], [30, 42], [-18, 42], [-32, 18]], { cr: 3 }); n8Rk(g, R, L, [[-22, 60], [6, 54], [32, 60], [40, 88], [34, 104], [-22, 104], [-28, 84]], { cr: 2, in: () => n8Em(g, 'M2 60 L10 74 L2 86 L8 100', .8) });
+      n8Pl(g, R, L, 'M-24 36 L6 26 L36 38 L34 58 L8 70 L-22 58 Z', -24, 26, 36, 70, [[-14, 46], [26, 47]]); mxS(g, R, 'M-6 44 L6 30 L18 44 L7 62 Z', L(-6, 30, 18, 62, '#c3cad1', '#5d646d', '#1b1e22'), 2.4);
+      n8Rk(g, R, L, [[-30, 98], [2, 92], [40, 98], [52, 112], [50, 124], [-30, 124], [-36, 112]], { cr: 1 }); [-2, 18, 36].forEach(x => n8Rk(g, R, L, [[x - 6, 108], [x + 9, 107], [x + 13, 118], [x + 9, 126], [x - 7, 126]], { cr: 0, w: 2.4 })); });
     const n8Esc = () => IT('n8Esc', 320, 130, 160, 104, (g, R, L) => {   // lo que queda: un montón de piedras con brasa adentro
       itSh(g, 138, 20, 4); mapGlow(g, 0, -20, 90, '255,110,30', .55);
-      [[-104, -4, 40, 30], [96, -2, 46, 32], [-58, -8, 52, 44], [54, -10, 54, 46], [-8, -22, 66, 58], [-30, 6, 50, 30], [28, 8, 56, 30], [-78, 10, 34, 20], [84, 12, 36, 20]].forEach(([x, y, w, h]) => { const a = w / 2, b = h, j = () => (R() - .5) * 7; mxS(g, R, `M${x - a + j()} ${y} L${x - a + 5 + j()} ${y - b * .62 + j()} L${x - a * .3 + j()} ${y - b + j()} L${x + a * .5 + j()} ${y - b * .9 + j()} L${x + a + j()} ${y - b * .4 + j()} L${x + a - 3} ${y + 5} Z`, L(x - a, y - b, x + a, y + 4, '#928c82', '#504b45', '#211e1b'), 2.8, () => { mapGrain(g, R, x - a - 4, y - b - 4, w + 8, h + 12, w * 2); mapCrack(g, R, x, y - b * .6, 6, 5); }); });
+      [[-104, -4, 40, 30], [96, -2, 46, 32], [-58, -8, 52, 44], [54, -10, 54, 46], [-8, -22, 66, 58], [-30, 6, 50, 30], [28, 8, 56, 30], [-78, 10, 34, 20], [84, 12, 36, 20]].forEach(([x, y, w, h]) => { const a = w / 2, b = h, j = () => (R() - .5) * 7; n8Rk(g, R, L, [[x - a + j(), y], [x - a + 5 + j(), y - b * .62 + j()], [x - a * .3 + j(), y - b + j()], [x + a * .5 + j(), y - b * .9 + j()], [x + a + j(), y - b * .4 + j()], [x + a - 3, y + 5]], { cr: 1 }); });
     });
     function n8ColB(x, y, o) {   // o: k (0 arrodillado, 1 de pie), l y r (brazos: 0 colgando, 3 arriba), ln (se agacha), mv y ph (paso)
       const K = 1.02, t = performance.now() / 1000, sy = .45 + .55 * o.k, st = o.k > .12, T = (-52 * o.k + (o.ln || 0)) * K + (o.mv ? -Math.abs(Math.sin(o.ph)) * 5 : Math.sin(t * 1.7) * 1.8);
@@ -15424,6 +15520,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         Object.assign(e, { type: 'hunter', x: sp.x, y: sp.y, radius: 20, speedMult: 0, heading: Math.atan2(p.y - sp.y, p.x - sp.x), hitCd: 0 });
         e.maxHp = e.hp = 1e9; m.mon = e;
       }
+      if (corN(6) && !COR_SOBREV.has(type) && m.left < 900) m.left = Math.round(m.left * COR_MIS);
       m.total = m.left;
       if (!quiet && !m.waiting) showToast(`Misión: ${m.text}`);
       if (m.waiting) showToast(`Misión: ${m.text} · acércate para empezar`);
@@ -15694,7 +15791,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.obsGrid = grid;
     }
     function gruntify(e) {
-      if (!['grunt', 'brute', 'runner'].includes(e.type)) { Object.assign(e, { type: 'grunt', speedMult: 1, radius: 17, bossLabel: '' }); e.maxHp = state.time < 30 ? 30 : Math.round(hpBase(state.time) * (HP_MULT.grunt || 1)); e.hp = e.maxHp; }
+      if (!['grunt', 'brute', 'runner'].includes(e.type)) { Object.assign(e, { type: 'grunt', speedMult: 1, radius: 17, bossLabel: '' }); e.maxHp = state.time < 30 ? 30 : Math.round(hpBase(state.time) * corHp() * (HP_MULT.grunt || 1)); e.hp = e.maxHp; }
     }
     const missionEase = () => [0.4, 0.7][state.missionIdx] || 1;   // misiones 1 y 2: menos enemigos extra de la misión (el héroe todavía es débil)
     const TOWER_PULSE = { cd: 4, k: 0.5, R: 130, cd1: 3, k1: 0.6 };   // la primera misión (héroe más débil) usa cd1/k1
@@ -15708,7 +15805,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         { const q = projectOpen(T.x + Math.cos(a) * d, T.y + Math.sin(a) * d, 60); x = q.x; y = q.y; }
         if (!blockedAt(x, y, 20)) break;
       }
-      if (!['grunt', 'brute', 'runner'].includes(e.type)) { Object.assign(e, { type: 'grunt', speedMult: 1, radius: 17, bossLabel: '' }); e.maxHp = state.time < 30 ? 30 : Math.round(hpBase(state.time) * (HP_MULT.grunt || 1)); e.hp = e.maxHp; }
+      if (!['grunt', 'brute', 'runner'].includes(e.type)) { Object.assign(e, { type: 'grunt', speedMult: 1, radius: 17, bossLabel: '' }); e.maxHp = state.time < 30 ? 30 : Math.round(hpBase(state.time) * corHp() * (HP_MULT.grunt || 1)); e.hp = e.maxHp; }
       e.x = x; e.y = y; e.tw = true; e.twCd = Math.random() * 0.8;
     }
     function towerEnemy(e, T, dt, slow) {
@@ -15754,7 +15851,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // Torre y escolta no empiezan hasta que el jugador entra en rango: así no los matan antes de que te des cuenta
     const MISSION_ACT = 400;   // el héroe tiene que estar más cerca para que arranque
     function activateMission(m) {
-      m.waiting = false; m.hinted = true; if (m.type === 'escort') m.left = escLimit(m);
+      m.waiting = false; m.hinted = true; if (m.type === 'escort') m.left = Math.round(escLimit(m) * (corN(6) ? COR_MIS : 1));
       const hint = document.getElementById('missionHint'); if (hint) hint.style.display = 'none';
       const T = m.tower;
       if (m.type === 'escort') {
@@ -15803,18 +15900,18 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (H.t > 0) { H.t -= dt; if (H.t <= 0) H.list.forEach(o => shout(o)); return; }
       if (!shoutOn) { state.cardHold = null; checkPendingCardDrafts(); }
     }
-    const WL_BOSSDOWN = ['Ese inútil no era nada. Tengo más.', '¿Te crees fuerte por eso?', 'Disfrútalo. Lo peor todavía no llegó.', 'Uno menos… y todavía faltan muchos.'];
+    const WL_BOSSDOWN = ['Era el menor de los míos. Reza por no conocer al siguiente.', 'Tendrá una tumba con honores. Tú no tendrás ninguna.', 'Has derramado sangre que me pertenecía. Tendrás que pagarla.', 'Uno ha caído. Yo tenía un ejército antes de que tú nacieras.'];
     const WL_SAY = {
-      armor: '¡No se te ocurra tomar mis pertenencias!',
-      gold: 'Mi recaudador ya juntó el oro de las aldeas. Antes de que lo alcances, va a estar en mi tesoro.',
-      hunter: 'Intenta sobrevivir a mi cazador. Él nunca falla.',
-      zone: '¡Derriben esa torre y capturen a ese insecto!',
-      escort: 'Tu compañero no va a poder librarse de mis seguidores.',
-      nests: 'Mis campamentos crecen. Pronto serán un ejército.',
-      shrink: 'Que la niebla te consuma.'
+      armor: 'Quien toca lo que es mío pierde primero las manos.',
+      gold: 'Las aldeas ya pagaron su tributo. Antes del ocaso, ese oro dormirá en mis arcas.',
+      hunter: 'He soltado a mi cazador. Jamás ha vuelto sin su presa.',
+      zone: 'Derriben esa torre piedra por piedra, y tráiganme a quien la defiende.',
+      escort: 'Tu compañero camina entre mis filas. Solo ha elegido dónde morir.',
+      nests: 'Hoy son tres campamentos. Al amanecer serán un ejército.',
+      shrink: 'La niebla no tiene prisa. Tampoco deja huesos.'
     };
-    const WL_WIN = ['¡Malditos! Esto no termina acá.', '¡Imposible! Lo vas a pagar.', 'Ganaste esta… nada más.'];
-    const WL_LOSE = ['Mi poder crece…', 'Ja. Así de fácil.', 'Cada fracaso tuyo me hace más fuerte.', 'Me alimento de tus derrotas.'];
+    const WL_WIN = ['Guarda bien este recuerdo. Será el último que te enorgullezca.', 'Ganaste un día de vida. No es lo mismo que ganar la guerra.', 'Empiezo a recordar tu rostro. Eso nunca le ha traído suerte a nadie.'];
+    const WL_LOSE = ['Ni siquiera tuve que ponerme de pie.', 'Cada derrota tuya vuelve más pesada mi mano.', 'Otros pelearon mejor, y también yacen bajo esta tierra.', 'Así empieza siempre el final de los valientes.'];
     const pickOf = a => a[Math.floor(Math.random() * a.length)];
     const MIS_T = [60, 180, 300, 420];   // v234: un evento por minuto. Misiones 1:00, 3:00, 5:00, 7:00 · jefes 2:00, 4:00, 6:00, 8:00
     function devTime(d, abs) {   // DEV: mueve el reloj. Si salta por encima de un evento, ese evento se da por salteado para que el resto siga en su horario
@@ -15839,19 +15936,19 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     // v312: misiones del mapa 5 (el palacio de Vorgath). Las presenta el Custodio del Trono
     const M5_MIS = {
-      armor: ['Roba las 5 llaves del Patio del Trono', 'Junta las 5 llaves antes de que se acabe el tiempo', 'Las llaves del patio no salen de nuestras manos. Ni lo sueñes.'],
+      armor: ['Roba las 5 llaves del Patio del Trono', 'Junta las 5 llaves antes de que se acabe el tiempo', 'Las llaves del patio solo han cambiado de manos una vez: cuando murió quien las guardaba.'],
       gold: ['Atrapa al tesorero real', 'Lleva el tributo de las aldeas al tesoro de Vorgath: alcánzalo antes de que llegue', 'El tributo de nuestro señor siempre llega a su tesoro.'],
-      hunter: ['Esquiva al campeón de la guardia', 'Esquívalo hasta que se canse: no lo puedes lastimar', 'El campeón de la guardia te va a cansar antes de que lo toques.'],
-      zone: ['Defiende la celda del prisionero', 'Acércate a la celda y defiéndela de los guardias', 'Ese prisionero no va a salir de su celda. ¡Guardias!'],
-      escort: ['Libera al prisionero', 'Acércate al prisionero y llévalo hasta la bandera', 'Ningún prisionero escapa del palacio de nuestro señor.'],
-      nests: ['Destruye los 3 cuarteles de la guardia', 'Rómpelos antes de que se acabe el tiempo', 'Mientras los cuarteles sigan en pie, la guardia nunca se rinde.'],
+      hunter: ['Esquiva al campeón de la guardia', 'Esquívalo hasta que se canse: no lo puedes lastimar', 'Nuestro campeón ha sobrevivido a cien asedios. Tú no serás el último.'],
+      zone: ['Defiende la celda del prisionero', 'Acércate a la celda y defiéndela de los guardias', 'Esa celda se cerró para siempre. ¡Guardias, que nadie se acerque!'],
+      escort: ['Libera al prisionero', 'Acércate al prisionero y llévalo hasta la bandera', 'Muchos salieron de esas mazmorras. Ninguno por su propio pie.'],
+      nests: ['Destruye los 3 cuarteles de la guardia', 'Rómpelos antes de que se acabe el tiempo', 'Mientras quede un cuartel en pie, la guardia no conocerá la rendición.'],
       shrink: ['La sombra del trono', 'Corre a la piedra rúnica: es lo único que frena la sombra de Vorgath', 'La sombra de nuestro señor crece mientras duerme.']
     };
     const M5_WL = {
-      win: ['¡Insolente! Nuestro señor se va a enterar de esto.', 'No importa. El trono sigue en pie.', 'Disfruta tu victoria... será la última.'],
-      lose: ['Así cuidamos el sueño de nuestro señor.', 'Ja. Nadie pasa.', 'Cada fracaso tuyo alimenta el sueño de Vorgath.'],
-      boss: [n => `¡${n}, protege el trono!`, n => `${n}, que no llegue al patio.`, n => `A ver cuánto aguantas contra ${n}, de la guardia real.`],
-      down: ['Un guardián menos... pero el patio te espera.', 'Ese guardián no merecía su lugar.', 'No celebres. Todavía tienes que pasar por nosotros.']
+      win: ['Nuestro señor sabrá tu nombre cuando despierte. Eso debería asustarte.', 'Reyes mejores que tú ganaron una batalla aquí. El trono sigue en pie.', 'Saborea esta victoria. No habrá quien la cuente.'],
+      lose: ['Así velamos el descanso de nuestro señor.', 'Estas piedras han visto caer a miles. Contigo no harán excepción.', 'Con cada fracaso tuyo, Vorgath respira más hondo.'],
+      boss: [n => `${n}, tu juramento te llama. Protege el trono.`, n => `${n}, que su camino termine antes del patio.`, n => `${n} juró morir por esta corona. Comprueba si decía la verdad.`],
+      down: ['Cumplió su juramento. Nosotros cumpliremos el nuestro.', 'La muralla pierde una piedra, y sigue siendo muralla.', 'No celebres. Entre tú y el trono todavía estamos nosotros.']
     };
     const m5Mis = () => CUR_MAP.id === 'm5' && !state.corrupt;
     const wlL = k => m5Mis() ? M5_WL[k] : { win: WL_WIN, lose: WL_LOSE, boss: WL_BOSS, down: WL_BOSSDOWN }[k];
@@ -17303,7 +17400,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const PRISA = [{ pz: 1, pv: 1, vs: 1 }, { pz: 1.6, pv: 1.4, vs: 1.1 }, { pz: 2.6, pv: 2, vs: 1.2 }], prisa = () => PRISA[state.diff | 0] || PRISA[0];
     const PAUSAS = ['gcd', 'atk', 'fGap', 'cGap', 'vGap', 'elCd', 'spCd', 'xCd', 'blinkCd'];
     function bossPrisa(e, dt) {
-      const k = (e.vorgath ? prisa().pv : prisa().pz) - 1; if (k <= 0 || e.dummy || midAtk(e)) return;
+      const k = (e.vorgath ? prisa().pv : prisa().pz) - 1 + (e.cF ? .8 : 0); if (k <= 0 || e.dummy || midAtk(e)) return;
       for (const c of PAUSAS) if (e[c] > 0) e[c] = Math.max(0, e[c] - dt * k);
     }
     function enemyAbility(e, dt, dx, dy, dist) {
@@ -19473,6 +19570,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         B(g, '30 orbes de experiencia', () => { for (let i = 0; i < 30; i++) { const o = xpPool.acquire(), a = i * 2.4, r = 130 + i * 5; Object.assign(o, { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, value: [3, 15, 60][i % 3], big: false, radius: 6, magnetized: false }); } closeDev(); });
         B(g, 'Aliado al azar', () => { const L = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h)); spawnAlly(L[Math.floor(Math.random() * L.length)], p.x + 70, p.y); closeDev(); });
         B(g, 'Cofre de recompensa', () => { T('Se gana al terminar la partida'); }, { keep: true });
+        B(g, 'Corrupción −', () => { state.cor = Math.max(0, (state.cor | 0) - 1); T('Corrupción ' + state.cor + ': ' + corTx(state.cor, CUR_MAP.id)); }, { re: true }); B(g, 'Corrupción +', () => { state.cor = Math.min(COR_MAX, (state.cor | 0) + 1); T('Corrupción ' + state.cor + ': ' + corTx(state.cor, CUR_MAP.id)); }, { re: true });
+        B(g, 'Corrupción de esta partida: ' + (state.cor | 0), () => T(corTx(state.cor | 0, CUR_MAP.id)), { full: true, keep: true });
         B(g, 'Furia del mapa: ' + (state.dev.wr ? 'SÍ' : 'NO'), () => { state.dev.wr = !state.dev.wr; }, { on: state.dev.wr, re: true, full: true });
         [['muro', 'Oleada: muro'], ['pinza', 'Oleada: pinza'], ['anillo', 'Oleada: anillo'], ['jauria', 'Oleada: jauría'], ['falange', 'Oleada: falange']].forEach(([k, l]) => B(g, l, () => { hvLaunch(state.hv || (state.hv = hvNew()), k, 1); closeDev(); }));
       } else if (key === '4.tiempo') {
@@ -19497,6 +19596,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         B(g2, 'Desbloquear personajes', () => { save.unlocked = save.unlocked || {}; HEROES.forEach(h => { save.unlocked[h.id] = 1; }); persist(); renderHeroSel(); T('Personajes desbloqueados'); }, { re: true });
         B(g2, 'Bloquear jefes y mapas', () => { devBakUp(); save.mapWins = { m1: 0 }; save.mapOwned = { m1: 1 }; save.thrones = {}; save.mapSel = 'm1'; persist(); renderMapBar(); T('Jefes y mapas bloqueados'); }, { re: true });
         B(g2, 'Desbloquear jefes y mapas', () => { devBakUp(); MAP_ORDER.forEach(id => { save.mapOwned[id] = 1; save.mapWins[id] = Math.max(1, save.mapWins[id] || 0); }); persist(); renderMapBar(); T('Jefes y mapas desbloqueados'); }, { re: true });
+        B(g2, 'Corrupción: abrir los 10 niveles', () => { devBakUp(); MAP_ORDER.forEach(id => { save.cor[id] = COR_MAX; }); persist(); renderMapBar(); T('Corrupción abierta en los 5 mapas'); }, { re: true }); B(g2, 'Corrupción: cerrar', () => { devBakUp(); save.cor = {}; save.corS = {}; persist(); renderMapBar(); T('Corrupción cerrada'); }, { re: true });
         B(g2, 'Logros: la mitad', () => { devBakUp(); achDev(.5); rankBtnUpd(); T('Logros a la mitad: ábrelos en el menú'); }, { re: true }); B(g2, 'Logros: todos', () => { devBakUp(); achDev(1); rankBtnUpd(); T('Todos listos para reclamar'); }, { re: true }); B(g2, 'Ver el platino', () => { platVer = true; platUi(); platOpen(); T('La portada y el menú se ven de platino hasta que cierres el juego. No se guarda nada'); });
         B(g2, 'Logros: empezar de cero', () => { devBakUp(); save.ach = { n: {}, x: {}, m: {}, v: {}, c: {} }; persist(); rankBtnUpd(); T('Logros en cero'); }, { re: true, full: true });
         B(g2, 'Ver la portada ahora', () => { saveRun(); devReload(); }, { full: true, keep: true });
@@ -19789,7 +19889,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.hatch && Math.hypot(state.hatch.x - p.x, state.hatch.y - p.y) < 58) { finishMatch(true); return; }
       updateEndless(dt); if (CUR_MAP.catapult) updateCatapults(dt);
       updateAltar(dt);
-      updateHazards(troSlow(dt)); comNext(1); updateMbo(troSlow(dt)); comNext(null); updateWrath(dt); updateHorde(dt); updateTrophies(dt);
+      updateHazards(troSlow(dt)); comNext(1); updateMbo(troSlow(dt)); comNext(null); updateWrath(dt); updateHorde(dt); corTick(dt); updateTrophies(dt);
       updateAllies(dt);
       updateHeroMods(dt);
       updateZones(dt);
@@ -19831,7 +19931,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           let h = Math.min(p.maxHp - p.hp, p.regen);
           h = Math.min(h, healBudget(p)); healSpend(p, h);   // v243: comparte el tope de 10/s con el resto de la curación
           p.hp += h;
-          if (h >= 0.5) state.texts.push({ x: p.x, y: p.y, v: '+' + Math.round(h), c: '#4ade80', life: 0.8 });
+          if (h >= 0.5) state.texts.push({ x: p.x, y: p.y, v: '+' + Math.round(h * (corN(2) ? COR_HEAL : 1)), c: '#4ade80', life: 0.8 });
         }
       }
 
@@ -20066,9 +20166,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (e.jau === 2 && !jauSync(e)) return;
         comNext(e); const dt = troDt(e, dtU);
         if (e.type === 'miniboss' || e.type === 'finalboss') {
-          if (e.jau !== 2 && (!e.dormant || state.duelCut)) activeBoss = e;
+          if (e.jau !== 2 && (!e.dormant || state.duelCut) && !(e.comp && activeBoss)) activeBoss = e;
           if (!e.dummy) { const R = bossCapR(e), RK = bossRes(e); e.bk = Math.min(R * RK, (e.bk === undefined ? R * RK : e.bk) + R * dtU); e.capR = R; } // el tope se recarga con dt real (state.time se congela en misiones/minijefes)
-          if (!e.p2 && e.hp < e.maxHp * 0.5) {
+          if (corN(5) && !e.cF && corMb(e) && !e.dummy && e.hp < e.maxHp * COR_RAGE) { e.cF = 1; e.speedMult *= 1.08; e.angP = .001; showToast(`¡La corrupción se apodera de ${e.pname}!`); state.rings.push({ x: e.x, y: e.y, r0: 20, r1: 280, life: .7, max: .7, c: COR_RGB, w: 9 }); burst(e.x, e.y - 30, 24, COR_COL, 260); }
+          if (!e.p2 && (e.hp < e.maxHp * 0.5 || (corN(10) && e.type === 'finalboss' && !e.vorgath && !e.dummy && !e.dormant && state.arena && !inScene()))) {
             e.p2 = true; e.speedMult *= 1.2; e.spCd = 2.5; if (!e.vorgath && !e.dummy) e.angP = .001;
             showToast(`¡${e.bossLabel} se enfurece!`); state.shake = Math.max(state.shake, 14); sfx(70, 0.5, 'sawtooth', 0.1);
             state.rings.push({ x: e.x, y: e.y, r0: 20, r1: 260, life: 0.6, max: 0.6, c: '239, 68, 68', w: 8 });
@@ -20413,7 +20514,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       achCommit(result); if (state.stats) state.stats.end = state.time;   // v1.0.2: sin esto el historial calculaba el daño por segundo con el reloj del menú
       state.recorded = true;
       save.history = save.history || [];
-      save.history.unshift({ ts: Date.now(), hero: state.player.id, name: state.player.name, res: result, map: state.mapId, time: Math.round(state.time), lvl: state.level, kills: state.kills, boss: state.bossKills, diff: state.diff | 0, mis: state.missionsDone, det: runDetail(coins), st: JSON.parse(JSON.stringify(state.stats)), ...(devRun() ? { dev: 1 } : {}) });
+      save.history.unshift({ ts: Date.now(), hero: state.player.id, name: state.player.name, res: result, map: state.mapId, time: Math.round(state.time), lvl: state.level, kills: state.kills, boss: state.bossKills, diff: state.diff | 0, ...(state.cor ? { cor: state.cor } : {}), mis: state.missionsDone, det: runDetail(coins), st: JSON.parse(JSON.stringify(state.stats)), ...(devRun() ? { dev: 1 } : {}) });
       { let a = 0, b = 0; save.history = save.history.filter(h => h.dev ? ++b <= 10 : ++a <= 40); }   // 1.0.27: las 40 últimas normales y las 10 últimas DEV, cada una con su lugar
       if (!devRun() && (result !== 'quit' || state.time >= 60)) { save.ver.p = (save.ver.p || 0) + 1; verMira(); }
       state.newUnlocks = [];
@@ -20435,7 +20536,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!devRun()) save.exc = Math.min(25, Math.round(((save.exc || 0) + (victory ? 0.5 : 0.1)) * 10) / 10);   // chance de pieza Excelente: +0,5% por victoria, +0,1% por derrota (abandonar no cuenta)
       if (victory && !devRun()) {
         const mid = state.mapId || 'm1', before = save.mapWins[mid] || 0;
-        save.mapWins[mid] = before + 1; if (!before && STORY[mid]) state.storyWin = STORY[mid].win;
+        save.mapWins[mid] = before + 1; state.corMsg = corGana(); if (!before && STORY[mid]) state.storyWin = STORY[mid].win;
         const nx = MAPS[MAP_ORDER[MAP_ORDER.indexOf(mid) + 1]];
         if (nx && nx.need === mid && before < nx.winsNeed && before + 1 >= nx.winsNeed && !save.mapOwned[nx.id]) setTimeout(() => showToast('¡Ya puedes comprar el mapa ' + nx.name + '! (menú principal)'), 1200);
       }
@@ -20450,7 +20551,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       sum.style.cssText = 'text-align:center;line-height:1.5';
       sum.innerHTML = `<div style="margin-bottom:8px;color:#cbd5e1">${heroFull(p.id)} · Nivel ${state.level}</div><div style="display:flex;gap:6px;margin-bottom:8px">${tile('⏱', formatTime(state.realT || state.time), 'Tiempo real')}${tile('☠', state.kills, 'Bajas')}${tile('<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M6 21V3"/><path d="M6 4h12l-3 4.5 3 4.5H6"/></svg>', state.missionsDone + '/4', 'Misiones')}${tile('<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/><path d="M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>', '+' + coins, 'Monedas')}</div>` +
         (dmgE.length ? `<div style="text-align:left;margin:4px 0 2px;font-size:12.5px"><b>Qué pegó más</b> <small style="color:#94a3b8">(daño por segundo)</small>${dmgE.slice(0, 6).map(([k, v, ps]) => `<div style="margin:3px 0"><div style="display:flex;justify-content:space-between"><span>${srcLabel(k)}</span><span><b>${fmtDps(ps)}</b> · ${Math.round(v / dtot * 100)}%</span></div><div style="height:6px;background:#1e293b;border-radius:4px"><div style="height:6px;width:${Math.max(2, ps / dmgE[0][2] * 100)}%;background:${srcCol(k)};border-radius:4px"></div></div></div>`).join('')}</div>` : '') +
-        endTxt + (state.newThrone ? `<div style="margin:8px 0;padding:8px;border:1px solid #b45309;border-radius:10px;background:rgba(127,29,29,.2);color:#fde68a;font-size:13px">👑 Su cabeza ya está en el Salón de los Tronos (menú principal).</div>` : '') + (victory && state.storyWin ? `<div style="margin:8px 0;padding:8px;border:1px solid #b45309;border-radius:10px;background:rgba(180,83,9,.15);color:#fde68a;font-size:13px;font-style:italic">📜 ${state.storyWin}</div>` : '') + (victory && state.betrayed ? `<div style="margin:8px 0;padding:8px;border:1px solid #7f1d1d;border-radius:10px;background:rgba(127,29,29,.25);color:#fecaca;font-size:13px">🗡️ Te traicionaron por la espalda.</div>` : '')   /* v315: sin aviso del próximo Warlord (Yoel) */ +
+        endTxt + (victory && state.corMsg || '') + (state.newThrone ? `<div style="margin:8px 0;padding:8px;border:1px solid #b45309;border-radius:10px;background:rgba(127,29,29,.2);color:#fde68a;font-size:13px">👑 Su cabeza ya está en el Salón de los Tronos (menú principal).</div>` : '') + (victory && state.storyWin ? `<div style="margin:8px 0;padding:8px;border:1px solid #b45309;border-radius:10px;background:rgba(180,83,9,.15);color:#fde68a;font-size:13px;font-style:italic">📜 ${state.storyWin}</div>` : '') + (victory && state.betrayed ? `<div style="margin:8px 0;padding:8px;border:1px solid #7f1d1d;border-radius:10px;background:rgba(127,29,29,.25);color:#fecaca;font-size:13px">🗡️ Te traicionaron por la espalda.</div>` : '')   /* v315: sin aviso del próximo Warlord (Yoel) */ +
         `<div style="font-size:11.5px;color:#64748b;margin-top:6px">Más detalle en Historial</div>` +
         ((state.newUnlocks || []).length ? `<div style="margin-top:10px;padding:10px;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.12);color:#fde68a;font-weight:800">🔓 ¡Desbloqueaste a ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0])(state.newUnlocks.map(heroName))}!<br><small style="font-weight:400">Lo encuentras en el menú Héroes</small></div>` : '') + achEndHtml();
       document.getElementById('gameOverScreen').classList.remove('hidden');
@@ -20470,7 +20571,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!save.chests.length) return;
       cofSella(); const pl = gr === undefined ? save.chests : save.chests.filter(c => cofGr(c) === gr), cs = todos ? pl.slice() : pl.slice(0, 1), c = cs[0], items = []; if (!c) return;
       persistLote(() => cs.forEach(c => {
-        save.chests.splice(save.chests.indexOf(c), 1); aN('ch'); items.push(...(c.exc ? [randExc()] : rollItems(!!c.w, 1, cofDif(c))));   // un cofre, un objeto
+        save.chests.splice(save.chests.indexOf(c), 1); aN('ch'); items.push(...(c.exc ? [randExc()] : rollItems(!!c.w, 1, cofDif(c), c.cr)));   // un cofre, un objeto
       }));
       updEquipBadge();
       const N = cs.length, cd = N === 1 && c.daily ? undefined : cs.reduce((m, q) => Math.max(m, cofDif(q)), 0), top = items.reduce((m, i) => Math.max(m, i.r), 0), ov = document.createElement('div'), $q = s => ov.querySelector(s), CM = cofMejor(cs), PD = esDerr(CM);
@@ -20479,7 +20580,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const D = $q('.cofD'); let fase = 0;
       const abre = () => {
         if (fase) return; fase = 1; if (!ov.isConnected) return; ov.classList.add('ya'); COF.destello(top);
-        D.innerHTML = `<div class="cofT">${N > 1 ? `¡${N} cofres abiertos!` : c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : '¡Equipo conseguido!'}</div>${N === 1 && !c.daily ? `<div style="margin:-6px 0 4px;font:700 12.5px system-ui;color:${DIFFS[cd].col}">Cofre de ${PD ? 'derrota ·' : 'dificultad'} ${DIFFS[cd].n}</div>` : ''}`;
+        D.innerHTML = `<div class="cofT">${N > 1 ? `¡${N} cofres abiertos!` : c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : '¡Equipo conseguido!'}</div>${N === 1 && !c.daily ? `<div style="margin:-6px 0 4px;font:700 12.5px system-ui;color:${DIFFS[cd].col}">Cofre de ${PD ? 'derrota ·' : 'dificultad'} ${DIFFS[cd].n}${c.cr ? ' · Corrupción ' + c.cr : ''}</div>` : ''}`;
         if (N > 1) varios(); else items.forEach((it, i) => {
           const row = document.createElement('div'); row.className = 'cofP' + (it.r === 4 ? ' gl4' : ''); row.style.cssText = `border-color:${RCOL[it.r]};box-shadow:${gearGlow(it.r)};animation-delay:${.12 + i * .35}s`;
           row.appendChild(gearCanvas(it.slot, it.r, 68, it.set)); row.insertAdjacentHTML('beforeend', ficha(it)); D.appendChild(row);
@@ -20546,10 +20647,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (m.style.display !== 'block') { m.textContent = 'Se avecina un infierno inminente...'; m.style.display = 'block'; }
       m.style.opacity = op.toFixed(2);
     }
-    const WL_BOSS = [n => `¡Ve, ${n}! Tráeme su cabeza.`, n => `${n}, encárgate de esta molestia.`, n => `¡Ve, ${n}! Que no quede nada.`, n => `A ver cuánto aguantas contra ${n}.`];
+    const WL_BOSS = [n => `Ve, ${n}. Tráeme su cabeza, y tendrás tierras propias.`, n => `${n}, haz que el silencio vuelva a mis tierras.`, n => `Ve, ${n}. Que no quede nada que enterrar.`, n => `Ejércitos enteros huyeron de ${n}. Veamos qué haces tú.`];
     function warlordAnnounce(e) {
       shoutClear();
-      if (e.k === 'final') { shout({ w: CUR_MAP.id === 'm5' && !state.corrupt ? 'Se acabó. Ahora te las ves conmigo.' : 'Se terminó. Me toca hacer el trabajo sucio.', secs: 4 }); return; }
+      if (e.k === 'final') { shout({ w: CUR_MAP.id === 'm5' && !state.corrupt ? 'Ya no queda nadie a quien enviar. Las puertas del patio son nuestras.' : 'Basta de enviar a otros. Yo mismo cerraré tu tumba.', secs: 4 }); return; }
       if (e.k.startsWith('mis')) { { const ln = m5Mis() && M5_MIS[e.ty] ? M5_MIS[e.ty][2] : CM_TXT[e.ty] ? CM_TXT[e.ty][2] : WL_SAY[e.ty]; if (ln) shout({ w: ln, secs: 4 }); } return; }
       const arch = state.bossPlan && state.bossPlan[0], nm = arch && BOSS_ARCH[arch] ? nextBossName() : 'mi guerrero';   // v262: el Warlord lo nombra por su nombre
       shout({ w: pickOf(wlL('boss'))(nm), secs: 4 });
@@ -20955,6 +21056,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.ellipse(0, 4 * scale, (e.type === 'gold' ? 21 : 15) * scale, (e.type === 'gold' ? 9 : 8) * scale, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      if (e.cr && !BAKE && hordeMob(e)) { ctx.drawImage(glowSpr(COR_COL), -34, -58, 68, 74); }   // v1.0.86: el común corrupto brilla en verde
       if ((e.type === 'hunter' && !e.weak) || e.type === 'champion') {   // el dorado ya no lleva círculo
         const hu = e.type === 'hunter', ap = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * (hu ? 7 : 4)), ar = 50 + ap * 8;   // aura suave que pulsa (antes: aro)
         const ag = ctx.createRadialGradient(0, -26, 6, 0, -26, ar), ac = hu ? '239,68,68' : '251,146,60';
@@ -21986,7 +22088,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       drawNWGround(); drawMdGround();
       state.zones.forEach(drawZone);
       state.decals.forEach(d => { const q = worldToScreen(d.x, d.y); fxG(fxTex.scorch(), q.x, q.y, d.r * 1.1, d.x % 6, d.life / 1.2); });
-      drawTroGround(); drawTrail(); esDraw(0); drawFxGround(); drawHazards(); drawMboGround();
+      drawTroGround(); drawTrail(); esDraw(0); drawFxGround(); corDibuja(); drawHazards(); drawMboGround();
       if (state.hatch) drawPortal(worldToScreen(state.hatch.x, state.hatch.y));
       if (state.altar) drawAltar(state.altar);
       const ms = state.mission;
@@ -22671,7 +22773,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // v268: guardar la partida en curso. Se guarda sola cada 8 s y al pasar a segundo plano; al volver se ofrece "Continuar partida".
     // Se guarda lo del héroe y el progreso de la partida; los enemigos y efectos en pantalla no (vuelven a aparecer). Un jefe vivo reaparece.
     const RUN_KEY = 'horde-run';
-    const RUN_SKIP = new Set(['castle', 'egg', 'forest', 'trail', 'trT', 'vault', 'vDoor', 'vBlack', 'vaultCoins', 'roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'brk', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'draftTr', 'tfx', 'mbo', 'pull', 'bossDraftQ', 'juggles', 'mdx', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
+    const RUN_SKIP = new Set(['corB', 'corCh', 'corCo', 'castle', 'egg', 'forest', 'trail', 'trT', 'vault', 'vDoor', 'vBlack', 'vaultCoins', 'roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'brk', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'draftTr', 'tfx', 'mbo', 'pull', 'bossDraftQ', 'juggles', 'mdx', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
     const runRep = (k, v) => v instanceof Set ? { __set: [...v] } : (v instanceof Map || typeof v === 'function' || (v && typeof v === 'object' && v.active !== undefined && v.hp !== undefined)) ? undefined : v;
     const runRev = (k, v) => v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
     let runBad = new Set();
@@ -22685,7 +22787,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const pl = {}; for (const k in state.player) { const v = state.player[k]; if (k === 'x' || k === 'y' || typeof v === 'function' || v instanceof Map) continue;
           try { const j = JSON.stringify(v, runRep); if (j !== undefined) pl[k] = JSON.parse(j); } catch (e) {} }
         if (state.wolfF) pl.moveSpeed /= WOLF_MS; if (state.hungerOn) pl.moveSpeed /= 1.15;   // v338: la forma de lobo no se guarda, su velocidad tampoco
-        const bosses = []; enemyPool.items.forEach(e => { if (e.active && e.jau !== 2 && (e.type === 'miniboss' || e.type === 'finalboss')) bosses.push(e.type); });
+        const bosses = []; enemyPool.items.forEach(e => { if (e.active && e.jau !== 2 && !e.comp && (e.type === 'miniboss' || e.type === 'finalboss')) bosses.push(e.type); });
         const at = Date.now(), j = JSON.stringify({ v: 1, hero: state.player.id, map: CUR_MAP.id, st, pl, bosses, at }, runRep); Boveda.put('run', { at, j }); lsPut(RUN_KEY, j);
       } catch (e) {}
     }
@@ -22967,8 +23069,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const mapPlayable = () => ownsMap(viewMap);
     function renderDiffBar() {
       const d = DIFFS[save.diff], f = v => String(v).replace('.', ',');
+      const cor = save.diff === 2 && ownsMap(viewMap) && corAbierta(viewMap), cn = corEleg(viewMap), nu = cor && !(viewMap in save.corS);
       $('diffBar').innerHTML = `<div class="df-row">${DIFFS.map((x, i) => `<button class="df-btn${i === save.diff ? ' on' : ''}" data-d="${i}" style="--c:${x.col}"><span>${uiI(['shield', 'swords', 'skull'][i])}</span><b>${x.n}</b></button>`).join('')}</div>`
-        + `<div class="df-sub">${['Experiencia estándar.', 'Jefes más rápidos, más oro y mejores cofres.', 'Jefes aún más rápidos y los mejores cofres. Solo para valientes.'][save.diff] || ''}</div>`;
+        + (cor ? `<div class="corB${cn ? ' on' : ''}${nu ? ' nu' : ''}"><button class="corP" id="corMn" aria-label="Bajar la corrupción" ${cn <= 0 ? 'disabled' : ''}>−</button><button class="corM" id="corIn"><b>Corrupción ${cn}</b><small>${corTx(cn, viewMap)}</small></button><button class="corP" id="corMs" aria-label="Subir la corrupción" ${cn >= corTope(viewMap) ? 'disabled' : ''}>+</button></div>` : `<div class="df-sub">${['Experiencia estándar.', 'Jefes más rápidos, más oro y mejores cofres.', 'Jefes aún más rápidos y los mejores cofres. Solo para valientes.'][save.diff] || ''}</div>`);
+      if (cor) { const id = viewMap, va = d => { save.corS[id] = Math.max(0, Math.min(corTope(id), cn + d)); persist(); renderDiffBar(); }; $('corMn').onclick = () => va(-1); $('corMs').onclick = () => va(1); $('corIn').onclick = () => { va(0); corLista(id); }; }
       $('diffBar').querySelectorAll('.df-btn').forEach(b => b.onclick = () => { save.diff = +b.dataset.d; persist(); renderDiffBar(); });
     }
     // v355: dibuja de a poquito, mientras estás en la portada o el menú, lo que antes se dibujaba recién al abrir cada pantalla (por eso la primera vez tardaba)
@@ -23010,7 +23114,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       let stat = '', buy = '';
       if (owned) {
         const nx = MAPS[MAP_ORDER[i + 1]];
-        stat = `Victorias: ${wins}`;
+        stat = `Victorias: ${wins}${corGanado(M.id) ? ` <span class="corSe">Corrupción ${corGanado(M.id)}</span>` : ''}`;
       } else {
         const pv = MAPS[M.need], w = save.mapWins[M.need] || 0, okW = w >= M.winsNeed, okC = save.coins >= M.price;
         stat = `${uiI('lock')} Gana ${M.winsNeed} partidas en ${pv.name}: ${Math.min(w, M.winsNeed)}/${M.winsNeed}`;
@@ -23022,7 +23126,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         <button class="mp-arrow" id="mpNext" ${i >= MAP_ORDER.length - 1 ? 'disabled' : ''}>▶</button></div>
         <div class="mp-dots">${MAP_ORDER.map(k => `<i class="${k === viewMap ? 'on' : ''}"></i>`).join('')}</div>${buy}`;
       const go = d => { viewMap = MAP_ORDER[i + d]; if (ownsMap(viewMap)) { save.mapSel = viewMap; persist(); } renderMapBar(); };
-      if (typeof renderHeroSel === 'function' && $('heroDetail')) renderHeroSel();
+      if (typeof renderHeroSel === 'function' && $('heroDetail')) renderHeroSel(); renderDiffBar();
       $('mpPrev').onclick = () => go(-1); $('mpNext').onclick = () => go(1);
       if ($('mpBuy')) $('mpBuy').onclick = () => confirmBox(`¿Comprar <b style="color:#f6d77a">${M.name}</b> por <b style="color:#fde047">${M.price} monedas</b>?`, 'Comprar', () => {
         if (save.coins < M.price) return;
