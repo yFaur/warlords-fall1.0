@@ -1139,7 +1139,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.94</div>
+    <div id="titleVer">v1.0.95</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1160,7 +1160,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.94</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.95</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -12856,10 +12856,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!mzOn() || inScene()) return; const M = state.mz = state.mz || { cd: 1, fe: 0, sw: null }; if (M.fe >= 100) return;
       if ((M.fe = Math.min(100, M.fe + n)) >= 100) { const p = state.player; if (state.texts.length < 90) state.texts.push({ x: p.x, y: p.y - 44, v: '¡Fe completa!', c: '#fde68a', life: 1 }); state.rings.push({ x: p.x, y: p.y, r0: 16, r1: 80, life: .4, max: .4, c: '253, 224, 71', w: 5 }); sfx(660, .22, 'triangle', .06); }
     }
-    function mzAim(o, L, W = MZ.W, cu = false) {   // cu: se abre desde el héroe, para no contar a los que están a los costados   // hacia dónde pega: la línea que alcanza a más enemigos; los jefes pesan más
+    function mzAim(o, L, W = MZ.W, cu = false) {   // cu: se abre desde el héroe, para no contar a los que están a los costados; puede ser la forma del cono   // hacia dónde pega: la línea que alcanza a más enemigos; los jefes pesan más
       const N = []; enemyPool.forEachActive(e => { if (e.charmT > 0 || e.dormant || (e.type === 'hunter' && !e.weak)) return; const dx = e.x - o.x, dy = e.y - o.y, d = Math.hypot(dx, dy); if (d < L + e.radius) N.push([dx, dy, e.radius, e.type === 'finalboss' || e.type === 'miniboss' ? 9 : 1, d]); });
       if (!N.length) return null; let best = null, bs = -1; const near = N.reduce((a, b) => b[4] < a[4] ? b : a), A = [Math.atan2(near[1], near[0])]; for (let i = 0; i < 16; i++) A.push(i * .3927); N.forEach(n => { if (n[3] > 1) A.push(Math.atan2(n[1], n[0])); });
-      A.forEach((a, i) => { const c = Math.cos(a), s = Math.sin(a); let q = i ? 0 : .5; for (const n of N) { const u = n[0] * c + n[1] * s; if (u > -10 && u < L + n[2] && Math.abs(n[1] * c - n[0] * s) < (cu ? Math.min(W, 24 + u) + n[2] * .8 : W + n[2])) q += n[3]; } if (q > bs) { bs = q; best = a; } }); return best;
+      A.forEach((a, i) => { const c = Math.cos(a), s = Math.sin(a); let q = i ? 0 : .5; for (const n of N) { const u = n[0] * c + n[1] * s; if (u > -10 && u < L + n[2] && Math.abs(n[1] * c - n[0] * s) < (cu ? (cu === true ? Math.min(W, 24 + u) : cu(u)) + n[2] * .8 : W + n[2])) q += n[3]; } if (q > bs) { bs = q; best = a; } }); return best;
     }
     function mzTick(o, M, dt, R, rate, hit) {   // o: quien pega (el héroe o un aliado). hit(enemigo, daño)
       const S = M.sw;
@@ -12907,34 +12907,36 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function auraJu(e) { const t = state.simT || 0; if (!(t - e.juT < 1.3 && t >= e.juT)) e.juN = 0; const k = 1 + Math.min(troBig(e) ? JU_M / 2 : JU_M, e.juN * JU_K * (troBig(e) ? .5 : 1)); e.juN++; e.juT = t; return k; }
     const auraR = p => oathR(fitR(105 * (1 + (p.area - 1) * 0.9) * (hasU('aura', 'radiant') ? 1.4 : 1), 310));   // v1.0.9 (Yoel): se quedaba corto a mitad de partida
     // v1.0.92 (idea de Yoel): el humano pega con zarpazos y el lobo lanza garras que recorren el piso
-    const GAR = { L: 215, max: 270, v: 640, W: 74, k: 2.1, near: 84, H: 150, hk: .8, cad: .52, an: .6, moon: 18, lobo: 1.25, est: 1.3, xk: 1.5, xR: 1.2 };   // L y max: hasta dónde corren las garras; H: alcance del zarpazo humano; an: medio ancho del zarpazo; k y hk: daño del lobo y del humano; moon: segundos en llenarse la luna; lobo: daño de base transformado
+    const GAR = { L: 250, max: 310, v: 700, g: 26, sp: .18, k: 2.1, near: 84, H: 150, hk: .8, cad: .52, an: .6, moon: 18, lobo: 1.25, est: 1.3, xk: 1.5, xR: 1.2 };   // L y max: hasta dónde corren las garras; g: separación entre garras al salir; sp: cuánto se abre cada una (radianes); H: alcance del zarpazo humano; an: medio ancho del zarpazo; k y hk: daño del lobo y del humano; moon: segundos en llenarse la luna; lobo: daño de base transformado
     const garK = (p, k) => k * (1 + .1 * (p.extraProjectiles || 0));
-    // v1.0.94 (Yoel): garras del lobo rehechas, cortas y apoyadas en el piso. n: cuántas garras
+    // v1.0.95 (Yoel): cada garra se dibuja sola, en rojo sangre como el zarpazo humano; salen separadas del lobo y se abren un poco
     const garH = (g, x, y, L, w, k) => { g.beginPath(); g.moveTo(x - L * .62, y + 5 * k); g.bezierCurveTo(x - L * .3, y - 5 * k - w * .8, x + L * .08, y - 10 * k - w, x + L * .42, y + 8 * k); g.bezierCurveTo(x + L * .16, y - 3 * k + w * .55, x - L * .2, y + w * .75, x - L * .62, y + 5 * k); g.closePath(); };   // uña curva y afilada
-    const garBlade = n => fxS('garB' + n, 180, 26 + n * 32, g => {   // el tajo que avanza: uñas de luz de luna, la del medio adelante
-      const r = mapRnd(94), cy = 13 + n * 16; for (let i = 0; i < n; i++) { const m = i - (n - 1) / 2, x = 104 - Math.abs(m) * 15, y = cy + m * 31, L = 128 - Math.abs(m) * 14;
-        [[-7, .5], [0, .8], [7, .4]].forEach(([o, a]) => { const q = 40 + r() * 30, G = g.createLinearGradient(x - L * .6, 0, x + 10, 0); G.addColorStop(0, 'rgba(120,165,255,0)'); G.addColorStop(1, `rgba(170,200,255,${a * .55})`); g.strokeStyle = G; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - q, y + o); g.lineTo(x + 14, y + o * .7 - 3); g.stroke(); });
-        g.save(); g.shadowColor = 'rgba(110,160,255,.95)'; g.shadowBlur = 15; garH(g, x, y, L, 8.5, 1); g.fillStyle = 'rgba(12,18,48,.92)'; g.fill(); g.restore();
-        const G = g.createLinearGradient(x - L * .55, 0, x + L * .4, 0); G.addColorStop(0, 'rgba(70,105,200,.15)'); G.addColorStop(.4, '#5f86e0'); G.addColorStop(.75, '#c3d6ff'); G.addColorStop(1, '#ffffff'); garH(g, x + 1, y, L * .93, 6, .95); g.fillStyle = G; g.fill();
-        const H = g.createLinearGradient(x - L * .3, 0, x + L * .4, 0); H.addColorStop(0, 'rgba(255,255,255,0)'); H.addColorStop(.6, '#ffffff'); garH(g, x + 9, y - 1.8, L * .7, 1.7, .8); g.fillStyle = H; g.fill();
-        g.fillStyle = '#8a7258'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + L * .3 + r() * 18 - 8, y + 9 + (r() - .5) * 13, .9 + r() * 1.5, 0, 6.3); g.fill(); } } });
-    const garScar = n => fxS('garS' + n, 300, 6 + n * 28, g => {   // lo que queda en la tierra: rasguños finos y cortados
-      const r = mapRnd(95), cy = 3 + n * 14; g.lineCap = 'round'; for (let i = 0; i < n; i++) { const m = i - (n - 1) / 2, y0 = cy + m * 27;
-        const pt = []; for (let k = 0; k <= 14; k++) { const t = k / 14; pt.push([8 + t * 284, y0 + Math.sin(t * 3.1 + i) * 2.4 + (r() - .5) * 2.2, (.8 + 3.6 * Math.sin(Math.PI * Math.min(1, t * 1.05))) * (.75 + r() * .4)]); }
-        const P = (o, k, c) => { g.beginPath(); pt.forEach((p, j) => g[j ? 'lineTo' : 'moveTo'](p[0], p[1] - p[2] * k + o)); pt.slice().reverse().forEach(p => g.lineTo(p[0], p[1] + p[2] * k + o)); g.closePath(); g.fillStyle = c; g.fill(); };
-        P(-1.4, 1.35, 'rgba(150,128,102,.55)'); P(.6, 1, 'rgba(18,12,9,.85)'); P(1.6, .35, 'rgba(130,170,255,.28)');
-        for (let k = 0; k < 12; k++) { const p = pt[1 + Math.floor(r() * 13)], s = r() < .5 ? -1 : 1; g.fillStyle = r() < .5 ? '#5b4735' : '#7d6750'; g.beginPath(); g.ellipse(p[0] + r() * 14, p[1] + s * (p[2] + 2 + r() * 3), 1 + r() * 1.8, .8 + r(), r() * 3, 0, 6.3); g.fill(); } } });
+    const garBlade = () => fxS('garB', 180, 54, g => {   // la garra que avanza; la punta cae hacia abajo (se espeja para el otro lado)
+      const r = mapRnd(94), x = 104, y = 28, L = 128;
+      [[-7, .5], [7, .4]].forEach(([o, a]) => { const q = 40 + r() * 30, G = g.createLinearGradient(x - L * .6, 0, x + 10, 0); G.addColorStop(0, 'rgba(185,28,28,0)'); G.addColorStop(1, `rgba(200,50,40,${a})`); g.strokeStyle = G; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - q, y + o); g.lineTo(x + 14, y + o * .7 - 3); g.stroke(); });
+      g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 7; garH(g, x, y, L, 9.5, 1); g.fillStyle = '#2a0506'; g.fill(); g.restore();
+      const G = g.createLinearGradient(x - L * .55, 0, x + L * .4, 0); G.addColorStop(0, 'rgba(110,12,14,.25)'); G.addColorStop(.35, '#8f1414'); G.addColorStop(1, '#c62222'); garH(g, x + 1, y, L * .94, 7.4, .96); g.fillStyle = G; g.fill();
+      const H = g.createLinearGradient(x - L * .4, 0, x + L * .4, 0); H.addColorStop(0, 'rgba(255,240,225,0)'); H.addColorStop(.45, '#ffeede'); H.addColorStop(1, '#ffffff'); garH(g, x + 5, y - 1.2, L * .8, 3.2, .85); g.fillStyle = H; g.fill();
+      g.fillStyle = '#8a7258'; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(x + L * .3 + r() * 18 - 8, y + 9 + (r() - .5) * 13, .9 + r() * 1.5, 0, 6.3); g.fill(); } });
+    const garScar = () => fxS('garS', 300, 30, g => {   // lo que queda en la tierra: un rasguño fino y cortado
+      const r = mapRnd(95), pt = []; for (let k = 0; k <= 14; k++) { const t = k / 14; pt.push([8 + t * 284, 15 + Math.sin(t * 3.1) * 2.4 + (r() - .5) * 2.2, (.8 + 3.6 * Math.sin(Math.PI * Math.min(1, t * 1.05))) * (.75 + r() * .4)]); }
+      const P = (o, k, c) => { g.beginPath(); pt.forEach((p, j) => g[j ? 'lineTo' : 'moveTo'](p[0], p[1] - p[2] * k + o)); pt.slice().reverse().forEach(p => g.lineTo(p[0], p[1] + p[2] * k + o)); g.closePath(); g.fillStyle = c; g.fill(); };
+      P(-1.4, 1.35, 'rgba(150,128,102,.55)'); P(.6, 1, 'rgba(18,12,9,.85)'); P(1.4, .35, 'rgba(120,18,16,.4)');
+      for (let k = 0; k < 14; k++) { const p = pt[1 + Math.floor(r() * 13)], s = r() < .5 ? -1 : 1; g.fillStyle = r() < .5 ? '#5b4735' : '#7d6750'; g.beginPath(); g.ellipse(p[0] + r() * 14, p[1] + s * (p[2] + 2 + r() * 3), 1 + r() * 1.8, .8 + r(), r() * 3, 0, 6.3); g.fill(); } });
+    // medio ancho del cono a u de distancia: lo mismo que se dibuja y lo mismo que pega
+    const garCono = (G, u) => (G.n - 1) / 2 * (G.g + Math.max(0, u) * G.sp) + 12 * G.z;
+    const garAim = u => GAR.g + Math.max(0, u) * GAR.sp + 12;
+    const garEn = (G, e, u0, u1) => { const c = Math.cos(G.a), s = Math.sin(G.a), dx = e.x - G.x, dy = e.y - G.y, u = dx * c + dy * s; return u > u0 && u < u1 + e.radius && Math.abs(dy * c - dx * s) < garCono(G, u) + e.radius * .8; };
     function garLanza(p, ang, km = 1, al = 0) {   // el lobo: tres garras (una más por cada proyectil extra) que corren por el piso
       const n = al ? 3 : 3 + Math.min(3, p.extraProjectiles || 0), sv = !al && hasU('claw', 'savage'), z = al ? 1 : Math.sqrt(p.area) * (sv ? 1.2 : 1) * (state.evolved ? 1.1 : 1);
-      const G = { x: p.x, y: p.y, a: ang, d: 0, t: 0, n, L: fitR(GAR.L * z, GAR.max), W: Math.min(120, (GAR.W + (n - 3) * 14) * Math.min(1.5, z)), km, al, as: al ? AS : 0, hit: new Set() }; (state.garras = state.garras || []).push(G); if (state.garras.length > 15) state.garras.shift();
-      const R = GAR.near * z; enemyPool.forEachActive(e => { const dx = e.x - p.x, dy = e.y - p.y; if (Math.hypot(dx, dy) < R + e.radius && garFr(dx, dy, ang, e.radius)) garPega(G, e); }); zarGira(ang); sfx(230, .09, 'sawtooth', .04);
+      const G = { x: p.x, y: p.y, a: ang, d: 0, t: 0, n, L: fitR(GAR.L * z, GAR.max), z: Math.min(1.4, z), g: GAR.g * Math.min(1.4, z), sp: 2 * Math.min(.3, GAR.sp + (n - 3) * .04) / (n - 1), km, al, as: al ? AS : 0, hit: new Set() }; (state.garras = state.garras || []).push(G); if (state.garras.length > 15) state.garras.shift();
+      const R = GAR.near * z; enemyPool.forEachActive(e => { if (Math.hypot(e.x - p.x, e.y - p.y) < R + e.radius && garEn(G, e, -6, R)) garPega(G, e); }); zarGira(ang); sfx(230, .09, 'sawtooth', .04);
     }
     function garEstalla(p, al = 0) {   // al transformarse: garras en 8 direcciones; cada enemigo recibe un solo golpe
       const z = al ? 1 : Math.sqrt(p.area) * (hasU('claw', 'savage') ? 1.2 : 1), hit = new Set(), L = state.garras = state.garras || [];
-      for (let i = 0; i < 8; i++) L.push({ x: p.x, y: p.y, a: i * Math.PI / 4 + .2, d: 0, t: 0, n: 2, L: fitR(GAR.L * z, GAR.max), W: 44, km: GAR.est, sx: 1, al, as: al ? AS : 0, hit });
+      for (let i = 0; i < 8; i++) L.push({ x: p.x, y: p.y, a: i * Math.PI / 4 + .2, d: 0, t: 0, n: 2, L: fitR(GAR.L * z, GAR.max), z: 1, g: 14, sp: .3927, km: GAR.est, sx: 1, al, as: al ? AS : 0, hit });
     }
     function zarGira(a) { const c = Math.cos(a); if (Math.abs(c) > .15) { state.zarF = c > 0 ? 1 : -1; state.zarT = .28; } }   // mira hacia donde pega
-    const garFr = (dx, dy, a, r) => { const u = dx * Math.cos(a) + dy * Math.sin(a); return u > -6 && Math.abs(dy * Math.cos(a) - dx * Math.sin(a)) < Math.min(GAR.W, 24 + u) + r * .8; };
     function garPega(G, e) {
       if (G.hit.has(e) || (e.type === 'hunter' && !e.weak)) return; G.hit.add(e); if (G.al) { SRC = G.as; damageEnemy(e, G.al * GAR.k * G.km * GAR.lobo * (.9 + Math.random() * .2)); SRC = null; return; }
       nwHit('claw', e, GAR.k * (1 + .05 * (state.rage || 0)) * (hasU('claw', 'savage') ? 1.3 : 1) * G.km * scentHit(e));
@@ -12943,17 +12945,18 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function garUpd(dt) {
       if (state.zarT > 0) state.zarT -= dt;
       const L = state.garras; if (!L || !L.length) return;
-      L.forEach(G => { G.t += dt; if (G.d >= G.L) return; const d0 = G.d; G.d = Math.min(G.L, G.d + GAR.v * dt); const c = Math.cos(G.a), s = Math.sin(G.a);
-        enemyPool.forEachActive(e => { if (G.hit.has(e)) return; const dx = e.x - G.x, dy = e.y - G.y, u = dx * c + dy * s; if (u > d0 - 30 - e.radius && u < G.d + e.radius && Math.abs(dy * c - dx * s) < Math.min(G.W, 24 + Math.max(0, u)) + e.radius) garPega(G, e); }); });
+      L.forEach(G => { G.t += dt; if (G.d >= G.L) return; const d0 = G.d; G.d = Math.min(G.L, G.d + GAR.v * dt); enemyPool.forEachActive(e => { if (!G.hit.has(e) && garEn(G, e, Math.max(-6, d0 - 30 - e.radius), G.d)) garPega(G, e); }); });
       state.garras = L.filter(G => G.t < G.L / GAR.v + .4);
     }
     function garGround() {
-      const L = state.garras; if (!L || !L.length) return; ctx.save();
-      L.forEach(G => { const T = G.L / GAR.v, q = worldToScreen(G.x, G.y), n = G.n, z = G.W * 2 / (n * 31), e = G.t - T; if (q.x < -400 || q.x > canvas.width + 400 || q.y < -400 || q.y > canvas.height + 400) return;
-        ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); ctx.rotate(G.a);
-        const st = 34, l = G.d - 26 - st; if (l > 4 && !G.sx) { const im = garScar(n), k = l / (G.L - 26 - st), h = (6 + n * 28) * z; ctx.globalAlpha = e < 0 ? .8 : .8 * Math.max(0, 1 - e / .4); ctx.drawImage(im, 0, 0, im.width * k, im.height, st, -h / 2, l, h); }
-        const f = e < 0 ? Math.min(1, G.t / .05) : 1 - e / .14; if (f > 0) { const s = z * (e < 0 ? .75 + .25 * Math.min(1, G.t / .12) : 1 + e * .8), kx = Math.min(1, (G.d + 20) / (150 * s)), w = 180 * s * kx, h = (26 + n * 32) * s; ctx.globalAlpha = f; ctx.drawImage(garBlade(n), G.d - 155 * s * kx + (e > 0 ? e * 120 : 0), -h / 2, w, h); }
-        ctx.restore(); });
+      const L = state.garras; if (!L || !L.length) return; const B = garBlade(), S = garScar(); ctx.save();
+      L.forEach(G => { const T = G.L / GAR.v, q = worldToScreen(G.x, G.y), n = G.n, e = G.t - T; if (q.x < -450 || q.x > canvas.width + 450 || q.y < -450 || q.y > canvas.height + 450) return;
+        const f = e < 0 ? Math.min(1, G.t / .05) : 1 - e / .14, sf = G.sx ? 0 : e < 0 ? .8 : .8 * Math.max(0, 1 - e / .4), st = 24, l = G.d - 26 - st;
+        const s = G.z * (.7 + .5 * Math.min(1, G.d / GAR.L)) * (e > 0 ? 1 + e * .8 : 1), kx = Math.min(1, (G.d + 20) / (150 * s)), w = 180 * s * kx, h = 54 * s * 1.3;   // la garra crece mientras avanza
+        for (let i = 0; i < n; i++) { const m = i - (n - 1) / 2; ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); ctx.rotate(G.a); ctx.translate(0, m * G.g); ctx.rotate(m * G.sp); if (m < 0) ctx.scale(1, -1);
+          if (l > 4 && sf > 0) { ctx.globalAlpha = sf; ctx.drawImage(S, 0, 0, S.width * l / (G.L - 26 - st), S.height, st, -14 * G.z, l, 28 * G.z); }
+          if (f > 0) { ctx.globalAlpha = f; ctx.drawImage(B, G.d - Math.abs(m) * 6 - 155 * s * kx + (e > 0 ? e * 120 : 0), -h / 2, w, h); }
+          ctx.restore(); } });
       ctx.restore();
     }
     const zarToca = (o, e, R, a) => { const dx = e.x - o.x, dy = e.y - o.y, c = Math.cos(a), s = Math.sin(a), u = dx * c + dy * s; return u > -4 && u < R + e.radius * .8 && Math.abs(dy * c - dx * s) < Math.min(R * GAR.an, 24 + u) + e.radius * .8; };
@@ -13069,7 +13072,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         state.clawT -= dt; const gar = p.id === 'wolf' && state.wolfF;
         const R = GAR.H * Math.sqrt(p.area) * (hasU('claw', 'savage') ? 1.25 : 1) * (state.evolved ? 1.15 : 1);
         if (state.clawT <= 0) {
-          const al = gar ? fitR(GAR.L * Math.sqrt(p.area), GAR.max) : R * .96, ang = mzAim(p, al, gar ? GAR.W : R * GAR.an, true);   // v1.0.94: solo pega si hay alguien al alcance, y hacia donde hay más
+          const al = gar ? fitR(GAR.L * Math.sqrt(p.area), GAR.max) : R * .96, ang = mzAim(p, al, R * GAR.an, gar ? garAim : true);   // v1.0.94: solo pega si hay alguien al alcance, y hacia donde hay más
           if (ang === null) state.clawT = 0;
           else {
             if (gar) garLanza(p, ang); else { const x = p.id === 'wolf' && (state.zar = (state.zar || 0) + 1) % 3 === 0; doClaw(p, x ? R * GAR.xR : R, ang, (p.id === 'wolf' ? garK(p, GAR.hk) : 1) * (x ? GAR.xk : 1), x); }
@@ -15733,7 +15736,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
               if (state.texts.length < 60) state.texts.push({ x: a.x, y: a.y - 50, v: '¡Luna llena!', c: '#fde68a', life: 1.2 }); sfx(180, 0.5, 'sawtooth', 0.06);
             }
             if (a.wolf > 0) {
-              if (a.cd <= 0) { const q = mzAim(a, GAR.L, GAR.W, true); if (q !== null) { a.cd = 0.55 / hk; garLanza(a, q, 1, dmg); } else a.cd = 0.1; }
+              if (a.cd <= 0) { const q = mzAim(a, GAR.L, 0, garAim); if (q !== null) { a.cd = 0.55 / hk; garLanza(a, q, 1, dmg); } else a.cd = 0.1; }
             } else if (a.cd <= 0) { const q = mzAim(a, GAR.H * .96, GAR.H * GAR.an, true);
               if (q !== null) { a.cd = 0.55 / hk; const x = (a.zar = (a.zar || 0) + 1) % 3 === 0, R = GAR.H * (x ? GAR.xR : 1), c = { x: a.x, y: a.y, ang: q, R, life: 0.22, max: 0.22 }; enemyPool.forEachActive(e => { if ((e.type === 'hunter' && !e.weak) || !zarToca(a, e, R, q)) return; SRC = AS; damageEnemy(e, dmg * GAR.hk * (x ? GAR.xk : 1) * (0.9 + Math.random() * 0.2)); SRC = null; }); state.claws.push(c); if (x) state.claws.push(Object.assign({}, c, { m: -1 })); if (state.claws.length > 8) state.claws.shift(); sfx(260, 0.07, 'sawtooth', 0.03); } else a.cd = 0.1; }
           } else if (a.w === 'minion') {   // Nigromante aliado: invoca esqueletos que pelean a su lado
