@@ -1139,7 +1139,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.90</div>
+    <div id="titleVer">v1.0.91</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1160,7 +1160,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.90</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.91</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -4254,8 +4254,8 @@
       relic: ['Reliquias', 'Al volver, la cruz suelta cruces chicas para todos lados.', 'cleric'],
       faith: ['Escudo de fe', 'Al agarrar la cruz, te da un escudo.', 'cleric'],
       wrath: ['Ira divina', 'Cada tanto el aura suelta una onda fuerte.', 'paladin'],
-      radiant: ['Radiante', 'Aura 40% más grande. Los que están en el borde reciben el doble de daño.', 'paladin'],
-      ward: ['Resguardo', 'Más armadura y un aura más fuerte.', 'paladin'],
+      radiant: ['Radiante', 'Aura 40% más grande y mazazos que llegan más lejos. Los que están en el borde del aura reciben el doble de daño.', 'paladin'],
+      ward: ['Resguardo', 'Más armadura; el aura y la maza pegan más fuerte.', 'paladin'],
       hammer: ['Maza justiciera', 'Cada 4 s un mazazo extra golpea al enemigo más cercano y deja 3 zonas de luz en línea hacia él.', 'paladin'],
       aegis: ['Bastión móvil', 'El Bastión sagrado te sigue, dura 2 s más y refleja el doble de daño.', 'paladin'],
       volatile: ['Volátil', 'Frascos con explosión más grande.', 'alchemist'],
@@ -4278,8 +4278,8 @@
       royal: ['Presa real', 'Si hay un campeón o un jefe cerca, todos tus murciélagos van contra él. Cada mordida seguida pega más, hasta más del doble.', 'count'],
       pack: ['Manada', 'Mientras eres lobo, dos lobos fantasma cazan contigo.', 'wolf'],
       scent: ['Olfato', 'Hueles la sangre: corres 20% más rápido hacia los heridos y les pegas 60% más.', 'wolf'],
-      oath: ['Juramento', 'Sin moverte, el aura crece 45% y pega 35% más fuerte. En movimiento, pega 35% más seguido.', 'paladin'],
-      lumen: ['Cadena de luz', 'Cada golpe del aura salta a 3 enemigos más, aunque estén afuera, y de ellos a otros 3.', 'paladin'],
+      oath: ['Juramento', 'Sin moverte, el aura y la maza llegan 45% más lejos y pegan 35% más fuerte. En movimiento, pegan 35% más seguido.', 'paladin'],
+      lumen: ['Cadena de luz', 'Cada golpe del aura o de la maza salta a 3 enemigos más, aunque estén afuera, y de ellos a otros 3.', 'paladin'],
       moonline: ['Hilo de luna', 'Un hilo de luz te une a tus guadañas clavadas y corta a los que lo cruzan.', 'reaper'],
       grind: ['Molienda', 'Cuanto más tiempo pasa un enemigo dentro de la guadaña, más daño recibe: hasta dos veces y media.', 'reaper'],
       bowbone: ['Arqueros de hueso', 'La mitad de tus esqueletos se queda a tu lado y dispara flechas que atraviesan.', 'necro'],
@@ -4665,7 +4665,7 @@
       wolf: 'Evolución: los zarpazos llegan más lejos y la furia dura más',
       necro: 'Evolución: un esqueleto más a la vez',
       cleric: 'Evolución: una cruz sagrada más',
-      paladin: 'Evolución: el aura pega más seguido',
+      paladin: 'Evolución: el aura y la maza pegan más seguido',
       alchemist: 'Evolución: los charcos duran más y son más grandes'
     };
 
@@ -12849,7 +12849,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const pzAt = (x, y, pad = 0) => { for (const Z of [state.pzone, state.apz]) if (Z && Math.hypot(x - Z.x, y - Z.y) < Z.R + pad) return Z; return null; };
     const JU_K = 0.24, JU_M = 2;   // v1.0.34: Condena
     // ===== v1.0.90 (Yoel): el Paladín pega con la maza. Cada 2 s golpea el piso hacia donde hay más enemigos y abre una grieta de luz; los golpes que recibe cargan la Fe y, con la Fe completa, el siguiente es un golpe gigante =====
-    const MZ = { cd: 2, up: .2, end: .5, W: 34, k: 1.5, big: 4, hit: 25, refl: 6, ally: 7 };
+    const MZ = { cd: 2, up: .2, end: .5, W: 34, k: 1.5, big: 4, hit: 25, refl: 6, ally: 7, evo: 1.25, luz: 1, luzG: 2 };
     const mzOn = () => !!(state.player && state.player.id === 'paladin' && hasW('aura')), mzL = R => fitR(R * 1.6, 380), mzR = R => fitR(R * 1.75, 340);
     function mzFe(n) {   // suma Fe (de 0 a 100)
       if (!mzOn() || inScene()) return; const M = state.mz = state.mz || { cd: 1, fe: 0, sw: null }; if (M.fe >= 100) return;
@@ -12875,7 +12875,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function mzUpd(p, dt) {
       if (state.mzFx) state.mzFx = state.mzFx.filter(f => (f.t += dt) < (f.big ? .95 : .7)); if (!mzOn()) { state.mz = null; return; }
       const M = state.mz = state.mz || { cd: 1, fe: 0, sw: null };
-      mzTick(p, M, dt, auraR(p), p.attackSpeed * wfast('aura'), (e, k) => { const { amount, isCrit } = rollDamage(p.damage * k * (hasU('aura', 'ward') ? 1.3 : 1), p); SRC = 'maza'; damageEnemy(e, amount); applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('aura', e, amount); });
+      const oa = hasU('aura', 'oath'), lu = hasU('aura', 'lumen') ? [] : null, big = M.sw && M.sw.big;   // v1.0.91: Juramento, Cadena de luz y la evolución
+      mzTick(p, M, dt, auraR(p), p.attackSpeed * wfast('aura') * (state.evolved ? MZ.evo : 1) * (oa && p.isMoving ? 1.35 : 1), (e, k) => { if (lu) lu.push(e); const { amount, isCrit } = rollDamage(p.damage * k * (hasU('aura', 'ward') ? 1.3 : 1) * (oa && state.mdx ? 1 + .35 * state.mdx.oath : 1), p); SRC = 'maza'; damageEnemy(e, amount); applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('aura', e, amount); });
+      if (lu && lu.length) lightChain(p, lu, big ? MZ.luzG : MZ.luz);
     }
     // dibujos: todo pintado una sola vez y después estampado
     Object.defineProperty(HERO_ART, 'paladinM', { value: (g, w) => paintPaladin(g, w, 1), enumerable: false }); Object.defineProperty(HERO_ART, 'paladinW', { value: (g, w) => paintPaladin(g, w, 2), enumerable: false });
@@ -13296,10 +13298,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     // ---- Paladín · Juramento ----
     const oathR = r => { const k = state.mdx && hasU('aura', 'oath') ? state.mdx.oath : 0; return k > 0.01 ? Math.max(r, fitR(r * (1 + 0.45 * k), 320)) : r; };
-    function lightChain(p, inside) {   // Cadena de luz: prefiere a los que están fuera del aura; contra un jefe solo, le pega de nuevo
+    function lightChain(p, inside, k = .8) {   // Cadena de luz: prefiere a los que están fuera del aura; contra un jefe solo, le pega de nuevo
       const used = new Set(inside); let from = inside.slice().sort((a, b) => Math.hypot(b.x - p.x, b.y - p.y) - Math.hypot(a.x - p.x, a.y - p.y)).slice(0, 3);
       const hit = new Set();
-      for (let j = 0; j < 2; j++) { const nx = []; from.forEach(f => { let t = null, bd = 1e9; enemyPool.forEachActive(e => { if (e === f || hit.has(e) || e.dormant || e.charmT > 0) return; const d = Math.hypot(e.x - f.x, e.y - f.y); if (d < 210 && d + (used.has(e) ? 400 : 0) < bd) { bd = d + (used.has(e) ? 400 : 0); t = e; } }); if (!t) { if (j || !f.active || !yoFixed(f)) return; nwHit('aura', f, 0.4); state.zaps.push({ x1: p.x, y1: p.y, x2: f.x, y2: f.y, life: 0.22 }); return; } hit.add(t); state.zaps.push({ x1: f.x, y1: f.y, x2: t.x, y2: t.y, life: 0.22 }); nwHit('aura', t, 0.8); nx.push(t); }); from = nx; }
+      for (let j = 0; j < 2; j++) { const nx = []; from.forEach(f => { let t = null, bd = 1e9; enemyPool.forEachActive(e => { if (e === f || hit.has(e) || e.dormant || e.charmT > 0) return; const d = Math.hypot(e.x - f.x, e.y - f.y); if (d < 210 && d + (used.has(e) ? 400 : 0) < bd) { bd = d + (used.has(e) ? 400 : 0); t = e; } }); if (!t) { if (j || !f.active || !yoFixed(f)) return; nwHit('aura', f, k * .5); if (state.zaps.length < 12) state.zaps.push({ x1: p.x, y1: p.y, x2: f.x, y2: f.y, life: 0.22 }); return; } hit.add(t); if (state.zaps.length < 12) state.zaps.push({ x1: f.x, y1: f.y, x2: t.x, y2: t.y, life: 0.22 }); nwHit('aura', t, k); nx.push(t); }); from = nx; }
     }
 
     // ---- Alquimista · Frasco vacío ----
@@ -16446,8 +16448,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       relic: d => [['Cruces chicas', '6'], ['Cada una pega', d(1.5)]],
       faith: (d, p) => [['Escudo', `5% de tu vida máxima (${Math.round(p.maxHp * .05)})`], ['Dura', '3 s']],
       wrath: d => [['Cada', '4 s'], ['Daño', d(1.8)], ['Llega', '80% más lejos que el aura'], ['Jefes', 'reciben el daño, no se alejan']],
-      radiant: d => [['Tamaño del aura', '+40%'], ['El doble de daño', 'en el tercio de afuera']],
-      ward: (d, p) => [['Armadura', `+20 (de ${Math.round(p.armour)} a ${Math.min(LIMIT.armour, Math.round(p.armour) + 20)})`], ['Daño del aura', '+30%'], ['Tamaño del aura', 'no cambia']],
+      radiant: d => [['Aura y mazazos', '+40% de alcance'], ['El doble de daño', 'en el tercio de afuera del aura']],
+      ward: (d, p) => [['Armadura', `+20 (de ${Math.round(p.armour)} a ${Math.min(LIMIT.armour, Math.round(p.armour) + 20)})`], ['Daño del aura y la maza', '+30%'], ['Alcance', 'no cambia']],
       hammer: d => [['Mazazo extra', d(2) + ' alrededor'], ['Cada zona de luz, por segundo', d(.8)], ['Las zonas duran', '3 s']],
       aegis: d => [['Duración', '10 s en vez de 8'], ['Daño que refleja', 'el doble']],
       volatile: d => [['Explosión y charco', '50% más grandes'], ['Daño', 'no cambia']],
@@ -16469,8 +16471,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       royal: d => [['Cada mordida seguida', '+5% de daño'], ['Máximo', '+120%'], ['Se pierde', 'tras 2,5 s sin morder']],
       pack: d => [['Lobos', '2, solo mientras eres lobo'], ['Cada mordida', d(1.15)], ['Muerden', '2 veces por segundo']],
       scent: d => [['Heridos', 'con menos del 60% de vida'], ['Daño', '+60%'], ['Velocidad hacia ellos', '+20%']],
-      oath: d => [['Quieto, tamaño del aura', '+45%'], ['Quieto, daño', '+35%'], ['Llega al máximo en', '1,2 s'], ['Corriendo, golpes', '35% más seguido']],
-      lumen: d => [['Cada salto', d(.8)], ['Contra un jefe solo', d(.4) + ' más']],
+      oath: d => [['Quieto, alcance', '+45%'], ['Quieto, daño', '+35%'], ['Llega al máximo en', '1,2 s'], ['Corriendo, golpes', '35% más seguido']],
+      lumen: d => [['Cada salto del aura', d(.8)], ['Cada salto de la maza', d(MZ.luz)], ['Salto del mazazo gigante', d(MZ.luzG)], ['Contra un jefe solo', 'la mitad, una vez']],
       moonline: d => [['Daño', d(.5)], ['Corta', '3 veces por segundo']],
       grind: d => [['Primer golpe', '+15%'], ['Cada golpe siguiente', '+35%'], ['Máximo', 'pega 2,5 veces']],
       bowbone: d => [['Cada flecha', d(1.5)], ['Atraviesa', 'a 2 enemigos más']],
