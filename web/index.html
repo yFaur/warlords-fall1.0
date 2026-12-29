@@ -1138,7 +1138,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.86</div>
+    <div id="titleVer">v1.0.87</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1159,7 +1159,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.86</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.87</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -10217,7 +10217,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (inMap && isForest()) return playForest(s, t);
         if (inMap && CUR_MAP && CUR_MAP.id === 'm4') return playWar(s, t);
         if (inMap && CUR_MAP && CUR_MAP.id === 'm5') return playThrone(s, t);
-        if (inMap && CUR_MAP && CUR_MAP.id === 'm2') return playGoblin(s, t);
+        if (inMap && CUR_MAP && CUR_MAP.id === 'm2') return playWar(s, t);   // v1.0.87: mientras baja la grabada, la de guerra: la de duendes hecha con código era alegre
         if (inMap && CUR_MAP && CUR_MAP.id === 'm3') return playCrypt(s, t);
         s = s & 127;
         const bar = s >> 4, st = s & 15, ch = CH[bar], I = cur;
@@ -10274,7 +10274,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
 
       // ===== v1.0.82 (Yoel): MÚSICA CON INSTRUMENTOS GRABADOS. Cada tema es un archivo de la carpeta mus/. Si no se puede bajar (sin internet o el archivo suelto), suena la de siempre, hecha con código.
-      const MF_L = {m1_calma:[43.63635,2],m1_batalla:[58.18181,4],m1_guerra:[52.60272,4],m1_jefe:[39.45204,3],m2_calma:[36.92306,2],m2_batalla:[55.65215,4],m2_guerra:[51.2,4],m2_jefe:[37.89472,3],m3_calma:[45.71429,2],m3_batalla:[61.93546,4],m3_guerra:[55.65215,4],m3_jefe:[41.14283,3],m4_calma:[43.63635,2],m4_batalla:[62.95082,4],m4_guerra:[56.47057,4],m4_jefe:[40.56338,3],m5_calma:[48.0,2],m5_batalla:[64.0,4],m5_guerra:[57.31342,4],m5_jefe:[40.0,3],vorg_pelea:[51.2,4],vorg_furia:[46.82925,4],menu:[80.0,3]}, MF_G = { menu: 0.95, calma: 0.95, batalla: 1.15, guerra: 1.25, jefe: 1.32, pelea: 1.35, furia: 1.35 };   // [segundos, partes de 8 compases] y volumen
+      const MF_L = {m1_calma:[43.63635,2],m1_batalla:[58.18181,4],m1_guerra:[52.60272,4],m1_jefe:[39.45204,3],m2_calma:[42.66667,2],m2_batalla:[60.0,4],m2_guerra:[54.08449,4],m2_jefe:[39.45204,3],m3_calma:[45.71429,2],m3_batalla:[61.93546,4],m3_guerra:[55.65215,4],m3_jefe:[41.14283,3],m4_calma:[43.63635,2],m4_batalla:[62.95082,4],m4_guerra:[56.47057,4],m4_jefe:[40.56338,3],m5_calma:[48.0,2],m5_batalla:[64.0,4],m5_guerra:[57.31342,4],m5_jefe:[40.0,3],vorg_pelea:[51.2,4],vorg_furia:[46.82925,4],menu:[80.0,3]}, MF_G = { menu: 0.95, calma: 0.95, batalla: 1.15, guerra: 1.25, jefe: 1.32, pelea: 1.35, furia: 1.35 };   // [segundos, partes de 8 compases] y volumen
       const mf = { on: /^https?:$/.test(location.protocol) && typeof fetch === 'function' && !(navigator.connection && navigator.connection.saveData), out: null, now: null, buf: {}, use: [], load: {}, bad: {}, pos: {}, t0: 0, w: '', code: true, base: 'mus/' };
       M._mf = mf;
       function mfWant() {   // qué tema toca ahora; '' = la música hecha con código (la historia)
@@ -10289,7 +10289,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (mf.buf[k]) { mf.use = [k, ...mf.use.filter(q => q !== k)]; return mf.buf[k]; }
         if (mf.load[k] || (mf.bad[k] && performance.now() - mf.bad[k] < 45000)) return null;
         mf.load[k] = true; const end = b => { delete mf.load[k]; if (!b) { mf.bad[k] = performance.now(); return; } delete mf.bad[k]; if (!dec) return; mf.buf[k] = b; mf.use = [k, ...mf.use]; while (mf.use.length > 3) { const i = mf.use.length - 1, q = mf.use[i]; if (mf.now && mf.now.k === q) { mf.use.unshift(mf.use.pop()); continue; } mf.use.pop(); delete mf.buf[q]; } };
-        fetch(mf.base + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => {
+        fetch(mf.base + k.replace('m2_', 'm2b_') + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => {
           if (!dec) return end(true); const OA = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new OA(2, 1, 32000);   // a 32 kHz ocupa menos memoria y suena igual
           return new Promise((ok, no) => { const p = c.decodeAudioData(a, ok, no); if (p && p.then) p.then(ok, no); }).then(end);
         }).catch(() => end(null));
