@@ -1131,7 +1131,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.81</div>
+    <div id="titleVer">v1.0.82</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1152,7 +1152,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.81</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.82</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -9590,7 +9590,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
             if (!AC) { failed = true; return false; }
             audio = audio || new AC({ latencyHint: 'balanced' }); ac = audio;
           }
-          comp = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = 0; out.connect(comp); comp.connect(ac.destination);
+          comp = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = 0; out.connect(comp); comp.connect(ac.destination); mf.out = ac.createGain(); mf.out.gain.value = 0; mf.out.connect(ac.destination);   // la grabada ya viene mezclada: va directo
           try { const cv = ac.createConvolver(), wg = ac.createGain(); cv.buffer = makeIR(ac, 2.6, 2.8); wg.gain.value = 0.32; out.connect(cv); cv.connect(wg); wg.connect(comp); } catch (e) { }
           Object.keys(LV).forEach(n => { const g = ac.createGain(); g.gain.value = 0; g.connect(out); lay[n] = g; });
           const len = ac.sampleRate; noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
@@ -10191,6 +10191,53 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         playEpic(bar, st, r, ch, t, I);
       }
 
+      // ===== v1.0.82 (Yoel): MÚSICA CON INSTRUMENTOS GRABADOS. Cada tema es un archivo de la carpeta mus/. Si no se puede bajar (sin internet o el archivo suelto), suena la de siempre, hecha con código.
+      const MF_L = {m1_calma:[43.63635,2],m1_batalla:[58.18181,4],m1_guerra:[52.60272,4],m1_jefe:[39.45204,3],m2_calma:[36.92306,2],m2_batalla:[55.65215,4],m2_guerra:[51.2,4],m2_jefe:[37.89472,3],m3_calma:[45.71429,2],m3_batalla:[61.93546,4],m3_guerra:[55.65215,4],m3_jefe:[41.14283,3],m4_calma:[43.63635,2],m4_batalla:[62.95082,4],m4_guerra:[56.47057,4],m4_jefe:[40.56338,3],m5_calma:[48.0,2],m5_batalla:[64.0,4],m5_guerra:[57.31342,4],m5_jefe:[40.0,3],vorg_pelea:[51.2,4],vorg_furia:[46.82925,4],menu:[80.0,3]}, MF_G = { menu: 0.95, calma: 0.95, batalla: 1.15, guerra: 1.25, jefe: 1.32, pelea: 1.35, furia: 1.35 };   // [segundos, partes de 8 compases] y volumen
+      const mf = { on: /^https?:$/.test(location.protocol) && typeof fetch === 'function' && !(navigator.connection && navigator.connection.saveData), out: null, now: null, buf: {}, use: [], load: {}, bad: {}, pos: {}, t0: 0, w: '', code: true, base: 'mus/' };
+      M._mf = mf;
+      function mfWant() {   // qué tema toca ahora; '' = la música hecha con código (la historia)
+        if (leg) return '';
+        if (state.mode === 'select' || !state.player) return 'menu';
+        if (finSong()) return state.vDark ? 'vorg_furia' : 'vorg_pelea';
+        const id = CUR_MAP && MF_L[CUR_MAP.id + '_calma'] ? CUR_MAP.id : 'm1', v = cur >= 6 ? 'jefe' : cur >= 5 ? 'guerra' : cur >= 3 ? 'batalla' : 'calma', n = mf.now;
+        if (n && ac.currentTime - n.t < 14 && v === 'calma' && n.k === id + '_batalla') return n.k;   // que no vaya y venga si la vida sube y baja
+        return id + '_' + v;
+      }
+      function mfGet(k, dec = true) {   // el tema listo para sonar, o null mientras se baja
+        if (mf.buf[k]) { mf.use = [k, ...mf.use.filter(q => q !== k)]; return mf.buf[k]; }
+        if (mf.load[k] || (mf.bad[k] && performance.now() - mf.bad[k] < 45000)) return null;
+        mf.load[k] = true; const end = b => { delete mf.load[k]; if (!b) { mf.bad[k] = performance.now(); return; } delete mf.bad[k]; if (!dec) return; mf.buf[k] = b; mf.use = [k, ...mf.use]; while (mf.use.length > 3) { const i = mf.use.length - 1, q = mf.use[i]; if (mf.now && mf.now.k === q) { mf.use.unshift(mf.use.pop()); continue; } mf.use.pop(); delete mf.buf[q]; } };
+        fetch(mf.base + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => {
+          if (!dec) return end(true); const OA = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new OA(2, 1, 32000);   // a 32 kHz ocupa menos memoria y suena igual
+          return new Promise((ok, no) => { const p = c.decodeAudioData(a, ok, no); if (p && p.then) p.then(ok, no); }).then(end);
+        }).catch(() => end(null));
+        return null;
+      }
+      function mfStop(s) {
+        const n = mf.now; if (!n) return; mf.now = null; const t = ac.currentTime, [L, P] = MF_L[n.k]; mf.pos[n.k] = (Math.ceil(((t - n.t + n.o) % L) / (L / P)) % P) * (L / P);   // al volver, sigue por la parte que venía
+        n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, s / 3); try { n.s.stop(t + s * 2); } catch (e) { /* ya estaba parado */ } n.s.onended = () => { try { n.g.disconnect(); } catch (e) { /* ya estaba suelto */ } };
+      }
+      function mfPlay(k, b) {
+        const boss = /jefe|vorg/.test(k), s = !mf.now ? 0.25 : boss ? 0.5 : 1.6, t = ac.currentTime + 0.03, L = MF_L[k][0], o = boss ? 0 : mf.pos[k] || 0; mfStop(s);
+        const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; n.loop = true; n.loopStart = 0.1; n.loopEnd = 0.1 + L; n.connect(g); g.connect(mf.out);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(MF_G[k.split('_').pop()] || 1, t + s); n.start(t, 0.1 + o); mf.now = { k, s: n, g, t, o };
+        if (mf.code) { mf.code = false; Object.keys(LV).forEach(q => lay[q].gain.setTargetAtTime(0, ac.currentTime, 0.12)); }   // se calla la de código
+      }
+      function mfNext(k) {   // lo que puede venir después se prepara antes, así el cambio es al instante
+        const [id, v] = k.split('_'); if (k === 'menu') return CUR_MAP && MF_L[CUR_MAP.id + '_calma'] && mfGet(CUR_MAP.id + '_calma', false);
+        if (id === 'vorg') return v === 'pelea' && mfGet('vorg_furia'); if (id === 'm5' && state.court) return mfGet('vorg_pelea');
+        const T = state.time, q = v === 'calma' ? 'batalla' : v === 'batalla' && T > 330 ? 'guerra' : v === 'jefe' ? (T >= 420 ? 'guerra' : T >= 110 ? 'batalla' : 'calma') : 'jefe'; if (!mf.buf[id + '_' + q]) mfGet(id + '_' + q); else if (!mf.buf[id + '_jefe']) mfGet(id + '_jefe');
+      }
+      function mfTick(now) {   // true = se ocupa la música grabada (la de código queda callada)
+        if (!mf.on || M._off) return false;
+        if (state.player && state.time < 1) mf.pos = {};
+        const k = mfWant(); if (!k) { mfStop(0.6); mf.w = ''; return false; }
+        if (mf.now && mf.now.k === k) { if (now - mf.now.t > 2.5 && now - (mf.nx || 0) > 3) { mf.nx = now; mfNext(k); } mf.w = ''; return true; }
+        const b = mfGet(k); if (b) { mfPlay(k, b); mf.w = ''; return true; }
+        if (mf.w !== k) { mf.w = k; mf.t0 = now; }
+        if (mf.now) { if (mf.now.k.split('_')[0] === k.split('_')[0] || (now - mf.t0 < 1.2 && !mf.bad[k])) return true; mfStop(1.2); }   // del mismo mapa: sigue la que está hasta que llegue la nueva
+        return !mf.bad[k] && now - mf.t0 < 4;
+      }
       function wanted() {
         if (M.force !== null) return M.force;
         const p = state.player;
@@ -10213,7 +10260,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (w !== cur) setLevels(w, tc);
         const vict = state.mode === 'gameover' && state.silence;   // victoria final: vuelve la música del menú de a poco
         const calm = throneLock() && state.mode !== 'select' && state.mode !== 'gameover', duck = hush() ? 0 : calm ? (state.custodio === 'gate' ? 0 : 0.1) : state.mode === 'playing' ? 1 : (state.mode === 'select' || vict) ? 0.85 : 0.45;
-        out.gain.setTargetAtTime(M.enabled && !muted ? 0.62 * (state.mode !== 'select' && state.player && CUR_MAP.id === 'm5' ? 1.15 : 1) * (cur >= 7 ? 1.15 : cur >= 6 ? 1.08 : 1) * duck * (bajaEl && bajaEl.isConnected ? 0.2 : 1) * save.set.vm : 0, ac.currentTime, vict ? 2.2 : calm ? 0.9 : bajaEl ? 0.18 : 0.25);
+        const m5g = state.mode !== 'select' && state.player && CUR_MAP.id === 'm5' ? 1.15 : 1, vol = M.enabled && !muted ? 0.62 * m5g * (cur >= 7 ? 1.15 : cur >= 6 ? 1.08 : 1) * duck * (bajaEl && bajaEl.isConnected ? 0.2 : 1) * save.set.vm : 0, tv = vict ? 2.2 : calm ? 0.9 : bajaEl ? 0.18 : 0.25;
+        out.gain.setTargetAtTime(vol, ac.currentTime, tv); mf.out.gain.setTargetAtTime(vol / m5g, ac.currentTime, tv);
       }
       function schedule(until) { while (nextT < until) { playStep(step % 256, nextT); nextT += SD; step++; } }
       function tick() {
@@ -10222,7 +10270,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           if (ac.state === 'suspended' && ac.resume && !document.hidden) ac.resume();
           const now = ac.currentTime;
           if (nextT < now - 1.2) nextT = now + 0.1;   // v262: más margen: si el celular se traba un poco, la música no se corta
-          if (M.enabled && !muted) schedule(now + 0.9); else if (nextT < now) nextT = now + 0.1;
+          if (!M.enabled || muted) { mfStop(0.3); if (nextT < now) nextT = now + 0.1; }
+          else if (mfTick(now)) { nextT = now + 0.1; if (mf.now && !mf.now.k.startsWith('vorg')) finN = -1; }
+          else { if (!mf.code) { mf.code = true; if (!leg) { setLevels(cur, 0.3); step = 0; nextT = now + 0.1; } } schedule(now + 0.9); }
           if (now - lastCtl > 0.4) { lastCtl = now; control(); }
         } catch (e) { /* la música nunca debe romper el juego */ }
       }
@@ -10232,7 +10282,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         nextT = ac.currentTime + 0.12; step = 0; setLevels(0, 0.01); control(0.01); if (legK) M.story(legK);
         if (!ctxOverride) timer = setInterval(tick, 60);
       };
-      M._offline = c => { if (timer) clearInterval(timer); timer = null; ac = null; failed = false; lay = {}; M.start(c); };   // solo para pruebas: renderizar la música sin parlantes
+      M._offline = c => { M._off = true; if (timer) clearInterval(timer); timer = null; ac = null; failed = false; lay = {}; M.start(c); };   // solo para pruebas: renderizar la música sin parlantes
+      setTimeout(() => { try { if (mf.on && !save.musicOff && !mf.now) mfGet('menu', false); } catch (e) { /* la música nunca debe romper el juego */ } }, 1800);   // el tema del menú se va bajando mientras se ve la portada
       M._tick = tick; M._schedule = until => schedule(until); M._setLevels = (i, tc) => setLevels(i, tc); M._control = control;
       M._lvAt = (i, t) => { Object.keys(LV).forEach(n => lay[n].gain.setTargetAtTime(LV[n][i], t, 0.4)); cur = i; }; M._nt = () => nextT; M._ready = () => !!ac; M.levels = 8;
       return M;
@@ -14899,11 +14950,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     // ---- m4: el coloso encadenado. Aguantar sin que suelten las cuatro cadenas ----
     MX.colossus = {
-      left: 45, R: 215,
-      start(m) { const c = n8At(400, 580, 290); n8Clear(c, 285); m.c = c; m.left = m.total = mxI([36, 40], 45); m.phase = 'go'; m.go = 40; m.sp = 0; m.hop = 9; m.fT = 3; m.lost = 0; m.pts = [0, 1, 2, 3].map(i => { const a = i * 1.5708 + .7854; return { x: c.x + Math.cos(a) * MX.colossus.R, y: c.y + Math.sin(a) * MX.colossus.R, k: 0, st: 0, n: 0, sw: 9 }; }); },
+      left: 45, R: 325,
+      start(m) { const c = n8At(420, 620, 390); n8Clear(c, 390); m.c = c; m.left = m.total = mxI([36, 40], 45); m.phase = 'go'; m.go = 40; m.sp = 0; m.hop = 9; m.fT = 3; m.lost = 0; m.pts = [0, 1, 2, 3].map(i => { const a = i * 1.5708 + .7854; return { x: c.x + Math.cos(a) * MX.colossus.R, y: c.y + Math.sin(a) * MX.colossus.R, k: 0, st: 0, n: 0, sw: 9 }; }); },
       tick(m, dt) {
         const p = state.player, S = MX.colossus; m.hop += dt;
-        if (m.phase === 'go') { m.left = m.total; if ((m.go -= dt) <= 0 || mxP(p, m.c) < 340) { m.phase = 'on'; mxRing(m.c.x, m.c.y, 260, '251, 146, 60', 9); sfx(62, .9, 'sawtooth', .08); showToast('¡Vienen a soltarlo!'); } return; }
+        if (m.phase === 'go') { m.left = m.total; if ((m.go -= dt) <= 0 || mxP(p, m.c) < 400) { m.phase = 'on'; mxRing(m.c.x, m.c.y, 260, '251, 146, 60', 9); sfx(62, .9, 'sawtooth', .08); showToast('¡Vienen a soltarlo!'); } return; }
         if ((m.sp -= dt) <= 0) {
           m.sp = mxI([3.2, 3.2], 3); if (mxCount(e => e.mai === 'breaker') < mxI([3, 3], 4) && m.left > 3) {
             const A = m.pts.filter(o => !o.st).map(o => ({ o, n: mxCount(e => e.mai === 'breaker' && e.tg === o) + Math.random() })).sort((a, b) => a.n - b.n)[0]; if (A) { const o = A.o, a = Math.atan2(o.y - m.c.y, o.x - m.c.x) + (Math.random() - .5) * 1.1, q = projectOpen(o.x + Math.cos(a) * 400, o.y + Math.sin(a) * 400, 40); mxMob(q, { type: 'brute', mixK: '', orcy: false, mai: 'breaker', tg: o, radius: 22 }, mxI([1.2, 1.1], 1.1)); }
@@ -14912,9 +14963,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         m.pts.forEach(o => {
           o.sw += dt; if (o.st) return; o.n = 0; enemyPool.forEachActive(e => { if (e.mai === 'breaker' && e.tg === o && e.work) o.n++; });
           o.sv = mxP(p, o) < 92; if (o.n && !o.sv) { const k0 = o.k; o.k = Math.min(1, o.k + dt * (1 + (o.n - 1) * .6) / mxI([11, 11.5], 11.5)); if (Math.floor(k0 * 9) !== Math.floor(o.k * 9)) { sfx(620, .06, 'square', .035); burst(o.x, o.y - 22, 5, '#fde68a', 150); } } else o.k = Math.max(0, o.k - dt * (o.sv ? .2 : .07));
-          if (o.k >= 1) { o.st = 1; o.sw = 0; m.lost++; m.hop = 0; m.fT = 2.2; enemyPool.forEachActive(e => { if (e.tg === o) { e.tg = null; e.work = 0; } }); mxPop(o.x, o.y, '#cbd5e1', 30); state.shake = Math.max(state.shake, 13); sfx(50, .9, 'sawtooth', .11); showToast('¡Soltaron una cadena! Quedan ' + (4 - m.lost)); if (m.lost < 4) mxWave(m, m.c.x, m.c.y, { v: 225, max: 420, gw: .5, rgb: '251,146,60' }); }
+          if (o.k >= 1) { o.st = 1; o.sw = 0; m.lost++; m.hop = 0; m.fT = 2.2; enemyPool.forEachActive(e => { if (e.tg === o) { e.tg = null; e.work = 0; } }); mxPop(o.x, o.y, '#cbd5e1', 30); state.shake = Math.max(state.shake, 13); sfx(50, .9, 'sawtooth', .11); showToast('¡Soltaron una cadena! Quedan ' + (4 - m.lost)); if (m.lost < 4) mxWave(m, m.c.x, m.c.y, { v: 225, max: 520, gw: .5, rgb: '251,146,60' }); }
         });
-        if (m.lost && (m.fT -= dt) <= 0) { m.fT = 5.2 - m.lost * .9; if (mxP(p, m.c) < 460) { m.hop = 0; state.hazards.push({ x: p.x, y: p.y, r: 82, t: 1.3, max: 1.3, col: '#fb923c', rgb: '251, 146, 60', bcol: '#a8a29e', dmg: dmgFor('normal') * .9 }); sfx(90, .4, 'sawtooth', .05); } }
+        if (m.lost && (m.fT -= dt) <= 0) { m.fT = 5.2 - m.lost * .9; if (mxP(p, m.c) < 560) { m.hop = 0; state.hazards.push({ x: p.x, y: p.y, r: 82, t: 1.3, max: 1.3, col: '#fb923c', rgb: '251, 146, 60', bcol: '#a8a29e', dmg: dmgFor('normal') * .9 }); sfx(90, .4, 'sawtooth', .05); } }
         if (m.lost >= 4) { mxPop(m.c.x, m.c.y, '#fb923c', 50); mxRing(m.c.x, m.c.y, 380, '251, 146, 60', 13); endMission(false); return true; }
         if (m.left <= 0) { mxRing(m.c.x, m.c.y, 300, '251, 191, 36', 11); endMission(true); return true; }
       },
@@ -15120,7 +15171,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       mxS(g, R, 'M-24 6 L-18 -4 H18 L24 6 L16 14 H-16 Z', '#0a0706', 2.4); [-13, -4.5, 4.5, 13].forEach(x => mxS(g, R, `M${x - 3.6} -3 H${x + 3.6} L${x} 8 Z`, '#b9ae97', 1.3)); mxS(g, R, 'M-44 18 Q0 34 44 18 L42 32 Q0 48 -42 32 Z', L(0, 18, 0, 44, ...IRON), 2.8, () => mapGrain(g, R, -44, 18, 88, 28, 60)); [-28, 0, 28].forEach(x => itRivet(g, x, 32 - Math.abs(x) * .12, 3));
     });
     const n8PosS = b => IT('n8Pos' + b, 90, 110, 45, 88, (g, R, L) => { itSh(g, 32, 11, 4); mapBlock(g, R, -28, -10, 56, 17, ST_DARK, { cr: 2 }); if (b) { mxS(g, R, 'M-14 -10 L-13 -28 L-5 -22 L2 -34 L8 -25 L14 -30 V-10 Z', L(-14, 0, 14, 0, ...IRON), 2.4, () => mapGrain(g, R, -14, -34, 28, 24, 26)); return; } mxS(g, R, 'M-15 -8 L-12 -62 H12 L15 -8 Z', L(-15, 0, 15, 0, ...IRON), 2.6, () => mapGrain(g, R, -15, -62, 30, 54, 60)); mxS(g, R, 'M-19 -60 L-13 -76 H13 L19 -60 L13 -52 H-13 Z', L(-19, -76, 19, -52, ...IRON), 2.4); for (const [c, w] of [[MAP_OUT, 9], ['#8a929d', 5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, -36, 13, 0, 6.3); g.stroke(); } mapSkull(g, 0, -65, 7); });
-    function n8ColG(m) { const q = worldToScreen(m.c.x, m.c.y); if (cmOff(q, 300)) return; n8Glow(q.x, q.y, 420, 280, '#ff6a1a', .22 + .1 * m.lost + .05 * Math.sin(performance.now() / 300)); if (m.phase === 'go') cmRing(q, 335, 0, false, '251,146,60'); m.pts.forEach(o => { const p = worldToScreen(o.x, o.y); if (!o.st && !cmOff(p, 100)) cmRing(p, 92, o.k, o.n > 0 || o.sv, o.sv ? '134,239,172' : o.n || o.k > .02 ? '239,68,68' : '251,191,36'); }); }
+    function n8ColG(m) { const q = worldToScreen(m.c.x, m.c.y); if (cmOff(q, 300)) return; n8Glow(q.x, q.y, 420, 280, '#ff6a1a', .22 + .1 * m.lost + .05 * Math.sin(performance.now() / 300)); if (m.phase === 'go') cmRing(q, 395, 0, false, '251,146,60'); m.pts.forEach(o => { const p = worldToScreen(o.x, o.y); if (!o.st && !cmOff(p, 100)) cmRing(p, 92, o.k, o.n > 0 || o.sv, o.sv ? '134,239,172' : o.n || o.k > .02 ? '239,68,68' : '251,191,36'); }); }
     function n8ColD(m) {
       const q = worldToScreen(m.c.x, m.c.y); if (cmOff(q, 310)) return; const t = performance.now() / 1000, u = Math.min(1, m.hop / .55), J = u < 1 ? Math.sin(u * 3.1416) * 20 : 0, sh = m.pts.some(o => o.n) ? Math.sin(t * 34) * 1.5 : 0, br = Math.sin(t * 1.7) * 2.2, y = q.y + 26 - J, x = q.x + sh, K = 1.02;
       ctx.globalAlpha = .5; ctx.drawImage(SHOT.gnd(), q.x - 130, q.y - 14, 260, 90); ctx.globalAlpha = 1; const up = i => m.lost > i ? Math.max(0, Math.sin(Math.min(1, m.hop / .9) * 3.1416)) * 26 + 4 : 0;
