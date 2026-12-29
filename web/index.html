@@ -1139,7 +1139,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.91</div>
+    <div id="titleVer">v1.0.92</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1160,7 +1160,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.91</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.92</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -1868,7 +1868,7 @@
       glow(66, 29, 8, 'rgba(255,170,30,.5)', 'rgba(255,140,0,0)'); eye(64.5, 28, 1, '#ff9d12', '#0f0a08'); eye(81, 26.5, -1, '#ff9d12', '#0f0a08');
       g.restore(); finish();
     }
-    function paintWolfH(g, w) {   // v1.0.89 (Yoel): Fenrik humano, solo con el pantalón corto roto que lleva de lobo; melena larga, cicatrices y dagas
+    function paintWolfH(g, w) {   // v1.0.89 (Yoel): Fenrik humano, solo con el pantalón corto roto que lleva de lobo; melena larga, cicatrices y garras (v1.0.92: sin dagas)
       const { mv, sn, up, lin, shp, fil, lne, dot, steel, brass, hide, eye, step, finish } = artKit(g, w), hw = sn * 1.500 - mv * 1.500;
       const sk = (a, b, c, d) => lin(a, b, c, d, '#dba67c', '#a06a45', '#5c3623', '#321b13'), pelo = (a, b, c, d) => lin(a, b, c, d, '#6b4d3a', '#38241a', '#140b08');
       const locks = (P, k = .22) => { let d = `M${P[0][0]} ${P[0][1]}`; for (let i = 1; i < P.length; i += 2) { const v = P[i - 1], t = P[i], n = P[i + 1] || P[0], b = (p, q, m) => { const dx = q[0] - p[0], dy = q[1] - p[1]; return `${(p[0] + dx * .5 - dy * m).toFixed(1)} ${(p[1] + dy * .5 + dx * m).toFixed(1)}`; }; d += ` Q${b(v, t, k)} ${t[0]} ${t[1]} Q${b(t, n, -k)} ${n[0]} ${n[1]}`; } return d + 'Z'; };
@@ -1879,8 +1879,8 @@
         shp('M-6.500 114.500 C-3 113 4 113 7 114.500 C12 115.500 17.500 117 18.500 120 C18.800 122 17.500 122.800 15.500 122.800 L-6 122.800 C-9.500 122 -8.500 117 -6.500 114.500 Z', b ? lin(16, 113, -7, 124, '#8a5a3a', '#54311f', '#2c170f') : sk(17, 111, -8, 125), 1.900, () => lne('M9.500 118.500 L10.500 122.800 M13 118.800 L14 122.800', 'rgba(50,20,10,.65)', 1.100));
       }));
       g.save(); g.translate(0, up);
-      // brazo de atrás con daga
-      g.save(); g.translate(26, 85); g.rotate(.55 + sn * .1); shp('M-3.500 3 L3.500 3 C4.500 13 3 22 -2 31 C-3 22 -4.500 13 -3.500 3 Z', steel(3, 4, -3, 28), 1.600, () => lne('M0 5 Q.5 16 -1.500 26', 'rgba(10,12,18,.55)', 1.100)); shp('M-6 .5 Q0 3 6 .5 L5.500 4 Q0 6 -5.500 4 Z', brass(5, 1, -5, 5), 1.200); g.restore();
+      // brazo de atrás: garras
+      g.save(); g.translate(26, 85); g.rotate(.12 + sn * .1); g.scale(.95, .72); [[-4.5, -.16], [0, 0], [4.5, .16]].forEach(([x, r]) => { g.save(); g.translate(x, 5); g.rotate(r); shp('M-1.9 0 C-1.6 7 -2.4 11 -4.6 15 C.8 13 2.6 7 1.9 0 Z', lin(2, 0, -4, 14, '#f3ead6', '#b9a585', '#6f5c44'), 1.2); g.restore(); }); g.restore();
       shp('M46 47 C37 48 32 55 30 62 C28 68 23 73 21 79 L30.500 85 C35 80 39 75 41 69 C46 64 51 60 51 54 Z', sk(48, 48, 24, 84), 2, () => { lne('M41 52 Q34 58 34 66', 'rgba(255,220,180,.28)', 2); lne('M46 60 Q40 65 35 74', 'rgba(50,20,10,.5)', 1.800); });
       shp('M20 82 C23 78 30 78.500 32 83 C33 88 30 91.500 26 92 C21 91.500 18 87 20 82 Z', sk(33, 80, 20, 92), 1.700); lne('M23 85.500 L31 86.500 M23.500 88.500 L29.500 89.500', 'rgba(50,20,10,.6)', .9);
       // torso
@@ -1898,8 +1898,8 @@
       shp(locks([[52, 34], [54, 42], [62, 43.500], [68, 42.500], [73, 45], [78, 42.500], [83, 43.500], [87, 40], [87.500, 33], [90, 44], [86, 48], [87, 55], [80, 55], [78, 62], [73, 58.500], [68, 65], [65, 58], [58, 61], [57, 54], [50, 53], [53, 46], [48, 42]], .1), lin(88, 38, 56, 64, '#5a4132', '#2e1d15', '#100806'), 1.900, () => hair(['M58 47 Q59 52 62 55', 'M66 47 Q66 54 68 59', 'M73.500 48 Q74 54 73 57', 'M81 46 Q81 51 79 55'], HP));
       // melena de adelante
       shp(locks([[52, 40], [45 + hw, 38], [48, 32], [41 + hw, 27], [48, 23], [45 + hw * .6, 13], [54, 14], [56, 5], [64, 9], [71, 2.500], [76, 8.500], [87, 6], [87, 13], [96, 18], [91, 23], [96, 33], [91, 33], [92, 41], [87.500, 35], [84, 24], [79, 24], [74, 31], [71, 23], [64, 31], [61, 25], [56, 31], [55, 33]], .17), pelo(94, 4, 46, 40), 2.100, () => hair(['M55 18 Q55 24 53 29', 'M62 13 Q60 20 62 25', 'M71 9 Q68 16 70 22', 'M80 11 Q82 17 80 22', 'M88 17 Q90 22 90 28', 'M50 27 Q49 31 50 35'], HP, 1.200));
-      // brazo de adelante con daga
-      g.save(); g.translate(108.500, 79); g.rotate(.34 + sn * .07); shp('M-3.500 -5 C-5 -15 -3.500 -26 2.500 -35 C4 -26 4.500 -15 3.500 -5 Z', steel(3, -30, -4, -5), 1.700, () => lne('M0 -8 Q-1 -18 1.800 -29', 'rgba(10,12,18,.55)', 1.200)); shp('M-7 -6.500 Q0 -4 7 -6.500 L6.500 -3 Q0 -.5 -6.500 -3 Z', brass(6, -7, -6, -2), 1.300); shp('M-2 5 L2 5 L2 10 L-2 10 Z', '#2c1a0e', 1.200); dot(0, 11.500, 2.200, brass(2, 9, -2, 13), 1); g.restore();
+      // brazo de adelante: garras
+      g.save(); g.translate(110, 78); g.rotate(-.75 + sn * .07); g.scale(.95, .72); [[-4.5, -.16], [0, 0], [4.5, .16]].forEach(([x, r]) => { g.save(); g.translate(x, 5); g.rotate(r); shp('M-1.9 0 C-1.6 7 -2.4 11 -4.6 15 C.8 13 2.6 7 1.9 0 Z', lin(2, 0, -4, 14, '#f3ead6', '#b9a585', '#6f5c44'), 1.2); g.restore(); }); g.restore();
       shp('M88 46 C97 43 104 48 105 56 C105.500 61 107 65 109 69 L99 77 C95 73 93 69 92 64 C87 60 85 52 88 46 Z', sk(106, 46, 90, 76), 2, () => { lne('M97 48 Q102 53 101 60', 'rgba(255,220,180,.3)', 2); lne('M93 58 Q98 63 101 70', 'rgba(50,20,10,.45)', 1.900); });
       shp('M102.500 77 C105 72.500 112 72 115 76 C117 80.500 114.500 85 110.500 86.300 C105.500 87 101 82 102.500 77 Z', sk(116, 73, 102, 87), 1.700); lne('M106 79 L114.500 79 M106.500 82.500 L113 82.800', 'rgba(50,20,10,.65)', .9);
       g.restore(); finish();
@@ -4156,7 +4156,7 @@
     Object.assign(HERO_DEFS, {
       rogue: { id: 'rogue', name: 'Pícaro', color: '#94a3b8', attackLabel: 'Dagas rápidas al enemigo más cercano · tras esquivar, tu próximo golpe es crítico seguro',
         passiveLabel: '+3% Esquiva', maxHp: 750, armour: 0, regen: 0, luck: 1, damage: 85, attackSpeed: 1.5, critChance: 0.15, critDamage: 0, area: 1.0, extraProjectiles: 0, moveSpeed: 1.25, pickupRadius: 90, dodge: 12 },
-      wolf: { id: 'wolf', name: 'Hombre Lobo', color: '#9ca3af', attackLabel: 'Humano: 3 dagas en abanico de cerca y cada baja llena la luna · Luna llena: lobo con zarpazos por 15 s',
+      wolf: { id: 'wolf', name: 'Hombre Lobo', color: '#9ca3af', attackLabel: 'Humano: zarpazos · La luna se llena sola: lobo por 15 s, con garras que recorren el piso y más daño',
         passiveLabel: '+4% Vel. de movimiento', maxHp: 1100, armour: 4, regen: 0, luck: 0, damage: 85, attackSpeed: 1.2, critChance: 0.06, critDamage: 0, area: 1.0, extraProjectiles: 0, moveSpeed: 1.3, pickupRadius: 85 },
       necro: { id: 'necro', name: 'Nigromante', color: '#4ade80', attackLabel: 'Invoca esqueletos que persiguen y atacan a los enemigos',
         passiveLabel: '+5% Daño', maxHp: 880, armour: 0, regen: 0, luck: 0, damage: 80, attackSpeed: 1.0, critChance: 0.06, critDamage: 0, area: 1.0, extraProjectiles: 0, moveSpeed: 1.1, pickupRadius: 85 },
@@ -4237,9 +4237,9 @@
       shade: ['Sombra veloz', 'Durante 3 s después de esquivar, tiras dagas el doble de rápido y atraviesan 2 enemigos más.', 'rogue'],
       fan: ['Abanico', 'Cada lanzamiento suma dos dagas a los costados.', 'rogue'],
       venom: ['Hoja envenenada', 'Las dagas envenenan.', 'rogue'],
-      rend: ['Desgarro', 'Humano: las dagas hacen sangrar. Lobo: los zarpazos sangran más fuerte.', 'wolf'],
-      savage: ['Salvaje', 'Humano: dagas más grandes que atraviesan 1 enemigo más. Lobo: zarpazos más grandes y fuertes.', 'wolf'],
-      dbl: ['Doble', 'Humano: cada abanico de dagas se repite con el 70% del daño. Lobo: cada zarpazo, igual.', 'wolf'],
+      rend: ['Desgarro', 'Humano: los zarpazos hacen sangrar. Lobo: las garras hacen sangrar más fuerte.', 'wolf'],
+      savage: ['Salvaje', 'Humano: zarpazos más grandes y fuertes. Lobo: las garras llegan más lejos y pegan más.', 'wolf'],
+      dbl: ['Doble', 'Cada zarpazo y cada tanda de garras se repite con el 70% del daño.', 'wolf'],
       bloodmoon: ['Luna de sangre', 'Humano: la luna se llena 30% más rápido y cada baja te acelera un momento. Lobo: la transformación dura 5 s más y cada baja la alarga 0,3 s.', 'wolf'],
       raise: ['Levantar muertos', 'Lo que matan tus esqueletos tiene 25% de levantarse de tu lado durante 9 s (hasta 8 extra).', 'necro'],
       bone: ['Huesos lanzados', 'Además de pegar, cada esqueleto tira un hueso cada 0,9 s.', 'necro'],
@@ -8153,7 +8153,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.swordAngle = 0;
       state.zones = []; state.champCd = 0;
       state.mcd = null; state.duel = false; state.arena = null; state.pendArena = null; state.mbCount = 0; document.getElementById('missionCountdown').style.display = 'none';
-      state.mdx = null; state.flaskV = 0; state.fan2 = null; state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.usedBossNames = []; state.nextBossName = null; state.pzone = state.apz = null; state.wolfF = false; state.wolfT = 0; state.wolfMax = 0; state.hungerT = 0; state.hungerOn = 0; state.hamT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0; state.mz = null; state.mzFx = [];
+      state.mdx = null; state.flaskV = 0; state.fan2 = null; state.crosses = []; state.crossBits = []; state.crossT = 0; state.minions = []; state.holy = []; state.puddles = []; state.flasks = []; state.claws = []; state.clawQ = []; state.garras = []; state.usedBossNames = []; state.nextBossName = null; state.pzone = state.apz = null; state.wolfF = false; state.wolfT = 0; state.wolfMax = 0; state.hungerT = 0; state.hungerOn = 0; state.hamT = 0; state.moon = 0; state.wkLast = 0; state.knT = 0; state.dagT = 0; state.clawT = 0; state.minT = 0.5; state.flaskT = 0.3; state.auraT = 0.3; state.orbAng = 0; state.orbN = 0; state.rage = 0; state.rageT = 0; state.howlT = 0; state.shadowT = 0; state.shieldT = 0; state.wrathT = 4; state.auraFx = 0; state.mz = null; state.mzFx = [];
       state.bats = []; state.scythes = []; state.scyTimer = 0.6; state.yoyos = []; state.wu = {}; state.yoBoost = 0; state.batTimer = 0.5;
       state.pendingWeapon = 0; state.pendingWU = 0; state.weaponOffers = 0;
       state.scars = []; state.brk = []; state.gArrows = []; state.waves = []; state.waveT = undefined; state.gdecals = makeDecals(); state.stains = []; state.healRun = 0; state.hpTrack = undefined; state.bossFight = null; state.noHitBoss = 0; state.noHitFinal = 0; state.wlDmg = 1; state.wlInfo = null; state.wlQuiet = false; state.combos = new Set(); state.echoes = []; state.parts = []; state.rings = []; state.decals = []; state.critNext = false; state.banner = null; state.flash = 0; state.shake = 0; state.hitN = 0; state.cdFlame = 0; state.haste = { n: 0, t: 0 }; state.pendingMod = 0; state.devTouched = false;
@@ -8240,6 +8240,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function rollDamage(baseDmg, player) {
       const isCrit = Math.random() < player.critChance || (player.id === 'rogue' && player.counterT > 0);   // Pícaro: tras esquivar, crítico seguro
       state.critNext = isCrit;
+      if (state.wolfF && player === state.player) baseDmg *= GAR.lobo;   // v1.0.92 (Yoel): de lobo pega más, de base
       let dmg = (isCrit ? baseDmg * (1 + critDmgOf(player)) : baseDmg) * (player.counterT > 0 ? 1.4 : 1) * (state.bannerIn ? BANNER.dmg : 1);
       if (state.shadowNext && player === state.player) { state.shadowNext = false; dmg *= 2; }   // v287: Paso sombrío
       return { amount: dmg, isCrit };
@@ -9120,7 +9121,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       p.inv = Math.max(p.inv || 0, 0.5); p.dashT = 0; b.dormant = true; b.hp = Math.max(b.hp, b.maxHp * 0.6);
       if (t0 < DUEL_CUT.say1 && C.t >= DUEL_CUT.say1) sfx(80, 0.5, 'sawtooth', 0.06);
       if (C.t >= DUEL_CUT.wind) {   // ahí se congela: lo poco que quede dando vueltas se apaga y los dos se acomodan desde donde estén
-        ['hazards', 'meteors', 'flasks', 'puddles', 'scythes', 'zaps', 'blasts', 'holy', 'crosses', 'crossBits', 'bats', 'yoyos', 'claws', 'clawQ', 'allyShots', 'fogs', 'smokes', 'stuck', 'thrown', 'junk', 'splits', 'juggles', 'zones', 'echoes', 'rolls', 'gArrows'].forEach(k => { if (Array.isArray(state[k])) state[k].length = 0; });
+        ['hazards', 'meteors', 'flasks', 'puddles', 'scythes', 'zaps', 'blasts', 'holy', 'crosses', 'crossBits', 'bats', 'yoyos', 'claws', 'clawQ', 'garras', 'allyShots', 'fogs', 'smokes', 'stuck', 'thrown', 'junk', 'splits', 'juggles', 'zones', 'echoes', 'rolls', 'gArrows'].forEach(k => { if (Array.isArray(state[k])) state[k].length = 0; });
         arrowPool.forEachActive(a => { a.active = false; });
         b.flash = 0; state.auraFx = 0;
         C.h0 = { x: p.x, y: p.y }; C.b0 = { x: b.x, y: b.y }; if (C.j) C.j0 = { x: C.j.x, y: C.j.y }; C.al.forEach(q => { if (q.a) { q.x0 = q.a.x; q.y0 = q.a.y; } });
@@ -11888,7 +11889,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       { id: 'xcount', h: 'count', t: 'Sed eterna', d: '+60% de daño. Cada vez que invocas murciélagos pierdes un poco de sangre, hasta dejarte con un cuarto de tu vida.', f: p => { p.damage *= 1.6; } },
       { id: 'xreaper', h: 'reaper', t: 'Libro de almas', d: '+1% de daño cada 14 bajas, hasta +100%. −20% de vida máxima.', f: p => { hpCut(p, 0.2); } },
       { id: 'xrogue', h: 'rogue', t: 'Danza de dagas', d: 'Cada esquive lanza 16 dagas a tu alrededor, y el esquive vuelve 40% más rápido. −20% de vida máxima.', f: p => { hpCut(p, 0.2); p.dashMult = (p.dashMult || 1) * 0.6; } },
-      { id: 'xwolf', h: 'wolf', t: 'Luna maldita', d: 'La luna se llena el doble de rápido, y también sola. El lobo pega 50% más. En forma humana pegas 30% menos.', f: p => { } },
+      { id: 'xwolf', h: 'wolf', t: 'Luna maldita', d: 'La luna se llena el doble de rápido. El lobo pega 50% más. En forma humana pegas 30% menos.', f: p => { } },
       { id: 'xnecro', h: 'necro', t: 'Coloso de hueso', d: 'En vez de tu tropa tienes un solo Coloso, que pega por todos juntos a los que tiene alrededor. −15% de vida máxima.', f: p => { hpCut(p, 0.15); (state.minions || []).forEach(m => { if (!m.own) burst(m.x, m.y, 8, '#4ade80', 140); }); state.minions = (state.minions || []).filter(m => m.own); state.minT = 0.3; } },
       { id: 'xcleric', h: 'cleric', t: 'Luz ardiente', d: '+4 de regeneración. Cada segundo tu luz quema a los que te rodean: con más regeneración, quema más. Tus cruces pegan 20% menos.', f: p => { p.regen += 4; } },
       { id: 'xpaladin', h: 'paladin', t: 'Muro sagrado', d: '+20 de armadura, y +1% de daño por cada punto de armadura que tengas. −25% de velocidad de movimiento.', f: p => { gain(p, 'armour', 20); p.moveSpeed *= 0.75; } },
@@ -11910,7 +11911,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         case 'xarcher': return Math.max(0.7, Math.min(2, 0.7 + (Math.hypot(e.x - p.x, e.y - p.y) - e.radius - 45) / 175 * 1.3));
         case 'xjester': return 1 + 0.08 * pkN().n;
         case 'xreaper': return 1 + soulsN() / 100;
-        case 'xwolf': return state.wolfF ? 1.5 : SRC === 'knife' ? 0.7 : 1;
+        case 'xwolf': return state.wolfF ? 1.5 : SRC === 'claw' ? 0.7 : 1;
         case 'xcleric': return SRC === 'orb' ? 0.8 : 1;
         case 'xpaladin': return 1 + statNow(p, 'armour') / 100;
       }
@@ -12115,7 +12116,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // ---- Escena final: destello, silencio, un orco te nombra líder, se arrodilla y dos más traen el cofre ----
     function endClear(all) {   // limpia luces, proyectiles y textos sueltos (se llama al empezar y otra vez cuando la pantalla ya está toda blanca)
       enemyPool.forEachActive(o => { o.active = false; });
-      ['hazards', 'shots', 'mbo', 'meteors', 'rolls', 'flasks', 'puddles', 'scythes', 'zaps', 'blasts', 'holy', 'minions', 'texts'].concat(all ? ['crosses', 'crossBits', 'bats', 'yoyos', 'claws', 'clawQ', 'allyShots', 'fogs', 'smokes', 'stuck', 'thrown', 'junk', 'healFx', 'splits', 'juggles', 'zones', 'echoes'] : []).forEach(k => { if (Array.isArray(state[k])) state[k].length = 0; });   // al empezar solo lo de siempre (hay bucles de armas todavía corriendo); lo demás cuando la pantalla ya está blanca
+      ['hazards', 'shots', 'mbo', 'meteors', 'rolls', 'flasks', 'puddles', 'scythes', 'zaps', 'blasts', 'holy', 'minions', 'texts'].concat(all ? ['crosses', 'crossBits', 'bats', 'yoyos', 'claws', 'clawQ', 'garras', 'allyShots', 'fogs', 'smokes', 'stuck', 'thrown', 'junk', 'healFx', 'splits', 'juggles', 'zones', 'echoes'] : []).forEach(k => { if (Array.isArray(state[k])) state[k].length = 0; });   // al empezar solo lo de siempre (hay bucles de armas todavía corriendo); lo demás cuando la pantalla ya está blanca
       arrowPool.forEachActive(a => { a.active = false; });
     }
     // ===== v300: Salón de los Tronos: la cabeza de cada jefe final la primera vez que lo vencés =====
@@ -12776,7 +12777,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!e.active) return;
       if (w === 'dagger' && u.includes('venom')) nwPoison(e, amount);
       if (w === 'minion' && u.includes('plague')) nwPoison(e, amount);
-      if ((w === 'claw' || w === 'knife') && hasU('claw', 'rend')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * (w === 'claw' ? 0.42 : 0.25)); }   // v262: Desgarro en las 2 formas
+      if ((w === 'claw' || w === 'knife') && hasU('claw', 'rend')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * (state.wolfF || state.player.id !== 'wolf' ? 0.42 : 0.25)); }   // v262: Desgarro en las 2 formas
       if (w === 'bat' && u.includes('rabid')) { e.bleedT = 4; e.bleedDps = Math.max(e.bleedDps || 0, amount * 0.3); }   // v255: reemplaza a Sed de sangre
     }
     const pickEnemyNear = (p, r) => findClosestEnemy(p.x, p.y, r);
@@ -12905,6 +12906,41 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.drawImage(b, x, y, w, w); ctx.save(); ctx.translate(x + 27 * z, y + 82 * z); if (e > .3) ctx.translate(Math.min(1, (e - .3) / 1.2) * 34 * z, 0); ctx.rotate(e); ctx.scale(g, g); if (S.big) { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * .9; ctx.drawImage(glowSpr('#fde68a'), -34 * z, -84 * z, 68 * z, 68 * z); ctx.globalAlpha = a0; } ctx.drawImage(m, -64 * z, -96 * z, w, w); ctx.restore(); }
     function auraJu(e) { const t = state.simT || 0; if (!(t - e.juT < 1.3 && t >= e.juT)) e.juN = 0; const k = 1 + Math.min(troBig(e) ? JU_M / 2 : JU_M, e.juN * JU_K * (troBig(e) ? .5 : 1)); e.juN++; e.juT = t; return k; }
     const auraR = p => oathR(fitR(105 * (1 + (p.area - 1) * 0.9) * (hasU('aura', 'radiant') ? 1.4 : 1), 310));   // v1.0.9 (Yoel): se quedaba corto a mitad de partida
+    // v1.0.92 (idea de Yoel): el humano pega con zarpazos y el lobo lanza garras que recorren el piso
+    const GAR = { L: 330, max: 400, v: 760, W: 50, k: 1, near: 78, H: 112, hk: .9, moon: 18, lobo: 1.25 };   // k y hk: daño del lobo y del humano; moon: segundos en llenarse la luna; lobo: daño de base transformado
+    const garK = (p, k) => k * (1 + .1 * (p.extraProjectiles || 0));
+    const garArt = () => fxS('garra', 256, 34, g => {   // un surco: tierra abierta, filo de luz y punta de garra (izquierda: inicio, derecha: punta)
+      const r = mapRnd(94), up = [], dn = []; for (let i = 0; i <= 16; i++) { const t = i / 16, w = 2 + 9 * Math.pow(t, .7) * (t > .93 ? (1 - t) / .07 : 1); up.push([4 + t * 246, 17 - w * (.8 + r() * .45)]); dn.push([4 + t * 246, 17 + w * (.8 + r() * .45)]); }
+      const P = (a, b) => { g.beginPath(); a.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); b.slice().reverse().forEach(p => g.lineTo(p[0], p[1])); g.closePath(); };
+      P(up, dn); g.fillStyle = 'rgba(214,226,245,.62)'; g.fill(); const s = k => l => l.map(([x, y]) => [x, 17 + (y - 17) * k]); P(s(.72)(up), s(.72)(dn)); g.fillStyle = '#17120f'; g.fill();
+      g.lineCap = 'round'; const G = g.createLinearGradient(0, 0, 256, 0); G.addColorStop(0, 'rgba(226,232,240,.25)'); G.addColorStop(.55, 'rgba(219,234,254,.95)'); G.addColorStop(1, '#ffffff'); g.strokeStyle = G; g.lineWidth = 3; g.beginPath(); s(.8)(up).forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.stroke();
+      g.fillStyle = '#6b5a48'; for (let i = 0; i < 16; i++) { const x = 30 + r() * 215, q = r() < .5 ? -1 : 1, z = 1.2 + r() * 2; g.beginPath(); g.arc(x, 17 + q * (6 + x / 256 * 7), z, 0, 6.3); g.fill(); }
+      g.beginPath(); g.moveTo(252, 17); g.quadraticCurveTo(232, 5, 212, 12); g.quadraticCurveTo(232, 13, 230, 17); g.quadraticCurveTo(232, 21, 212, 22); g.quadraticCurveTo(234, 28, 252, 17); g.fillStyle = '#f8fafc'; g.fill();
+    });
+    function garLanza(p, ang, km = 1, al = 0) {   // el lobo: tres garras (una más por cada proyectil extra) que corren por el piso
+      const n = al ? 3 : 3 + Math.min(3, p.extraProjectiles || 0), sv = !al && hasU('claw', 'savage'), z = al ? 1 : Math.sqrt(p.area) * (sv ? 1.2 : 1) * (state.evolved ? 1.1 : 1);
+      const G = { x: p.x, y: p.y, a: ang, d: 0, t: 0, n, L: fitR(GAR.L * z, GAR.max), W: Math.min(120, (GAR.W + (n - 3) * 14) * Math.min(1.5, z)), km, al, as: al ? AS : 0, hit: new Set() }; (state.garras = state.garras || []).push(G); if (state.garras.length > 7) state.garras.shift();
+      const R = GAR.near * z; enemyPool.forEachActive(e => { if (Math.hypot(e.x - p.x, e.y - p.y) < R + e.radius) garPega(G, e); }); sfx(230, .09, 'sawtooth', .04);
+    }
+    function garPega(G, e) {
+      if (G.hit.has(e) || (e.type === 'hunter' && !e.weak)) return; G.hit.add(e); if (G.al) { SRC = G.as; damageEnemy(e, G.al * GAR.k * GAR.lobo * (.9 + Math.random() * .2)); SRC = null; return; }
+      nwHit('claw', e, GAR.k * (1 + .05 * (state.rage || 0)) * (hasU('claw', 'savage') ? 1.3 : 1) * G.km * scentHit(e));
+      if (!e.active) { state.rage = Math.min(10, (state.rage || 0) + 1); state.rageT = state.evolved ? 6 : 4; }
+    }
+    function garUpd(dt) {
+      const L = state.garras; if (!L || !L.length) return;
+      L.forEach(G => { G.t += dt; if (G.d >= G.L) return; const d0 = G.d; G.d = Math.min(G.L, G.d + GAR.v * dt); const c = Math.cos(G.a), s = Math.sin(G.a);
+        enemyPool.forEachActive(e => { if (G.hit.has(e)) return; const dx = e.x - G.x, dy = e.y - G.y, u = dx * c + dy * s; if (u > d0 - 30 - e.radius && u < G.d + e.radius && Math.abs(dy * c - dx * s) < G.W + e.radius) garPega(G, e); }); });
+      state.garras = L.filter(G => G.t < G.L / GAR.v + .4);
+    }
+    function garGround() {
+      const L = state.garras; if (!L || !L.length) return; const im = garArt(); ctx.save();
+      L.forEach(G => { const T = G.L / GAR.v, al = G.t < T ? 1 : Math.max(0, 1 - (G.t - T) / .4), c = Math.cos(G.a), s = Math.sin(G.a);
+        for (let i = 0; i < G.n; i++) { const m = i - (G.n - 1) / 2, o = m * G.W * 2 / G.n, l = G.L * (1 - Math.abs(m) * .07), st = 26 + Math.abs(m) * 10, d = Math.min(l, G.d); if (d < st + 8) continue;
+          const A = worldToScreen(G.x + c * st - s * o * .7, G.y + s * st + c * o * .7), B = worldToScreen(G.x + c * d - s * o * 1.15, G.y + s * d + c * o * 1.15), w = Math.hypot(B.x - A.x, B.y - A.y), h = 30;
+          ctx.save(); ctx.globalAlpha = al; ctx.translate(A.x, A.y); ctx.rotate(Math.atan2(B.y - A.y, B.x - A.x)); ctx.drawImage(im, 0, -h / 2, w, h); ctx.restore(); } });
+      ctx.restore();
+    }
     function doClaw(p, R, ang, km = 1) {
       const rm = 1 + 0.05 * (state.rage || 0), sv = hasU('claw', 'savage') ? 1.3 : 1;
       enemyPool.forEachActive(e => {
@@ -12953,8 +12989,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (e.wt <= 0) { e.wt = 0.4 + Math.random() * 0.4; e.wa = Math.random() * 6.283; }
       const mv = e.speedMult * WORLD_SPEED_PX * 0.62 * 0.6 * dt; e.x += Math.cos(e.wa) * mv; e.y += Math.sin(e.wa) * mv; e.walkPhase += dt * 5;
     }
-    // v259: Hombre Lobo con 2 formas. Humano: tira cuchillos y cada baja llena la luna. Luna llena: lobo por WOLF_T segundos (zarpazos).
-    const MOON_NEED = 35, WOLF_T = 15, WOLF_MS = 1.15;
+    // v259: Hombre Lobo con 2 formas. Humano: zarpazos; la luna se llena sola. Luna llena: lobo por WOLF_T segundos (garras por el piso).
+    const MOON_NEED = 35, WOLF_T = 15, WOLF_MS = 1.15;   // v1.0.92: MOON_NEED es solo la escala de la barra
     function wolfForm(dt, p) {
       const dk = state.kills - (state.wkLast || 0); state.wkLast = state.kills;
       if (hasU('claw', 'bloodmoon') && dk > 0) { if (state.wolfF) { const add = Math.min(0.3 * dk, 5 - (state.wolfExt || 0)); if (add > 0) { state.wolfExt = (state.wolfExt || 0) + add; state.wolfT = Math.min(state.wolfMax || WOLF_T, state.wolfT + add); } } else state.hungerT = 1.5; }   // v337: Hambre quedó dentro de Luna de sangre; alarga como máximo 5 s por transformación
@@ -12966,26 +13002,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         }
         return;
       }
-      if (pact('xwolf') && !inScene()) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dt * MOON_NEED / 16);
-      if (dk > 0) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dk * moonK());
-      if (state.duel && !state.duelCut) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dt * MOON_NEED / 16 * moonK());   // v262: contra el Gran Jefe la luna se llena sola (16 s)
+      if (!inScene() && !state.duelCut) state.moon = Math.min(MOON_NEED, (state.moon || 0) + dt * MOON_NEED / GAR.moon * moonK());
       if (state.moon >= MOON_NEED && !state.duelCut) {
         state.wolfF = true; state.wolfExt = 0; state.wolfT = state.wolfMax = WOLF_T + (hasU('claw', 'bloodmoon') ? 5 : 0); p.moveSpeed *= WOLF_MS; state.clawT = 0;
         state.rings.push({ x: p.x, y: p.y, r0: 20, r1: 260, life: 0.7, max: 0.7, c: '226, 232, 240', w: 10 }); burst(p.x, p.y, 26, '#e2e8f0', 240); state.shake = Math.max(state.shake, 8);
         if (state.texts.length < 60) state.texts.push({ x: p.x, y: p.y - 50, v: '¡Luna llena!', c: '#fde68a', life: 1.2 });
         sfx(180, 0.5, 'sawtooth', 0.07); sfx(320, 0.4, 'triangle', 0.05);
         return;
-      }
-      if (state.fan2 && (state.fan2.t -= dt) <= 0) { const f2 = state.fan2.f; state.fan2 = null; if (f2) f2(); }
-      state.knT = (state.knT || 0) - dt;   // cuchillos arrojadizos
-      if (state.knT <= 0) {
-        const tg = findClosestEnemy(p.x, p.y, 300);   // v260: 3 dagas en abanico a corta distancia, como un zarpazo
-        if (!tg) { state.knT = 0; return; }
-        const base = Math.atan2(tg.y - p.y, tg.x - p.x), cnt = 3 + p.extraProjectiles, spread = 0.26;
-        const sv = hasU('claw', 'savage'), fanOut = (km = 1) => { for (let i = 0; i < cnt; i++) { const ang = base + (i - (cnt - 1) / 2) * spread, a = arrowPool.acquire(); Object.assign(a, { w: 'knife', x: p.x, y: p.y, vx: Math.cos(ang) * 620, vy: Math.sin(ang) * 620, radius: 6 * Math.sqrt(p.area) * (sv ? 1.3 : 1), damage: p.damage * 0.6 * km * (sv ? 1.15 : 1), pierceLeft: sv ? 2 : 1, life: 0.38 * Math.sqrt(p.range || 1), homing: false, shard: false, bounces: 0, target: null }); a.hitIds.clear(); } };
-        fanOut(); state.fan2 = hasU('claw', 'dbl') ? { t: 0.16, f: () => fanOut(0.7) } : null;   // Doble: el abanico se repite
-        state.knT = Math.max(0.2, 0.85 / (p.attackSpeed * wfast('claw')));
-        sfx(760, 0.04, 'triangle', 0.025);
       }
     }
     function colossusHit(m, t, p) {   // Coloso de hueso: un golpe en área que vale por toda la tropa
@@ -13025,20 +13048,21 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       // ---- Hombre Lobo: zarpazos ----
       if (state.rageT > 0 && (state.rageT -= dt) <= 0) state.rage = 0;
       if (p.id === 'wolf' && hasW('claw')) wolfForm(dt, p);
-      if (hasW('claw') && (p.id !== 'wolf' || state.wolfF)) {
-        state.clawT -= dt;
-        const R = 120 * Math.sqrt(p.area) * (hasU('claw', 'savage') ? 1.25 : 1) * (state.evolved ? 1.15 : 1);
+      garUpd(dt);
+      if (hasW('claw')) {
+        state.clawT -= dt; const gar = p.id === 'wolf' && state.wolfF;
+        const R = (p.id === 'wolf' ? GAR.H : 120) * Math.sqrt(p.area) * (hasU('claw', 'savage') ? 1.25 : 1) * (state.evolved ? 1.15 : 1);
         if (state.clawT <= 0) {
-          let tg = null, b = R + 70; enemyPool.forEachActive(e => { const d = Math.hypot(e.x - p.x, e.y - p.y) - e.radius; if (d < b) { b = d; tg = e; } });
+          let tg = null, b = gar ? fitR(GAR.L * Math.sqrt(p.area), GAR.max) : R + 70; enemyPool.forEachActive(e => { const d = Math.hypot(e.x - p.x, e.y - p.y) - e.radius; if (d < b) { b = d; tg = e; } });
           if (!tg) state.clawT = 0;
           else {
-            const ang = Math.atan2(tg.y - p.y, tg.x - p.x);
-            doClaw(p, R, ang);
+            let ang = Math.atan2(tg.y - p.y, tg.x - p.x); if (gar) { const q = mzAim(p, fitR(GAR.L * Math.sqrt(p.area), GAR.max)); if (q !== null) ang = q; }
+            if (gar) garLanza(p, ang); else doClaw(p, R, ang, p.id === 'wolf' ? garK(p, GAR.hk) : 1);
             if (hasU('claw', 'dbl')) state.clawQ.push({ t: 0.2, R, ang });
             state.clawT = Math.max(0.15, 0.62 / (p.attackSpeed * wfast('claw')));
           }
         }
-        for (let i = state.clawQ.length - 1; i >= 0; i--) { const q = state.clawQ[i]; if ((q.t -= dt) <= 0) { doClaw(p, q.R, q.ang, 0.7); state.clawQ.splice(i, 1); } }
+        for (let i = state.clawQ.length - 1; i >= 0; i--) { const q = state.clawQ[i]; if ((q.t -= dt) <= 0) { if (gar) garLanza(p, q.ang, .7); else doClaw(p, q.R, q.ang, p.id === 'wolf' ? garK(p, GAR.hk) * .7 : .7); state.clawQ.splice(i, 1); } }
       }
       if (state.howlT > 0 && (state.howlT -= dt) <= 0) { p.attackSpeed -= state.howlAS || 0; p.moveSpeed /= 1.3; state.howlAS = 0; }
       // ---- Nigromante: esqueletos ----
@@ -13543,7 +13567,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const pos = worldToScreen(p.x, p.y), R = auraR(p), pulse = Math.max(0, state.auraFx || 0) * 4;
         fxG(fxSeal('paladin', '147,197,253'), pos.x, pos.y, R, t * 0.25, 0.42 + 0.4 * pulse);
       }
-      mzGround();
+      mzGround(); garGround();
     }
     function drawBastion(f) {   // Bastión sagrado: sello en el piso y 6 pilares unidos por luz a ras del suelo. f 0: todo lo que va detrás de los personajes, 1: los pilares de adelante
       const t = performance.now() / 1000, p = state.player;
@@ -15685,19 +15709,18 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
             }
           } else if (a.w === 'dagger') {   // Pícaro aliado: tira dagas rápidas
             if (a.cd <= 0) { const t = findClosestEnemy(a.x, a.y, 560); if (t) { a.cd = 0.35; const an = Math.atan2(t.y - a.y, t.x - a.x) + (Math.random() - 0.5) * 0.12; state.allyShots.push({ x: a.x, y: a.y - 14, vx: Math.cos(an) * 760, vy: Math.sin(an) * 760, life: 0.8, dmg: dmg * 0.8, kind: 'dagger' }); } else a.cd = 0.25; }
-          } else if (a.w === 'claw') {   // v338: igual que el héroe: humano con dagas; con luna llena, lobo a zarpazos por WOLF_T segundos
+          } else if (a.w === 'claw') {   // v338: igual que el héroe: humano a zarpazos; con luna llena, lobo con garras por el piso por WOLF_T segundos
             const hk = a.howlT > 0 ? 1.5 : 1; if (a.howlT > 0) a.howlT -= dt;
-            const dk = state.kills - (a.k0 === undefined ? state.kills : a.k0); a.k0 = state.kills;
             if (a.wolf > 0) {
               if ((a.wolf -= dt) <= 0) { a.wolf = 0; a.moon = 0; burst(a.x, a.y, 14, '#cbd5e1', 160); if (state.texts.length < 60) state.texts.push({ x: a.x, y: a.y - 46, v: 'Vuelve a ser humano', c: '#cbd5e1', life: 1 }); }
-            } else if ((a.moon = (a.moon || 0) + dk + dt * MOON_NEED / 30) >= MOON_NEED) {   // acompaña solo 45 s: la luna también se llena de a poco sola
+            } else if ((a.moon = (a.moon || 0) + dt * MOON_NEED / GAR.moon) >= MOON_NEED) {   // acompaña solo 45 s: la luna también se llena de a poco sola
               a.wolf = WOLF_T; a.cd = 0; state.rings.push({ x: a.x, y: a.y, r0: 20, r1: 260, life: 0.7, max: 0.7, c: '226, 232, 240', w: 10 }); burst(a.x, a.y, 26, '#e2e8f0', 240);
               if (state.texts.length < 60) state.texts.push({ x: a.x, y: a.y - 50, v: '¡Luna llena!', c: '#fde68a', life: 1.2 }); sfx(180, 0.5, 'sawtooth', 0.06);
             }
             if (a.wolf > 0) {
-              if (a.cd <= 0) { let tw = null, bw = 190; enemyPool.forEachActive(e => { const d = Math.hypot(e.x - a.x, e.y - a.y) - e.radius; if (d < bw) { bw = d; tw = e; } });
-                if (tw) { a.cd = 0.55 / hk; allyHit(a.x, a.y, 120, dmg * 0.9); state.claws.push({ x: a.x, y: a.y, ang: Math.atan2(tw.y - a.y, tw.x - a.x), R: 120, life: 0.22, max: 0.22 }); if (state.claws.length > 8) state.claws.shift(); sfx(260, 0.07, 'sawtooth', 0.03); } else a.cd = 0.1; }
-            } else if (a.cd <= 0) { const t = findClosestEnemy(a.x, a.y, 360); if (t) { a.cd = 0.7 / hk; const an = Math.atan2(t.y - a.y, t.x - a.x); for (let i = -1; i <= 1; i++) state.allyShots.push({ x: a.x, y: a.y - 14, vx: Math.cos(an + i * 0.24) * 640, vy: Math.sin(an + i * 0.24) * 640, life: 0.6, dmg: dmg * 0.6, kind: 'knife' }); sfx(760, 0.04, 'triangle', 0.02); } else a.cd = 0.2; }
+              if (a.cd <= 0) { const q = mzAim(a, GAR.L); if (q !== null) { a.cd = 0.55 / hk; garLanza(a, q, 1, dmg); } else a.cd = 0.1; }
+            } else if (a.cd <= 0) { let tw = null, bw = 150; enemyPool.forEachActive(e => { const d = Math.hypot(e.x - a.x, e.y - a.y) - e.radius; if (d < bw) { bw = d; tw = e; } });
+              if (tw) { a.cd = 0.55 / hk; allyHit(a.x, a.y, GAR.H, dmg * GAR.hk); state.claws.push({ x: a.x, y: a.y, ang: Math.atan2(tw.y - a.y, tw.x - a.x), R: GAR.H, life: 0.22, max: 0.22 }); if (state.claws.length > 8) state.claws.shift(); sfx(260, 0.07, 'sawtooth', 0.03); } else a.cd = 0.1; }
           } else if (a.w === 'minion') {   // Nigromante aliado: invoca esqueletos que pelean a su lado
             if (a.cd <= 0) { a.cd = 2.2; if (state.minions.filter(m => m.own === a).length < 4) { spawnMinion(a, true); const m = state.minions[state.minions.length - 1]; m.own = a; m.life = Math.max(1, a.life); } }
           } else if (a.w === 'flask') {   // Alquimista aliado: tira frascos que explotan donde caen
@@ -16432,7 +16455,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       fan: d => [['Dagas de más', '2 por lanzamiento'], ['Cada una pega', d(.75)]],
       venom: d => [['Cada carga, por segundo', '12% del golpe'], ['Cargas', 'hasta 8, en jefes 5'], ['Dura', '4 s']],
       rend: d => [['Humano, por segundo', '25% del golpe'], ['Lobo, por segundo', '42% del golpe'], ['Dura', '4 s']],
-      savage: d => [['Humano', 'dagas 30% más grandes y +15% de daño'], ['Lobo', 'zarpazos 25% más grandes y +30% de daño']],
+      savage: d => [['Humano', 'zarpazos 25% más grandes y +30% de daño'], ['Lobo', 'garras 20% más largas y +30% de daño']],
       dbl: d => [['Segundo golpe', '70% del daño'], ['Llega', 'enseguida']],
       bloodmoon: d => [['Humano, cada baja', '+15% de velocidad por 1,5 s'], ['Lobo, cada baja', '+0,3 s, hasta 5 s más']],
       raise: d => [['Se levantan', '1 de cada 4'], ['Duran', '9 s'], ['Como máximo', '8 a la vez']],
@@ -22860,7 +22883,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // v268: guardar la partida en curso. Se guarda sola cada 8 s y al pasar a segundo plano; al volver se ofrece "Continuar partida".
     // Se guarda lo del héroe y el progreso de la partida; los enemigos y efectos en pantalla no (vuelven a aparecer). Un jefe vivo reaparece.
     const RUN_KEY = 'horde-run';
-    const RUN_SKIP = new Set(['corB', 'corCh', 'corCo', 'castle', 'egg', 'forest', 'trail', 'trT', 'vault', 'vDoor', 'vBlack', 'vaultCoins', 'roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'brk', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'draftTr', 'tfx', 'mbo', 'pull', 'bossDraftQ', 'juggles', 'mdx', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
+    const RUN_SKIP = new Set(['garras', 'corB', 'corCh', 'corCo', 'castle', 'egg', 'forest', 'trail', 'trT', 'vault', 'vDoor', 'vBlack', 'vaultCoins', 'roadX', 'fan2', 'vCine', 'mode', 'player', 'keys', 'dev', 'meteors', 'rolls', 'splits', 'zones', 'bats', 'yoyos', 'blasts', 'shots', 'texts', 'hazards', 'thrown', 'scythes', 'echoes', 'parts', 'rings', 'decals', 'gdecals', 'zaps', 'magnets', 'chests', 'decorations', 'allies', 'allyShots', 'junk', 'junkIdx', 'crosses', 'crossBits', 'minions', 'holy', 'puddles', 'flasks', 'claws', 'clawQ', 'pzone', 'apz', 'scars', 'brk', 'gArrows', 'waves', 'stains', 'smokes', 'stuck', 'fogs', 'pots', 'healFx', 'banner', 'ending', 'duelCut', 'dying', 'mission', 'mpre', 'mcd', 'altar', 'hatch', 'horse', 'tower', 'arena', 'pendArena', 'mb', 'bossFight', 'swapFx', 'flag', 'cardHold', 'draftEl', 'draftTr', 'tfx', 'mbo', 'pull', 'bossDraftQ', 'juggles', 'mdx', 'terrain', 'graves', 'world', 'obstacles', 'trees', 'ann', 'wolfF', 'wolfT', 'hungerT', 'hungerOn', 'shake', 'flash', 'swapTo', 'almaW', 'stillN', '_stillN', 'duel', 'silence', 'betrayal', 'elder', 'betrayFall']);
     const runRep = (k, v) => v instanceof Set ? { __set: [...v] } : (v instanceof Map || typeof v === 'function' || (v && typeof v === 'object' && v.active !== undefined && v.hp !== undefined)) ? undefined : v;
     const runRev = (k, v) => v && typeof v === 'object' && Array.isArray(v.__set) ? new Set(v.__set) : v;
     let runBad = new Set();
