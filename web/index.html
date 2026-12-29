@@ -1131,7 +1131,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.83</div>
+    <div id="titleVer">v1.0.84</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1152,7 +1152,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.83</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.84</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -10124,10 +10124,21 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const LG_VOL = { star: 1, forge: 1.05, lord: 0.95, break: 1, empire: 1.2, fire: 0.85, hero: 1, oath: 0.95, map: 1.15 };
       let leg = null, legK = null;
       function playLeg(t) { const n = leg.n++; if (n === 0) { SD = 60 / LG_BPM[leg.k] / 4; BAR = SD * 16; } LG[leg.k](n, t); }
+      // v1.0.84: la historia también va grabada, un archivo por escena: [entrada, vuelta] en segundos. Los golpes que van con el dibujo ya están adentro. Mientras el archivo no llega suena la de código, y después entra en el mismo punto
+      const LG_F = {star:[8.0,16.0],forge:[6.66667,26.66667],lord:[0.0,24.0],'break':[8.0,8.0],empire:[0.0,32.0],fire:[10.0,10.0],hero:[11.42857,22.85714],oath:[21.81819,21.81819],map:[0.0,27.42857]}, LG_ORD = Object.keys(LG_F); let lgN = null;
+      function lgStop(s) { const n = lgN; if (!n) return; lgN = null; const t = ac.currentTime; n.g.gain.cancelScheduledValues(t); n.g.gain.setValueAtTime(n.g.gain.value, t); n.g.gain.setTargetAtTime(0, t, s / 3); try { n.s.stop(t + s * 2); } catch (e) { /* ya estaba parado */ } n.s.onended = () => { try { n.g.disconnect(); } catch (e) { /* ya estaba suelto */ } }; }
+      function lgTry() {   // true = la escena suena grabada
+        if (!leg || !mf.on || M._off) return false; if (lgN && lgN.k === leg.k) return true;
+        const F = LG_F[leg.k], b = F && mfGet('leg_' + leg.k); if (!b) return false;
+        const now = ac.currentTime, e = now - leg.t, [a, l] = F, o = e <= 0 ? 0 : e < a + l ? e : a + (e - a) % l, s = ac.createBufferSource(), g = ac.createGain();
+        s.buffer = b; s.loop = true; s.loopStart = 0.1 + a; s.loopEnd = 0.1 + a + l; s.connect(g); g.connect(mf.out); const t = Math.max(now + 0.01, leg.t);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + (e > 0.1 ? 0.5 : 0.03)); s.start(t, 0.1 + o); lgN = { k: leg.k, s, g }; if (lay.leg) lay.leg.gain.setTargetAtTime(0, t, 0.15);
+        return true;
+      }
       M.story = k => {   // la pantalla de la historia avisa qué escena se ve; null = terminó y vuelve la música del menú
         legK = k; if (!ac) return; const now = ac.currentTime, old = lay.leg;
         if (old) { old.gain.setTargetAtTime(0, now, k ? 0.28 : 0.5); setTimeout(() => { try { old.disconnect(); } catch (e) { /* ya estaba suelto */ } }, 5000); }
-        lay.leg = ac.createGain(); lay.leg.gain.value = LG_VOL[k] || 1; lay.leg.connect(out); Object.keys(LV).forEach(q => lay[q].gain.setTargetAtTime(k ? 0 : LV[q][0], now, k ? 0.25 : 0.9)); cur = 0; leg = k ? { k, n: 0 } : null; if (!k) step = 0; nextT = now + (k ? 0.06 : 0.8);
+        lay.leg = ac.createGain(); lay.leg.gain.value = LG_VOL[k] || 1; lay.leg.connect(out); Object.keys(LV).forEach(q => lay[q].gain.setTargetAtTime(k ? 0 : LV[q][0], now, k ? 0.25 : 0.9)); cur = 0; leg = k ? { k, n: 0 } : null; if (!k) step = 0; nextT = now + (k ? 0.06 : 0.8); lgStop(k ? 0.5 : 1.2); if (k) { mfStop(0.6); leg.t = nextT; if (M.enabled && !muted) { lgTry(); if (mf.on && !M._off) { const i = LG_ORD.indexOf(k); [1, 2].forEach(d => { if (LG_ORD[i + d] && LG_ORD[i + d] !== 'map') mfGet('leg_' + LG_ORD[i + d]); }); } } }   // las dos que siguen se preparan antes
       };
       function playStep(s, t) {
         if (leg) return playLeg(t);
@@ -10274,7 +10285,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           if (ac.state === 'suspended' && ac.resume && !document.hidden) ac.resume();
           const now = ac.currentTime;
           if (nextT < now - 1.2) nextT = now + 0.1;   // v262: más margen: si el celular se traba un poco, la música no se corta
-          if (!M.enabled || muted) { mfStop(0.3); if (nextT < now) nextT = now + 0.1; }
+          if (!M.enabled || muted) { mfStop(0.3); lgStop(0.3); if (nextT < now) nextT = now + 0.1; }
+          else if (leg && lgTry()) nextT = now + 0.1;
           else if (mfTick(now)) { nextT = now + 0.1; if (mf.now && !mf.now.k.startsWith('vorg')) finN = -1; }
           else { if (!mf.code) { mf.code = true; if (!leg) { setLevels(cur, 0.3); step = 0; nextT = now + 0.1; } } schedule(now + 0.9); }
           if (now - lastCtl > 0.4) { lastCtl = now; control(); }
@@ -10287,7 +10299,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (!ctxOverride) timer = setInterval(tick, 60);
       };
       M._offline = c => { M._off = true; if (timer) clearInterval(timer); timer = null; ac = null; failed = false; lay = {}; M.start(c); };   // solo para pruebas: renderizar la música sin parlantes
-      setTimeout(() => { try { if (mf.on && !save.musicOff && !mf.now) mfGet('menu', false); } catch (e) { /* la música nunca debe romper el juego */ } }, 1800);   // el tema del menú se va bajando mientras se ve la portada
+      setTimeout(() => { try { if (mf.on && !save.musicOff && !mf.now) { mfGet('menu', false); if (save.intro !== 2) mfGet('leg_star'); } } catch (e) { /* la música nunca debe romper el juego */ } }, 1800);   // el tema del menú se va bajando mientras se ve la portada
       M._tick = tick; M._schedule = until => schedule(until); M._setLevels = (i, tc) => setLevels(i, tc); M._control = control;
       M._lvAt = (i, t) => { Object.keys(LV).forEach(n => lay[n].gain.setTargetAtTime(LV[n][i], t, 0.4)); cur = i; }; M._nt = () => nextT; M._ready = () => !!ac; M.levels = 8;
       return M;
