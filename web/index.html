@@ -1130,7 +1130,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.77</div>
+    <div id="titleVer">v1.0.78</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1151,7 +1151,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.77</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.78</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -10532,9 +10532,24 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const g = c.getContext('2d'); g.scale(k, k); if (!plain) { const gl = g.createRadialGradient(sz / 2, sz / 2, 2, sz / 2, sz / 2, sz / 2); gl.addColorStop(0, RCOL[r] + GLOW_A[r]); gl.addColorStop(1, RCOL[r] + '00'); g.fillStyle = gl; g.fillRect(0, 0, sz, sz); }
       drawGear(g, slot, sz / 2, sz / 2, sz / 58, r, set); return c;
     };
-    function autoEquip() {   // equipa en cada casillero la pieza de mayor rareza (a igualdad, la del set con más piezas)
-      const cnt = {}; save.inv.forEach(i => { if (i.set) cnt[i.set] = (cnt[i.set] || 0) + 1; });
-      const score = i => i.r * 100 + (i.set ? cnt[i.set] : 0);
+    // cuántas partes distintas de un set tienes entre lo puesto y la mochila (el set de joyas lleva dos anillos)
+    const setTen = k => { const L = save.inv.filter(i => i.set === k).map(i => i.slot); return medSl(k).reduce((n, q) => { const j = L.indexOf(q === 9 ? 5 : q); if (j < 0) return n; L.splice(j, 1); return n + 1; }, 0); };
+    function autoEquip() {   // con dos o más sets completos del mismo grupo, primero pregunta cuál (v1.0.78)
+      const pide = MED_G.map(g => [g[0], Object.keys(EXC_SETS).filter(k => medSl(k) === g[1] && setTen(k) === g[1].length)]).filter(g => g[1].length > 1), eleg = [];
+      const sigue = i => { if (i >= pide.length) return autoPone(eleg); setElige(pide[i][0], pide[i][1], pide.length > 1 ? `${i + 1} de ${pide.length}` : '', k => { eleg.push(k); sigue(i + 1); }); }; sigue(0);
+    }
+    function setElige(grupo, ks, paso, fn) {
+      cosCss(); const ov = document.createElement('div'), bx = document.createElement('div'); ov.className = 'confirm-box'; ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(4,2,1,.8);display:flex;align-items:center;justify-content:center;padding:12px'; bx.className = 'ironPan sEl';
+      bx.innerHTML = `<h3>¿Qué set quieres usar?</h3><p>${grupo}: tienes ${ks.length} completos${paso ? ` · ${paso}` : ''}</p><div class="sEg"></div>`; const G = bx.querySelector('.sEg');
+      ks.forEach(k => { const S = EXC_SETS[k], sl = medSl(k), on = medSt(k).full, b = document.createElement('button'); b.className = 'sEb' + (on ? ' on' : ''); b.style.setProperty('--c', S.col);
+        b.appendChild(medLive(medCv(66), { id: k, sl, on: sl.map(() => 1), bag: sl.map(() => 0), n: sl.length, b: 0, full: true }, { fix: 1 }));
+        b.insertAdjacentHTML('beforeend', `<div><b>${S.name}${on ? '<em>Lo llevas puesto</em>' : ''}</b>${S.bon.map(([n, st]) => `<span><i>${n}</i>${st.map(([a, v]) => statTxt(a, v)).join(', ')}</span>`).join('')}${S.key ? `<span class="k">★ ${S.keyName}: ${S.keyTxt}</span>` : ''}</div>`);
+        b.onclick = () => { ov.remove(); sfx(720, .06, 'triangle', .03); fn(k); }; G.appendChild(b); });
+      const c = document.createElement('button'); c.className = 'btn-primary bIron'; c.textContent = 'Cancelar'; c.style.cssText = 'margin:10px 0 0;padding:10px 6px;width:100%'; c.onclick = () => ov.remove(); bx.appendChild(c); ov.appendChild(bx); ov.onclick = e => { if (e.target === ov) ov.remove(); }; document.body.appendChild(ov);
+    }
+    function autoPone(eleg) {   // en cada casillero, el set elegido; si no, la pieza de mayor rareza (a igualdad, la del set con más partes, sin mezclar dos sets iguales)
+      const K = Object.keys(EXC_SETS), cnt = {}; K.forEach((k, j) => cnt[k] = setTen(k) * 2 + (eleg.includes(k) ? 50 : 0) + (medSt(k).full ? 1 : 0) - j / 100);
+      const score = i => i.r * 100 + (i.set ? cnt[i.set] || 0 : 0) + (isOn(i) ? .001 : 0);
       for (let s = 0; s < 9; s++) {
         if (s === 5) continue;
         const c = save.inv.filter(i => i.slot === s).sort((a, b) => score(b) - score(a));
@@ -10977,7 +10992,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (document.getElementById('cosCss')) return; const st = document.createElement('style'); st.id = 'cosCss';
       st.textContent = `.apWr{margin-bottom:12px}.apT{display:flex;align-items:center;gap:10px;font:900 15px Georgia,serif;color:#f3d58a;margin:0 0 8px;text-shadow:0 1px 2px #000}.apT:before,.apT:after{content:'';flex:1;height:2px;background:linear-gradient(90deg,transparent,#8a6a2b)}.apT:after{transform:scaleX(-1)}
 .apBox{padding:10px;border:2px solid #6b4f22;border-radius:9px;background:linear-gradient(#1c1510,#0b0806);box-shadow:inset 0 0 22px #000;margin-bottom:12px}.apWr .apBox{margin-bottom:0}
-.medBox{padding:8px 2px}.mdG{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;margin:0 auto}.mdB{border:2px solid #3b2c15;border-radius:8px;background:#0d0a07;padding:3px 0 6px;display:flex;flex-direction:column;align-items:center;cursor:pointer;color:var(--c);-webkit-tap-highlight-color:transparent}.mdB.on{border-color:#e0b04a;box-shadow:0 0 10px rgba(224,176,74,.45)}.mdB b{min-height:26px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 2px;font:700 11px/1.15 system-ui}.mdB i{display:flex;gap:2.5px;margin-top:4px}.mdB u{width:9px;height:9px;border-radius:50%;border:1.5px solid #6b5a3a;background:#050403;box-sizing:border-box}.mdB u.on{background:var(--c);border-color:#fff3c4;box-shadow:0 0 6px var(--c)}
+.sEl{width:min(430px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:12px 10px;box-sizing:border-box;text-align:center;color:#e9dcc0;box-shadow:0 10px 30px rgba(0,0,0,.8)}.sEl h3{margin:0 0 2px;font:900 18px Georgia,serif;color:#f3d58a}.sEl p{margin:0 0 10px;font-size:13px;color:#b9a67c}.sEg{display:grid;gap:8px}.sEb{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:left;border:2px solid var(--c);border-radius:8px;background:#0d0a07;padding:8px;cursor:pointer;color:#d9ccae;font:600 12.5px/1.35 system-ui;-webkit-tap-highlight-color:transparent}.sEb canvas{flex:none}.sEb.on{background:#1a130a}.sEb:hover,.sEb:focus-visible{background:#1d150b}.sEb div{flex:1;min-width:0}.sEb b{display:block;font:900 15px Georgia,serif;color:var(--c);margin-bottom:3px}.sEb em{font:700 11px system-ui;color:#5fe08a;margin-left:8px;white-space:nowrap}.sEb span{display:block}.sEb i{display:inline-block;min-width:14px;font-style:normal;color:var(--c);font-weight:800}.sEb .k{color:#f3d58a;margin-top:2px}@media(min-width:700px){.sEl{width:min(760px,100%)}.sEg{grid-template-columns:1fr 1fr}}.medBox{padding:8px 2px}.mdG{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;margin:0 auto}.mdB{border:2px solid #3b2c15;border-radius:8px;background:#0d0a07;padding:3px 0 6px;display:flex;flex-direction:column;align-items:center;cursor:pointer;color:var(--c);-webkit-tap-highlight-color:transparent}.mdB.on{border-color:#e0b04a;box-shadow:0 0 10px rgba(224,176,74,.45)}.mdB b{min-height:26px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 2px;font:700 11px/1.15 system-ui}.mdB i{display:flex;gap:2.5px;margin-top:4px}.mdB u{width:9px;height:9px;border-radius:50%;border:1.5px solid #6b5a3a;background:#050403;box-sizing:border-box}.mdB u.on{background:var(--c);border-color:#fff3c4;box-shadow:0 0 6px var(--c)}
 .mdD{margin-top:10px;padding:9px 8px;border:2px solid #6b4f22;border-radius:8px;text-align:center;background:#120d09;font:600 13px/1.4 system-ui}.mdD h4{margin:0 0 7px;font:900 16px Georgia,serif;color:var(--c,#f3d58a)}.mdD p{margin:4px 0;color:#b3a077}.mdD p.on{color:#5fe08a}.mdD em{font-style:normal;color:#f3d58a}.mdS{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;max-width:calc(var(--n) * 92px);margin:0 auto 7px}.mdS span{border:1.5px solid #4a3b20;border-radius:6px;padding:3px 0;font-size:10.5px;letter-spacing:-.1px;color:#8a7850;white-space:nowrap}.mdS .bg{border-style:dashed;border-color:var(--c)}.mdS .on{border-color:var(--c);color:#fff;background:rgba(255,255,255,.08)}.mdV{border:0;background:none;color:#c9a95a;font:700 12px system-ui;text-decoration:underline;padding:7px 12px 3px;cursor:pointer}
 .medNo{display:flex;align-items:center;justify-content:center;margin:-6px 0 -9px}.medNo u{width:44%;height:44%;border-radius:50%;border:3px dashed #5b4a2c;box-shadow:inset 0 0 14px #000;background:#0d0a07}
 .apS{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px;max-width:470px;margin-inline:auto}.apS button,.apPl{position:relative;border:0;background:none;padding:0;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}.apS small{display:block;font:700 12px system-ui;color:#d9c694;margin-top:3px;white-space:nowrap}.apS em,.apPl em{position:absolute;top:-6px;right:-3px;border-radius:9px;background:#dc2626;color:#fff;font:800 10.5px/17px system-ui;padding:0 6px;box-shadow:0 0 0 1.5px #140d06;text-shadow:none}
