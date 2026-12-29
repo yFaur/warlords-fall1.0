@@ -733,6 +733,7 @@
     .tcard.r-legendary { box-shadow: 0 0 20px color-mix(in srgb, var(--rc) 45%, transparent), 0 10px 22px rgba(0,0,0,.6); }
     .tcard::before { content: ''; position: absolute; inset: 7px; pointer-events: none; box-shadow: inset 0 0 16px 2px var(--rc); opacity: .25; animation: cglow 1.8s ease-in-out infinite; z-index: 3; }
     .cards-grid.hand.locked .tcard { pointer-events: none; }
+    #levelUpScreen:has(.cards-grid.locked), #levelUpScreen:has(.cards-grid.locked) * { touch-action: none !important; }   /* v1.0.98: que el navegador no se quede con el dedo que ya busca el joystick */
     .tcard.picked { z-index: 6; box-shadow: 0 0 34px var(--rc), 0 12px 26px rgba(0,0,0,.6); will-change: transform, opacity; animation: cpick .62s cubic-bezier(.2,.9,.3,1.15) forwards; }
     .tcard.picked::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.75), transparent 65%); animation: cflash .62s ease-out forwards; pointer-events: none; }
     .tcard.dismiss { will-change: transform, opacity; animation: cgone .42s ease-in forwards; }
@@ -1139,7 +1140,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.97</div>
+    <div id="titleVer">v1.0.98</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1160,7 +1161,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.97</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.98</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -3895,11 +3896,11 @@
     function groundXp() { let n = 0; xpPool.forEachActive(o => { if (!o.magnetized) n += o.value; }); return n; }
     let CAMERA_ZOOM = 0.62; // menor = cámara más lejos (se ajusta en Configuración → Cámara)
     // v1.0.40: la cámara se elige con − y + (save.set.cz, en %; 200 = se ve la mitad que en 100). save.set.cam (0, 1, 2) queda por si se vuelve a una versión vieja.
-    const CAM_S = [80, 90, 100, 110, 120, 135, 150, 175, 200, 225, 250, 300];
+    const CAM_S = [50, 60, 70, 80, 90, 100, 110, 120, 135, 150, 175, 200, 225, 250, 300, 350, 400];
     let CAM_Q = 1;   // puntos de pintado por unidad del juego al acercar, para que no se vea borroso
-    const camFits = p => p <= 100 || (window.innerWidth / (0.0062 * p) >= 500 && window.innerHeight / (0.0062 * p) >= 480);   // en pantallas chicas acercar mucho no deja ver venir los ataques
+    const camFits = p => p < 80 ? window.innerWidth / (0.0062 * p) <= 4500 : p <= 100 || (window.innerWidth / (0.0062 * p) >= 325 && window.innerHeight / (0.0062 * p) >= 325);   // v1.0.98 (Yoel): cada uno juega como quiere; el tope es que entren el héroe y los carteles
     const camWant = () => { const c = save.set || {}; return CAM_S.includes(c.cz) ? c.cz : [100, 90, 80][c.cam | 0] || 100; };
-    const camPct = () => { let i = CAM_S.indexOf(camWant()); while (!camFits(CAM_S[i])) i--; return CAM_S[i]; };
+    const camPct = () => { let i = CAM_S.indexOf(camWant()); while (!camFits(CAM_S[i])) i += CAM_S[i] < 80 ? 1 : -1; return CAM_S[i]; };
     const camStep = d => { const i = CAM_S.indexOf(camPct()) + d; return i >= 0 && i < CAM_S.length && camFits(CAM_S[i]) ? CAM_S[i] : 0; };
     const gqR = () => GQ_RES[GQ] * CAM_Q;
     let WORLD_WIDTH = 5600;
@@ -12910,15 +12911,34 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const GAR = { L: 250, max: 310, v: 700, g: 26, sp: .18, k: 2.1, near: 84, H: 150, hk: .8, cad: .52, an: .6, moon: 18, lobo: 1.25, est: 1.3, xk: 1.5, xR: 1.2 };   // L y max: hasta dónde corren las garras; g: separación entre garras al salir; sp: cuánto se abre cada una (radianes); H: alcance del zarpazo humano; an: medio ancho del zarpazo; k y hk: daño del lobo y del humano; moon: segundos en llenarse la luna; lobo: daño de base transformado
     const garK = (p, k) => k * (1 + .1 * (p.extraProjectiles || 0));
     // v1.0.95 (Yoel): cada garra se dibuja sola, en rojo sangre como el zarpazo humano; salen separadas del lobo y se abren un poco
-    const garH = (g, x, y, L, w, k) => { g.beginPath(); g.moveTo(x - L * .62, y + 5 * k); g.bezierCurveTo(x - L * .3, y - 5 * k - w * .8, x + L * .08, y - 10 * k - w, x + L * .42, y + 8 * k); g.bezierCurveTo(x + L * .16, y - 3 * k + w * .55, x - L * .2, y + w * .75, x - L * .62, y + 5 * k); g.closePath(); };   // uña curva y afilada
-    const garHR = (g, x, y, L, w) => { g.beginPath(); g.moveTo(x - L * .62, y); g.bezierCurveTo(x - L * .3, y - w * 1.1, x + L * .1, y - w * 1.25, x + L * .42, y); g.bezierCurveTo(x + L * .1, y + w * 1.25, x - L * .3, y + w * 1.1, x - L * .62, y); g.closePath(); };   // la del medio: recta e igual de los dos lados
-    const garBlade = R => fxS(R ? 'garBR' : 'garB', 180, 54, g => {   // la garra que avanza; la punta cae hacia abajo (se espeja para el otro lado)
-      const r = mapRnd(94), x = 104, y = R ? 27 : 28, L = 128, H1 = R ? (w, dx, k) => garHR(g, x + dx, y, L * k, w) : (w, dx, k, dy, c) => garH(g, x + dx, y + dy, L * k, w, c);
-      [[-7, .5], [7, .4]].forEach(([o, a]) => { const q = R ? 58 : 40 + r() * 30, G = g.createLinearGradient(x - L * .6, 0, x + 10, 0); G.addColorStop(0, 'rgba(185,28,28,0)'); G.addColorStop(1, `rgba(200,50,40,${a})`); g.strokeStyle = G; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - q, y + o); g.lineTo(x + 14, y + o * .7 - (R ? 0 : 3)); g.stroke(); });
-      g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 7; H1(R ? 9 : 9.5, 0, 1, 0, 1); g.fillStyle = '#2a0506'; g.fill(); g.restore();
-      const G = g.createLinearGradient(x - L * .55, 0, x + L * .4, 0); G.addColorStop(0, 'rgba(110,12,14,.25)'); G.addColorStop(.35, '#8f1414'); G.addColorStop(1, '#c62222'); H1(R ? 7 : 7.4, 1, .94, 0, .96); g.fillStyle = G; g.fill();
-      const H = g.createLinearGradient(x - L * .4, 0, x + L * .4, 0); H.addColorStop(0, 'rgba(255,240,225,0)'); H.addColorStop(.45, '#ffeede'); H.addColorStop(1, '#ffffff'); H1(3.4, 5, .8, -1.2, .85); g.fillStyle = H; g.fill();
-      g.fillStyle = '#8a7258'; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(x + L * .3 + r() * 18 - 8, y + (R ? (k % 2 ? 1 : -1) * (6 + r() * 5) : 9 + (r() - .5) * 13), .9 + r() * 1.5, 0, 6.3); g.fill(); } });
+    // v1.0.98 (Yoel): las tres garras iguales, rectas y con vida: filo rojo sangre con centro claro, lenguas que se desprenden, chispas y tierra. f 0 a 5: avanza (en bucle); 6 a 9: se deshace al final
+    const GB_W = 270, GB_H = 104, GB_X = 238;   // tamaño del dibujo y dónde está la punta
+    const garBlade = f => fxS('garB' + f, GB_W, GB_H, g => {
+      const Y = GB_H / 2, fin = f > 5 ? (f - 5) / 5 : 0, ph = f > 5 ? .5 : f / 6, X = GB_X, r = mapRnd(98), W = 13.5 * (1 - fin * .75);
+      const leaf = (x0, x1, w, c) => { const L = x1 - x0; g.beginPath(); g.moveTo(x0, Y); g.bezierCurveTo(x0 + L * .35, Y - w * .5, x0 + L * .62, Y - w * 1.35, x1, Y); g.bezierCurveTo(x0 + L * .62, Y + w * 1.35, x0 + L * .35, Y + w * .5, x0, Y); g.closePath(); g.fillStyle = c; g.fill(); };
+      const lin = (x0, x1, ...s) => { const G = g.createLinearGradient(x0, 0, x1, 0); s.forEach(([p, c]) => G.addColorStop(p, c)); return G; };
+      g.globalAlpha = 1 - fin * .55;
+      { const G = g.createRadialGradient(X - 62, Y, 4, X - 62, Y, 74); G.addColorStop(0, 'rgba(150,16,18,.42)'); G.addColorStop(1, 'rgba(110,8,12,0)'); g.save(); g.translate(0, Y); g.scale(1, .5); g.translate(0, -Y); g.fillStyle = G; g.fillRect(X - 140, Y - 80, 160, 160); g.restore(); }   // resplandor pegado a la garra
+      for (const s of [-1, 1]) for (let j = 0; j < 5; j++) {   // lenguas que se desprenden hacia atrás, iguales de los dos lados
+        const p = (j / 5 + ph) % 1, x = X - 40 - p * 105, l = 30 + 26 * Math.sin(p * 3.14), o = W * (.95 - p * .62), h = (5 + 13 * Math.sin(p * 3.14)) * (1 + fin * .8), a = Math.sin(p * 3.14);
+        g.beginPath(); g.moveTo(x + 24, Y + s * o * .55); g.quadraticCurveTo(x - l * .3, Y + s * (o + h * .35), x - l, Y + s * (o + h)); g.quadraticCurveTo(x - l * .35, Y + s * (o * .5 + h * .05), x - 6, Y + s * o * .3); g.closePath();
+        g.fillStyle = lin(x - l, x + 24, [0, 'rgba(90,8,12,0)'], [.45, `rgba(150,18,20,${.75 * a})`], [1, `rgba(214,40,34,${.95 * a})`]); g.fill();
+      }
+      g.save(); g.shadowColor = 'rgba(20,0,2,.85)'; g.shadowBlur = 8; leaf(X - 176, X + 2, W * 1.12, lin(X - 176, X, [0, 'rgba(30,3,6,0)'], [.3, 'rgba(34,3,6,.9)'], [1, '#22040a'])); g.restore();
+      leaf(X - 166, X, W * .9, lin(X - 166, X, [0, 'rgba(110,10,14,0)'], [.35, '#8a1216'], [.75, '#d02a26'], [1, '#ff6a4e']));
+      leaf(X - 128, X - 3, W * .5, lin(X - 128, X, [0, 'rgba(255,190,150,0)'], [.5, '#ffd9bd'], [.85, '#ffffff'], [1, '#ffffff']));
+      for (const s of [-1, 1]) {   // onda que abre la punta y surcos de luz a los costados
+        const q = .85 + .15 * Math.sin(ph * 6.283); g.lineCap = 'round';
+        g.strokeStyle = lin(X - 58, X + 12, [0, 'rgba(255,150,110,0)'], [1, `rgba(255,196,160,${.6 * (1 - fin)})`]); g.lineWidth = 2.2; g.beginPath(); g.moveTo(X + 11 * q, Y); g.quadraticCurveTo(X - 10, Y + s * 11 * q, X - 58, Y + s * 19 * q); g.stroke();
+        g.strokeStyle = lin(X - 150, X - 50, [0, 'rgba(210,40,34,0)'], [1, 'rgba(232,84,64,.8)']); g.lineWidth = 1.6; g.beginPath(); g.moveTo(X - 150 + ph * 14, Y + s * 21); g.lineTo(X - 62 + ph * 14, Y + s * 16.5); g.stroke();
+      }
+      for (let i = 0; i < 11; i++) { const p = (r() + ph) % 1, w = r(), a = Math.sin(Math.min(1, p * 1.15) * 3.14), k = 1 + fin * 1.6; for (const s of [-1, 1]) {   // chispas y terrones que saltan
+        const x = X - 6 - p * (90 + 70 * w) + fin * 30, y = Y + s * (5 + p * (14 + 26 * w) * k);
+        if (i % 3) { g.strokeStyle = `rgba(255,${150 + 80 * w | 0},${90 + 90 * w | 0},${a})`; g.lineWidth = 1.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 9 - 7 * w, y + s * (2.5 + 2 * w)); g.stroke(); }
+        else { g.fillStyle = `rgba(${i % 2 ? '122,96,68' : '86,64,46'},${a})`; g.beginPath(); g.arc(x, y, 1.7 + 1.7 * w, 0, 6.3); g.fill(); } } }
+      if (fin) for (let i = 0; i < 6; i++) { const x = X - 20 - i * 24 + fin * 22, l = 15 * (1 - fin * .6); for (const s of [-1, 1]) { const y = Y + s * fin * (9 + (i % 3) * 9); g.fillStyle = i % 2 ? '#d02a26' : '#ffd0b0'; g.beginPath(); g.moveTo(x + l, y); g.lineTo(x, y - 2.6); g.lineTo(x - l, y + s * 2); g.lineTo(x, y + 2.6); g.closePath(); g.fill(); } }   // se parte en astillas
+      g.globalAlpha = 1;
+    });
     const garScar = R => fxS(R ? 'garSR' : 'garS', 300, 30, g => {   // lo que queda en la tierra: un rasguño fino y cortado
       const r = mapRnd(95), pt = []; for (let k = 0; k <= 14; k++) { const t = k / 14; pt.push([8 + t * 284, 15 + (R ? 0 : Math.sin(t * 3.1) * 2.4) + (r() - .5) * (R ? .8 : 2.2), (.8 + 3.6 * Math.sin(Math.PI * Math.min(1, t * 1.05))) * (.75 + r() * .4)]); }
       const P = (o, k, c) => { g.beginPath(); pt.forEach((p, j) => g[j ? 'lineTo' : 'moveTo'](p[0], p[1] - p[2] * k + o)); pt.slice().reverse().forEach(p => g.lineTo(p[0], p[1] + p[2] * k + o)); g.closePath(); g.fillStyle = c; g.fill(); };
@@ -12950,14 +12970,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.garras = L.filter(G => G.t < G.L / GAR.v + .4);
     }
     function garGround() {
-      const L = state.garras; if (!L || !L.length) return; const B0 = garBlade(), BR = garBlade(1), S0 = garScar(), SR = garScar(1); ctx.save();
+      const L = state.garras; if (!L || !L.length) return; const S0 = garScar(), SR = garScar(1); ctx.save();
       L.forEach(G => { const T = G.L / GAR.v, q = worldToScreen(G.x, G.y), n = G.n, e = G.t - T; if (q.x < -450 || q.x > canvas.width + 450 || q.y < -450 || q.y > canvas.height + 450) return;
-        const f = e < 0 ? Math.min(1, G.t / .05) : 1 - e / .14, sf = G.sx ? 0 : e < 0 ? .8 : .8 * Math.max(0, 1 - e / .4), st = 24, l = G.d - 26 - st;
-        const s = G.z * (.7 + .5 * Math.min(1, G.d / GAR.L)) * (e > 0 ? 1 + e * .8 : 1), kx = Math.min(1, (G.d + 20) / (150 * s)), w = 180 * s * kx, h = 54 * s * 1.3;   // la garra crece mientras avanza
+        const f = e < 0 ? Math.min(1, G.t / .04) : Math.min(1, (.24 - e) / .1), B = garBlade(e < 0 ? Math.floor(G.t * 26) % 6 : 6 + Math.min(3, Math.floor(e / .06))), sf = G.sx ? 0 : e < 0 ? .8 : .8 * Math.max(0, 1 - e / .4), st = 24, l = G.d - 26 - st;
+        const s = G.z * (.6 + .32 * Math.min(1, G.d / GAR.L)), kx = Math.min(1, (G.d + 24) / (170 * s)), w = GB_W * s * kx, h = GB_H * s * (.8 + .2 * kx);   // la garra crece mientras avanza
         const ca = Math.cos(G.a), sa = Math.sin(G.a) * ISO_TILT_Y, ls = Math.hypot(ca, sa), an = Math.atan2(sa, ca);   // se gira en pantalla y se achata parejo, para que los dos costados queden en espejo en cualquier dirección
-        for (let i = 0; i < n; i++) { const m = i - (n - 1) / 2, B = m ? B0 : BR, S = m ? S0 : SR; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(an); ctx.scale(ls, ISO_TILT_Y / ls); ctx.translate(0, m * G.g); ctx.rotate(m * G.sp); if (m < 0) ctx.scale(1, -1);
+        for (let i = 0; i < n; i++) { const m = i - (n - 1) / 2, S = m ? S0 : SR; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(an); ctx.scale(ls, ISO_TILT_Y / ls); ctx.translate(0, m * G.g); ctx.rotate(m * G.sp); if (m < 0) ctx.scale(1, -1);
           if (l > 4 && sf > 0) { ctx.globalAlpha = sf; ctx.drawImage(S, 0, 0, S.width * l / (G.L - 26 - st), S.height, st, -14 * G.z, l, 28 * G.z); }
-          if (f > 0) { ctx.globalAlpha = f; ctx.drawImage(B, G.d - Math.abs(m) * 6 - 155 * s * kx + (e > 0 ? e * 120 : 0), -h / 2, w, h); }
+          if (f > 0) { ctx.globalAlpha = f; ctx.drawImage(B, G.d + 4 - GB_X * s * kx + (e > 0 ? e * 60 : 0), -h / 2, w, h); }
           ctx.restore(); } });
       ctx.restore();
     }
@@ -19955,6 +19975,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.flash = Math.max(0, state.flash - dt * 1.2); state.shake = Math.max(0, state.shake - dt * 30);
       if (state.banner && (state.banner.t -= dt) <= 0) state.banner = null;
 
+      joyBack();
       try { for (let i = 0; i < Math.max(state.speed || 1, state.padBoost || 0, state.kbBoost || 0) * sub && state.mode === 'playing' && !state.dev.open && !uiEdit && !state.swapFx; i++) update(dt / sub);
       if (state.swapFx && state.mode === 'playing') { swapFxTick(dt); shoutTick(dt); } } catch (e) { reportErr('update', e); }
       if (state.mode !== 'playing' && state.mode !== 'paused' && state.mode !== 'levelup') shoutTick(dt);
@@ -22695,7 +22716,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     function resize() {
       const pc = camPct(), d = Math.min(1.613, Math.max(1, window.devicePixelRatio || 1) * 1.25); CAMERA_ZOOM = 0.0062 * pc;
-      CAM_Q = pc > 100 ? Math.max(1, Math.floor(CAMERA_ZOOM * d * 4 + 0.05) / 4) : 1;   // de a cuartos, así las baldosas del piso se estampan sin estirar; nunca pinta más puntos que en Normal
+      CAM_Q = pc > 100 ? Math.max(1, Math.floor(CAMERA_ZOOM * d * 4 + 0.05) / 4) : pc < 60 ? 0.5 : pc < 80 ? 0.75 : 1;   // de a cuartos, así las baldosas del piso se estampan sin estirar; nunca pinta más puntos que en Normal
       canvas.width = Math.round(window.innerWidth / CAMERA_ZOOM);
       canvas.height = Math.round(window.innerHeight / CAMERA_ZOOM);
       buildVignette();
@@ -22717,18 +22738,36 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     window.addEventListener('keydown', e => { state.keys[e.code] = true; });
     window.addEventListener('keyup', e => { state.keys[e.code] = false; });
 
-    canvas.addEventListener('pointerdown', e => {
-      if (state.mode !== 'playing' || joystick.active) return;
+    function joyTake(id, x, y) {
       joystick.active = true;
-      joystick.pointerId = e.pointerId;
-      const h = joyHome(), own = !uiCfg.joy.h && inpMode === 'touch' && Math.hypot(e.clientX - h[0], e.clientY - h[1]) < uiCfg.joy.s * .62;   // si tocas el joystick dibujado se queda en su lugar y ya responde
-      joystick.originX = own ? h[0] : e.clientX;
-      joystick.originY = own ? h[1] : e.clientY;
+      joystick.pointerId = id;
+      const h = joyHome(), own = !uiCfg.joy.h && inpMode === 'touch' && Math.hypot(x - h[0], y - h[1]) < uiCfg.joy.s * .62;   // si tocas el joystick dibujado se queda en su lugar y ya responde
+      joystick.originX = own ? h[0] : x;
+      joystick.originY = own ? h[1] : y;
       joystick.dx = 0;
       joystick.dy = 0;
       joyAt(joystick.originX, joystick.originY);
-      joyKnob.style.transform = 'translate(0px, 0px)'; if (own) joyMove(e);
+      joyKnob.style.transform = 'translate(0px, 0px)'; return own;
+    }
+    canvas.addEventListener('pointerdown', e => {
+      if (state.mode !== 'playing' || joystick.active) return;
+      const f = joyF.get(e.pointerId); if (f) f.j = true;
+      if (joyTake(e.pointerId, e.clientX, e.clientY)) joyMove(e);
     });
+    // v1.0.98 (Yoel): el dedo que se apoya mientras se cierran las cartas (o que venía apoyado de antes) toma el joystick apenas vuelve la partida, sin soltar y volver a tocar
+    const joyF = new Map();   // dedos apoyados. w: bajó con la partida frenada; j: ya manejaba el joystick
+    window.addEventListener('pointerdown', e => {
+      const q = e.target; if (e.pointerType === 'mouse' || !q || !q.closest) return;
+      if (q !== canvas && !(q.closest('#levelUpScreen') || (q.closest('.overlay') && !q.closest('button,input,select,a')))) return;
+      joyF.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, w: state.mode !== 'playing', j: false });
+    }, true);
+    window.addEventListener('pointermove', e => { const f = joyF.get(e.pointerId); if (f) { f.x = e.clientX; f.y = e.clientY; } }, true);
+    ['pointerup', 'pointercancel'].forEach(k => window.addEventListener(k, e => joyF.delete(e.pointerId), true));
+    window.addEventListener('blur', () => joyF.clear()); document.addEventListener('visibilitychange', () => { if (document.hidden) joyF.clear(); });
+    function joyBack() {
+      if (joystick.active || !joyF.size || state.mode !== 'playing' || uiEdit || state.dev.open || inScene()) return;
+      for (const [id, f] of joyF) if (f.w || f.j) { f.j = true; joyTake(id, f.x0, f.y0); joyMove({ pointerId: id, clientX: f.x, clientY: f.y }); return; }
+    }
 
     window.addEventListener('pointermove', joyMove);
     function joyMove(e) {
@@ -22855,7 +22894,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     applyBtnShape();
     const btnPrev = st => `<span class="pvS pvS${st}"></span>`;
     function settingsHtml() {
-      return `<button class="btn-primary setBtn2" data-act="stats" style="margin:0 0 10px;padding:11px;font-size:15px;width:100%">${uiI('scroll')} Estadísticas del héroe</button>` + quickHtml() + volHtml() + `<button class="btn-primary setBtn2" data-act="cfg" style="margin:12px 0 0;padding:11px;font-size:15px;width:100%">${uiI('gear')} Configuración</button>`;
+      return `<button class="btn-primary setBtn2" data-act="stats" style="margin:0 0 10px;padding:11px;font-size:15px;width:100%">${uiI('scroll')} Estadísticas del héroe</button>` + quickHtml() + volHtml() + `<div class="pz-grid" style="margin-top:12px">${camRow()}</div>` + `<button class="btn-primary setBtn2" data-act="cfg" style="margin:12px 0 0;padding:11px;font-size:15px;width:100%">${uiI('gear')} Configuración</button>`;
     }
     const camTx = () => { const p = camPct(); return p === 100 ? 'Normal' : p + '%'; };
     const camRow = () => `<div class="camR" role="group" aria-label="Cámara"><button class="btn-primary camB" data-cam="-1" aria-label="Alejar la cámara"${camStep(-1) ? '' : ' disabled'}>−</button><div><span>Cámara</span><b aria-live="polite">${camTx()}</b></div><button class="btn-primary camB" data-cam="1" aria-label="Acercar la cámara"${camStep(1) ? '' : ' disabled'}>+</button></div>`;
@@ -22873,7 +22912,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         + `<button class="btn-primary setBtn" data-set="hpst"><span>Barra de vida</span>${barPrev('hp', save.set.hpst | 0)}<b>${HP_STYLES[save.set.hpst] || HP_STYLES[0]}</b></button>`
         + `<button class="btn-primary setBtn" data-set="xpst"><span>Barra de experiencia</span>${barPrev('xp', save.set.xpst | 0)}<b>${XP_STYLES[save.set.xpst] || XP_STYLES[0]}</b></button>`
         + `<button class="btn-primary setBtn" data-set="btnf" style="grid-column:1/3"><span>Forma de botones</span>${btnPrev(save.set.btnf | 0)}<b>${BTN_SHAPES[save.set.btnf] || BTN_SHAPES[0]}</b></button>`
-        + camRow()
+        + (state.mode === 'paused' ? '' : camRow())   // en la pausa ya está afuera
         + `<button class="btn-primary setBtn${save.set.fps ? '' : ' off'}" data-set="fps" style="grid-column:1/3"><span>Mostrar FPS</span><b>${FPS_POS[save.set.fps | 0]}</b></button>`
         + `<button class="btn-primary setBtn${GQ ? '' : ' off'}" data-set="gfx" style="grid-column:1/3"><span>Gráficos</span><b>${save.set.gqA ? 'Automáticos · ' : ''}${GQ_N[GQ]}</b></button></div>`
         + `<button class="btn-primary setBtn2" data-act="back" style="margin:10px 0 0;padding:9px;font-size:14px;width:100%">‹ Volver</button>`;
