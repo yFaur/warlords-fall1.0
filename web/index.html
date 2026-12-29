@@ -1139,7 +1139,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.96</div>
+    <div id="titleVer">v1.0.97</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1160,7 +1160,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.96</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.97</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -12911,15 +12911,16 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const garK = (p, k) => k * (1 + .1 * (p.extraProjectiles || 0));
     // v1.0.95 (Yoel): cada garra se dibuja sola, en rojo sangre como el zarpazo humano; salen separadas del lobo y se abren un poco
     const garH = (g, x, y, L, w, k) => { g.beginPath(); g.moveTo(x - L * .62, y + 5 * k); g.bezierCurveTo(x - L * .3, y - 5 * k - w * .8, x + L * .08, y - 10 * k - w, x + L * .42, y + 8 * k); g.bezierCurveTo(x + L * .16, y - 3 * k + w * .55, x - L * .2, y + w * .75, x - L * .62, y + 5 * k); g.closePath(); };   // uña curva y afilada
-    const garBlade = () => fxS('garB', 180, 54, g => {   // la garra que avanza; la punta cae hacia abajo (se espeja para el otro lado)
-      const r = mapRnd(94), x = 104, y = 28, L = 128;
-      [[-7, .5], [7, .4]].forEach(([o, a]) => { const q = 40 + r() * 30, G = g.createLinearGradient(x - L * .6, 0, x + 10, 0); G.addColorStop(0, 'rgba(185,28,28,0)'); G.addColorStop(1, `rgba(200,50,40,${a})`); g.strokeStyle = G; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - q, y + o); g.lineTo(x + 14, y + o * .7 - 3); g.stroke(); });
-      g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 7; garH(g, x, y, L, 9.5, 1); g.fillStyle = '#2a0506'; g.fill(); g.restore();
-      const G = g.createLinearGradient(x - L * .55, 0, x + L * .4, 0); G.addColorStop(0, 'rgba(110,12,14,.25)'); G.addColorStop(.35, '#8f1414'); G.addColorStop(1, '#c62222'); garH(g, x + 1, y, L * .94, 7.4, .96); g.fillStyle = G; g.fill();
-      const H = g.createLinearGradient(x - L * .4, 0, x + L * .4, 0); H.addColorStop(0, 'rgba(255,240,225,0)'); H.addColorStop(.45, '#ffeede'); H.addColorStop(1, '#ffffff'); garH(g, x + 5, y - 1.2, L * .8, 3.2, .85); g.fillStyle = H; g.fill();
-      g.fillStyle = '#8a7258'; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(x + L * .3 + r() * 18 - 8, y + 9 + (r() - .5) * 13, .9 + r() * 1.5, 0, 6.3); g.fill(); } });
-    const garScar = () => fxS('garS', 300, 30, g => {   // lo que queda en la tierra: un rasguño fino y cortado
-      const r = mapRnd(95), pt = []; for (let k = 0; k <= 14; k++) { const t = k / 14; pt.push([8 + t * 284, 15 + Math.sin(t * 3.1) * 2.4 + (r() - .5) * 2.2, (.8 + 3.6 * Math.sin(Math.PI * Math.min(1, t * 1.05))) * (.75 + r() * .4)]); }
+    const garHR = (g, x, y, L, w) => { g.beginPath(); g.moveTo(x - L * .62, y); g.bezierCurveTo(x - L * .3, y - w * 1.1, x + L * .1, y - w * 1.25, x + L * .42, y); g.bezierCurveTo(x + L * .1, y + w * 1.25, x - L * .3, y + w * 1.1, x - L * .62, y); g.closePath(); };   // la del medio: recta e igual de los dos lados
+    const garBlade = R => fxS(R ? 'garBR' : 'garB', 180, 54, g => {   // la garra que avanza; la punta cae hacia abajo (se espeja para el otro lado)
+      const r = mapRnd(94), x = 104, y = R ? 27 : 28, L = 128, H1 = R ? (w, dx, k) => garHR(g, x + dx, y, L * k, w) : (w, dx, k, dy, c) => garH(g, x + dx, y + dy, L * k, w, c);
+      [[-7, .5], [7, .4]].forEach(([o, a]) => { const q = R ? 58 : 40 + r() * 30, G = g.createLinearGradient(x - L * .6, 0, x + 10, 0); G.addColorStop(0, 'rgba(185,28,28,0)'); G.addColorStop(1, `rgba(200,50,40,${a})`); g.strokeStyle = G; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - q, y + o); g.lineTo(x + 14, y + o * .7 - (R ? 0 : 3)); g.stroke(); });
+      g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 7; H1(R ? 9 : 9.5, 0, 1, 0, 1); g.fillStyle = '#2a0506'; g.fill(); g.restore();
+      const G = g.createLinearGradient(x - L * .55, 0, x + L * .4, 0); G.addColorStop(0, 'rgba(110,12,14,.25)'); G.addColorStop(.35, '#8f1414'); G.addColorStop(1, '#c62222'); H1(R ? 7 : 7.4, 1, .94, 0, .96); g.fillStyle = G; g.fill();
+      const H = g.createLinearGradient(x - L * .4, 0, x + L * .4, 0); H.addColorStop(0, 'rgba(255,240,225,0)'); H.addColorStop(.45, '#ffeede'); H.addColorStop(1, '#ffffff'); H1(3.4, 5, .8, -1.2, .85); g.fillStyle = H; g.fill();
+      g.fillStyle = '#8a7258'; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(x + L * .3 + r() * 18 - 8, y + (R ? (k % 2 ? 1 : -1) * (6 + r() * 5) : 9 + (r() - .5) * 13), .9 + r() * 1.5, 0, 6.3); g.fill(); } });
+    const garScar = R => fxS(R ? 'garSR' : 'garS', 300, 30, g => {   // lo que queda en la tierra: un rasguño fino y cortado
+      const r = mapRnd(95), pt = []; for (let k = 0; k <= 14; k++) { const t = k / 14; pt.push([8 + t * 284, 15 + (R ? 0 : Math.sin(t * 3.1) * 2.4) + (r() - .5) * (R ? .8 : 2.2), (.8 + 3.6 * Math.sin(Math.PI * Math.min(1, t * 1.05))) * (.75 + r() * .4)]); }
       const P = (o, k, c) => { g.beginPath(); pt.forEach((p, j) => g[j ? 'lineTo' : 'moveTo'](p[0], p[1] - p[2] * k + o)); pt.slice().reverse().forEach(p => g.lineTo(p[0], p[1] + p[2] * k + o)); g.closePath(); g.fillStyle = c; g.fill(); };
       P(-1.4, 1.35, 'rgba(150,128,102,.55)'); P(.6, 1, 'rgba(18,12,9,.85)'); P(1.4, .35, 'rgba(120,18,16,.4)');
       for (let k = 0; k < 14; k++) { const p = pt[1 + Math.floor(r() * 13)], s = r() < .5 ? -1 : 1; g.fillStyle = r() < .5 ? '#5b4735' : '#7d6750'; g.beginPath(); g.ellipse(p[0] + r() * 14, p[1] + s * (p[2] + 2 + r() * 3), 1 + r() * 1.8, .8 + r(), r() * 3, 0, 6.3); g.fill(); } });
@@ -12949,11 +12950,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.garras = L.filter(G => G.t < G.L / GAR.v + .4);
     }
     function garGround() {
-      const L = state.garras; if (!L || !L.length) return; const B = garBlade(), S = garScar(); ctx.save();
+      const L = state.garras; if (!L || !L.length) return; const B0 = garBlade(), BR = garBlade(1), S0 = garScar(), SR = garScar(1); ctx.save();
       L.forEach(G => { const T = G.L / GAR.v, q = worldToScreen(G.x, G.y), n = G.n, e = G.t - T; if (q.x < -450 || q.x > canvas.width + 450 || q.y < -450 || q.y > canvas.height + 450) return;
         const f = e < 0 ? Math.min(1, G.t / .05) : 1 - e / .14, sf = G.sx ? 0 : e < 0 ? .8 : .8 * Math.max(0, 1 - e / .4), st = 24, l = G.d - 26 - st;
         const s = G.z * (.7 + .5 * Math.min(1, G.d / GAR.L)) * (e > 0 ? 1 + e * .8 : 1), kx = Math.min(1, (G.d + 20) / (150 * s)), w = 180 * s * kx, h = 54 * s * 1.3;   // la garra crece mientras avanza
-        for (let i = 0; i < n; i++) { const m = i - (n - 1) / 2; ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); ctx.rotate(G.a); ctx.translate(0, m * G.g); ctx.rotate(m * G.sp); if (m < 0) ctx.scale(1, -1);
+        const ca = Math.cos(G.a), sa = Math.sin(G.a) * ISO_TILT_Y, ls = Math.hypot(ca, sa), an = Math.atan2(sa, ca);   // se gira en pantalla y se achata parejo, para que los dos costados queden en espejo en cualquier dirección
+        for (let i = 0; i < n; i++) { const m = i - (n - 1) / 2, B = m ? B0 : BR, S = m ? S0 : SR; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(an); ctx.scale(ls, ISO_TILT_Y / ls); ctx.translate(0, m * G.g); ctx.rotate(m * G.sp); if (m < 0) ctx.scale(1, -1);
           if (l > 4 && sf > 0) { ctx.globalAlpha = sf; ctx.drawImage(S, 0, 0, S.width * l / (G.L - 26 - st), S.height, st, -14 * G.z, l, 28 * G.z); }
           if (f > 0) { ctx.globalAlpha = f; ctx.drawImage(B, G.d - Math.abs(m) * 6 - 155 * s * kx + (e > 0 ? e * 120 : 0), -h / 2, w, h); }
           ctx.restore(); } });
