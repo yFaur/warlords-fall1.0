@@ -1131,7 +1131,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.82</div>
+    <div id="titleVer">v1.0.83</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1152,7 +1152,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.82</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.83</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -8461,6 +8461,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (enemy.bell === 'ram') amount = Math.max(amount, enemy.maxHp / 9);
         const R = enemy.maxHp / (enemy.bell === 'ram' ? 3.6 : 6), t = state.simT; enemy.bk = Math.min(R * 0.6, (enemy.bk === undefined ? R * 0.6 : enemy.bk) + R * Math.max(0, t - (enemy.bkT === undefined ? t : enemy.bkT))); enemy.bkT = t;
         amount = Math.min(amount, enemy.bk); enemy.bk -= amount; if (amount <= 0) return;
+      } else if (enemy.type === 'nest' && enemy.bell === 'coloso') {
+        const R = enemy.maxHp / N8C.MIN, t = state.simT; enemy.bk = Math.min(R, (enemy.bk === undefined ? R : enemy.bk) + R * Math.max(0, t - (enemy.bkT === undefined ? t : enemy.bkT))); enemy.bkT = t; if (N8C.raw) N8C.raw(amount);
+        const F = Math.max(0, enemy.bk - R * .75), q = enemy.bk - F; if (amount > F) amount = F + q * (1 - Math.exp(-(amount - F) / q)); enemy.bk -= amount; if (!(amount > 0)) return;
       }
       if (state.stats) { const k = SRC || (show === 'burn' || show === 'poison' || show === 'bleed' ? show : 'otros'); state.stats.dmg[k] = (state.stats.dmg[k] || 0) + Math.min(amount, Math.max(0, enemy.hp)); const T0 = state.stats.t0 = state.stats.t0 || {}; if (T0[k] === undefined) T0[k] = state.time; }
       const dot = show === 'venom' || show === 'burn' || show === 'poison' || show === 'bleed';
@@ -10244,7 +10247,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (!p || state.mode === 'select' || state.mode === 'gameover') return 0;
         const t = state.time;
         let i = t < 20 ? 1 : t < 110 ? 2 : t < 260 ? 3 : t < 420 ? 4 : 5,   /* v273: en partida arranca con ritmo y sube antes */ boss = false, fin = false, champ = false;
-        enemyPool.forEachActive(e => { if (e.type === 'finalboss') fin = true; else if (e.type === 'miniboss') boss = true; else if (e.type === 'champion') champ = true; });
+        enemyPool.forEachActive(e => { if (e.type === 'finalboss') fin = true; else if (e.type === 'miniboss') boss = true; else if (e.type === 'champion') champ = true; }); if (state.mission && (state.mission.phase === 'rise' || state.mission.phase === 'free')) boss = true;   // el coloso suelto suena como un jefe
+
         if (fin) i = 7; else if (boss) i = 6; else if (champ) i = Math.max(i, 3);   // jefes: niveles propios, por encima de la recta final
         if (!state.dev.godMode && p.hp / p.maxHp < 0.3) i = Math.max(i, 3);
         return i;
@@ -14121,7 +14125,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const n = o.done ? 6 : Math.floor(o.k * 4.900), F = [[-30, -8, 34], [18, -12, 32], [6, -58, 36], [-46, -2, 26], [40, -6, 28], [-14, -34, 30]]; if (n) { ctx.globalAlpha = .75; ctx.drawImage(glowSpr('#ff7a1a'), q.x - 100, q.y - 120, 200, 180); ctx.globalAlpha = 1; } for (let i = 0; i < n; i++) drawFlame(q.x + F[i][0], q.y + F[i][1], F[i][2] * (o.done ? 1.350 : 1), '', i);
     }
     function drawBell(e) {
-      const K = NK[e.bell]; if (K) { const q = worldToScreen(e.x, e.y); if (cmOff(q, 200)) return; const f = Math.max(0, e.hp / e.maxHp), h = K.draw(e, { x: q.x + (e.flash > 0 ? (Math.random() - .5) * 4 : 0), y: q.y }, f); if (!e.sh) mxHpBar(q.x, q.y - h, 76, f, K.col); return; }
+      const K = NK[e.bell]; if (K) { const q = worldToScreen(e.x, e.y); if (cmOff(q, K.off || 200)) return; const f = Math.max(0, e.hp / e.maxHp), h = K.draw(e, { x: q.x + (e.flash > 0 ? (Math.random() - .5) * 4 : 0), y: q.y }, f); if (!e.sh) mxHpBar(q.x, q.y - h, K.bw || 76, f, K.col); return; }
       const q = worldToScreen(e.x, e.y); if (cmOff(q, 140)) return; const now = performance.now() / 1000, u = (e.bellT || 0) / 2.2, x = q.x + (e.flash > 0 ? (Math.random() - .5) * 3 : 0), f = Math.max(0, e.hp / e.maxHp);
       if (u > 0) { ctx.globalAlpha = u * .8; ctx.drawImage(glowSpr('#fbbf24'), x - 95, q.y - 145, 190, 190); ctx.globalAlpha = 1; } const F = bellFrame(), B = bellSp();
       ctx.save(); ctx.translate(x, q.y - 91); ctx.rotate(Math.sin(now * 9) * .5 * u + Math.sin(now * 1.7 + e.x) * .03); if (e.flash > 0) ctx.globalAlpha = .75; itD(ctx, B, 0, 0, .95); ctx.restore(); itD(ctx, F, x, q.y, 1);
@@ -14130,9 +14134,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function drawCMAir(m) {   // piedras y lava en el aire
       const X = MX[m.type]; if (X && X.air) X.air(m);
       (m.lobs || []).forEach(l => {
-        const k = l.t / l.max, q = worldToScreen(l.x + (l.tx - l.x) * k, l.y + (l.ty - l.y) * k), y = q.y - Math.sin(k * Math.PI) * l.h - (l.rock ? 20 * (1 - k) : 0); if (q.x < -40 || q.x > canvas.width + 40) return;
+        const k = l.t / l.max, q = worldToScreen(l.x + (l.tx - l.x) * k, l.y + (l.ty - l.y) * k), y = q.y - Math.sin(k * Math.PI) * l.h - (l.rock ? (l.h0 || 20) * (1 - k) : 0); if (q.x < -40 || q.x > canvas.width + 40) return;
         if (l.rock === 2) { const q2 = worldToScreen(l.x + (l.tx - l.x) * (k + .02), l.y + (l.ty - l.y) * (k + .02)), y2 = q2.y - Math.sin((k + .02) * Math.PI) * l.h; ctx.drawImage(glowSpr('#ff6a3c'), q.x - 26, y - 26, 52, 52); ctx.save(); ctx.translate(q.x, y); ctx.rotate(Math.atan2(y2 - y, q2.x - q.x)); [[MAP_OUT, 6], ['#c9a06a', 3]].forEach(([c, w]) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(12, 0); ctx.stroke(); }); ctx.fillStyle = '#e8edf3'; ctx.strokeStyle = MAP_OUT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(8, -6); ctx.lineTo(8, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); return; }
-        if (l.rock) { ctx.save(); ctx.translate(q.x, y); ctx.rotate(l.t * 6); itD(ctx, cmRock(), 0, 0, 1.250); ctx.restore(); return; }
+        if (l.rock) { ctx.save(); ctx.translate(q.x, y); ctx.rotate(l.t * 6); itD(ctx, cmRock(), 0, 0, l.rs || 1.250); ctx.restore(); return; }
         ctx.drawImage(glowSpr('#ff6a1a'), q.x - 30, y - 30, 60, 60); const r = 8.500 + Math.sin(l.t * 22) * 1.200; ctx.fillStyle = '#7c1405'; ctx.beginPath(); ctx.arc(q.x, y, r + 2, 0, 6.3); ctx.fill(); ctx.fillStyle = '#ff7a1f'; ctx.beginPath(); ctx.arc(q.x, y, r, 0, 6.3); ctx.fill(); ctx.fillStyle = '#ffe48a'; ctx.beginPath(); ctx.arc(q.x - 2, y - 2, r * .45, 0, 6.3); ctx.fill();
       });
     }
@@ -14949,11 +14953,60 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     };
 
     // ---- m4: el coloso encadenado. Aguantar sin que suelten las cuatro cadenas ----
+    // ===== v1.0.83 (Yoel 29/12): el coloso suelto es un minijefe con reloj propio, dos ataques y derrumbe. Todo su estado vive en m.co. Vida: 6 mil a 18 mil en Normal según el momento, siempre menos que un minijefe =====
+    const N8C = { T: 45, MIN: 15, D: 1, HP: [82, 45, 38, 33], RGB: '251,146,60' };
+    const n8ColHit = (m, x, y, r, t, k) => state.hazards.push({ x, y, r, t, max: t, col: '#fb923c', rgb: '251, 146, 60', bcol: '#a8a29e', dmg: dmgFor('normal') * k * N8C.D, col8: 1 });
+    function n8ColFree(m) {   // caen las 4 cadenas: se levanta y empieza la pelea
+      m.phase = 'rise'; m.rt = 0; m.left = m.total = N8C.T; m.co = { x: m.c.x, y: m.c.y, ph: 0, mv: 0, at: '', t: 0, n: 0, cd: 1.1, last: '', rep: 0, f: 1 };
+      state.hazards = state.hazards.filter(z => !z.col8); enemyPool.forEachActive(e => { if (e.mai === 'breaker') { e.mai = ''; e.tg = null; e.work = 0; } });
+      shout({ t: '¡EL COLOSO SE SOLTÓ!', s: 'Derríbalo antes de que escape', secs: 3 }); state.shake = Math.max(state.shake, 14); mxRing(m.c.x, m.c.y, 380, '251, 146, 60', 13); sfx(46, 1.5, 'sawtooth', .11);
+    }
+    function n8ColTick(m, dt) {
+      const c = m.co, e = m.nests && m.nests[0];
+      if (m.phase === 'rise') {
+        m.left = m.total; const r0 = m.rt; m.rt += dt; if (r0 < 1.15 && m.rt >= 1.15) { state.shake = Math.max(state.shake, 15); sfx(58, 1.1, 'sawtooth', .12); sfx(38, 1.3, 'square', .06); mxRing(c.x, c.y, 460, '251, 146, 60', 11); }
+        if (m.rt < 1.9) return; const q = spawnEnemy(); if (!q) return; m.nests = []; m.tot = 1; m.destroyed = 0;
+        Object.assign(q, { type: 'nest', x: c.x, y: c.y, radius: 50, speedMult: 0, bossLabel: '', bell: 'coloso', bellT: 0, nestCd: 2, bk: undefined, bkT: undefined, cutT: undefined, mixK: '', orcy: false, mai: '', tg: null, stunT: 0, freezeTimer: 0, chillTimer: 0 });
+        q.maxHp = q.hp = Math.round(hpBase(state.time) * mxI(N8C.HP, N8C.HP[3]) / Math.pow(D().hp, .4)); m.nests.push(q); m.phase = 'free'; return;
+      }
+      if (m.phase === 'free') { if (!e || !e.active) return n8ColEnd(m, true); if (m.left <= .02) { e.active = false; n8ColEnd(m, false); } return; }
+      m.left = 9; const f0 = m.ft; m.ft += dt; const at = v => f0 < v && m.ft >= v;
+      if (m.phase === 'fall') {
+        if (at(.55)) { state.shake = Math.max(state.shake, 11); sfx(52, .7, 'square', .1); mxPop(c.x, c.y, '#a8a29e', 26); }
+        if (at(1.05)) { state.shake = Math.max(state.shake, 17); sfx(36, 1.3, 'sawtooth', .13); mxPop(c.x, c.y, '#a8a29e', 40); mxPop(c.x, c.y - 30, '#fb923c', 26); mxRing(c.x, c.y, 330, '251, 146, 60', 11); }
+        if (m.ft >= 2.7) { endMission(true); return true; }
+      } else { if (at(.4)) { state.shake = Math.max(state.shake, 14); sfx(60, .8, 'sawtooth', .11); mxPop(c.x, c.y, '#a8a29e', 34); mxRing(c.x, c.y, 260, '168, 162, 158', 9); } if (m.ft >= 1.3) { endMission(false); return true; } }
+    }
+    function n8ColEnd(m, ok) { m.phase = ok ? 'fall' : 'gone'; m.ft = 0; m.left = 9; m.lobs = []; m.waves = []; state.hazards = state.hazards.filter(z => !z.col8); m.co.at = ''; m.co.mv = 0; if (!ok) showToast('¡El coloso escapó!'); }
+    NK.coloso = { ic: 'chainm', hh: 432, col: '#fb923c', dead: '¡El coloso cayó!', c: '#fb923c', bw: 150, off: 420,
+      tick(e, dt) {
+        const m = state.mission; if (!m || m.phase !== 'free' || !m.co) return; const c = m.co, p = state.player, d = mxP(e, p); c.x = e.x; c.y = e.y; c.mv = 0;
+        if (c.at) {
+          const t0 = c.t; c.t += dt; const at = v => t0 < v && c.t >= v;
+          if (c.at === 'slam') {   // los dos puños al piso y una onda con tres huecos
+            if (at(1.3)) { state.shake = Math.max(state.shake, 15); sfx(44, .8, 'sawtooth', .12); mxPop(c.ix, c.iy, '#a8a29e', 26); const a = Math.atan2(p.y - c.iy, p.x - c.ix) + (Math.random() < .5 ? .8 : -.8); mxWave(m, c.ix, c.iy, { v: 215, max: 430, gw: .52, rgb: N8C.RGB, gaps: [a, a + 2.0944, a + 4.1888], dmg: dmgFor('normal') * .5 * N8C.D }); }
+            if (c.t >= 2.2) { c.at = ''; c.cd = 1.3; }
+          } else {   // arranca tres piedras y las tira
+            if (at(.4)) { sfx(70, .4, 'square', .07); mxPop(e.x + c.f * 90, e.y + 8, '#a8a29e', 12); }
+            [.95, 1.5, 2.05].forEach((v, i) => { if (!at(v)) return; const l = i === 1 && p.isMoving ? 95 : 0; n8ColRock(m, e, c, p.x + (p.lastAimX || 0) * l, p.y + (p.lastAimY || 0) * l); });
+            if (c.t >= 2.55) { c.at = ''; c.cd = 1.3; }
+          }
+          return;
+        }
+        c.f = p.x > e.x ? 1 : -1; c.cd -= dt;
+        if (d > 128) { const v = (d > 430 ? 150 : 84) * dt * (e.chillTimer > 0 ? .75 : 1), o = projectOpen(e.x, e.y, 60), h0 = Math.floor(c.ph / 3.1416); mxStep(e, p.x, p.y, v); if (Math.hypot(o.x - e.x, o.y - e.y) > 40) { e.x = o.x; e.y = o.y; } c.x = e.x; c.y = e.y; c.mv = 1; c.ph += v * .05; if (Math.floor(c.ph / 3.1416) !== h0 && d < 620) { state.shake = Math.max(state.shake, 2.6); sfx(54, .16, 'square', .05); } }
+        if (c.cd > 0 || d > 700) return;
+        let k = d < 260 ? 'slam' : 'rock'; if (k === c.last && c.rep >= 2) { if (k === 'rock' && d > 300) { c.cd = .9; c.rep = 0; return; } k = k === 'rock' ? 'slam' : 'rock'; }
+        c.rep = k === c.last ? c.rep + 1 : 1; c.last = c.at = k; c.t = 0;
+        if (k === 'slam') { const a = Math.atan2(p.y - e.y, p.x - e.x), r = Math.min(d, 150); c.ix = e.x + Math.cos(a) * r; c.iy = e.y + Math.sin(a) * r; n8ColHit(m, c.ix, c.iy, 125, 1.3, .8); sfx(66, .5, 'sawtooth', .06); }
+      },
+      draw() { return 366; } };
+    function n8ColRock(m, e, c, x, y) { const q = projectOpen(x, y, 20); m.lobs.push({ x: e.x + c.f * 70, y: e.y, h: 90, h0: 300, tx: q.x, ty: q.y, t: 0, max: 1.15, rock: 1, rs: 2.2 }); n8ColHit(m, q.x, q.y, 82, 1.15, .6); sfx(120, .25, 'sawtooth', .05); }
     MX.colossus = {
       left: 45, R: 325,
       start(m) { const c = n8At(420, 620, 390); n8Clear(c, 390); m.c = c; m.left = m.total = mxI([36, 40], 45); m.phase = 'go'; m.go = 40; m.sp = 0; m.hop = 9; m.fT = 3; m.lost = 0; m.pts = [0, 1, 2, 3].map(i => { const a = i * 1.5708 + .7854; return { x: c.x + Math.cos(a) * MX.colossus.R, y: c.y + Math.sin(a) * MX.colossus.R, k: 0, st: 0, n: 0, sw: 9 }; }); },
       tick(m, dt) {
-        const p = state.player, S = MX.colossus; m.hop += dt;
+        const p = state.player, S = MX.colossus; m.hop += dt; if (m.co) { m.pts.forEach(o => { o.sw += dt; o.n = 0; }); return n8ColTick(m, dt); }
         if (m.phase === 'go') { m.left = m.total; if ((m.go -= dt) <= 0 || mxP(p, m.c) < 400) { m.phase = 'on'; mxRing(m.c.x, m.c.y, 260, '251, 146, 60', 9); sfx(62, .9, 'sawtooth', .08); showToast('¡Vienen a soltarlo!'); } return; }
         if ((m.sp -= dt) <= 0) {
           m.sp = mxI([3.2, 3.2], 3); if (mxCount(e => e.mai === 'breaker') < mxI([3, 3], 4) && m.left > 3) {
@@ -14965,14 +15018,15 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
           o.sv = mxP(p, o) < 92; if (o.n && !o.sv) { const k0 = o.k; o.k = Math.min(1, o.k + dt * (1 + (o.n - 1) * .6) / mxI([11, 11.5], 11.5)); if (Math.floor(k0 * 9) !== Math.floor(o.k * 9)) { sfx(620, .06, 'square', .035); burst(o.x, o.y - 22, 5, '#fde68a', 150); } } else o.k = Math.max(0, o.k - dt * (o.sv ? .2 : .07));
           if (o.k >= 1) { o.st = 1; o.sw = 0; m.lost++; m.hop = 0; m.fT = 2.2; enemyPool.forEachActive(e => { if (e.tg === o) { e.tg = null; e.work = 0; } }); mxPop(o.x, o.y, '#cbd5e1', 30); state.shake = Math.max(state.shake, 13); sfx(50, .9, 'sawtooth', .11); showToast('¡Soltaron una cadena! Quedan ' + (4 - m.lost)); if (m.lost < 4) mxWave(m, m.c.x, m.c.y, { v: 225, max: 520, gw: .5, rgb: '251,146,60' }); }
         });
-        if (m.lost && (m.fT -= dt) <= 0) { m.fT = 5.2 - m.lost * .9; if (mxP(p, m.c) < 560) { m.hop = 0; state.hazards.push({ x: p.x, y: p.y, r: 82, t: 1.3, max: 1.3, col: '#fb923c', rgb: '251, 146, 60', bcol: '#a8a29e', dmg: dmgFor('normal') * .9 }); sfx(90, .4, 'sawtooth', .05); } }
-        if (m.lost >= 4) { mxPop(m.c.x, m.c.y, '#fb923c', 50); mxRing(m.c.x, m.c.y, 380, '251, 146, 60', 13); endMission(false); return true; }
+        if (m.lost && (m.fT -= dt) <= 0) { m.fT = 5.2 - m.lost * .9; if (mxP(p, m.c) < 560) { m.hop = 0; state.hazards.push({ x: p.x, y: p.y, r: 82, t: 1.3, max: 1.3, col: '#fb923c', rgb: '251, 146, 60', bcol: '#a8a29e', dmg: dmgFor('normal') * .9, col8: 1 }); sfx(90, .4, 'sawtooth', .05); } }
+        if (m.lost >= 4) { mxPop(m.c.x, m.c.y, '#fb923c', 50); n8ColFree(m); return; }
         if (m.left <= 0) { mxRing(m.c.x, m.c.y, 300, '251, 191, 36', 11); endMission(true); return true; }
       },
-      bar(m) { if (m.phase === 'go') return [`Llega hasta el coloso · ${Math.round(mxP(state.player, m.c) / 10)} m`, 1, '#38bdf8']; const w = Math.max(...m.pts.map(o => o.st ? 0 : o.k)); return [`Aguanta ${Math.ceil(Math.max(0, m.left))} s · cadenas en pie: ${4 - m.lost}/4`, 1 - m.left / m.total, w > .6 || m.lost > 2 ? '#ef4444' : '#fbbf24']; },
-      tg(m, out) { const o = m.phase === 'go' ? null : m.pts.filter(o => !o.st && (o.n || o.k > .1)).sort((a, b) => b.k - a.k)[0]; if (o) out.push({ x: o.x, y: o.y, col: '#ef4444', k: 'chainm', mk: true, hh: 96 }); else if (m.phase === 'go') out.push({ x: m.c.x, y: m.c.y, col: '#fb923c', k: 'chainm', mk: true, hh: 230 }); },
+      kill(m, e) { if (m.phase === 'free' && m.nests && e === m.nests[0]) n8ColEnd(m, true); },
+      bar(m) { if (m.co) { const e = m.nests && m.nests[0]; return m.phase === 'rise' ? ['¡El coloso se soltó!', 1, '#fb923c'] : m.phase === 'fall' ? ['¡El coloso cayó!', 0, '#fb923c'] : m.phase === 'gone' ? ['¡El coloso escapó!', 0, '#ef4444'] : [`Derrota al coloso · ${Math.ceil(Math.max(0, m.left))} s`, e ? Math.max(0, e.hp / e.maxHp) : 1, m.left < 12 ? '#ef4444' : '#fb923c']; } if (m.phase === 'go') return [`Llega hasta el coloso · ${Math.round(mxP(state.player, m.c) / 10)} m`, 1, '#38bdf8']; const w = Math.max(...m.pts.map(o => o.st ? 0 : o.k)); return [`Aguanta ${Math.ceil(Math.max(0, m.left))} s · cadenas en pie: ${4 - m.lost}/4`, 1 - m.left / m.total, w > .6 || m.lost > 2 ? '#ef4444' : '#fbbf24']; },
+      tg(m, out) { if (m.co) return; const o = m.phase === 'go' ? null : m.pts.filter(o => !o.st && (o.n || o.k > .1)).sort((a, b) => b.k - a.k)[0]; if (o) out.push({ x: o.x, y: o.y, col: '#ef4444', k: 'chainm', mk: true, hh: 96 }); else if (m.phase === 'go') out.push({ x: m.c.x, y: m.c.y, col: '#fb923c', k: 'chainm', mk: true, hh: 230 }); },
       ground(m) { n8ColG(m); },
-      list(m, L) { L.push({ y: m.c.y + 40, kind: 'cm', obj: { d: () => n8ColD(m) } }); m.pts.forEach((o, i) => { L.push({ y: o.y + 4, kind: 'cm', obj: { d: () => n8PostD(o) } }); L.push({ y: o.y < m.c.y ? o.y + 2 : m.c.y + 44, kind: 'cm', obj: { d: () => n8Chain(m, o, i) } }); }); }
+      list(m, L) { L.push(m.co ? { y: m.co.y + 20, kind: 'cm', obj: { d: () => n8ColX(m) } } : { y: m.c.y + 40, kind: 'cm', obj: { d: () => n8ColD(m) } }); m.pts.forEach((o, i) => { L.push({ y: o.y + 4, kind: 'cm', obj: { d: () => n8PostD(o) } }); L.push({ y: o.y < m.c.y ? o.y + 2 : m.c.y + 44, kind: 'cm', obj: { d: () => n8Chain(m, o, i) } }); }); }
     };
     MAI.breaker = (e, dt, sl) => {   // va derecho a su cadena y la golpea hasta soltarla
       const m = state.mission; if (!m || m.type !== 'colossus') { e.mai = ''; e.tg = null; return false; } if (!e.tg || e.tg.st) { const L = m.pts.filter(o => !o.st).sort((a, b) => mxP(a, e) - mxP(b, e)); e.tg = L[0]; e.work = 0; if (!e.tg) return false; }
@@ -15156,9 +15210,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     // el coloso: gigante de piedra y hierro, de rodillas, con cuatro cadenas
     const n8Arm = s => IT('n8Arm' + s, 130, 190, 65, 176, (g, R, L) => { const f = s ? 1 : -1; g.scale(f, 1); mxS(g, R, 'M-8 -160 Q28 -168 38 -132 L42 -62 Q44 -36 34 -26 L8 -28 Q-2 -70 -12 -110 Z', L(-10, -160, 44, -30, '#8a857c', '#504b45', '#211e1b'), 3, () => { mapGrain(g, R, -14, -166, 60, 144, 260); mapCrack(g, R, 14, -140, 7, 6); mapCrack(g, R, 26, -84, 6, 5); }); mxS(g, R, 'M4 -84 L46 -82 L45 -58 L6 -60 Z', L(4, 0, 46, 0, ...IRON), 2.6, () => mapGrain(g, R, 4, -84, 42, 26, 40)); [12, 38].forEach(x => itRivet(g, x, -71, 3)); mxS(g, R, 'M-10 -32 Q-2 -44 22 -42 Q48 -42 50 -20 Q52 2 34 6 L-4 6 Q-18 -8 -10 -32 Z', L(-10, -42, 50, 6, '#7d776e', '#443f39', '#1a1715'), 3, () => { mapGrain(g, R, -14, -44, 66, 52, 120); [4, 18, 32].forEach(x => n8Ln(g, x, -16, x + 1, 8, 'rgba(6,5,5,.85)', 3)); }); });
-    const n8ColS = () => IT('n8Col', 300, 300, 150, 272, (g, R, L) => {
-      itSh(g, 118, 30, 6); const ST = ['#928c82', '#544f48', '#25211e', '#0f0d0c'];
-      [-1, 1].forEach(s => { g.save(); g.scale(s, 1); mxS(g, R, 'M10 -70 Q60 -86 88 -46 Q100 -20 92 6 H20 Q4 -20 10 -70 Z', L(10, -80, 96, 6, ...ST), 3, () => { mapGrain(g, R, 6, -84, 94, 92, 260); mapCrack(g, R, 56, -60, 8, 6); }); mxS(g, R, 'M56 -52 Q78 -62 90 -38 L82 -20 Q66 -14 56 -28 Z', L(56, -56, 90, -18, ...IRON), 2.6, () => mapGrain(g, R, 54, -58, 38, 40, 40)); itRivet(g, 72, -38, 3.4); g.restore(); });
+    const n8ColS = () => n8ColT(1), n8ColT = kn => IT(kn ? 'n8Col' : 'n8ColT', 300, 300, 150, 272, (g, R, L) => {
+      if (kn) itSh(g, 118, 30, 6); const ST = ['#928c82', '#544f48', '#25211e', '#0f0d0c'];
+      if (kn) [-1, 1].forEach(s => { g.save(); g.scale(s, 1); mxS(g, R, 'M10 -70 Q60 -86 88 -46 Q100 -20 92 6 H20 Q4 -20 10 -70 Z', L(10, -80, 96, 6, ...ST), 3, () => { mapGrain(g, R, 6, -84, 94, 92, 260); mapCrack(g, R, 56, -60, 8, 6); }); mxS(g, R, 'M56 -52 Q78 -62 90 -38 L82 -20 Q66 -14 56 -28 Z', L(56, -56, 90, -18, ...IRON), 2.6, () => mapGrain(g, R, 54, -58, 38, 40, 40)); itRivet(g, 72, -38, 3.4); g.restore(); });
       mxS(g, R, 'M-86 -186 Q-60 -214 0 -214 Q60 -214 86 -186 Q92 -130 62 -66 Q30 -44 0 -44 Q-30 -44 -62 -66 Q-92 -130 -86 -186 Z', L(-80, -210, 84, -50, ...ST), 3.4, () => { mapGrain(g, R, -92, -216, 184, 174, 700); [[-50, -170], [44, -150], [-16, -96], [30, -90], [-60, -110]].forEach(([x, y]) => mapCrack(g, R, x, y, 10, 7)); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-92, -92, 184, 50); });
       // grietas de brasa: es el color de la fortaleza
       for (const [c, w] of [['#160603', 7], ['#c2410c', 4], ['#ffb14a', 1.6]]) { g.strokeStyle = c; g.lineWidth = w; g.stroke(new Path2D('M-34 -150 L-20 -136 L-26 -118 L-10 -104 M36 -158 L24 -140 L34 -122 L20 -106 M-2 -128 L4 -112 L-4 -98 L2 -80')); } mapGlow(g, 0, -122, 58, '255,110,30', .35);
@@ -15172,6 +15226,51 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     });
     const n8PosS = b => IT('n8Pos' + b, 90, 110, 45, 88, (g, R, L) => { itSh(g, 32, 11, 4); mapBlock(g, R, -28, -10, 56, 17, ST_DARK, { cr: 2 }); if (b) { mxS(g, R, 'M-14 -10 L-13 -28 L-5 -22 L2 -34 L8 -25 L14 -30 V-10 Z', L(-14, 0, 14, 0, ...IRON), 2.4, () => mapGrain(g, R, -14, -34, 28, 24, 26)); return; } mxS(g, R, 'M-15 -8 L-12 -62 H12 L15 -8 Z', L(-15, 0, 15, 0, ...IRON), 2.6, () => mapGrain(g, R, -15, -62, 30, 54, 60)); mxS(g, R, 'M-19 -60 L-13 -76 H13 L19 -60 L13 -52 H-13 Z', L(-19, -76, 19, -52, ...IRON), 2.4); for (const [c, w] of [[MAP_OUT, 9], ['#8a929d', 5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, -36, 13, 0, 6.3); g.stroke(); } mapSkull(g, 0, -65, 7); });
     function n8ColG(m) { const q = worldToScreen(m.c.x, m.c.y); if (cmOff(q, 300)) return; n8Glow(q.x, q.y, 420, 280, '#ff6a1a', .22 + .1 * m.lost + .05 * Math.sin(performance.now() / 300)); if (m.phase === 'go') cmRing(q, 395, 0, false, '251,146,60'); m.pts.forEach(o => { const p = worldToScreen(o.x, o.y); if (!o.st && !cmOff(p, 100)) cmRing(p, 92, o.k, o.n > 0 || o.sv, o.sv ? '134,239,172' : o.n || o.k > .02 ? '239,68,68' : '251,191,36'); }); }
+    // el coloso de pie: mismas piedras, más piernas y cadenas cortadas en las muñecas
+    const n8Leg = s => IT('n8Leg' + s, 130, 160, 60, 24, (g, R, L) => { g.scale(s ? 1 : -1, 1); const ST = ['#8c867c', '#504b45', '#24201d', '#0f0d0c'];
+      mxS(g, R, 'M-24 96 Q6 84 40 98 Q52 110 48 122 L-28 122 Q-34 108 -24 96 Z', L(-26, 90, 46, 122, ...ST), 3, () => { mapGrain(g, R, -32, 88, 84, 38, 120); [4, 18, 32].forEach(x => n8Ln(g, x, 106, x + 2, 122, 'rgba(6,5,5,.8)', 3)); });
+      mxS(g, R, 'M-20 54 Q6 46 28 54 L34 104 L-22 104 Z', L(-20, 54, 34, 100, ...ST), 3, () => { mapGrain(g, R, -24, 48, 60, 58, 140); mapCrack(g, R, 10, 74, 7, 6); });
+      mxS(g, R, 'M-24 -10 Q4 -22 28 -6 Q38 24 30 58 L-18 58 Q-30 22 -24 -10 Z', L(-24, -16, 34, 56, ...ST), 3, () => { mapGrain(g, R, -30, -20, 66, 80, 200); mapCrack(g, R, -2, 8, 8, 6); mapCrack(g, R, 18, 34, 6, 5); });
+      mxS(g, R, 'M-22 46 Q6 34 34 48 L32 70 Q6 58 -20 70 Z', L(0, 36, 0, 70, ...IRON), 2.8, () => mapGrain(g, R, -24, 36, 58, 36, 50)); [-10, 6, 22].forEach(x => itRivet(g, x, 54, 3.2)); });
+    const n8Esc = () => IT('n8Esc', 320, 130, 160, 104, (g, R, L) => {   // lo que queda: un montón de piedras con brasa adentro
+      itSh(g, 138, 20, 4); mapGlow(g, 0, -20, 90, '255,110,30', .55);
+      [[-104, -4, 40, 30], [96, -2, 46, 32], [-58, -8, 52, 44], [54, -10, 54, 46], [-8, -22, 66, 58], [-30, 6, 50, 30], [28, 8, 56, 30], [-78, 10, 34, 20], [84, 12, 36, 20]].forEach(([x, y, w, h]) => { const a = w / 2, b = h, j = () => (R() - .5) * 7; mxS(g, R, `M${x - a + j()} ${y} L${x - a + 5 + j()} ${y - b * .62 + j()} L${x - a * .3 + j()} ${y - b + j()} L${x + a * .5 + j()} ${y - b * .9 + j()} L${x + a + j()} ${y - b * .4 + j()} L${x + a - 3} ${y + 5} Z`, L(x - a, y - b, x + a, y + 4, '#928c82', '#504b45', '#211e1b'), 2.8, () => { mapGrain(g, R, x - a - 4, y - b - 4, w + 8, h + 12, w * 2); mapCrack(g, R, x, y - b * .6, 6, 5); }); });
+    });
+    function n8ColB(x, y, o) {   // o: k (0 arrodillado, 1 de pie), l y r (brazos: 0 colgando, 3 arriba), ln (se agacha), mv y ph (paso)
+      const K = 1.02, t = performance.now() / 1000, sy = .45 + .55 * o.k, st = o.k > .12, T = (-52 * o.k + (o.ln || 0)) * K + (o.mv ? -Math.abs(Math.sin(o.ph)) * 5 : Math.sin(t * 1.7) * 1.8);
+      if (st) [-1, 1].forEach((s, i) => { const p = o.mv ? Math.max(0, Math.sin(o.ph + i * 3.1416)) : 0; ctx.save(); ctx.translate(x + s * 37, y - 118 * sy * K - p * 15); ctx.rotate(-s * p * .07); ctx.scale(K, K * sy); itD(ctx, n8Leg(i), 0, 0, 1); ctx.restore(); });
+      itD(ctx, n8ColT(st ? 0 : 1), x, y + T, K);
+      const im = MBS.link(); [-1, 1].forEach((s, i) => {
+        const A = -s * (i ? o.r : o.l), px = x + s * 97, py = y + T - 145, C = Math.cos(A), S = Math.sin(A); ctx.save(); ctx.translate(px, py); ctx.rotate(A); itD(ctx, n8Arm(i), 0, 153, K); if (o.rk && (s === o.f)) itD(ctx, cmRock(), s * 22, 172, 2.2); ctx.restore();
+        if (!st) return; const lx = s * 27, ly = 82, wx = px + lx * C - ly * S, wy = py + lx * S + ly * C; for (let j = 0; j < 4; j++) { ctx.save(); ctx.translate(wx + Math.sin(t * 2.6 + s + j * .4) * j * 2.4, wy + 10 + j * 13); ctx.rotate(1.5708); if (j % 2) ctx.scale(1, .5); ctx.drawImage(im, -11, -6, 22, 12); ctx.restore(); }
+      });
+      const hx = x + Math.sin(t * .9) * 1.6, hy = y + T - (176 + 16 * o.k) + (o.hd || 0); itD(ctx, n8ColH(), hx, hy, 1.06); n8Glow(hx, hy - 16, 140, 90, '#ff7a1a', o.gl === undefined ? .28 : o.gl);
+    }
+    function n8ColX(m) {   // el coloso desde que se suelta
+      const c = m.co, q = worldToScreen(c.x, c.y); if (cmOff(q, 420)) return; const t = performance.now() / 1000, y = q.y + 24, cl = v => Math.max(0, Math.min(1, v)), es = v => v * v * (3 - 2 * v), sh = m.nests && m.nests[0] && m.nests[0].flash > 0 ? (Math.random() - .5) * 4 : 0;
+      const gnd = (a, z) => { ctx.globalAlpha = a; ctx.drawImage(SHOT.gnd(), q.x - 140 * z, q.y - 16, 280 * z, 92); ctx.globalAlpha = 1; };
+      if (m.phase === 'rise') { const k = es(cl((m.rt - .15) / .85)), u = es(cl((m.rt - 1) / .22)) * (1 - es(cl((m.rt - 1.6) / .3))), J = m.rt < 1 ? Math.sin(t * 46) * 2.4 : 0; gnd(.5, 1); n8Glow(q.x, q.y, 460, 260, '#ff6a1a', .5); n8ColB(q.x + J, y, { k, l: u * 1.9, r: u * 1.9, ln: -u * 6, gl: .28 + u * .3 }); if (m.rt < 1.4) smokePuff(q.x - 90, q.y + 26, 3, t), smokePuff(q.x + 90, q.y + 26, 3, t + 1); return; }
+      if (m.phase === 'gone') { const u = m.ft, d = es(cl(u / .4)), v = cl((u - .4) / .8); gnd(.5 * (1 - v), 1 - v * .5); if (v < 1) n8ColB(q.x, y - v * v * 1100 - v * 160, { k: 1 - d * .45 * (1 - cl(v * 6)), l: v > 0 ? 2.5 : -.1, r: v > 0 ? 2.5 : -.1, ln: d * 16 * (1 - cl(v * 6)), gl: .7 }); if (u > .4) smokePuff(q.x - 60, q.y + 20, 4, t), smokePuff(q.x + 60, q.y + 20, 4, t + 1); return; }
+      if (m.phase === 'fall') return n8ColF(m, q, y, t, cl);
+      let l = 0, r = 0, ln = 0, k = 1, rk = 0; const A = c.t;
+      if (c.at === 'slam') { const u = es(cl(A / .5)), h = cl((A - 1.19) / .11), b = es(cl((A - 1.75) / .45)); l = r = u * (2.6 + Math.sin(t * 40) * .02) * (1 - h) - .16 * h * (1 - b); ln = -8 * u * (1 - h) + 34 * h * (1 - b); k = 1 - .22 * h * (1 - b); }
+      else if (c.at === 'rock') { const z = A < .55 ? 0 : A < 2.2 ? 1 : 1 - es(cl((A - 2.2) / .35)), n = A < .95 ? .95 : A < 1.5 ? 1.5 : 2.05, w = A < .55 ? 0 : es(cl((A - (n === .95 ? .55 : n - .4)) / .3)), g = es(cl(A / .35)) * (1 - es(cl((A - .45) / .3))), th = A >= .95 ? cl((A - (A < 1.5 ? .95 : A < 2.05 ? 1.5 : 2.05)) / .13) : 0, a = A < .95 ? w * 2.7 : A < 2.05 ? (th < 1 ? 2.7 - 1.6 * th : 1.1 + 1.6 * w) : z * (2.7 - 1.6 * th); ln = g * 34; k = 1 - g * .25; rk = A > .42 && A < 2.05 && !(A >= .95 && A < 1.12) && !(A >= 1.5 && A < 1.67) ? 1 : 0; if (c.f > 0) { r = a; l = -.05; } else { l = a; r = -.05; } }
+      else if (c.mv) { l = .1 + Math.sin(c.ph) * .13; r = .1 - Math.sin(c.ph) * .13; }
+      const p = state.player, hid = p.y < c.y - 4 && p.y > c.y - 370 && Math.abs(p.x - c.x) < 130; c.al = (c.al === undefined ? 1 : c.al) + ((hid ? .5 : 1) - (c.al === undefined ? 1 : c.al)) * .16;   // si el héroe queda detrás, se lo ve igual
+      gnd(.55, 1); n8Glow(q.x, q.y, 380, 220, '#ff6a1a', .26); ctx.globalAlpha = c.al; n8ColB(q.x + sh, y, { k, l, r, ln, ph: c.ph, mv: c.mv, f: c.f, rk, gl: c.al < .97 ? 0 : c.at ? .5 : .28 }); ctx.globalAlpha = 1;
+      if (c.at === 'slam' && A > 1.3 && A < 1.9) { const w = worldToScreen(c.ix, c.iy); smokePuff(w.x - 50, w.y + 10, 3, t); smokePuff(w.x + 50, w.y + 10, 3, t + 1); }
+    }
+    function n8ColF(m, q, y, t, cl) {   // se le doblan las rodillas, se desarma por partes y queda el montón de piedras
+      const f = m.ft, u = f - .55, fd = 1 - cl((f - 2.05) / .6), G = (a, d) => { const v = cl((u - a) / d); return v * v; }, x = q.x + (f < 1.1 ? Math.sin(t * 52) * 3 : 0);
+      ctx.globalAlpha = .5 * fd; ctx.drawImage(SHOT.gnd(), q.x - 140, q.y - 16, 280, 92); ctx.globalAlpha = 1; n8Glow(q.x, q.y - 60, 420, 330, '#ff7a1a', (u < .5 ? .35 + cl(f / .9) * .65 : cl(1.35 - u) * .9));
+      if (u < 0) { n8ColB(x, y, { k: 1 - cl(f / .5) * cl(f / .5), l: .25 * cl(f / .4), r: .25 * cl(f / .4), ln: 0, gl: 1 }); return; }
+      const e = G(.5, .3), T = G(.18, .5), H = G(.12, .42), hb = u > .54 && u < .8 ? Math.sin((u - .54) / .26 * 3.1416) * 16 : 0;
+      if (e > 0) { ctx.globalAlpha = e * fd; itD(ctx, n8Esc(), q.x, y + 8, 1.02); ctx.globalAlpha = 1; }
+      if (u < .85) { ctx.save(); ctx.globalAlpha = 1 - cl((u - .6) / .25); ctx.beginPath(); ctx.rect(x - 260, y - 460, 520, 470); ctx.clip(); ctx.translate(x, y + T * 150); ctx.rotate(T * .1); itD(ctx, n8ColT(1), 0, 0, 1.02); ctx.restore(); }
+      [-1, 1].forEach((s, i) => { const a = G(i * .07, .46); ctx.save(); ctx.globalAlpha = fd; ctx.translate(x + s * (96 + a * 34), y + 8 - (1 - a) * 0); ctx.rotate(s * 1.42 * a); itD(ctx, n8Arm(i), 0, a * 16, 1.02); ctx.restore(); });
+      ctx.save(); ctx.globalAlpha = fd; ctx.translate(x + H * 58, y - 176 + H * 168 - hb); ctx.rotate(H * .85 + (hb ? 0 : 0)); itD(ctx, n8ColH(), 0, 0, 1.06); ctx.restore(); ctx.globalAlpha = 1;
+      if (u > .1 && u < 1.2) [-110, -40, 40, 110].forEach((o, i) => smokePuff(q.x + o, q.y + 24, 3, t + i * .7));
+    }
     function n8ColD(m) {
       const q = worldToScreen(m.c.x, m.c.y); if (cmOff(q, 310)) return; const t = performance.now() / 1000, u = Math.min(1, m.hop / .55), J = u < 1 ? Math.sin(u * 3.1416) * 20 : 0, sh = m.pts.some(o => o.n) ? Math.sin(t * 34) * 1.5 : 0, br = Math.sin(t * 1.7) * 2.2, y = q.y + 26 - J, x = q.x + sh, K = 1.02;
       ctx.globalAlpha = .5; ctx.drawImage(SHOT.gnd(), q.x - 130, q.y - 14, 260, 90); ctx.globalAlpha = 1; const up = i => m.lost > i ? Math.max(0, Math.sin(Math.min(1, m.hop / .9) * 3.1416)) * 26 + 4 : 0;
