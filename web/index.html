@@ -1131,7 +1131,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.79</div>
+    <div id="titleVer">v1.0.80</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1152,7 +1152,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.79</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.80</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -2520,7 +2520,7 @@
       orcTwin: OR({ head: 'bare', twin: 'mohawk', arm: 'club' }), orcMini: OR({ thin: 1, big: 1, head: 'pot', arm: 'club', body: 'bare' }), orcBomb: OR({ head: 'cap', arm: 'bomb', back: 'barrel', pads: 'no' }), orcFire: OR({ head: 'goggles', body: 'bare', arm: 'forge', mark: '#ff7a1e' }), orcFrost: OR({ th: 'frost', head: 'ice', arm: 'icicle', back: 'ice', pads: 'fur' }), orcGold: paintOrcGold, orcHunt: OR({ head: 'mane', body: 'bare', arm: 'axes', mark: '#c8202a', pads: 'fur' }), orcChamp: OR({ head: 'champ', body: 'plate', arm: 'great', pads: 'plate', cape: 1 }),
       orcCap: OR({ head: 'horned', body: 'plate', arm: 'axe', pads: 'plate', cape: 1 }), orcElder: OR({ head: 'king', body: 'robe', arm: 'staff', pads: 'fur' }), orcLord: OR({ head: 'lord', body: 'plate', arm: 'hammer', pads: 'huge', cape: 1 }),
       // m4: Fortaleza de Hierro
-      irGrunt: OR({ th: 'iron', head: 'nasal', body: 'plate', arm: 'cleaver', shield: 'round' }), irRunner: OR({ th: 'iron', thin: 1, head: 'hood', arm: 'knives' }), irBrute: OR({ th: 'iron', head: 'great', body: 'plate', arm: 'hammer', shield: 'tower', pads: 'plate' }), irBow: OR({ th: 'iron', head: 'kettle', arm: 'bow', bolts: 1 }), irTwin: OR({ th: 'iron', head: 'kettle', twin: 'nasal', body: 'plate', arm: 'mace', pads: 'no' }), irMini: OR({ th: 'iron', thin: 1, big: 1, head: 'pot', arm: 'club', body: 'bare' }), irBomb: OR({ th: 'iron', head: 'goggles', arm: 'bomb', back: 'barrel', pads: 'no' }), irForge: OR({ th: 'iron', head: 'goggles', body: 'apron', arm: 'forge', pads: 'no' }), irFrost: OR({ th: 'frost', gear: 'iron', head: 'nasal', body: 'plate', arm: 'icicle', back: 'ice', pads: 'fur' }), irShaman: OR({ th: 'iron', head: 'skull', body: 'robe', arm: 'staff', pads: 'fur' }), irChamp: OR({ th: 'iron', head: 'champ', body: 'plate', arm: 'axe', pads: 'plate', cape: 1 }), irGold: (g, w) => paintOrcGold(g, w, { th: 'iron', gear: 'gold', head: 'kettle', body: 'plate', arm: 'cleaver', keys: 1 }), irHunt: OR({ th: 'iron', head: 'mane', body: 'bare', arm: 'axes', mark: '#ff7a1e', chains: 1 }), irCap: OR({ th: 'iron', head: 'horned', body: 'plate', arm: 'great', shield: 'round', pads: 'plate', cape: 1 }), irLord: OR({ th: 'iron', head: 'lord', body: 'plate', arm: 'hammer', pads: 'huge', cape: 1 }),
+      irTank: OR({ th: 'iron', head: 'great', body: 'plate', arm: 'mace', pads: 'huge', shield: 'tower' }), irGrunt: OR({ th: 'iron', head: 'nasal', body: 'plate', arm: 'cleaver', shield: 'round' }), irRunner: OR({ th: 'iron', thin: 1, head: 'hood', arm: 'knives' }), irBrute: OR({ th: 'iron', head: 'great', body: 'plate', arm: 'hammer', shield: 'tower', pads: 'plate' }), irBow: OR({ th: 'iron', head: 'kettle', arm: 'bow', bolts: 1 }), irTwin: OR({ th: 'iron', head: 'kettle', twin: 'nasal', body: 'plate', arm: 'mace', pads: 'no' }), irMini: OR({ th: 'iron', thin: 1, big: 1, head: 'pot', arm: 'club', body: 'bare' }), irBomb: OR({ th: 'iron', head: 'goggles', arm: 'bomb', back: 'barrel', pads: 'no' }), irForge: OR({ th: 'iron', head: 'goggles', body: 'apron', arm: 'forge', pads: 'no' }), irFrost: OR({ th: 'frost', gear: 'iron', head: 'nasal', body: 'plate', arm: 'icicle', back: 'ice', pads: 'fur' }), irShaman: OR({ th: 'iron', head: 'skull', body: 'robe', arm: 'staff', pads: 'fur' }), irChamp: OR({ th: 'iron', head: 'champ', body: 'plate', arm: 'axe', pads: 'plate', cape: 1 }), irGold: (g, w) => paintOrcGold(g, w, { th: 'iron', gear: 'gold', head: 'kettle', body: 'plate', arm: 'cleaver', keys: 1 }), irHunt: OR({ th: 'iron', head: 'mane', body: 'bare', arm: 'axes', mark: '#ff7a1e', chains: 1 }), irCap: OR({ th: 'iron', head: 'horned', body: 'plate', arm: 'great', shield: 'round', pads: 'plate', cape: 1 }), irLord: OR({ th: 'iron', head: 'lord', body: 'plate', arm: 'hammer', pads: 'huge', cape: 1 }),
       // m5: guardia del trono
       ryGrunt: OR({ th: 'royal', head: 'nasal', body: 'plate', arm: 'halberd', cape: 1 }), ryRunner: OR({ th: 'royal', thin: 1, head: 'plume', arm: 'knives', scroll: 1 }), ryBrute: OR({ th: 'royal', head: 'great', body: 'plate', arm: 'halberd', shield: 'tower', pads: 'plate', cape: 1 }), ryBow: OR({ th: 'royal', head: 'kettle', body: 'plate', arm: 'bow', bolts: 1 }), ryTwin: OR({ th: 'royal', head: 'kettle', twin: 'nasal', body: 'plate', arm: 'axe', pads: 'no' }), ryMini: OR({ th: 'royal', thin: 1, big: 1, head: 'pot', arm: 'club', body: 'bare' }), ryBomb: OR({ th: 'royal', head: 'goggles', arm: 'bomb', back: 'barrel', pads: 'no' }), ryJail: OR({ th: 'royal', head: 'exec', body: 'bare', arm: 'flail', chains: 1, keys: 1 }), ryChamp: OR({ th: 'royal', head: 'champ', body: 'plate', arm: 'great', pads: 'plate', cape: 1 }), ryGold: (g, w) => paintOrcGold(g, w, { th: 'royal', gear: 'gold', head: 'wrap', body: 'plate', arm: 'cleaver', keys: 1 }), ryGuard: OR({ th: 'royal', head: 'lord', body: 'plate', arm: 'axe', pads: 'plate', cape: 1 }), ryHunt: OR({ th: 'royal', head: 'mane', body: 'plate', arm: 'axes', mark: '#e8283a', pads: 'plate' }), ryKeeper: (g, w) => paintGem(g, w, 1), ryKeep2: (g, w) => paintGem(g, w, 2), ryKeeperD: (g, w) => paintGem(g, w, 3), ryKeep2D: (g, w) => paintGem(g, w, 4), ryKeeperN: (g, w) => paintGem(g, w, 5), ryKeep2N: (g, w) => paintGem(g, w, 6), vorgath: OR({ th: 'royal', gear: 'iron', head: 'king', body: 'plate', arm: 'axe', pads: 'huge', cape: 1 }), necroR: (g, w) => paintNecroE(g, w, 1), ghostR: (g, w) => paintGhost(g, w, 1),
       goblin: (g, w) => paintGoblin(g, w, ''), goblinBrute: (g, w) => paintGoblin(g, w, 'brute'), goblinArcher: (g, w) => paintGoblin(g, w, 'bow'), goblinShaman: (g, w) => paintGoblin(g, w, 'sham'), gobSplit: EX(paintGoblin, '', 'split'), gobBomb: EX(paintGoblin, '', 'bomb'), gobFire: EX(paintGoblin, '', 'fire'), gobFrost: EX(paintGoblin, '', 'frost'), gobGold: paintGobGold,
@@ -7187,7 +7187,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       alchemist: ['Reacción perfecta', 'Derrota a {n} enemigos al usar una sola Lluvia de frascos', [45, 70, 95], 'x:sb:alchemist', 'Gran Destilador'],
       rogue: ['Sin dejar rastro', 'Derrota a {n} jefes sin que te golpeen con el Pícaro', [3, 15, 40], 'n:nhb:rogue', 'Sombra sin Nombre']
     };
-    const ACH_MIS = { armor: ['Todo en su lugar', 'chest'], gold: ['Devuelve lo robado', 'coin'], hunter: ['La presa que cazó', 'hunter'], zone: ['De aquí no pasan', 'tower'], escort: ['Hasta la bandera', 'flag'], nests: ['Sin guaridas', 'camp'], fire: ['Agua a tiempo', ''], rescue: ['Nadie queda atrás', ''], sacks: ['Oro de la aldea', ''], kick: ['Devolución inmediata', ''], spores: ['Aire limpio', ''], shrink: ['La niebla se rinde', ''], lanterns: ['Luz en el cementerio', ''], soul: ['El último viaje', ''], sabot: ['Leña para el fuego', ''], powder: ['Mecha corta', ''], forge: ['Hierro frío', ''], wagons: ['Fin del camino', ''], cannon: ['Buena puntería', ''], pit: ['Rey del foso', ''], jail: ['Libertad', ''], smith: ['Yunque y honor', ''], hatch: ['Bajo llave', ''], bells: ['Silencio en palacio', ''], statues: ['Caen los ídolos', ''], mirrors: ['Siete años de mala suerte', ''], seals: ['Ritual interrumpido', ''], bearer: ['El estandarte toca el suelo', ''], drapes: ['Historia en llamas', ''], assassins: ['Cuatro sombras menos', ''] };
+    const ACH_MIS = { armor: ['Todo en su lugar', 'chest'], gold: ['Devuelve lo robado', 'coin'], hunter: ['La presa que cazó', 'hunter'], zone: ['De aquí no pasan', 'tower'], escort: ['Hasta la bandera', 'flag'], nests: ['Sin guaridas', 'camp'], fire: ['Agua a tiempo', ''], rescue: ['Nadie queda atrás', ''], sacks: ['Oro de la aldea', ''], kick: ['Devolución inmediata', ''], spores: ['Aire limpio', ''], shrink: ['La niebla se rinde', ''], lanterns: ['Luz en el cementerio', ''], soul: ['El último viaje', ''], sabot: ['Leña para el fuego', ''], powder: ['Mecha corta', ''], forge: ['Hierro frío', ''], wagons: ['Fin del camino', ''], cannon: ['Buena puntería', ''], pit: ['Rey del foso', ''], jail: ['Libertad', ''], smith: ['Yunque y honor', ''], hatch: ['Bajo llave', ''], bells: ['Silencio en palacio', ''], statues: ['Caen los ídolos', ''], mirrors: ['Siete años de mala suerte', ''], seals: ['Ritual interrumpido', ''], bearer: ['El estandarte toca el suelo', ''], drapes: ['Historia en llamas', ''], assassins: ['Cuatro sombras menos', ''], sluice: ['La lava se detiene', ''], hammer: ['Bajo el martillo', ''], stealth: ['Paso de sombra', ''], colossus: ['Que siga encadenado', ''], noshade: ['Falso devoto', ''], slabs: ['Memoria de rey', ''], fcrown: ['Rey por un rato', ''], roar: ['A cubierto', ''] }, MIS_80 = ['sluice', 'hammer', 'stealth', 'colossus', 'noshade', 'slabs', 'fcrown', 'roar'];
     const MB_ACH = { mage: 'Báculo partido', troll: 'Deshielo', spider: 'Tela rota', bone: 'Polvo de huesos', boar: 'Cacería mayor', golem: 'Montaña caída', hang: 'Verdugo ejecutado', harpy: 'Alas cortadas', wail: 'Descansa en paz', gob: 'Mecha apagada', hydra: 'Colmillos rotos', hag: 'Fin del hechizo', basil: 'Mirada apagada', clock: 'Hora de morir', mimic: 'Espejo roto', ram: 'Después de la tormenta', drums: 'El bosque en silencio', toad: 'Ni con un beso', digger: 'Cavó su propia tumba', steam: 'Fuera de servicio' };
     function achBuild() {
       const W5 = [1, 5, 15, 30, 50];
@@ -7232,7 +7232,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       A('mis', 'mi', 'Mano del pueblo', 'Cumple {n}', [10, 75, 250, 550, 1000], 'n:mi', { ic: 'ui:scroll', u: 'misiones', ti: 'Mano del Pueblo' });
       A('mis', 'mi4', 'Trabajo completo', 'Cumple las 4 misiones en {n}', [1, 15, 60, 150], 'n:mi4', { ic: 'ui:crown', u: 'partidas' });
       A('mis', 'mit', 'De todo un poco', 'Cumple {n}', [5, 12, 20, 30], 'm:mi', { ic: 'ui:book', u: 'misiones distintas' });
-      Object.keys(ACH_MIS).forEach(k => { const g = MIS_MAP.m4.includes(k) ? 'm4' : MIS_MAP.m5.includes(k) ? 'm5' : 'm1'; A('mis', 'mi' + k, ACH_MIS[k][0], achMisName(k) + ': {n}', g === 'm1' ? [1, 10, 30] : [1, 8, 20], 'n:mi:' + k, { ic: 'mi:' + k, u: 'veces', un: 'vez', g }); });
+      const misA = k => { const g = MIS_MAP.m4.includes(k) ? 'm4' : MIS_MAP.m5.includes(k) ? 'm5' : 'm1'; A('mis', 'mi' + k, ACH_MIS[k][0], achMisName(k) + ': {n}', g === 'm1' ? [1, 10, 30] : [1, 8, 20], 'n:mi:' + k, { ic: 'mi:' + k, u: 'veces', un: 'vez', g }); }; Object.keys(ACH_MIS).filter(k => !MIS_80.includes(k)).forEach(misA);
       // Desafíos
       A('des', 'c_dash', 'Pies de plomo', 'Gana {n} sin usar el esquive', [1, 5, 15], 'n:c_dash', { ic: 'cd:p:hierro', u: 'partidas' });
       A('des', 'c_sk', 'Solo mi arma', 'Gana {n} sin usar la habilidad', [1, 5, 15], 'n:c_sk', { ic: 'ui:swords', u: 'partidas' });
@@ -7280,7 +7280,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       A('jefe', 'fbtwins', 'Cadena rota', 'Hermanos Jauría: véncelos {n}', [1, 8, 20, 40], 'n:fb:twins', { ic: 'sp:jauA', u: 'veces', un: 'vez' });
       A('des', 'dash', 'Pies de humo', 'Usa el esquive {n}', [200, 2000, 8000, 20000], 'n:dash', { ic: 'cd:s:dodge', u: 'veces', un: 'vez' });
       A('jefe', 'vpes', 'La noche del Inmortal', 'Vence {n} a Vorgath en Pesadilla', [1, 5, 15, 30], () => Math.max(V.n('wp5'), (achS().m.wpm || {}).m5 ? 1 : 0), { ic: 'sp:vorgathB', u: 'veces', un: 'vez' });   // el que ya lo venció en Pesadilla empieza con 1
-      // los tres: después de ACH_TOT y al final: así a nadie le sube lo que pide cada rango
+      MIS_80.forEach(misA);   // v1.0.80
+      // todos estos: después de ACH_TOT y al final: así a nadie le sube lo que pide cada rango
     }
     let ACH_TOT = 0;
     const heroArt = h => (h === 'archer' ? 'la ' : 'el ') + HERO_DEFS[h].name;
@@ -7406,7 +7407,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       T.push({ x: p.x + (Math.random() - .5) * 18, y: p.y + (Math.random() - .5) * 10, t: 0, a: Math.random() * 6.283, k: i, v: n & 1 });
     }
     function drawTrail() { const T = state.trail; if (!T) return; T.forEach(q => { if (!TRAILS[q.k]) return; const s = worldToScreen(q.x, q.y), h = TRAILS[q.k][4] === 2, k = q.t / 1.4, z = (1 - k * .5) * 30; ctx.globalAlpha = Math.min(1, (1 - k) * 1.3) * .9; ctx.save(); ctx.translate(s.x, s.y - (h ? 0 : 3 + k * 9)); trPone(ctx, q.k, h ? q.a : trGira(q.k) ? q.a + k * 1.5 : Math.sin(q.a) * .3, z, q.v); ctx.restore(); }); ctx.globalAlpha = 1; }
-    const MIS_IC = { fire: 'mxfire', rescue: 'folk', sacks: 'sack', kick: 'bombm', spores: 'ui:m2', lanterns: 'lamp', soul: 'soulm', shrink: 'ui:m3', sabot: 'cata', powder: 'mortar', forge: 'forgem', wagons: 'wagonm', cannon: 'cannon', pit: 'pitm', jail: 'cage', smith: 'anvil', hatch: 'hatchm', bells: 'bell', statues: 'statuem', mirrors: 'mirrorm', seals: 'sealm', bearer: 'flagm', drapes: 'drape', assassins: 'hunter' };
+    const MIS_IC = { fire: 'mxfire', rescue: 'folk', sacks: 'sack', kick: 'bombm', spores: 'ui:m2', lanterns: 'lamp', soul: 'soulm', shrink: 'ui:m3', sabot: 'cata', powder: 'mortar', forge: 'forgem', wagons: 'wagonm', cannon: 'cannon', pit: 'pitm', jail: 'cage', smith: 'anvil', hatch: 'hatchm', bells: 'bell', statues: 'statuem', mirrors: 'mirrorm', seals: 'sealm', bearer: 'flagm', drapes: 'drape', assassins: 'hunter', sluice: 'sluicem', hammer: 'hammerm', stealth: 'planm', colossus: 'chainm', noshade: 'monkm', slabs: 'slabm', fcrown: 'fcrownm', roar: 'roarm' };
     function achIc(a) {   // dirección del dibujo de cada logro
       const c = a.ic || 'ui:crown', i = c.indexOf(':'), t = c.slice(0, i < 0 ? 9 : i), k = c.slice(i + 1), mk = q => mkImg(MK_ART[q] ? q : 'flag', '#d9a441').src;
       if (t === 'ui') return uiU(k); if (t === 'cd') return cdMedal(k, 'legendary'); if (t === 'mk') return mk(k); if (t === 'mi') { const q = ACH_MIS[k][1] || MIS_IC[k]; return q.includes(':') ? achIc({ ic: q }) : mk(q); } if (t === 'h') return SPRITE_SOURCES[k]; if (t === 'w') return cdMedal('w:' + k, 'legendary', HERO_DEFS[k].weapon);
@@ -8433,6 +8434,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function bossCapR(e) { const b = btOf(e); if (e.summoned) return e.maxHp * 0.10;   /* v303: minijefe de Zorath: máximo 10% de su vida por segundo */ if (ownMb(e)) return e.maxHp / ((e.mbT || (e.mbT = mbMin(e))) + 3) * (e.mbs && e.mbs.k === 'oven' ? 2 : 1); return e.maxHp * (e.type === 'finalboss' ? (state.duel ? 0.018 : 0.027) * (e.mbs && e.mbs.k === 'oven' ? 2 : 1) * b.capMul   /* v302: tope más alto (antes 1,2%/1,8%): pelea mínima ~50 s en vez de ~80 s */ : b.cap * (e.mbs && e.mbs.k === 'oven' ? 2 : 1)); }
     function damageEnemy(enemy, amount, show = true) {
       if (enemy.type === 'hunter' && !enemy.weak) return;
+      if (enemy.blin && enemy.sh) { if (!(enemy.ck > .4)) { enemy.ck = 1; burst(enemy.x, enemy.y - 34, 3, '#e2e8f0', 150); if (Math.random() < .35) sfx(1500, .04, 'square', .018); } return; }   // v1.0.80: blindado, solo lo rompe el gran martillo
       if (!enemy.active || enemy.hp <= 0 || enemy.dormant || enemy.sh || custSolo1(enemy) || enemy.vorgath && enemy.ecl > 0) return;   // sh: portaestandarte protegido por su guardia. custSolo1: el Custodio recogiendo el arma de su hermano. ecl: Vorgath durante el Eclipse
       if (enemy.charmT > 0 && SRC !== 'charmhurt') return;
       if (enemy.mbs && enemy.mbs.k === 'oven') amount *= 2;   // v370: recalentado
@@ -8587,7 +8589,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const pos = at || getOffscreenSpawnPosition(90);
       const e = enemyPool.acquire();
       e.x = pos.x;
-      e.y = pos.y; e.tv = rollTint(); e.jau = 0; e.jm = null; e.custodio = 0; e.cg = 0; e.vorgath = 0; e.bell = 0; e.awake = 1; e.aimF = -9; e.mai = ''; e.shad = 0; e.sh = 0; e.loot = 0; e.sw = 0; e.bellT = 0;   // v309: que no queden marcas de jefes del pool
+      e.y = pos.y; e.tv = rollTint(); e.jau = 0; e.jm = null; e.custodio = 0; e.cg = 0; e.vorgath = 0; e.bell = 0; e.awake = 1; e.aimF = -9; e.mai = ''; e.shad = 0; e.sh = 0; e.loot = 0; e.sw = 0; e.bellT = 0; e.blin = 0; e.tg = null; e.work = 0;   // v309: que no queden marcas de jefes del pool
 
       const minuteFactor = 1 + state.time / 70;
       const roll = Math.random();
@@ -14111,14 +14113,22 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       seals: ['Apaga el ritual de la corona', 'Pisa siempre el sello encendido, 9 veces, y esquiva las ondas', 'Con cada sello, nuestro señor sueña con tu muerte.', 'Ritual', 'Apagar el ritual'],
       bearer: ['Derriba al portaestandarte real', 'Mientras quede un guardia en pie, nada lo lastima', 'Ese estandarte no tocó el suelo jamás.', 'Portaestandarte', 'Derribar al portaestandarte'],
       drapes: ['Quema los 4 tapices de Vorgath', 'Toma fuego del brasero y llega a cada tapiz antes de que se apague', 'Esos tapices cuentan sus victorias. No los toques.', 'Tapices', 'Quemar los tapices'],
-      assassins: ['Sobrevive a los asesinos de la corona', 'Sal de las marcas violetas: al cuarto corte fallas la misión', 'No los vas a ver. Nadie los ve.', 'Asesinos', 'Sobrevivir a los asesinos']
+      assassins: ['Sobrevive a los asesinos de la corona', 'Sal de las marcas violetas: al cuarto corte fallas la misión', 'No los vas a ver. Nadie los ve.', 'Asesinos', 'Sobrevivir a los asesinos'],
+      sluice: ['Cierra las 3 compuertas de lava', 'Da vueltas alrededor de cada rueda hasta cerrarla. El canal se pone rojo antes de que corra la lava', 'Abran los canales. Que la lava lo espere en cada paso.', 'Compuertas', 'Cerrar las compuertas'],
+      hammer: ['Aplasta a los orcos blindados', 'Ningún arma atraviesa su armadura: llévalos debajo del gran martillo', 'Esa armadura salió de mi mejor forja. Golpéala hasta cansarte.', 'Gran martillo', 'El gran martillo'],
+      stealth: ['Roba los 4 planos de la fortaleza', 'Que no te toque la luz de las torres: cada vez que te vean pierdes un plano', 'Cuatro torres vigilan esa plaza. Ni una rata cruza sin que la vean.', 'Planos', 'Robar los planos'],
+      colossus: ['Que no suelten al coloso', 'Derrota a los que golpean sus 4 cadenas. Si te paras junto a una, nadie la rompe', 'Rompan las cadenas. Prefiero al coloso suelto antes que a ti con vida.', 'Coloso', 'Frenar al coloso'],
+      noshade: ['Encuentra al monje sin sombra', 'Uno solo es falso: el que no tiene sombra. Quédate a su lado, 3 veces', 'Todos rezan por mi señor. Uno de ellos reza para que mueras.', 'Monje', 'El monje sin sombra'],
+      slabs: ['Repite el orden de las losas del rey', 'Mira qué losas se encienden y písalas en el mismo orden', 'Ese camino lo sabían los reyes de antes. Ninguno sigue vivo.', 'Losas', 'Las losas del rey'],
+      fcrown: ['Ponte la corona falsa', 'Todo el patio te va a perseguir. Si te golpean se te cae: recógela y sigue', 'Se hizo para los ladrones. El que se la pone no llega lejos.', 'Corona falsa', 'La corona falsa'],
+      roar: ['Resiste los rugidos de Vorgath', 'Cuando tiemble el piso, ponte detrás de una estatua, del lado contrario al trono', 'Mi señor duerme. Y aun dormido, su voz derriba murallas.', 'Rugido', 'Resistir los rugidos']
     }));
     const MIS_MAP = {
       m1: ['armor', 'gold', 'hunter', 'zone', 'escort', 'nests', 'fire', 'rescue', 'sacks'],
       m2: ['armor', 'gold', 'hunter', 'zone', 'escort', 'nests', 'rescue', 'sacks', 'kick', 'spores'],
       m3: ['armor', 'gold', 'hunter', 'zone', 'escort', 'nests', 'shrink', 'lanterns', 'soul'],
-      m4: ['sabot', 'powder', 'forge', 'wagons', 'cannon', 'pit', 'jail', 'smith'],
-      m5: ['hatch', 'bells', 'statues', 'mirrors', 'seals', 'bearer', 'drapes', 'assassins']
+      m4: ['sabot', 'powder', 'forge', 'wagons', 'cannon', 'pit', 'jail', 'smith', 'sluice', 'hammer', 'stealth', 'colossus'],
+      m5: ['hatch', 'bells', 'statues', 'mirrors', 'seals', 'bearer', 'drapes', 'assassins', 'noshade', 'slabs', 'fcrown', 'roar']
     };
     const misKeys = () => MIS_MAP[mxTh()] || MIS_MAP.m1;
     const misShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -14794,6 +14804,387 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       flagm: '<path class="o" d="M10 2 H16 V62 H10 Z"/><path class="a" d="M16 6 H58 L52 20 L58 36 L44 32 L36 42 L28 32 L16 38 Z"/><path class="o" d="M25 26 L23 13 L30 19 L36 10 L42 19 L49 13 L47 26 Z"/>',
       drape: '<path class="o" d="M4 4 H60 V11 H4 Z"/><path class="a" d="M10 11 H54 V52 L46 60 L39 52 L32 61 L25 52 L18 60 L10 52 Z"/><path class="f" d="M22 32 Q22 20 32 20 Q42 20 42 32 Q42 37 38 39 V45 H26 V39 Q22 37 22 32 Z"/><circle class="h" cx="28" cy="31" r="2.600"/><circle class="h" cx="36" cy="31" r="2.600"/>'
     });
+    // ===== v1.0.80 (Yoel 29/12: "Hacelas"): 8 misiones nuevas, 4 de la fortaleza y 4 del palacio =====
+    const n8Wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+    const n8Clear = (c, r) => { clearScenery(c.x, c.y, r); state.terrain = (state.terrain || []).filter(z => Math.hypot(z.x - c.x, z.y - c.y) > r + z.r - 20); if (state.grates) state.grates = state.grates.filter(z => Math.hypot(z.x - c.x, z.y - c.y) > r + z.r - 20); };
+    const n8At = (a, b, r) => { const q = cmSpots(1, a, b)[0]; return projectOpen(q.x, q.y, r); };   // el lugar entero tiene que caber dentro del patio
+    const n8Ok = (x, y, n, c) => { mxPop(x, y, c, 18); mxRing(x, y, 120, '251, 191, 36'); sfx(500 + n * 80, .2, 'triangle', .07); };
+
+    // ---- m4: las compuertas. La rueda se cierra dando vueltas alrededor, no quedándose quieto ----
+    MX.sluice = {
+      left: 115, R: 132, laps: 2.5, L: 255, W: 27,
+      start(m) { m.pts = cmSpots(3, 430, 1000).map((q, i) => { clearScenery(q.x, q.y, 165); return { x: q.x, y: q.y, k: 0, st: 0, sw: 9, la: null, rot: 0, t: 2.2 + i * .9, a0: Math.random() * 6.283, fl: [] }; }); },
+      tick(m, dt) {
+        const p = state.player, S = MX.sluice, D = dmgFor('normal') * .55;
+        m.pts.forEach(o => {
+          o.sw += dt; o.on = false; const d = mxP(p, o);
+          if (d < 38) { const a = d > 1 ? Math.atan2(p.y - o.y, p.x - o.x) : 0, q = projectOpen(o.x + Math.cos(a) * 38, o.y + Math.sin(a) * 38, 16); p.x = q.x; p.y = q.y; }
+          o.fl = o.fl.filter(f => {   // t < 0: el canal se pone rojo; después corre la lava
+            f.t += dt; if (f.t < 0 || f.t > 1.25) return f.t < 1.6; const fr = Math.min(S.L, 30 + f.t * 640);
+            if (!f.s) { f.s = 1; sfx(82, .55, 'sawtooth', .055); state.shake = Math.max(state.shake, 3); }
+            const hit = (e, r) => { const dx = e.x - o.x, dy = e.y - o.y, u = dx * Math.cos(f.a) + dy * Math.sin(f.a), v = -dx * Math.sin(f.a) + dy * Math.cos(f.a); return u > 18 && u < fr && Math.abs(v) < S.W + r; };
+            if (!f.h && hit(p, p.radius * .5)) { f.h = 1; hurtPlayer(D); }
+            if (!f.e && f.t > .4) { f.e = 1; SRC = 'tower'; enemyPool.forEachActive(e => { if (!['miniboss', 'finalboss', 'hunter', 'nest'].includes(e.type) && hit(e, e.radius * .5)) damageEnemy(e, hpBase(state.time) * 1.5, false); }); SRC = null; } return true;
+          });
+          if (o.st) return;
+          if (d < S.R) {
+            o.on = true; const a = Math.atan2(p.y - o.y, p.x - o.x);
+            if (o.la !== null) { const da = Math.max(-.4, Math.min(.4, n8Wrap(a - o.la))), k0 = o.k; o.rot += da; o.k = Math.min(1, o.k + Math.abs(da) / (6.283 * S.laps)); if (Math.floor(k0 * 14) !== Math.floor(o.k * 14)) { sfx(105 + o.k * 95, .09, 'square', .04); burst(o.x, o.y - 26, 2, '#cbd5e1', 90); } } o.la = a;
+            if (o.k >= 1) { o.st = 1; o.sw = 0; o.on = false; m.done++; n8Ok(o.x, o.y, m.done, '#d6d3d1'); sfx(74, .5, 'square', .09); state.shake = Math.max(state.shake, 7); if (m.done < 3) showToast('¡Compuerta cerrada! ' + m.done + '/3'); return; }
+          } else o.la = null;
+          if ((o.t -= dt) <= 0) { o.t = 3.9 / Math.pow(missionEase(), .3); if (d < 650) { const n = missionEase() < 1 ? 1 : 2, i0 = Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) o.fl.push({ a: o.a0 + ((i0 + i) % 3) * 2.0944, t: -1.15 }); sfx(150, .5, 'sine', .04); } }
+        });
+        if (m.done >= 3) { endMission(true); return true; }
+      },
+      bar(m) { return [`Compuertas cerradas: ${m.done}/3 · ${mxTxt(m)}`, ...mxTime(m)]; },
+      tg(m, out) { const o = mxNear(m.pts.filter(o => !o.st)); if (o) out.push({ x: o.x, y: o.y, col: '#ff7a2f', k: 'sluicem', mk: true, hh: 116 }); },
+      ground(m) { m.pts.forEach(n8SluiceG); },
+      list(m, L) { m.pts.forEach(o => L.push({ y: o.y + 4, kind: 'cm', obj: { d: () => n8Wheel(o) } })); }
+    };
+
+    // ---- m4: el gran martillo. Los blindados no reciben daño: hay que llevarlos debajo ----
+    MX.hammer = {
+      left: 110, R: 94, up: 2.9, warn: 1,
+      start(m) { const c = n8At(300, 460, 200); n8Clear(c, 235); m.c = c; m.need = mxI([3, 3], 4); m.t = MX.hammer.up; m.sp = .4; m.dn = 9; m.out = 0; enemyFrame('irTank', -1, true); },
+      tick(m, dt) {
+        const p = state.player, S = MX.hammer; m.dn += dt; m.t -= dt;
+        if ((m.sp -= dt) <= 0) {
+          m.sp = 1.1; const al = mxCount(e => e.blin); if (al < Math.min(mxI([1, 2], 2), m.need - m.done)) {
+            const a = Math.atan2(p.y - m.c.y, p.x - m.c.x) + 3.1416 + (Math.random() - .5) * 1.8, q = projectOpen(m.c.x + Math.cos(a) * 430, m.c.y + Math.sin(a) * 430, 60);
+            const e = mxMob(q, { type: 'brute', elite: 1, mixK: '', orcy: false, sh: 2, blin: 1, radius: 27, speedMult: mxI([1.05, 1.1], 1.15) }, 4); if (e) { mxRing(e.x, e.y, 90, '203, 213, 225'); sfx(130, .3, 'square', .05); }
+          }
+        }
+        if (m.t <= S.warn && !m.w) { m.w = 1; sfx(210, .7, 'sawtooth', .035); }
+        if (m.t <= 0) {
+          m.t = S.up; m.w = 0; m.dn = 0; state.shake = Math.max(state.shake, 13); sfx(46, .7, 'square', .12); sfx(330, .5, 'triangle', .06); mxRing(m.c.x, m.c.y, 190, '251, 191, 36', 9); burst(m.c.x, m.c.y - 8, 34, '#fcd34d', 330);
+          SRC = 'tower'; enemyPool.forEachActive(e => {
+            if (['miniboss', 'finalboss', 'hunter', 'nest'].includes(e.type) || mxP(e, m.c) > S.R + e.radius * .35) return;
+            if (e.blin) { e.sh = 0; e.blin = 0; m.done++; mxPop(e.x, e.y, '#cbd5e1', 34); damageEnemy(e, e.hp + 1, false); if (m.done < m.need) showToast('¡Blindado aplastado! ' + m.done + '/' + m.need); } else damageEnemy(e, hpBase(state.time) * 6, false);
+          }); SRC = null; if (mxP(p, m.c) < S.R + p.radius * .3) hurtPlayer(dmgFor('normal') * 1.5);
+        }
+        if (m.done >= m.need) { endMission(true); return true; }
+      },
+      bar(m) { return [`Blindados aplastados: ${m.done}/${m.need} · ${mxTxt(m)}`, ...mxTime(m)]; },
+      tg(m, out) { out.push({ x: m.c.x, y: m.c.y, col: '#fbbf24', k: 'hammerm', mk: true, hh: 262 }); },
+      ground(m) { n8HamG(m); },
+      list(m, L) { L.push({ y: m.c.y - 30, kind: 'cm', obj: { d: () => n8HamF(m) } }); L.push({ y: m.c.y + 26, kind: 'cm', obj: { d: () => n8HamH(m) } }); }
+    };
+
+    // ---- m4: sin ser visto. Cuatro torres con faro; la luz hace perder un plano ----
+    MX.stealth = {
+      left: 95, D: 430, T: 1.3,
+      start(m) {
+        const c = { x: REGION.cx, y: REGION.cy }; n8Clear(c, 440); m.c = c; m.tt = -2.4; m.al = 0; m.seen = 0; m.nA = 0; m.R = mxI([62, 68], 74); m.vk = mxI([.82, .92], 1);
+        m.tw = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b], i) => ({ x: c.x + a * MX.stealth.D, y: c.y + b * MX.stealth.D * .9, lx: c.x + a * 230, ly: c.y + b * 60, a, b, i }));
+        m.items = [[-1, -.75], [1, -.85], [.9, .8], [-.95, .9]].map(([a, b]) => { const q = { x: c.x + a * 275 + (Math.random() - .5) * 50, y: c.y + b * 270 + (Math.random() - .5) * 50 }; return { x: q.x, y: q.y, st: 0, cd: 0, k: 0 }; }); m.bag = [];
+      },
+      tick(m, dt) {
+        const p = state.player; m.al = Math.max(0, m.al - dt); if (!m.al) m.tt += dt; const t = Math.max(0, m.tt) * m.vk;
+        m.tw.forEach((T, i) => { const w = .62 + i * .07, tx = m.c.x + T.a * 195 + Math.cos(t * w * 1.3 + i * 1.7) * 185, ty = m.c.y + T.b * 185 + Math.sin(t * w * .95 + i * 2.3) * 170, k = 1 - Math.exp(-dt * 5); if (!m.al) { T.lx += (tx - T.lx) * k; T.ly += (ty - T.ly) * k; } });
+        m.items.forEach(o => { o.cd -= dt; if (o.st || o.cd > 0) return; const ok = mxStand(m, o, 52, MX.stealth.T, dt, 520); if (!o.on) o.k = Math.max(0, o.k - dt); if (!ok) return; o.st = 1; o.k = 0; m.bag.push(o); m.done = m.bag.length; n8Ok(o.x, o.y, m.done, '#fde68a'); if (m.done < 4) showToast('¡Plano robado! ' + m.done + '/4'); });
+        const on = m.tt > 0 && !m.al && m.tw.find(T => Math.hypot(T.lx - p.x, T.ly - p.y) < m.R); m.eye = on || null; m.seen = on ? m.seen + dt : Math.max(0, m.seen - dt * 2);
+        if (m.seen > .24) {
+          m.seen = 0; m.al = 2.5; m.nA++; const T = on || m.tw[0], o = m.bag.pop(); m.done = m.bag.length; if (o) { o.st = 0; o.cd = 1; mxPop(p.x, p.y, '#fde68a', 14); } showToast('¡Te vieron!'); sfx(880, .18, 'square', .06); sfx(660, .3, 'square', .06); mxRing(p.x, p.y, 150, '239, 68, 68', 8);
+          const D = dmgFor('normal') * .6; for (let i = 0; i < 4; i++) { const a = Math.random() * 6.283, r = i ? 60 + Math.random() * 95 : 0; cmLob(m, T.x, T.y - 120, 170, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, 54, 1.15 + i * .13, D, 2); }
+          if (mxCount() < 95) for (let i = 0; i < Math.round(4 * missionEase()); i++) mxMob({ x: T.x + (Math.random() - .5) * 70, y: T.y + 40 }, {});
+        }
+        if (m.done >= 4) { endMission(true); return true; }
+      },
+      bar(m) { return m.al > 0 ? [`¡Te vieron! Planos: ${m.done}/4 · ${mxTxt(m)}`, 1, '#ef4444'] : [`Planos robados: ${m.done}/4 · ${mxTxt(m)}`, ...mxTime(m)]; },
+      tg(m, out) { const o = mxNear(m.items.filter(o => !o.st)); if (o) out.push({ x: o.x, y: o.y, col: '#fde68a', k: 'planm', mk: true, hh: 82 }); },
+      ground(m) { m.items.forEach(o => { if (o.st) return; mxAura(o, '#fde68a'); const q = worldToScreen(o.x, o.y); if (!cmOff(q, 60)) cmRing(q, 52, o.k, o.on, '253,230,138'); }); n8LightG(m); },
+      list(m, L) { m.tw.forEach(T => L.push({ y: T.y + 6, kind: 'cm', obj: { d: () => n8Watch(m, T) } })); m.items.forEach(o => { if (!o.st) L.push({ y: o.y, kind: 'cm', obj: { d: () => { const q = worldToScreen(o.x, o.y); if (!cmOff(q, 50)) itD(ctx, n8Plan(), q.x, q.y, 1); } } }); }); },
+      air(m) { n8Beams(m); if (m.bag.length) mxHold(() => itD(ctx, n8Plan(), 0, 4, .8)); }
+    };
+
+    // ---- m4: el coloso encadenado. Aguantar sin que suelten las cuatro cadenas ----
+    MX.colossus = {
+      left: 45, R: 215,
+      start(m) { const c = n8At(400, 580, 290); n8Clear(c, 285); m.c = c; m.left = m.total = mxI([36, 40], 45); m.phase = 'go'; m.go = 40; m.sp = 0; m.hop = 9; m.fT = 3; m.lost = 0; m.pts = [0, 1, 2, 3].map(i => { const a = i * 1.5708 + .7854; return { x: c.x + Math.cos(a) * MX.colossus.R, y: c.y + Math.sin(a) * MX.colossus.R, k: 0, st: 0, n: 0, sw: 9 }; }); },
+      tick(m, dt) {
+        const p = state.player, S = MX.colossus; m.hop += dt;
+        if (m.phase === 'go') { m.left = m.total; if ((m.go -= dt) <= 0 || mxP(p, m.c) < 340) { m.phase = 'on'; mxRing(m.c.x, m.c.y, 260, '251, 146, 60', 9); sfx(62, .9, 'sawtooth', .08); showToast('¡Vienen a soltarlo!'); } return; }
+        if ((m.sp -= dt) <= 0) {
+          m.sp = mxI([3.2, 3.2], 3); if (mxCount(e => e.mai === 'breaker') < mxI([3, 3], 4) && m.left > 3) {
+            const A = m.pts.filter(o => !o.st).map(o => ({ o, n: mxCount(e => e.mai === 'breaker' && e.tg === o) + Math.random() })).sort((a, b) => a.n - b.n)[0]; if (A) { const o = A.o, a = Math.atan2(o.y - m.c.y, o.x - m.c.x) + (Math.random() - .5) * 1.1, q = projectOpen(o.x + Math.cos(a) * 400, o.y + Math.sin(a) * 400, 40); mxMob(q, { type: 'brute', mixK: '', orcy: false, mai: 'breaker', tg: o, radius: 22 }, mxI([1.2, 1.1], 1.1)); }
+          }
+        }
+        m.pts.forEach(o => {
+          o.sw += dt; if (o.st) return; o.n = 0; enemyPool.forEachActive(e => { if (e.mai === 'breaker' && e.tg === o && e.work) o.n++; });
+          o.sv = mxP(p, o) < 92; if (o.n && !o.sv) { const k0 = o.k; o.k = Math.min(1, o.k + dt * (1 + (o.n - 1) * .6) / mxI([11, 11.5], 11.5)); if (Math.floor(k0 * 9) !== Math.floor(o.k * 9)) { sfx(620, .06, 'square', .035); burst(o.x, o.y - 22, 5, '#fde68a', 150); } } else o.k = Math.max(0, o.k - dt * (o.sv ? .2 : .07));
+          if (o.k >= 1) { o.st = 1; o.sw = 0; m.lost++; m.hop = 0; m.fT = 2.2; enemyPool.forEachActive(e => { if (e.tg === o) { e.tg = null; e.work = 0; } }); mxPop(o.x, o.y, '#cbd5e1', 30); state.shake = Math.max(state.shake, 13); sfx(50, .9, 'sawtooth', .11); showToast('¡Soltaron una cadena! Quedan ' + (4 - m.lost)); if (m.lost < 4) mxWave(m, m.c.x, m.c.y, { v: 225, max: 420, gw: .5, rgb: '251,146,60' }); }
+        });
+        if (m.lost && (m.fT -= dt) <= 0) { m.fT = 5.2 - m.lost * .9; if (mxP(p, m.c) < 460) { m.hop = 0; state.hazards.push({ x: p.x, y: p.y, r: 82, t: 1.3, max: 1.3, col: '#fb923c', rgb: '251, 146, 60', bcol: '#a8a29e', dmg: dmgFor('normal') * .9 }); sfx(90, .4, 'sawtooth', .05); } }
+        if (m.lost >= 4) { mxPop(m.c.x, m.c.y, '#fb923c', 50); mxRing(m.c.x, m.c.y, 380, '251, 146, 60', 13); endMission(false); return true; }
+        if (m.left <= 0) { mxRing(m.c.x, m.c.y, 300, '251, 191, 36', 11); endMission(true); return true; }
+      },
+      bar(m) { if (m.phase === 'go') return [`Llega hasta el coloso · ${Math.round(mxP(state.player, m.c) / 10)} m`, 1, '#38bdf8']; const w = Math.max(...m.pts.map(o => o.st ? 0 : o.k)); return [`Aguanta ${Math.ceil(Math.max(0, m.left))} s · cadenas en pie: ${4 - m.lost}/4`, 1 - m.left / m.total, w > .6 || m.lost > 2 ? '#ef4444' : '#fbbf24']; },
+      tg(m, out) { const o = m.phase === 'go' ? null : m.pts.filter(o => !o.st && (o.n || o.k > .1)).sort((a, b) => b.k - a.k)[0]; if (o) out.push({ x: o.x, y: o.y, col: '#ef4444', k: 'chainm', mk: true, hh: 96 }); else if (m.phase === 'go') out.push({ x: m.c.x, y: m.c.y, col: '#fb923c', k: 'chainm', mk: true, hh: 230 }); },
+      ground(m) { n8ColG(m); },
+      list(m, L) { L.push({ y: m.c.y + 40, kind: 'cm', obj: { d: () => n8ColD(m) } }); m.pts.forEach((o, i) => { L.push({ y: o.y + 4, kind: 'cm', obj: { d: () => n8PostD(o) } }); L.push({ y: o.y < m.c.y ? o.y + 2 : m.c.y + 44, kind: 'cm', obj: { d: () => n8Chain(m, o, i) } }); }); }
+    };
+    MAI.breaker = (e, dt, sl) => {   // va derecho a su cadena y la golpea hasta soltarla
+      const m = state.mission; if (!m || m.type !== 'colossus') { e.mai = ''; e.tg = null; return false; } if (!e.tg || e.tg.st) { const L = m.pts.filter(o => !o.st).sort((a, b) => mxP(a, e) - mxP(b, e)); e.tg = L[0]; e.work = 0; if (!e.tg) return false; }
+      const o = e.tg, d = mxP(e, o); if (d > 46) { e.work = 0; e.walkPhase += dt * 7; const a = Math.atan2(e.y - o.y, e.x - o.x); mxStep(e, o.x + Math.cos(a) * 40, o.y + Math.sin(a) * 40, WORLD_SPEED_PX * .62 * .95 * sl * dt); } else { e.work = 1; e.walkPhase += dt * 9; e.facing = o.x >= e.x ? 1 : -1; } return true;
+    };
+
+    // ---- m5: el monje sin sombra ----
+    MX.noshade = {
+      left: 85, R: 54, need: 3,
+      start(m) { const c = n8At(380, 600, 270); n8Clear(c, 290); m.c = c; m.deal = 0; m.ap = 0; m.fl = 0; m.ft = 4; MX.noshade.deal(m); },
+      deal(m) { const n = mxI([6, 7], 8), a0 = Math.random() * 6.283, f = Math.floor(Math.random() * n); m.ap = 0; m.deal++; m.pts = [...Array(n)].map((_, i) => { const a = a0 + i / n * 6.283 + (Math.random() - .5) * .22, r = 168 + (Math.random() - .5) * 36; return { x: m.c.x + Math.cos(a) * r, y: m.c.y + Math.sin(a) * r, k: 0, i, fake: i === f, g: 0 }; }); },
+      tick(m, dt) {
+        const S = MX.noshade; m.ap = Math.min(1, m.ap + dt * 1.6); if ((m.ft -= dt) <= 0) { m.ft = mxI([99, 5.5], 4.2); m.fl = 1; } m.fl = Math.max(0, m.fl - dt / 1.1);
+        for (const o of m.pts) {
+          if (o.g) { o.g += dt; continue; } if (m.ap < 1) { o.k = 0; continue; } const hit = mxStand(m, o, S.R, .75, dt, 300); if (!o.on) o.k = Math.max(0, o.k - dt * .8); if (!hit) continue;
+          if (o.fake) { m.done++; n8Ok(o.x, o.y, m.done, '#c084fc'); state.shake = Math.max(state.shake, 6); if (m.done >= S.need) { endMission(true); return true; } showToast('¡Era el falso! ' + m.done + '/3'); m.pts.forEach(q => mxPop(q.x, q.y, '#7c3aed', 8)); S.deal(m); break; }
+          o.g = .01; o.on = false; mxPop(o.x, o.y, '#6b21a8', 22); mxWave(m, o.x, o.y, { v: 205, max: 340, gw: .48 }); sfx(88, .5, 'sawtooth', .07); state.shake = Math.max(state.shake, 6); showToast('Ese tenía sombra. Sigue buscando');
+        }
+      },
+      bar(m) { return [`Busca al que no tiene sombra: ${m.done}/3 · ${mxTxt(m)}`, ...mxTime(m)]; },
+      tg(m, out) { if (mxP(state.player, m.c) > 260) out.push({ x: m.c.x, y: m.c.y, col: '#c084fc', k: 'monkm', mk: true, hh: 120 }); },
+      ground(m) { n8MonkG(m); },
+      list(m, L) { L.push({ y: m.c.y + 4, kind: 'cm', obj: { d: () => { const q = worldToScreen(m.c.x, m.c.y), k = 1 - .7 * Math.sin(m.fl * 3.1416); if (cmOff(q, 90)) return; itD(ctx, lootSp('brazier'), q.x, q.y, 1.35); [[-11, 26, 1], [11, 26, 2], [0, 44, 0]].forEach(([a, h, i]) => drawFlame(q.x + a, q.y - 42, h * k, '', i)); } } }); m.pts.forEach(o => { if (o.g < .5) L.push({ y: o.y, kind: 'cm', obj: { d: () => n8Monk(m, o) } }); }); }
+    };
+
+    // ---- m5: las losas del rey ----
+    MX.slabs = {
+      left: 125, sp: 168, H: 53,
+      start(m) { const c = n8At(380, 580, 290), S = MX.slabs; n8Clear(c, 330); m.c = c; m.lens = mxI([[3, 3], [3, 4]], [3, 3, 4]); m.rd = 0; m.phase = 'go'; m.pts = []; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (i || j) m.pts.push({ x: c.x + i * S.sp, y: c.y + j * S.sp, k: 0, i: m.pts.length, ok: 0, bad: 0, lit: 0, lock: 0 }); m.pts.forEach(o => n8SlabSp(o.i)); MX.slabs.mk(m); },
+      mk(m) { m.seq = misShuffle(m.pts.map(o => o.i)).slice(0, m.lens[m.rd]); m.pos = 0; m.si = 0; m.st = 1; },
+      sw(m) { mxRing(m.c.x, m.c.y, 380, '192, 132, 252', 9); enemyPool.forEachActive(e => { const d = mxP(e, m.c) || 1; if (d > 390 || ['miniboss', 'finalboss', 'nest', 'hunter'].includes(e.type)) return; e.pushX = (e.x - m.c.x) / d; e.pushY = (e.y - m.c.y) / d; e.pushT = PUSH_T; e.stunT = Math.max(e.stunT || 0, 1.6); }); },   // al mostrar el orden, las losas apartan a los enemigos
+      tick(m, dt) {
+        const p = state.player, S = MX.slabs, on = mxI([.9, .8], .7); m.pts.forEach(o => { o.bad = Math.max(0, o.bad - dt); o.lit = Math.max(0, o.lit - dt); });
+        if (m.phase === 'go') { if (mxP(p, m.c) < 340) { m.phase = 'show'; m.st = .8; S.sw(m); sfx(260, .5, 'sine', .07); } return; }
+        if (m.phase === 'show') { if ((m.st -= dt) > 0) return; if (m.si < m.seq.length) { const o = m.pts[m.seq[m.si]]; o.lit = on; sfx(330 * Math.pow(1.122, o.i * 1.5), .45, 'triangle', .08); m.si++; m.st = on + .22; } else { m.phase = 'in'; m.pts.forEach(o => { o.k = 0; o.lock = Math.abs(p.x - o.x) < S.H && Math.abs(p.y - o.y) < S.H ? 1 : 0; }); } return; }
+        for (const o of m.pts) {
+          const w = Math.abs(p.x - o.x) < S.H && Math.abs(p.y - o.y) < S.H; o.on = w && !o.lock && !o.ok; if (!w) { o.lock = 0; o.k = Math.max(0, o.k - dt * 3); continue; } if (!o.on) continue; if ((o.k += dt / .8 * (p.isMoving && m.seq[m.pos] !== o.i ? .3 : 1)) < 1) continue; o.k = 0; o.lock = 1; o.on = false;
+          if (m.seq[m.pos] === o.i) {
+            o.ok = 1; m.pos++; sfx(330 * Math.pow(1.122, o.i * 1.5), .3, 'triangle', .09); mxPop(o.x, o.y, '#fbbf24', 14);
+            if (m.pos >= m.seq.length) { m.rd++; m.done = m.rd; n8Ok(m.c.x, m.c.y, m.rd, '#fbbf24'); if (m.rd >= m.lens.length) { mxRing(m.c.x, m.c.y, 360, '251, 191, 36', 12); endMission(true); return true; } showToast('¡Orden correcto! ' + m.rd + '/' + m.lens.length); m.pts.forEach(q => { q.ok = 0; q.lock = 1; }); S.mk(m); m.phase = 'show'; m.st = 1.3; S.sw(m); }
+          } else { o.bad = .9; m.pos = 0; m.si = 0; m.phase = 'show'; m.st = 1.5; S.sw(m); m.pts.forEach(q => { q.ok = 0; q.k = 0; }); mxWave(m, m.c.x, m.c.y, { v: 220, max: 400, gw: .45 }); state.shake = Math.max(state.shake, 7); sfx(84, .5, 'sawtooth', .08); showToast('Esa no era. Mira de nuevo'); }
+          break;
+        }
+      },
+      bar(m) { return m.phase === 'go' ? [`Llega a las losas del rey · ${mxTxt(m)}`, ...mxTime(m)] : m.phase === 'show' ? [`Mira el orden · ronda ${m.rd + 1}/${m.lens.length} · ${mxTxt(m)}`, 1, '#c084fc'] : [`Písalas en orden: ${m.pos}/${m.seq.length} · ronda ${m.rd + 1}/${m.lens.length} · ${mxTxt(m)}`, m.pos / m.seq.length, '#fbbf24']; },
+      tg(m, out) { if (m.phase === 'go' || mxP(state.player, m.c) > 380) out.push({ x: m.c.x, y: m.c.y, col: '#fbbf24', k: 'slabm', mk: true, hh: 60 }); },
+      ground(m) { n8SlabG(m); }
+    };
+
+    // ---- m5: la corona falsa ----
+    MX.fcrown = {
+      left: 95,
+      start(m) { const c = cmSpots(1, 420, 680)[0]; m.ped = c; m.it = { x: c.x, y: c.y, z: 60, t: 9, x0: c.x, y0: c.y }; m.on = false; m.k = 0; m.cd = 0; m.need = mxI([16, 19], 22); m.sp = 0; m.h0 = 0; m.fell = 0; m.first = 0; },
+      tick(m, dt) {
+        const p = state.player, I = m.it; I.t += dt; m.cd -= dt;
+        if (!m.on) {
+          if (I.t >= .5) { I.x = I.x1 || I.x; I.y = I.y1 || I.y; }
+          if (m.cd <= 0 && I.t >= .5 && mxP(I, p) < 54) { m.on = true; m.wear = 0; m.h0 = p.hurtT || 0; I.z = 0; mxPop(p.x, p.y, '#fbbf24', 20); mxRing(p.x, p.y, 230, '192, 132, 252', 9); sfx(147, .8, 'sawtooth', .06); sfx(294, .6, 'triangle', .06); if (!m.first) { m.first = 1; showToast('¡Todos vienen por ti!'); } }
+          m.h0 = p.hurtT || 0; return;
+        }
+        m.wear += dt; m.k = Math.min(m.need, m.k + dt);
+        if ((m.sp -= dt) <= 0) { m.sp = .8 / missionEase(); if (mxCount() < 105) { const e = spawnEnemy(); if (e) { gruntify(e); if (Math.random() < .45) Object.assign(e, { type: 'runner', speedMult: 1.25, radius: 16 }); } } }
+        const hurt = p.hurtT > m.h0 + .05; m.h0 = p.hurtT || 0;
+        if (hurt && m.wear > .8) { m.on = false; m.fell++; m.cd = .55; let q = null; for (let i = 0; i < 24 && !q; i++) { const a = Math.random() * 6.283, x = p.x + Math.cos(a) * 165, y = p.y + Math.sin(a) * 165; if (inOpen(x, y, 60) && !blockedAt(x, y, 24)) q = { x, y }; } q = q || projectOpen(p.x + 90, p.y, 40); Object.assign(I, { x0: p.x, y0: p.y, x1: q.x, y1: q.y, t: 0, z: 0 }); sfx(980, .16, 'triangle', .07); sfx(740, .25, 'triangle', .05); }
+        if (m.k >= m.need) { mxPop(p.x, p.y - 40, '#fbbf24', 40); mxRing(p.x, p.y, 260, '251, 191, 36', 11); sfx(130, .5, 'square', .07); endMission(true); return true; }
+      },
+      bar(m) { return m.on ? [`Aguanta con la corona puesta: ${Math.ceil(m.need - m.k)} s`, m.k / m.need, '#fbbf24'] : [`${m.fell ? '¡Se te cayó! Recógela' : 'Ponte la corona falsa'} · ${mxTxt(m)}`, m.fell ? m.k / m.need : mxTime(m)[0], m.fell ? '#ef4444' : mxTime(m)[1]]; },
+      tg(m, out) { if (!m.on) out.push({ x: m.it.x, y: m.it.y, col: '#fbbf24', k: 'fcrownm', mk: true, hh: 84 + m.it.z }); },
+      ground(m) { if (!m.on && m.it.t >= .5) mxAura(m.it, '#fbbf24'); if (m.on) n8CrownG(m); },
+      list(m, L) { L.push({ y: m.ped.y + 2, kind: 'cm', obj: { d: () => { const q = worldToScreen(m.ped.x, m.ped.y); if (!cmOff(q, 90)) itD(ctx, n8Ped(), q.x, q.y, 1); } } }); if (!m.on) L.push({ y: m.it.y + 3, kind: 'cm', obj: { d: () => n8CrownD(m) } }); },
+      air(m) { if (m.on) n8CrownH(m); }
+    };
+
+    // ---- m5: el rugido. Solo se salva quien está detrás de una estatua, del lado contrario al trono ----
+    MX.roar = {
+      left: 9999, R: 70, warn: 3.4,
+      start(m) {
+        const c = n8At(260, 420, 330), T = state.vThrone; n8Clear(c, 150); m.c = c; m.T = T ? { x: T.x, y: T.y } : { x: c.x, y: c.y - 1600 }; m.need = mxI([4, 4], 5); m.hits = 0; m.t = 4.5; m.w = 0; m.fr = null; m.ps = 0; const cl = mxI([5, 4.6], 4); m.cl = cl;
+        const P = [c].concat(cmSpots(5, 230, 430, c)); m.pts = P.map((q, i) => { const a = Math.atan2(q.y - m.T.y, q.x - m.T.x); return { x: q.x, y: q.y, hp: 2, i, sx: q.x + Math.cos(a) * 74, sy: q.y + Math.sin(a) * 74, a, sw: 9 }; });
+      },
+      tick(m, dt) {
+        const p = state.player, S = MX.roar; m.left = 9999; m.pts.forEach(o => { o.sw += dt; });
+        m.pts.forEach(o => { if (o.hp > 0) { const d = mxP(p, o); if (d < 36) { const a = d > 1 ? Math.atan2(p.y - o.y, p.x - o.x) : 1.57; p.x = o.x + Math.cos(a) * 36; p.y = o.y + Math.sin(a) * 36; } } });
+        if (m.ps > 0) { const q = projectOpen(p.x + Math.cos(m.pa) * 330 * m.ps * dt, p.y + Math.sin(m.pa) * 330 * m.ps * dt, 18); p.x = q.x; p.y = q.y; m.ps -= dt * 1.6; }
+        if (m.fr) {
+          const f = m.fr; f.s += 1500 * dt; if (!f.h && f.s >= 0) {
+            f.h = 1; const o = m.pts.find(o => o.hp > 0 && Math.hypot(p.x - o.sx, p.y - o.sy) < S.R + 6);
+            if (o) { o.hp--; o.sw = 0; m.done++; mxPop(o.x, o.y - 40, '#a8a29e', o.hp ? 16 : 40); sfx(o.hp ? 150 : 70, .35, 'square', .07); n8Ok(p.x, p.y, m.done, '#fbbf24'); if (m.done < m.need) showToast('¡A cubierto! ' + m.done + '/' + m.need); }
+            else { m.hits++; m.ps = 1; m.pa = f.a; hurtPlayer(dmgFor('normal') * 1.4); showToast('¡Te alcanzó el rugido! ' + m.hits + '/3'); }
+            enemyPool.forEachActive(e => { if (['miniboss', 'finalboss', 'nest', 'hunter'].includes(e.type) || mxP(e, p) > 900) return; e.pushX = Math.cos(f.a); e.pushY = Math.sin(f.a); e.pushT = PUSH_T; e.stunT = Math.max(e.stunT || 0, 1.4); });
+          }
+          if (f.s > 1100) m.fr = null;
+          if (m.hits >= 3) { endMission(false); return true; } if (m.done >= m.need) { endMission(true); return true; }
+          return;
+        }
+        if (m.w > 0) { m.w -= dt; const k = 1 - m.w / S.warn; state.shake = Math.max(state.shake, 1 + k * 4); if ((m.sn = (m.sn || 0) - dt) <= 0) { m.sn = .34; if (m.w < 2.3) enemyPool.forEachActive(e => { if (!['miniboss', 'finalboss', 'nest', 'hunter'].includes(e.type) && mxP(e, p) < 900) e.stunT = Math.max(e.stunT || 0, .6); }); sfx(48 + k * 34, .4, 'sawtooth', .03 + k * .05); } if (m.w <= 0) { m.fr = { s: -820, a: Math.atan2(p.y - m.T.y, p.x - m.T.x), h: 0 }; state.shake = Math.max(state.shake, 14); sfx(58, 1.3, 'sawtooth', .13); sfx(87, 1.1, 'square', .07); sfx(39, 1.4, 'sawtooth', .1); } return; }
+        if ((m.t -= dt) <= 0) { m.t = m.cl; m.w = S.warn; if (m.pts.filter(o => o.hp > 0).length < 2) m.pts.forEach(o => { if (o.hp <= 0) { o.hp = 1; o.sw = 9; } }); }
+      },
+      bar(m) { return m.w > 0 ? [`¡Ponte detrás de una estatua! ${Math.ceil(m.w)}`, m.w / MX.roar.warn, '#ef4444'] : [`Rugidos resistidos: ${m.done}/${m.need} · golpes: ${m.hits}/3`, m.done / m.need, m.hits > 1 ? '#ef4444' : '#a855f7']; },
+      tg(m, out) { const o = mxNear(m.pts.filter(o => o.hp > 0)); if (o && (m.w > 0 || mxP(state.player, o) > 300)) out.push({ x: o.sx, y: o.sy, col: '#fde68a', k: 'roarm', mk: true, hh: 60 }); },
+      ground(m) { n8RoarG(m); },
+      list(m, L) { m.pts.forEach(o => L.push({ y: o.y + 6, kind: 'cm', obj: { d: () => n8Guard(m, o) } })); },
+      air(m) { n8RoarA(m); }
+    };
+
+    // ---- dibujos de las 8 misiones nuevas: cada pieza se pinta una sola vez y después se estampa ----
+    const n8Tilt = (q, f) => { ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, ISO_TILT_Y); f(); ctx.restore(); };
+    const n8Glow = (x, y, w, h, c, a) => { if (a <= 0) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(glowSpr(c), x - w / 2, y - h / 2, w, h); ctx.globalAlpha = 1; };
+    const n8Ln = (g, x0, y0, x1, y1, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+    const n8Disc = (g, R, r, c, n) => { mxS(g, R, `M${-r} 0 A${r} ${r} 0 1 1 ${r} 0 A${r} ${r} 0 1 1 ${-r} 0 Z`, mapLin(g, -r, -r, r, r, ...c), 3, () => mapGrain(g, R, -r, -r, r * 2, r * 2, n || Math.round(r * r / 26))); };
+
+    // compuertas: pozo de piedra, canales tallados, lava y rueda con cuatro palancas
+    const n8Can = l => IT('n8Can' + l, 280, 90, 10, 45, (g, R, L) => {   // 0 seco, 1 con lava
+      if (!l) { mxS(g, R, 'M0 -38 H252 Q268 -36 268 0 Q268 36 252 38 H0 Z', L(0, -38, 0, 38, '#5c5852', '#38342f', '#1a1715'), 2.6, () => { mapGrain(g, R, 0, -38, 270, 76, 420); for (let x = 22; x < 262; x += 30) { n8Ln(g, x + R(-3, 3), -38, x, -26, 'rgba(5,4,4,.7)', 1.6); n8Ln(g, x + 12 + R(-3, 3), 38, x + 12, 26, 'rgba(5,4,4,.7)', 1.6); } }); mxS(g, R, 'M0 -26 H246 Q256 -24 256 0 Q256 24 246 26 H0 Z', L(0, -26, 0, 26, '#050404', '#14100e', '#2a211b'), 2.4, () => { mapGrain(g, R, 0, -26, 256, 52, 160); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, -26, 256, 9); }); return; }
+      mxS(g, R, 'M0 -24 H244 Q253 -22 253 0 Q253 22 244 24 H0 Z', L(0, -24, 0, 24, '#a8290a', '#ff8a1f', '#ffd257', '#ff7a1a', '#8a1d06'), 0.01, () => { for (let i = 0; i < 26; i++) { const x = R(0, 240), y = R(-20, 20), w = R(9, 26); g.fillStyle = i % 3 ? 'rgba(70,12,4,.62)' : 'rgba(255,244,190,.6)'; g.beginPath(); g.ellipse(x, y, w, i % 3 ? R(2, 5) : 1.6, 0, 0, 6.3); g.fill(); } });
+    });
+    const n8Pit = () => IT('n8Pit', 200, 200, 100, 100, (g, R) => { n8Disc(g, R, 84, ['#6b665e', '#3b3732', '#171412']); for (let i = 0; i < 16; i++) { const a = i * .3927; n8Ln(g, Math.cos(a) * 58, Math.sin(a) * 58, Math.cos(a) * 84, Math.sin(a) * 84, 'rgba(5,4,4,.7)', 2); } n8Disc(g, R, 57, ['#3f444b', '#23272c', '#0c0e10']); g.strokeStyle = '#717a85'; g.lineWidth = 2.4; g.beginPath(); g.arc(0, 0, 50, 0, 6.3); g.stroke(); for (let i = 0; i < 8; i++) itRivet(g, Math.cos(i * .785) * 50, Math.sin(i * .785) * 50, 3); });
+    function n8SluiceG(o) {
+      const q = worldToScreen(o.x, o.y), S = MX.sluice; if (cmOff(q, 300)) return; const t = performance.now() / 1000;
+      n8Tilt(q, () => {
+        [0, 1, 2].forEach(i => {
+          const a = o.a0 + i * 2.0944, f = o.fl.find(f => Math.abs(n8Wrap(f.a - a)) < .01); ctx.save(); ctx.rotate(a); ctx.translate(26, 0); itD(ctx, n8Can(0), 0, 0, 1);
+          if (f) {
+            const im = n8Can(1).im, W = im.width, H = im.height; if (f.t < 0) { ctx.globalAlpha = .25 + .55 * (1 + f.t / 1.15) * (.6 + .4 * Math.sin(t * 22)); ctx.drawImage(im, -10, -45, 280, 90); ctx.globalAlpha = 1; } else { const u = Math.min(1, (26 + f.t * 640) / 280), al = f.t > 1.25 ? Math.max(0, 1 - (f.t - 1.25) / .35) : 1; ctx.globalAlpha = al; ctx.drawImage(im, 0, 0, W * u, H, -10, -45 + Math.sin(t * 30) * .8, 280 * u, 90); ctx.globalAlpha = .55 * al; ctx.drawImage(glowSpr('#ff7a1a'), 280 * u - 58, -48, 96, 96); ctx.drawImage(glowSpr('#ff7a1a'), -20, -66, 300 * u, 132); ctx.globalAlpha = 1; }
+          } ctx.restore();
+        }); itD(ctx, n8Pit(), 0, 0, 1);
+      });
+      if (!o.st) { n8Glow(q.x, q.y, 190, 130, '#ff6a1a', .3 + .1 * Math.sin(t * 4)); cmRing(q, S.R, o.k, o.on, '251,146,60'); if (!o.on) return; n8Tilt(q, () => { for (let i = 0; i < 3; i++) { const a = t * 1.7 + i * 2.0944; ctx.save(); ctx.rotate(a); ctx.translate(S.R - 28, 0); ctx.rotate(1.5708); ctx.globalAlpha = .75; const c = mkChev('#fb923c'); ctx.drawImage(c, -15, -15, 30, 30); ctx.restore(); } }); }
+    }
+    const n8Cap = f => IT('n8Cap' + f, 70, 96, 35, 84, (g, R, L) => { if (!f) { itSh(g, 24, 9, 2); mxS(g, R, 'M-19 0 L-15 -34 H15 L19 0 Q0 9 -19 0 Z', L(-19, 0, 19, 0, ...IRON), 2.6, () => mapGrain(g, R, -19, -34, 38, 40, 60)); return; } mxS(g, R, 'M-15 -32 L-13 -58 H13 L15 -32 Q0 -25 -15 -32 Z', L(-15, 0, 15, 0, ...WOOD), 2.4, () => itWood(g, R, -15, -58, 30, 34, 5)); mxS(g, R, 'M-18 -56 Q0 -48 18 -56 L16 -66 Q0 -74 -16 -66 Z', L(-18, -70, 18, -52, ...IRON), 2.4, () => mapGrain(g, R, -18, -72, 36, 22, 40)); mapSkull(g, 0, -60, 7.5); });
+    function n8Wheel(o) {
+      const q = worldToScreen(o.x, o.y); if (cmOff(q, 120)) return; const L = [0, 1, 2, 3].map(i => o.rot + i * 1.5708), h = 43;
+      const bar = a => { const x = q.x + Math.cos(a) * 60, y = q.y - h + Math.sin(a) * 60 * ISO_TILT_Y, x0 = q.x + Math.cos(a) * 10, y0 = q.y - h + Math.sin(a) * 7; ctx.lineCap = 'round'; for (const [c, w] of [[MAP_OUT, 12], ['#543a24', 8], ['#8a6440', 3]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0 - (w === 3 ? 2 : 0)); ctx.lineTo(x, y - (w === 3 ? 2 : 0)); ctx.stroke(); } ctx.fillStyle = MAP_OUT; ctx.beginPath(); ctx.arc(x, y, 8, 0, 6.3); ctx.fill(); ctx.fillStyle = o.on ? '#fcd34d' : '#8d96a0'; ctx.beginPath(); ctx.arc(x - .6, y - .8, 5.4, 0, 6.3); ctx.fill(); };
+      itD(ctx, n8Cap(0), q.x, q.y, 1); L.filter(a => Math.sin(a) <= 0).forEach(bar); itD(ctx, n8Cap(1), q.x, q.y, 1); L.filter(a => Math.sin(a) > 0).forEach(bar);
+      if (o.st && o.sw < 3) { ctx.globalAlpha = (1 - o.sw / 3) * .6; smokePuff(q.x, q.y - 20, 5, performance.now() / 1000); ctx.globalAlpha = 1; }
+    }
+
+    // el gran martillo: yunque en el piso, bastidor de vigas y cabeza de hierro con calavera
+    const n8HamP = () => IT('n8HamP', 240, 240, 120, 120, (g, R) => { n8Disc(g, R, 112, ['#6b665e', '#3a3631', '#151210']); for (let i = 0; i < 12; i++) { const a = i * .5236; n8Ln(g, Math.cos(a) * 92, Math.sin(a) * 92, Math.cos(a) * 112, Math.sin(a) * 112, 'rgba(5,4,4,.75)', 2.4); } n8Disc(g, R, 92, ['#7b838d', '#434a52', '#15181b']); for (const [r, w] of [[82, 3], [58, 2]]) { g.strokeStyle = 'rgba(8,9,11,.8)'; g.lineWidth = w + 2; g.beginPath(); g.arc(0, 0, r, 0, 6.3); g.stroke(); g.strokeStyle = 'rgba(200,208,216,.35)'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, r + 1.6, 0, 6.3); g.stroke(); } for (let i = 0; i < 12; i++) itRivet(g, Math.cos(i * .5236 + .26) * 71, Math.sin(i * .5236 + .26) * 71, 3.4); for (let i = 0; i < 26; i++) { const a = R(0, 6.28), r = R(0, 52), l = R(5, 20); n8Ln(g, Math.cos(a) * r, Math.sin(a) * r, Math.cos(a) * r + R(-l, l), Math.sin(a) * r + R(-l, l), i % 2 ? 'rgba(6,7,8,.6)' : 'rgba(225,230,236,.25)', 1.6); } for (let i = 0; i < 5; i++) { const x = R(-46, 46), y = R(-46, 46); g.fillStyle = 'rgba(84,8,10,.5)'; g.beginPath(); for (let j = 0; j < 9; j++) { const b = j * .7, k = R(5, 17); g.lineTo(x + Math.cos(b) * k, y + Math.sin(b) * k); } g.fill(); } });
+    const n8HamFr = () => IT('n8HamFr', 330, 330, 165, 300, (g, R, L) => {
+      itSh(g, 0.1, 0.1, 0); [-1, 1].forEach(s => { g.save(); g.scale(s, 1); g.fillStyle = 'rgba(0,0,0,.42)'; g.beginPath(); g.ellipse(124, 4, 36, 12, 0, 0, 6.3); g.fill();
+        mxS(g, R, 'M96 4 L104 -14 H146 L154 4 Q125 12 96 4 Z', L(96, -14, 154, 4, ...ST_DARK), 2.6, () => mapGrain(g, R, 96, -14, 58, 22, 80)); mxS(g, R, 'M110 -10 L113 -270 H137 L140 -10 Z', L(110, 0, 140, 0, ...WOOD), 2.8, () => { itWood(g, R, 110, -270, 30, 262, 5); mapGrain(g, R, 110, -270, 30, 262, 190); }); [-40, -120, -200, -256].forEach(y => { mxS(g, R, `M107 ${y} H143 V${y + 13} H107 Z`, L(107, 0, 143, 0, ...IRON), 2.2, () => mapGrain(g, R, 107, y, 36, 13, 24)); itRivet(g, 114, y + 6.5, 2.4); itRivet(g, 136, y + 6.5, 2.4); });
+        mxS(g, R, 'M112 -196 L62 -252 L74 -262 L114 -216 Z', L(62, -262, 114, -196, ...WOOD), 2.4, () => mapGrain(g, R, 60, -262, 56, 68, 50)); g.restore(); });
+      mxS(g, R, 'M-156 -286 H156 V-252 H-156 Z', L(0, -286, 0, -252, '#8f6a48', '#5a3d25', '#1f130a'), 3, () => { mapGrain(g, R, -156, -286, 312, 34, 240); for (let i = 0; i < 9; i++) n8Ln(g, -156, -282 + i * 3.6 + R(-1, 1), 156, -282 + i * 3.6 + R(-1, 1), 'rgba(12,6,2,.35)', 1); }); [-128, 0, 128].forEach(x => { mxS(g, R, `M${x - 13} -291 H${x + 13} V-247 H${x - 13} Z`, L(x - 13, 0, x + 13, 0, ...IRON), 2.2, () => mapGrain(g, R, x - 13, -291, 26, 44, 40)); if (x) { itRivet(g, x, -282, 2.8); itRivet(g, x, -256, 2.8); } }); mapSkull(g, 0, -270, 12);
+    });
+    const n8HamHd = () => IT('n8HamHd', 190, 170, 95, 156, (g, R, L) => {
+      mxS(g, R, 'M-12 -104 H12 V-154 H-12 Z', L(-12, 0, 12, 0, ...WOOD), 2.4, () => itWood(g, R, -12, -154, 24, 50, 4)); mxS(g, R, 'M-74 -14 L-68 -96 L-52 -110 H52 L68 -96 L74 -14 L66 2 H-66 Z', L(-74, -110, 74, 2, '#aab1ba', '#5b626b', '#2b2f35', '#0d0f11'), 3.2, () => { mapGrain(g, R, -76, -112, 152, 116, 560); g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(-60, -108, 118, 5); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-76, -22, 152, 26); for (let i = 0; i < 16; i++) { const x = R(-66, 66), y = R(-100, -4); n8Ln(g, x, y, x + R(-14, 14), y + R(-9, 9), i % 2 ? 'rgba(4,5,6,.6)' : 'rgba(230,235,240,.3)', 1.6); } });
+      [[-92, 13], [-26, 13]].forEach(([y, h]) => { mxS(g, R, `M-76 ${y} H76 V${y + h} H-76 Z`, L(0, y, 0, y + h, '#c79a4e', '#6d4a1c', '#241505'), 2.4, () => mapGrain(g, R, -76, y, 152, h, 60)); for (let x = -64; x <= 64; x += 21.3) itRivet(g, x, y + h / 2, 2.8); }); mapSkull(g, 0, -54, 23, ['#c9ced4', '#6f767e', '#23272b']); mxS(g, R, 'M-20 -62 Q-44 -66 -50 -84 Q-32 -80 -16 -72 Z M20 -62 Q44 -66 50 -84 Q32 -80 16 -72 Z', L(-50, -84, 50, -60, '#c9ced4', '#6f767e', '#23272b'), 2.2);
+    });
+    const n8HamZ = m => { const d = m.dn; if (d < .34) return 0; const u = Math.min(1, (d - .34) / 1.25), k = u * u * (3 - 2 * u); return m.t < .11 ? 128 * (m.t / .11) : 128 * k + (m.t < 1 ? Math.sin(performance.now() / 28) * 1.6 : 0); };
+    function n8HamG(m) {
+      const q = worldToScreen(m.c.x, m.c.y), S = MX.hammer; if (cmOff(q, 200)) return; const z = n8HamZ(m), k = Math.max(0, Math.min(1, 1 - m.t / S.up)), w = m.t < S.warn;
+      n8Tilt(q, () => { itD(ctx, n8HamP(), 0, 0, 1); ctx.fillStyle = `rgba(0,0,0,${.5 - z * .0022})`; ctx.beginPath(); ctx.arc(0, 0, 52 + (128 - z) * .22, 0, 6.3); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = w ? 'rgba(239,68,68,.95)' : 'rgba(251,191,36,.6)'; ctx.beginPath(); ctx.arc(0, 0, S.R, 0, 6.3); ctx.stroke(); if (w) { ctx.fillStyle = `rgba(239,68,68,${.12 + .26 * (1 - m.t / S.warn)})`; ctx.fill(); } ctx.lineWidth = 7; ctx.strokeStyle = w ? '#ef4444' : '#fbbf24'; ctx.beginPath(); ctx.arc(0, 0, S.R + 9, -1.571, -1.571 + 6.283 * k); ctx.stroke(); });
+    }
+    function n8HamF(m) { const q = worldToScreen(m.c.x, m.c.y); if (!cmOff(q, 330)) itD(ctx, n8HamFr(), q.x, q.y - 8, 1); }
+    function n8HamH(m) { const q = worldToScreen(m.c.x, m.c.y); if (cmOff(q, 330)) return; const z = n8HamZ(m), y = q.y + 10 - z, c = MBS.link(); for (let Y = q.y - 262; Y < y - 142; Y += 13) [-7, 7].forEach(s => { ctx.save(); ctx.translate(q.x + s, Y); ctx.rotate(1.5708); if (Math.round(Y) % 2) ctx.scale(1, .5); ctx.drawImage(c, -11, -6, 22, 12); ctx.restore(); }); itD(ctx, n8HamHd(), q.x, y, .98); if (m.dn < .5) n8Glow(q.x, q.y + 4, 260, 120, '#fbbf24', .8 * (1 - m.dn / .5)); }
+    // orco blindado: entero de acero, con visera cerrada; las armas le sacan chispas
+    function n8Blin(e, pos) {
+      const t = performance.now() / 1000, im = enemyFrame('irTank', Math.floor(e.walkPhase * .62) % 8, true) || enemyFrame('irBrute', -1, true); if (!im) return; const b = Math.abs(Math.sin(e.walkPhase * .31)) * 2.4; ctx.drawImage(SHOT.gnd(), pos.x - 40, pos.y - 13, 80, 27);
+      ctx.save(); ctx.translate(pos.x, pos.y - b); if (e.facing < 0) ctx.scale(-1, 1); ctx.drawImage(im, -56, -103, 112, 112); ctx.restore(); if (e.ck > 0) { e.ck -= .06; n8Glow(pos.x, pos.y - 50, 120, 120, '#e2e8f0', e.ck * .5); }
+      const k = (t * .5 + e.x * .001) % 1; if (k < .25) n8Glow(pos.x - 26 + k * 210, pos.y - 74 + k * 60, 26, 26, '#ffffff', .75 * Math.sin(k * 12.566));
+    }
+
+    // sin ser visto: torres con faro, luces y planos
+    const n8WatS = () => IT('n8Wat', 150, 250, 75, 226, (g, R, L) => {
+      itSh(g, 50, 15, 4); const leg = d => mxS(g, R, d, L(-40, 0, 40, 0, ...WOOD), 2.6, () => mapGrain(g, R, -50, -150, 100, 156, 160)); leg('M-46 4 L-28 -136 H-18 L-34 4 Z'); leg('M46 4 L28 -136 H18 L34 4 Z'); [[-40, -30, 32, -70], [40, -30, -32, -70], [-34, -80, 27, -122], [34, -80, -27, -122]].forEach(([a, b, c, d]) => { n8Ln(g, a, b, c, d, MAP_OUT, 8); n8Ln(g, a, b, c, d, '#5b4028', 4.6); }); [-30, -76].forEach(y => mxS(g, R, `M-43 ${y} H43 V${y + 8} H-43 Z`, L(0, y, 0, y + 8, ...IRON), 2));
+      mxS(g, R, 'M-50 -132 H50 L46 -164 H-46 Z', L(-50, 0, 50, 0, '#7a5334', '#3f2817', '#170c06'), 2.8, () => itWood(g, R, -50, -164, 100, 32, 9)); mxS(g, R, 'M-52 -140 H52 V-131 H-52 Z', L(0, -140, 0, -131, ...IRON), 2); for (let x = -40; x <= 40; x += 20) mxS(g, R, `M${x - 5} -163 L${x} -178 L${x + 5} -163 Z`, L(x - 5, 0, x + 5, 0, ...IRON), 1.8);
+      [-36, 36].forEach(x => mxS(g, R, `M${x - 4} -164 H${x + 4} V-204 H${x - 4} Z`, L(x - 4, 0, x + 4, 0, ...WOOD), 2)); mxS(g, R, 'M-56 -200 L0 -226 L56 -200 L48 -193 H-48 Z', L(0, -226, 0, -193, '#5a616b', '#2f343a', '#101215'), 2.8, () => { mapGrain(g, R, -56, -226, 112, 34, 90); [-30, -10, 10, 30].forEach(x => n8Ln(g, x * .4, -224, x, -193, 'rgba(5,5,6,.6)', 1.6)); }); mapSkull(g, 0, -150, 10);
+    });
+    const n8Lamp = r => IT('n8Lamp' + r, 60, 60, 30, 30, (g, R, L) => { mapGlow(g, 0, 0, 29, r ? '255,70,50' : '255,214,120', .9); mxS(g, R, 'M-17 0 A17 17 0 1 1 17 0 A17 17 0 1 1 -17 0 Z', L(-17, -17, 17, 17, ...IRON), 2.6); const G = g.createRadialGradient(-3, -3, 1, 0, 0, 13); (r ? ['#fff0e8', '#ff5a3c', '#8a0f0a'] : ['#fffbe8', '#ffd76a', '#a8630f']).forEach((c, i) => G.addColorStop(i / 2, c)); g.fillStyle = G; g.beginPath(); g.arc(0, 0, 12.5, 0, 6.3); g.fill(); g.strokeStyle = MAP_OUT; g.lineWidth = 1.8; g.stroke(); n8Ln(g, 0, -13, 0, 13, MAP_OUT, 2.2); n8Ln(g, -13, 0, 13, 0, MAP_OUT, 2.2); });
+    const n8Spot = r => IT('n8Spot' + r, 200, 200, 100, 100, g => { const c = r ? '255,72,52' : '255,220,130', G = g.createRadialGradient(0, 0, 10, 0, 0, 92); G.addColorStop(0, `rgba(${c},.62)`); G.addColorStop(.78, `rgba(${c},.36)`); G.addColorStop(1, `rgba(${c},.08)`); g.fillStyle = G; g.beginPath(); g.arc(0, 0, 92, 0, 6.3); g.fill(); g.strokeStyle = `rgba(${c},.95)`; g.lineWidth = 4; g.stroke(); });
+    const n8Plan = () => IT('n8Plan', 80, 60, 40, 44, (g, R, L) => { itSh(g, 25, 8, 3); g.save(); g.rotate(-.12); mxS(g, R, 'M-26 -22 Q-20 -27 -14 -23 H22 Q28 -20 24 -14 L26 0 Q22 6 16 2 H-20 Q-28 2 -25 -6 Z', L(-26, -24, 26, 4, '#efdcae', '#c09a5c', '#62461f'), 2.4, () => { mapGrain(g, R, -28, -26, 56, 32, 60); g.strokeStyle = 'rgba(58,34,14,.8)'; g.lineWidth = 1.7; g.strokeRect(-15, -17, 15, 12); g.beginPath(); g.moveTo(-15, -17); g.lineTo(-7.5, -23); g.lineTo(0, -17); g.moveTo(5, -16); g.lineTo(19, -16); g.moveTo(5, -11); g.lineTo(18, -11); g.moveTo(5, -6); g.lineTo(15, -6); g.stroke(); }); mxS(g, R, 'M-30 -9 Q-28 -28 -19 -24 Q-15 -14 -20 3 Q-29 4 -30 -9 Z', L(-30, 0, -17, 0, '#f6e8c4', '#a9824a', '#50381a'), 2.2); g.fillStyle = '#8a1218'; g.strokeStyle = MAP_OUT; g.lineWidth = 1.8; g.beginPath(); g.arc(17, 2, 6, 0, 6.3); g.fill(); g.stroke(); g.restore(); });
+    function n8LightG(m) { const r = m.al > 0 ? 1 : 0; m.tw.forEach(T => { const q = worldToScreen(T.lx, T.ly); if (cmOff(q, 110)) return; const k = m.tt > 0 ? 1 : Math.max(0, 1 + m.tt / 1.2); if (k <= 0) return; ctx.globalAlpha = k * (m.tt > 0 ? 1 : .5); n8Tilt(q, () => itD(ctx, n8Spot(r), 0, 0, m.R / 92)); ctx.globalAlpha = 1; }); }
+    function n8Beams(m) {   // el haz va del faro a la mancha de luz del piso
+      const c = m.al > 0 ? '255,80,60' : '255,224,150', on = m.tt > 0 ? 1 : Math.max(0, 1 + m.tt / 1.2) * .5; if (!on) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; m.tw.forEach(T => { const a = worldToScreen(T.x, T.y), b = worldToScreen(T.lx, T.ly); if (cmOff(b, 160) && cmOff(a, 160)) return; const y = a.y - 184, L = Math.hypot(b.x - a.x, b.y - y) || 1, nx = -(b.y - y) / L, ny = (b.x - a.x) / L; [[1, .05], [.62, .06]].forEach(([s, al]) => { ctx.fillStyle = `rgba(${c},${al * on})`; ctx.beginPath(); ctx.moveTo(a.x + nx * 7, y + ny * 7); ctx.lineTo(b.x + nx * m.R * s * .9, b.y + ny * m.R * s * .8); ctx.lineTo(b.x - nx * m.R * s * .9, b.y - ny * m.R * s * .8); ctx.lineTo(a.x - nx * 7, y - ny * 7); ctx.fill(); }); }); ctx.restore();
+    }
+    function n8Watch(m, T) { const q = worldToScreen(T.x, T.y); if (cmOff(q, 240)) return; const r = m.al > 0 ? 1 : 0; itD(ctx, n8WatS(), q.x, q.y, 1); const u = T.lx > T.x ? 1 : -1; const im = enemyFrame('irBow', -1, false); if (im) { ctx.save(); ctx.beginPath(); ctx.rect(q.x - 60, q.y - 230, 120, 68); ctx.clip(); ctx.translate(q.x - u * 13, q.y - 150); ctx.scale(u, 1); ctx.drawImage(im, -26, -48, 52, 52); ctx.restore(); } itD(ctx, n8Lamp(r), q.x + u * 18, q.y - 184, .95); n8Glow(q.x + u * 18, q.y - 184, 110, 110, r ? '#ff5a3c' : '#ffd76a', .55); }
+
+    // el coloso: gigante de piedra y hierro, de rodillas, con cuatro cadenas
+    const n8Arm = s => IT('n8Arm' + s, 130, 190, 65, 176, (g, R, L) => { const f = s ? 1 : -1; g.scale(f, 1); mxS(g, R, 'M-8 -160 Q28 -168 38 -132 L42 -62 Q44 -36 34 -26 L8 -28 Q-2 -70 -12 -110 Z', L(-10, -160, 44, -30, '#8a857c', '#504b45', '#211e1b'), 3, () => { mapGrain(g, R, -14, -166, 60, 144, 260); mapCrack(g, R, 14, -140, 7, 6); mapCrack(g, R, 26, -84, 6, 5); }); mxS(g, R, 'M4 -84 L46 -82 L45 -58 L6 -60 Z', L(4, 0, 46, 0, ...IRON), 2.6, () => mapGrain(g, R, 4, -84, 42, 26, 40)); [12, 38].forEach(x => itRivet(g, x, -71, 3)); mxS(g, R, 'M-10 -32 Q-2 -44 22 -42 Q48 -42 50 -20 Q52 2 34 6 L-4 6 Q-18 -8 -10 -32 Z', L(-10, -42, 50, 6, '#7d776e', '#443f39', '#1a1715'), 3, () => { mapGrain(g, R, -14, -44, 66, 52, 120); [4, 18, 32].forEach(x => n8Ln(g, x, -16, x + 1, 8, 'rgba(6,5,5,.85)', 3)); }); });
+    const n8ColS = () => IT('n8Col', 300, 300, 150, 272, (g, R, L) => {
+      itSh(g, 118, 30, 6); const ST = ['#928c82', '#544f48', '#25211e', '#0f0d0c'];
+      [-1, 1].forEach(s => { g.save(); g.scale(s, 1); mxS(g, R, 'M10 -70 Q60 -86 88 -46 Q100 -20 92 6 H20 Q4 -20 10 -70 Z', L(10, -80, 96, 6, ...ST), 3, () => { mapGrain(g, R, 6, -84, 94, 92, 260); mapCrack(g, R, 56, -60, 8, 6); }); mxS(g, R, 'M56 -52 Q78 -62 90 -38 L82 -20 Q66 -14 56 -28 Z', L(56, -56, 90, -18, ...IRON), 2.6, () => mapGrain(g, R, 54, -58, 38, 40, 40)); itRivet(g, 72, -38, 3.4); g.restore(); });
+      mxS(g, R, 'M-86 -186 Q-60 -214 0 -214 Q60 -214 86 -186 Q92 -130 62 -66 Q30 -44 0 -44 Q-30 -44 -62 -66 Q-92 -130 -86 -186 Z', L(-80, -210, 84, -50, ...ST), 3.4, () => { mapGrain(g, R, -92, -216, 184, 174, 700); [[-50, -170], [44, -150], [-16, -96], [30, -90], [-60, -110]].forEach(([x, y]) => mapCrack(g, R, x, y, 10, 7)); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-92, -92, 184, 50); });
+      // grietas de brasa: es el color de la fortaleza
+      for (const [c, w] of [['#160603', 7], ['#c2410c', 4], ['#ffb14a', 1.6]]) { g.strokeStyle = c; g.lineWidth = w; g.stroke(new Path2D('M-34 -150 L-20 -136 L-26 -118 L-10 -104 M36 -158 L24 -140 L34 -122 L20 -106 M-2 -128 L4 -112 L-4 -98 L2 -80')); } mapGlow(g, 0, -122, 58, '255,110,30', .35);
+      mxS(g, R, 'M-80 -92 L80 -92 L74 -68 L-74 -68 Z', L(0, -92, 0, -68, ...IRON), 2.8, () => mapGrain(g, R, -80, -92, 160, 24, 90)); mapSkull(g, 0, -80, 15, ['#c9ced4', '#6f767e', '#23272b']); [-58, -38, 38, 58].forEach(x => itRivet(g, x, -80, 3.6));
+      [-1, 1].forEach(s => { g.save(); g.scale(s, 1); mxS(g, R, 'M46 -216 Q92 -230 112 -194 Q120 -166 102 -152 Q74 -150 52 -170 Z', L(46, -226, 116, -152, '#8b939d', '#454c54', '#16191c'), 3, () => { mapGrain(g, R, 44, -228, 76, 78, 170); n8Ln(g, 56, -180, 108, -168, 'rgba(6,7,8,.7)', 2.4); }); [[66, -204], [92, -200], [104, -176]].forEach(([x, y]) => itRivet(g, x, y, 3.4)); mxS(g, R, 'M74 -222 L88 -252 L96 -218 Z', L(74, -250, 96, -218, ...IRON), 2.4); g.restore(); });
+    });
+    const n8ColH = () => IT('n8ColH', 130, 130, 65, 96, (g, R, L) => {   // cabeza gacha, con argolla en el cuello
+      mxS(g, R, 'M-40 -2 Q-44 -52 -22 -72 Q0 -84 22 -72 Q44 -52 40 -2 L28 22 H-28 Z', L(-40, -78, 40, 20, '#a19a8f', '#5a544d', '#26221f'), 3.2, () => { mapGrain(g, R, -44, -84, 88, 108, 260); mapCrack(g, R, -14, -66, 8, 6); mapCrack(g, R, 24, -40, 6, 5); }); mxS(g, R, 'M-45 -34 L-30 -46 L0 -36 L30 -46 L45 -34 L40 -18 L14 -20 L0 -28 L-14 -20 L-40 -18 Z', L(0, -46, 0, -18, '#7d776e', '#3a3530', '#151210'), 2.6);
+      [-1, 1].forEach(s => { g.save(); g.scale(s, 1); g.fillStyle = '#080505'; g.beginPath(); g.moveTo(8, -18); g.lineTo(32, -25); g.lineTo(29, -10); g.lineTo(12, -8); g.fill(); mapGlow(g, 21, -16, 17, '255,110,30', .95); g.fillStyle = '#ffd08a'; g.beginPath(); g.moveTo(13, -16); g.lineTo(28, -20); g.lineTo(25, -12); g.fill(); mxS(g, R, 'M34 -52 Q62 -60 58 -92 Q44 -80 26 -70 Z', L(28, -90, 60, -52, '#c9bfa8', '#7a6d55', '#2f281c'), 2.6); g.restore(); });
+      mxS(g, R, 'M-24 6 L-18 -4 H18 L24 6 L16 14 H-16 Z', '#0a0706', 2.4); [-13, -4.5, 4.5, 13].forEach(x => mxS(g, R, `M${x - 3.6} -3 H${x + 3.6} L${x} 8 Z`, '#b9ae97', 1.3)); mxS(g, R, 'M-44 18 Q0 34 44 18 L42 32 Q0 48 -42 32 Z', L(0, 18, 0, 44, ...IRON), 2.8, () => mapGrain(g, R, -44, 18, 88, 28, 60)); [-28, 0, 28].forEach(x => itRivet(g, x, 32 - Math.abs(x) * .12, 3));
+    });
+    const n8PosS = b => IT('n8Pos' + b, 90, 110, 45, 88, (g, R, L) => { itSh(g, 32, 11, 4); mapBlock(g, R, -28, -10, 56, 17, ST_DARK, { cr: 2 }); if (b) { mxS(g, R, 'M-14 -10 L-13 -28 L-5 -22 L2 -34 L8 -25 L14 -30 V-10 Z', L(-14, 0, 14, 0, ...IRON), 2.4, () => mapGrain(g, R, -14, -34, 28, 24, 26)); return; } mxS(g, R, 'M-15 -8 L-12 -62 H12 L15 -8 Z', L(-15, 0, 15, 0, ...IRON), 2.6, () => mapGrain(g, R, -15, -62, 30, 54, 60)); mxS(g, R, 'M-19 -60 L-13 -76 H13 L19 -60 L13 -52 H-13 Z', L(-19, -76, 19, -52, ...IRON), 2.4); for (const [c, w] of [[MAP_OUT, 9], ['#8a929d', 5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, -36, 13, 0, 6.3); g.stroke(); } mapSkull(g, 0, -65, 7); });
+    function n8ColG(m) { const q = worldToScreen(m.c.x, m.c.y); if (cmOff(q, 300)) return; n8Glow(q.x, q.y, 420, 280, '#ff6a1a', .22 + .1 * m.lost + .05 * Math.sin(performance.now() / 300)); if (m.phase === 'go') cmRing(q, 335, 0, false, '251,146,60'); m.pts.forEach(o => { const p = worldToScreen(o.x, o.y); if (!o.st && !cmOff(p, 100)) cmRing(p, 92, o.k, o.n > 0 || o.sv, o.sv ? '134,239,172' : o.n || o.k > .02 ? '239,68,68' : '251,191,36'); }); }
+    function n8ColD(m) {
+      const q = worldToScreen(m.c.x, m.c.y); if (cmOff(q, 310)) return; const t = performance.now() / 1000, u = Math.min(1, m.hop / .55), J = u < 1 ? Math.sin(u * 3.1416) * 20 : 0, sh = m.pts.some(o => o.n) ? Math.sin(t * 34) * 1.5 : 0, br = Math.sin(t * 1.7) * 2.2, y = q.y + 26 - J, x = q.x + sh, K = 1.02;
+      ctx.globalAlpha = .5; ctx.drawImage(SHOT.gnd(), q.x - 130, q.y - 14, 260, 90); ctx.globalAlpha = 1; const up = i => m.lost > i ? Math.max(0, Math.sin(Math.min(1, m.hop / .9) * 3.1416)) * 26 + 4 : 0;
+      itD(ctx, n8ColS(), x, y, K); itD(ctx, n8Arm(0), x - 96, y + 8 - up(1), K); itD(ctx, n8Arm(1), x + 96, y + 8 - up(0), K); itD(ctx, n8ColH(), x + Math.sin(t * .9) * 1.6, y - 176 + br - m.lost * 4, 1.06); if (m.lost) n8Glow(x, y - 192 - m.lost * 4, 130, 90, '#ff7a1a', .3 + m.lost * .14); if (m.hop < .9) smokePuff(q.x - 70, q.y + 20, 3, t), smokePuff(q.x + 70, q.y + 20, 3, t + 1);
+    }
+    function n8PostD(o) { const q = worldToScreen(o.x, o.y); if (cmOff(q, 100)) return; itD(ctx, n8PosS(o.st ? 1 : 0), q.x + (o.n ? (Math.random() - .5) * 2.4 : 0), q.y, 1); if (o.n && Math.random() < .3) n8Glow(q.x, q.y - 36, 60, 60, '#fde68a', .9); }
+    function n8Chain(m, o, i) {
+      if (o.st && o.sw > 5) return; const a = worldToScreen(m.c.x, m.c.y), b = worldToScreen(o.x, o.y); if (cmOff(b, 330) && cmOff(a, 200)) return; const s = b.x > a.x ? 1 : -1, f = o.y > m.c.y, X = a.x + s * (f ? 100 : 74), Y = a.y + (f ? -30 : -112), k = o.st ? Math.min(1, o.sw * 2.4) : 0, al = o.st ? Math.min(1, 5 - o.sw) : 1, im = MBS.link(), n = 11, sg = 14 - (o.n ? 12 * Math.abs(Math.sin(performance.now() / 60)) : 0) + k * 6, by = b.y - 36; ctx.globalAlpha = al;
+      for (let j = 0; j < n; j++) { const u = (j + .5) / n, x = X + (b.x - X) * u * (1 - k * .25), y0 = Y + (by - Y) * u + Math.sin(u * 3.1416) * sg, gy = a.y + (b.y - a.y) * u + 10 + (j % 3) * 4, y = y0 + (gy - y0) * k, an = Math.atan2(by - Y, b.x - X) * (1 - k) + k * ((j * 1.7) % 3); ctx.save(); ctx.translate(x, y); ctx.rotate(an); if (j % 2) ctx.scale(1, .5); ctx.drawImage(im, -15, -8, 30, 16); ctx.restore(); } ctx.globalAlpha = 1;
+    }
+
+    // el monje sin sombra: brasero al medio y sombras largas hacia afuera
+    const n8MonkF = () => IT('n8MonkF', 740, 740, 370, 370, (g, R) => { const G = g.createRadialGradient(0, 0, 30, 0, 0, 368); [[0, 'rgba(255,206,140,.66)'], [.4, 'rgba(220,158,102,.52)'], [.72, 'rgba(196,134,92,.42)'], [1, 'rgba(120,76,66,0)']].forEach(([a, c]) => G.addColorStop(a, c)); g.fillStyle = G; g.beginPath(); g.arc(0, 0, 368, 0, 6.3); g.fill(); for (const [r, c, w] of [[248, 'rgba(10,6,14,.7)', 7], [248, 'rgba(214,170,98,.6)', 2.4], [96, 'rgba(10,6,14,.7)', 6], [96, 'rgba(214,170,98,.6)', 2]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 6.3); g.stroke(); } for (let i = 0; i < 24; i++) { const a = i * .2618; n8Ln(g, Math.cos(a) * 100, Math.sin(a) * 100, Math.cos(a) * 244, Math.sin(a) * 244, 'rgba(12,7,14,.28)', 2); } });
+    let n8Sil = null; const n8Shad = () => { if (n8Sil) return n8Sil; const im = enemyFrame('monkA', -1, true); if (!im || !im.width) return null; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 128, 128); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#05030a'; g.fillRect(0, 0, 128, 128); return n8Sil = c; };
+    function n8MonkG(m) {
+      const q = worldToScreen(m.c.x, m.c.y); if (cmOff(q, 400)) return; const t = performance.now() / 1000, lt = 1 - Math.sin(m.fl * 3.1416); ctx.globalAlpha = (.82 + .1 * Math.sin(t * 7)) * (.35 + .65 * lt); n8Tilt(q, () => itD(ctx, n8MonkF(), 0, 0, 1)); ctx.globalAlpha = 1; const S = n8Shad();
+      m.pts.forEach(o => { const s = worldToScreen(o.x, o.y); if (o.g) return; if (!o.fake && S) { const dx = s.x - q.x, dy = s.y - q.y, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, ln = 1.28 + .08 * Math.sin(t * 6 + o.i * 2); ctx.save(); ctx.globalAlpha = .88 * lt * m.ap; ctx.transform(-uy * .62, ux * .62 * ISO_TILT_Y, -ux * ln, -uy * ln, s.x, s.y - 2); ctx.drawImage(S, -44, -86, 88, 88); ctx.restore(); } if (o.k > 0 || o.on) cmRing(s, MX.noshade.R, o.k, o.on, '192,132,252'); });
+    }
+    function n8Monk(m, o) { const q = worldToScreen(o.x, o.y); if (cmOff(q, 100)) return; const im = enemyFrame('monkA', -1, true), t = performance.now() / 1000, u = o.g ? 1 - o.g / .5 : m.ap; if (!im) return; ctx.save(); ctx.globalAlpha = u; ctx.translate(q.x, q.y - 3 + Math.sin(t * 2 + o.i) * 1.4 - (o.g ? o.g * 40 : 0)); if (o.x > m.c.x) ctx.scale(-1, 1); ctx.drawImage(im, -44, -83, 88, 88); ctx.restore(); }
+
+    // las losas del rey: ocho losas con su signo
+    const N8_RUN = ['M-24 18 L-30 -14 L-14 2 L0 -24 L14 2 L30 -14 L24 18 Z', 'M-5 28 V-26 H5 V28 Z M5 -22 Q28 -26 26 2 Q16 -8 5 -6 Z M-5 -22 Q-28 -26 -26 2 Q-16 -8 -5 -6 Z', 'M0 -28 L7 -14 V8 H18 V15 H5 V28 H-5 V15 H-18 V8 H-7 V-14 Z', 'M12 -26 A27 27 0 1 0 12 26 A21 21 0 1 1 12 -26 Z', 'M0 -30 Q22 -8 18 10 Q13 27 0 27 Q-13 27 -18 10 Q-18 -3 -8 -10 Q-7 0 0 2 Q5 -12 0 -30 Z', 'M-22 26 V-20 H-12 V-11 H-5 V-20 H5 V-11 H12 V-20 H22 V26 H7 V10 H-7 V26 Z', 'M-26 -24 H26 V0 Q22 20 0 30 Q-22 20 -26 0 Z M-5 -14 V-4 H-15 V5 H-5 V18 H5 V5 H15 V-4 H5 V-14 Z', 'M0 -29 L29 0 L0 29 L-29 0 Z M0 -13 L13 0 L0 13 L-13 0 Z'];
+    const n8SlabSp = i => IT('n8Slab' + i, 124, 124, 62, 62, (g, R) => { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(-55, -51, 114, 111); mxS(g, R, 'M-54 -50 L-50 -54 H50 L54 -50 V50 L50 54 H-50 L-54 50 Z', mapLin(g, -54, -54, 54, 54, '#6c6678', '#3b3645', '#16131c'), 3, () => { mapGrain(g, R, -54, -54, 108, 108, 380); if (i % 3 === 0) mapCrack(g, R, 26, -40, 8, 6); if (i % 3 === 1) mapCrack(g, R, -36, 16, 8, 6); }); g.strokeStyle = 'rgba(5,4,8,.8)'; g.lineWidth = 4; g.strokeRect(-44, -44, 88, 88); g.strokeStyle = 'rgba(176,138,74,.75)'; g.lineWidth = 1.8; g.strokeRect(-44, -44, 88, 88); const P = new Path2D(N8_RUN[i]); g.translate(0, 1.6); g.fillStyle = 'rgba(220,210,235,.22)'; g.fill(P, 'evenodd'); g.translate(0, -1.6); g.fillStyle = '#0a0810'; g.fill(P, 'evenodd'); });
+    const n8Rune = (i, c) => IT('n8Rune' + i + c, 124, 124, 62, 62, g => { const [a, b, d] = { v: ['#f5e8ff', '#c084fc', '168,85,247'], o: ['#fff7d6', '#fbbf24', '251,191,36'], r: ['#ffe4e0', '#ef4444', '239,68,68'] }[c]; mapGlow(g, 0, 0, 60, d, .75); g.strokeStyle = b; g.lineWidth = 4; g.strokeRect(-44, -44, 88, 88); const P = new Path2D(N8_RUN[i]); g.lineWidth = 6; g.stroke(P); g.fillStyle = a; g.fill(P, 'evenodd'); });
+    function n8SlabG(m) {
+      const S = MX.slabs, C = worldToScreen(m.c.x, m.c.y); if (cmOff(C, 330)) return; const t = performance.now() / 1000; n8Glow(C.x, C.y, 620, 450, '#7c3aed', .16); if (m.phase === 'go') cmRing(C, 335, 0, false, '192,132,252');
+      m.pts.forEach(o => { const q = worldToScreen(o.x, o.y); if (cmOff(q, 110)) return; const dn = o.on || o.lit > 0 || o.ok ? 3 : 0; n8Tilt({ x: q.x, y: q.y + dn }, () => { itD(ctx, n8SlabSp(o.i), 0, 0, 1); if (o.bad > 0) { ctx.globalAlpha = Math.min(1, o.bad * 2); itD(ctx, n8Rune(o.i, 'r'), 0, 0, 1); } else if (o.lit > 0) itD(ctx, n8Rune(o.i, 'v'), 0, 0, 1); else if (o.ok) { ctx.globalAlpha = .9; itD(ctx, n8Rune(o.i, 'o'), 0, 0, 1); } ctx.globalAlpha = 1; if (o.k > 0) { ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 11; const L = 384 * Math.min(1, o.k); ctx.setLineDash([L, 999]); ctx.strokeRect(-48, -48, 96, 96); ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 6; ctx.strokeRect(-48, -48, 96, 96); ctx.setLineDash([]); } });
+        if (o.lit > 0) { const a = Math.min(1, o.lit * 6); n8Glow(q.x, q.y - 60, 70, 280, '#d8b4fe', .55 * a); n8Glow(q.x, q.y, 230, 170, '#a855f7', .6 * a); } });
+    }
+
+    // la corona falsa: hierro dorado, torcida y barata; no es la Corona Negra
+    const n8Cor = () => IT('n8Cor', 80, 70, 40, 48, (g, R, L) => { mxS(g, R, 'M-27 -14 Q0 -24 27 -14 L25 -6 Q0 -16 -25 -6 Z', '#1a0d04', 2); mxS(g, R, 'M-28 4 L-33 -26 L-21 -12 L-14 -34 L-4 -14 L4 -40 L9 -14 L20 -30 L22 -11 L33 -24 L28 4 Q0 15 -28 4 Z', L(-30, -36, 30, 8, '#ffe9a6', '#cf9a34', '#7a4d12', '#3a2207'), 2.8, () => { mapGrain(g, R, -34, -40, 68, 54, 110); g.fillStyle = 'rgba(70,40,24,.5)'; [[-18, -4, 6], [12, -8, 7], [24, 0, 5]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); }); }); mxS(g, R, 'M-29 0 Q0 12 29 0 L28 8 Q0 20 -28 8 Z', L(-28, 0, 28, 0, '#e8bd62', '#8a5a18', '#3a2207'), 2.2); [[-17, 7.5], [0, 11], [17, 7.5]].forEach(([x, y], i) => { g.fillStyle = MAP_OUT; g.beginPath(); g.arc(x, y, 4.4, 0, 6.3); g.fill(); g.fillStyle = i === 1 ? '#3a1020' : '#a01b2c'; g.beginPath(); g.arc(x, y, 3, 0, 6.3); g.fill(); if (i !== 1) { g.fillStyle = 'rgba(255,220,220,.8)'; g.fillRect(x - 1.8, y - 1.9, 1.5, 1.5); } }); });
+    const n8Ped = () => IT('n8Ped', 110, 110, 55, 90, (g, R, L) => { itSh(g, 40, 13, 5); mapBlock(g, R, -36, -10, 72, 18, ST_BLACK, { cr: 2 }); mxS(g, R, 'M-22 -8 L-18 -52 H18 L22 -8 Z', L(-22, 0, 22, 0, ...ST_BLACK), 2.8, () => { mapGrain(g, R, -22, -52, 44, 44, 80); [-9, 0, 9].forEach(x => n8Ln(g, x, -52, x * 1.2, -8, 'rgba(0,0,0,.55)', 2.4)); }); mxS(g, R, 'M-32 -50 H32 L28 -60 H-28 Z', L(0, -60, 0, -50, ...GOLD), 2.2); mxS(g, R, 'M-30 -60 Q-38 -72 -24 -74 Q0 -80 24 -74 Q38 -72 30 -60 Q0 -54 -30 -60 Z', L(0, -78, 0, -56, '#9b2338', '#571022', '#1e0409'), 2.4, () => mapGrain(g, R, -36, -78, 72, 22, 40)); mapSkull(g, 0, -28, 9, ['#d8a850', '#875a1e', '#33200a']); });
+    function n8CrownD(m) { const I = m.it, k = Math.min(1, I.t / .5), f = I.t < .5, x = f ? I.x0 + (I.x1 - I.x0) * k : I.x, y = f ? I.y0 + (I.y1 - I.y0) * k : I.y, q = worldToScreen(x, y), t = performance.now() / 1000; if (cmOff(q, 100)) return; const z = f ? 44 * (1 - k) + Math.sin(k * 3.1416) * 70 : I.z ? I.z + 8 : 8 + Math.sin(t * 3) * 3; n8Glow(q.x, q.y - z - 10, 100, 90, '#fbbf24', .5); ctx.save(); ctx.translate(q.x, q.y - z); if (f) ctx.rotate(k * 9.4248); itD(ctx, n8Cor(), 0, 0, 1); ctx.restore(); }
+    function n8CrownG(m) { const p = state.player, q = worldToScreen(p.x, p.y), t = performance.now() / 1000; n8Glow(q.x, q.y, 260, 190, '#a855f7', .34); n8Tilt(q, () => { for (let i = 0; i < 2; i++) { const u = (t * .7 + i * .5) % 1; ctx.globalAlpha = .6 * u; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 175 * (1 - u) + 20, 0, 6.3); ctx.stroke(); } ctx.globalAlpha = 1; }); }
+    function n8CrownH(m) { const p = state.player, q = worldToScreen(p.x, p.y), t = performance.now() / 1000; n8Glow(q.x, q.y - 62, 96, 76, '#fbbf24', .45); ctx.save(); ctx.translate(q.x, q.y - 55 + Math.sin(t * 6) * .8 - Math.max(0, .35 - m.wear) * 90); ctx.rotate(-.06); itD(ctx, n8Cor(), 0, 0, .66); ctx.restore(); }
+
+    // el rugido: guardias de piedra con escudo, la zona a salvo y el golpe de aire
+    const n8GuaS = h => IT('n8Gua' + h, 150, 190, 75, 168, (g, R, L) => {   // 2 entera, 1 rajada, 0 rota
+      const ST = ['#a6a1ad', '#5f5a68', '#292530', '#110f16']; itSh(g, 50, 15, 5); mapBlock(g, R, -42, -14, 84, 22, ST_BLACK, { cr: 3 }); mxS(g, R, 'M-44 -18 H44 V-13 H-44 Z', L(-44, 0, 44, 0, ...GOLD), 1.8);
+      if (!h) { mxS(g, R, 'M-34 -18 L-30 -40 L-18 -34 L-8 -52 L6 -38 L18 -46 L30 -30 L34 -18 Z', L(-34, -50, 34, -18, ...ST), 2.8, () => mapGrain(g, R, -34, -52, 68, 36, 90)); [[-52, 2, 9], [46, 6, 11], [30, 12, 7], [-30, 12, 6]].forEach(([x, y, r]) => mxS(g, R, `M${x - r} ${y} L${x - r * .4} ${y - r} L${x + r * .8} ${y - r * .7} L${x + r} ${y + r * .3} L${x} ${y + r * .6} Z`, L(x - r, y - r, x + r, y + r, ...ST), 2)); return; }
+      mxS(g, R, 'M-22 -18 L-20 -66 H20 L22 -18 Z', L(-22, 0, 22, 0, ...ST), 2.8, () => { mapGrain(g, R, -22, -66, 44, 48, 80); n8Ln(g, 0, -60, 0, -18, 'rgba(6,5,9,.85)', 3); }); mxS(g, R, 'M-38 -112 Q0 -128 38 -112 L30 -62 Q0 -54 -30 -62 Z', L(-38, -120, 38, -60, ...ST), 3, () => { mapGrain(g, R, -40, -124, 80, 66, 150); }); [-1, 1].forEach(s => mxS(g, R, `M${s * 24} -118 Q${s * 50} -122 ${s * 50} -96 L${s * 40} -86 L${s * 26} -98 Z`, L(-50, -120, 50, -88, ...ST), 2.6));
+      mxS(g, R, 'M-19 -120 L-20 -146 Q0 -166 20 -146 L19 -120 Q0 -108 -19 -120 Z', L(-20, -160, 20, -112, ...ST), 2.8, () => mapGrain(g, R, -20, -160, 40, 48, 60)); mxS(g, R, 'M-15 -138 L-3 -133 L-3 -112 L0 -108 L3 -112 L3 -133 L15 -138 L14 -128 L7 -127 V-116 H-7 V-127 L-14 -128 Z', '#0b0910', 1); mxS(g, R, 'M-4 -160 L0 -168 L4 -160 L3 -142 H-3 Z', L(-4, 0, 4, 0, ...ST), 1.8);
+      mxS(g, R, 'M34 -160 L40 -166 L46 -160 L44 -22 H36 Z', L(34, 0, 46, 0, ...ST), 2.2); mxS(g, R, 'M-46 -100 H20 V-58 Q14 -30 -13 -18 Q-40 -30 -46 -58 Z', L(-46, -100, 20, -20, '#b6b1bd', '#686270', '#2c2834'), 3, () => { mapGrain(g, R, -46, -100, 66, 82, 180); }); g.strokeStyle = 'rgba(8,6,12,.75)'; g.lineWidth = 3; g.stroke(new Path2D('M-39 -93 H13 V-59 Q8 -37 -13 -27 Q-34 -37 -39 -59 Z')); g.fillStyle = 'rgba(8,6,12,.7)'; g.save(); g.translate(-13, -62); g.scale(.72, .72); g.fill(new Path2D(N8_RUN[0])); g.restore();
+      if (h === 1) for (const [c, w] of [['#07050a', 5], ['rgba(230,225,240,.4)', 1.2]]) { g.strokeStyle = c; g.lineWidth = w; g.stroke(new Path2D('M-30 -100 L-16 -84 L-24 -70 L-6 -56 L-14 -40 M10 -118 L20 -104 L12 -92 L26 -78 M6 -160 L-2 -148 L6 -138')); }
+    });
+    const n8Air = () => IT('n8Air', 1000, 230, 500, 115, (g, R) => { for (let k = 0; k < 4; k++) { const y0 = -80 + k * 44, a = [.95, .62, .4, .22][k]; for (const [c, w] of [[`rgba(76,29,149,${a * .7})`, 34], [`rgba(168,85,247,${a * .8})`, 15], [`rgba(243,232,255,${a})`, 4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-480 + k * 26, y0 + 56); g.quadraticCurveTo(0, y0 - 34, 480 - k * 26, y0 + 56); g.stroke(); } } for (let i = 0; i < 70; i++) { const x = R(-440, 440), y = R(-60, 60) + x * x * .0003, l = R(20, 60); n8Ln(g, x, y, x + x * .02, y + l, `rgba(216,180,254,${R(.12, .45)})`, R(1.4, 3.4)); } });
+    function n8RoarG(m) {
+      const t = performance.now() / 1000, w = m.w > 0, k = w ? 1 - m.w / MX.roar.warn : 0;
+      m.pts.forEach(o => { if (o.hp <= 0) return; const s = worldToScreen(o.sx, o.sy), g = worldToScreen(o.x, o.y); if (cmOff(s, 100)) return; if (w || m.fr) { ctx.save(); ctx.translate(g.x, g.y); ctx.scale(1, ISO_TILT_Y); ctx.rotate(o.a); const G = n8Shel(); ctx.globalAlpha = .55 + .3 * Math.sin(t * 9); itD(ctx, G, 0, 0, 1); ctx.restore(); ctx.globalAlpha = 1; } cmRing(s, MX.roar.R, w ? k : 0, w && Math.hypot(state.player.x - o.sx, state.player.y - o.sy) < MX.roar.R, w ? '253,224,71' : '148,140,170'); });
+    }
+    const n8Shel = () => IT('n8Shel', 170, 140, 10, 70, g => { const G = g.createLinearGradient(0, 0, 155, 0); G.addColorStop(0, 'rgba(253,224,71,.5)'); G.addColorStop(1, 'rgba(253,224,71,0)'); g.fillStyle = G; g.beginPath(); g.moveTo(0, -30); g.lineTo(155, -62); g.lineTo(155, 62); g.lineTo(0, 30); g.fill(); });
+    function n8Guard(m, o) { const q = worldToScreen(o.x, o.y); if (cmOff(q, 190)) return; const sh = m.w > 0 && m.w < 1.6 || o.sw < .4 ? (Math.random() - .5) * 2.6 : 0; itD(ctx, n8GuaS(Math.max(0, o.hp)), q.x + sh, q.y, 1); if (o.sw < 1.2) { ctx.globalAlpha = 1 - o.sw / 1.2; smokePuff(q.x, q.y - 30, 5, performance.now() / 1000); ctx.globalAlpha = 1; } }
+    function n8RoarA(m) {
+      const p = state.player, W = canvas.width, H = canvas.height; if (m.w > 0) { const k = 1 - m.w / MX.roar.warn, t = performance.now() / 1000; ctx.globalAlpha = .1 + .22 * k + .05 * Math.sin(t * 20); ctx.drawImage(glowSpr('#a855f7'), -W * .3, -H * .42, W * 1.6, H * .8); ctx.globalAlpha = 1; for (let i = 0; i < 10; i++) { const u = (t * (.7 + (i % 3) * .2) + i * .137) % 1; ctx.fillStyle = `rgba(190,180,205,${.5 * k * (1 - u)})`; const x = ((i * 137.5) % 100) / 100 * W; ctx.fillRect(x, u * H * .8, 3, 9); } }
+      if (m.fr) { const f = m.fr, q = worldToScreen(p.x + Math.cos(f.a) * f.s, p.y + Math.sin(f.a) * f.s), an = Math.atan2(Math.sin(f.a) * ISO_TILT_Y, Math.cos(f.a)); ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(an + 1.5708); ctx.globalAlpha = f.s > 500 ? Math.max(0, 1 - (f.s - 500) / 600) : 1; itD(ctx, n8Air(), 0, 0, Math.max(1, Math.min(1.7, W / 800))); ctx.restore(); ctx.globalAlpha = 1; }
+    }
+    Object.assign(MK_ART, {
+      sluicem: '<path class="w" d="M28 2 H36 V62 H28 Z M2 28 H62 V36 H2 Z"/><circle cx="32" cy="32" r="20" fill="none" stroke="#0b0806" stroke-width="11"/><circle cx="32" cy="32" r="20" fill="none" stroke="#8d96a2" stroke-width="6.500"/><circle class="a" cx="32" cy="32" r="8"/>',
+      hammerm: '<path class="w" d="M27 2 H37 V24 H27 Z"/><path class="m" d="M8 20 H56 L60 44 H4 Z"/><path class="o" d="M6 24 H58 V30 H6 Z"/><path class="h" d="M24 37 L31 34 L30 41 Z M40 37 L33 34 L34 41 Z"/><path class="r" d="M4 52 L16 50 L22 58 L32 49 L42 58 L48 50 L60 52 L54 62 H10 Z"/>',
+      planm: '<path class="f" d="M10 8 H50 Q58 8 58 16 V54 Q58 60 52 60 H16 Q8 60 8 52 Z"/><path d="M18 40 V26 L27 18 L36 26 V40 Z M42 22 H52 M42 30 H52 M18 48 H48" fill="none" stroke="#3a220e" stroke-width="3.600" stroke-linejoin="round"/><circle class="r" cx="50" cy="51" r="7.500"/>',
+      chainm: '<path class="m" d="M32 2 L52 14 L56 40 L44 60 H20 L8 40 L12 14 Z"/><path class="h" d="M14 26 L30 32 L28 40 L17 37 Z M50 26 L34 32 L36 40 L47 37 Z"/><path d="M18 33 L27 35 M46 33 L37 35" stroke="#ff9a3a" stroke-width="4" stroke-linecap="round"/><path class="o" d="M10 48 H54 V56 H10 Z"/><circle class="h" cx="32" cy="52" r="3.400"/>',
+      monkm: '<path class="a" d="M10 62 Q8 30 18 14 Q26 2 32 2 Q38 2 46 14 Q56 30 54 62 Z"/><path class="h" d="M20 34 Q19 14 32 12 Q45 14 44 34 Q38 44 32 44 Q26 44 20 34 Z"/><path d="M25 28 L30 30 M39 28 L34 30" stroke="#f5d0fe" stroke-width="3.600" stroke-linecap="round"/><path class="l" d="M32 46 V60"/>',
+      slabm: '<path class="m" d="M4 6 H29 V31 H4 Z M35 6 H60 V31 H35 Z M4 37 H29 V62 H4 Z"/><path class="a" d="M35 37 H60 V62 H35 Z"/><path class="o" d="M39 56 L38 45 L43 49 L47.500 42 L52 49 L57 45 L56 56 Z"/>',
+      fcrownm: '<path class="o" d="M8 48 L2 16 L16 30 L22 8 L31 26 L38 4 L44 26 L58 14 L56 48 Z"/><path class="o" d="M6 48 H58 V58 H6 Z"/><circle class="r" cx="20" cy="53" r="3.600"/><circle class="h" cx="32" cy="53" r="3.600"/><circle class="r" cx="44" cy="53" r="3.600"/>',
+      roarm: '<path class="m" d="M6 6 H40 V34 Q38 52 23 60 Q8 52 6 34 Z"/><path class="o" d="M13 38 L10 20 L18 28 L23 15 L28 28 L36 20 L33 38 Z"/><path d="M47 18 Q55 32 47 46 M55 10 Q66 32 55 54" fill="none" stroke="#0b0806" stroke-width="8" stroke-linecap="round"/><path d="M47 18 Q55 32 47 46 M55 10 Q66 32 55 54" fill="none" stroke="#c084fc" stroke-width="4" stroke-linecap="round"/>'
+    });
     function startMission(type, quiet) {
       if (!state.lab) vioRec('mis', state.missionOrder.slice(0, state.missionIdx).concat(type), 8);
       const p = state.player, rnd = (a, b) => a + Math.random() * (b - a);
@@ -15173,7 +15564,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         setTimeout(() => showToast('¡El Cazador quedó herido! Acábalo'), 900);
       } else if (m.mon) m.mon.active = false;
       if (m.nests) m.nests.forEach(n => { if (n.type === 'nest' && n.active) n.active = false; });
-      enemyPool.forEachActive(e => { if (e.shad) { burst(e.x, e.y - 10, 8, '#a78bfa', 150); e.active = false; } e.mai = ''; });
+      enemyPool.forEachActive(e => { if (e.shad) { burst(e.x, e.y - 10, 8, '#a78bfa', 150); e.active = false; } e.mai = ''; if (e.blin) { e.blin = 0; e.sh = 0; burst(e.x, e.y - 20, 12, '#cbd5e1', 190); } });
       if (m.tower && m.tower.pow) { state.tower = null; m.tower = null; enemyPool.forEachActive(e => { e.tw = false; }); }
       if (m.tower) m.tower.flash = 0;   // si terminaba justo cuando le pegaban, que no quede vibrando
       if (m.tower && m.tower.esc) { const T = m.tower; if (ok) { T.freed = true; spawnAlly(T.hero, T.x, T.y); } enemyPool.forEachActive(e => { e.tw = false; }); state.tower = null; m.tower = null; }
@@ -16944,8 +17335,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.pact === 'furia' && state.player && x === state.player.x && y === state.player.y) { const L = []; enemyPool.forEachActive(e => { if (!(e.charmT > 0) && Math.hypot(e.x - x, e.y - y) < maxRange) L.push(e); }); if (L.length) return L[Math.floor(Math.random() * L.length)]; }
       let best = null, bestD = maxRange, main = null, mainD = Math.min(maxRange, FOCUS_R), near = null, nearD = EMERG_R, jefe = null, jefeD = maxRange;
       enemyPool.forEachActive(e => {
-        if (e.charmT > 0 || e.dormant) return;
-        const d = Math.max(0, Math.hypot(e.x - x, e.y - y) - cuerpoB(e)), isMain = MAIN_TARGET.includes(e.type) || (e.tw && !!state.mission);   // los que atacan la torre o al aliado cuentan como objetivo principal
+        if (e.charmT > 0 || e.dormant || e.blin) return;
+        const d = Math.max(0, Math.hypot(e.x - x, e.y - y) - cuerpoB(e)), isMain = MAIN_TARGET.includes(e.type) || e.mai === 'breaker' || (e.tw && !!state.mission);   // los que atacan la torre o al aliado cuentan como objetivo principal
         if (d < bestD && veE(x, y, e)) { bestD = d; best = e; }
         if (d < jefeD && cuerpoB(e)) { jefeD = d; jefe = e; }
         if (isMain) { if (d < mainD && veE(x, y, e)) { mainD = d; main = e; } }
@@ -20351,7 +20742,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (e.vorgath && !e.awake && state.vThrone) return;   // v307: dormido lo dibuja el trono
       const pos = worldToScreen(e.x, e.y);
       if (pos.x < -120 || pos.x > canvas.width + 120 || pos.y < -120 || pos.y > canvas.height + 140) return;
-      if (e.shad) return mxShade(e, pos);
+      if (e.shad) return mxShade(e, pos); if (e.blin) return n8Blin(e, pos);
 
       const mvNow = e.walkPhase !== e._wp; e._wp = e.walkPhase;
       e.mb = (e.mb || 0) + ((mvNow ? 1 : 0) - (e.mb || 0)) * 0.18;
