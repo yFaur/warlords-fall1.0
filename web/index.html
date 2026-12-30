@@ -1140,7 +1140,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.102</div>
+    <div id="titleVer">v1.0.103</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1161,7 +1161,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.102</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.103</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -7298,7 +7298,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       A('con', 'runs', 'Siempre de pie', 'Termina {n}', [10, 75, 200, 400], 'n:runs', { ic: 'ui:shield', u: 'partidas' });
       // Secretos: se ven como ??? hasta conseguirlos
       A('sec', 's_all', 'Guardasecretos', 'Descubre {n}', [3, 6, 9, 12], 'm:sec', { ic: 'ui:lock', u: 'secretos', ti: 'Guardasecretos' });
-      [['noche', 'Desvelado', 'Gana una partida entre las 3 y las 5 de la mañana'], ['casi', 'Tan cerca', 'Pierde con el Gran Jefe a menos del 5% de vida'], ['rapido', 'Mala idea', 'Pierde en el primer minuto'], ['tesoro', 'Manos largas', 'Llévate los 4 montones de oro de la sala secreta de Vorgath'], ['filo', 'Al filo', 'Vence al Gran Jefe con menos del 5% de tu vida'], ['estatua', 'Estatua', 'Quédate un minuto quieto en plena batalla y sigue con vida'],
+      [['noche', 'Desvelado', 'Gana una partida entre las 3 y las 5 de la mañana'], ['casi', 'Tan cerca', 'Pierde con el Gran Jefe a menos del 5% de vida'], ['rapido', 'Mala idea', 'Pierde en el primer minuto'], ['tesoro', 'Manos largas', 'Llévate los 4 montones de oro de la sala secreta de Vorgath'], ['filo', 'Al filo', 'Vence al Gran Jefe con menos del 5% de tu vida'], ['estatua', 'Estatua', 'Suma un minuto quieto en plena batalla entre todas tus partidas. Cuenta cada vez que aguantas 3 segundos o más'],
         ['vorg10', 'Rey sin corona', 'Pierde 10 veces contra Vorgath'], ['vuelta', 'Todavía no', 'Vuelve de la muerte y gana la partida'], ['golpes', 'Saco de boxeo', 'Gana después de recibir 150 golpes'], ['apaso', 'A un paso', 'Pierde después de las 9:30, antes de ver al Gran Jefe'], ['trece', 'Trece', 'Pierde justo en el nivel 13'], ['espejo', 'Cara a cara', 'Vence a tu propio héroe corrompido por la corona']
       ].forEach(([k, n, d]) => A('sec', 's_' + k, n, d, [1], () => (achS().m.sec || {})[k] || (achLive() && (state.ach.m.sec || {})[k]) ? 1 : 0, { ic: 'cd:u:mark', hid: 1 }));
       ACH_TOT = ACH.reduce((s, a) => s + a.tier.reduce((q, t) => q + ACH_PTS[t], 0), 0);
@@ -7352,7 +7352,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const R = state.ach, p = state.player; if (!R || R.done || state.mode !== 'playing' || !p || inScene()) return;
       R.t += dt; R.sT += dt; R.nh += dt; aX('nh:' + p.id, Math.floor(R.nh)); if (finFight()) R.ft += dt;
       if (p.hp > 0) R.lo = Math.min(R.lo, p.hp / p.maxHp);
-      if (R.px !== undefined) { const d = Math.hypot(p.x - R.px, p.y - R.py); if (d < 60) aIn(R.n, 'km', d / 50000); if (d < 0.4 && R.near && !noArms()) { R.still += dt; if (R.still >= 60) aM('sec', 'estatua'); } else R.still = 0; } R.px = p.x; R.py = p.y;
+      if (R.px !== undefined) { const d = Math.hypot(p.x - R.px, p.y - R.py); if (d < 60) aIn(R.n, 'km', d / 50000); if (d < 0.4 && R.near && !noArms()) { R.still += dt; if (R.still >= 3) { aIn(R.n, 'still', R.sOn ? dt : R.still); R.sOn = 1; if (V.n('still') >= 60) aM('sec', 'estatua'); } } else R.still = R.sOn = 0; }   // v1.0.103 (Yoel): el minuto quieto se suma entre partidas; cuentan los ratos de 3 s o más
+      R.px = p.x; R.py = p.y;
       if (state.wolfF !== R.wf) { R.wf = state.wolfF; R.mk = 0; }
       if (p.id === 'count') aX('bats', state.bats.filter(b => !b.ally).length); if (p.id === 'necro') aX('bones', state.minions.filter(m => !m.own).length);
       if ((R.chk -= dt) <= 0) { R.chk = 1.5; R.near = 0; enemyPool.forEachActive(e => { if (!R.near && Math.abs(e.x - p.x) < 420 && Math.abs(e.y - p.y) < 420) R.near = 1; }); achCheck(); }
