@@ -207,12 +207,19 @@
     .df-btn b { font-weight: 800; }
     .df-btn.on { border-color: var(--c); color: #fff; background: color-mix(in srgb, var(--c) 22%, #140d06); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 45%, transparent); }
     .corB { display: flex; gap: 6px; margin-top: 6px; align-items: stretch; }
-    .corP { flex: 0 0 42px; font-size: 22px; line-height: 1; font-weight: 800; color: #d1fae5; background: #10190f; border: 2px solid #2f5d3f; border-radius: 9px; cursor: pointer; padding: 0; } .corP:disabled { opacity: .35; }
-    .corM { flex: 1; min-width: 0; padding: 5px 8px; text-align: center; color: #cfe8d6; background: linear-gradient(#13200f, #0a1109); border: 2px solid #2f5d3f; border-radius: 9px; cursor: pointer; } .corM b { display: block; font-size: 13.5px; color: #a7f3c0; } .corM small { display: block; font-size: 11.5px; line-height: 1.25; color: #b7c9b6; min-height: 2.5em; }
-    .corB.on .corM { border-color: #4ade80; box-shadow: 0 0 10px rgba(74,222,128,.35); } .corB.nu .corM { animation: corNu 1.6s ease-in-out infinite alternate; } @keyframes corNu { to { border-color: #4ade80; box-shadow: 0 0 14px rgba(74,222,128,.6); } }
-    .corSe { color: #86efac; white-space: nowrap; } .corSe::before { content: '· '; color: #8a7a55; }
-    .corH { text-align: center; font-weight: 800; font-size: 16px; color: #a7f3c0; } .corN { text-align: center; font-size: 12px; color: #b9a67c; margin: 4px 0 8px; }
-    .corL { display: flex; gap: 8px; align-items: center; padding: 5px 7px; margin: 3px 0; border-radius: 7px; background: rgba(0,0,0,.28); font-size: 12.5px; line-height: 1.25; text-align: left; } .corL i { flex: 0 0 24px; text-align: center; font-style: normal; font-weight: 800; color: #86efac; } .corL i .ui { width: 16px; height: 16px; } .corL span { flex: 1; } .corL b { color: #4ade80; flex: 0 0 14px; } .corL.on { background: rgba(34,120,64,.34); } .corL.no { opacity: .5; }
+    .corP { flex: 0 0 42px; font-size: 22px; line-height: 1; font-weight: 800; color: #f3dfc0; background: linear-gradient(#2c2320, #130e0d); border: 2px solid #5d4632; border-radius: 9px; cursor: pointer; padding: 0; } .corP:disabled { opacity: .35; }
+    .corM { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 2px 8px 2px 4px; text-align: left; color: #e9dcc0; background: linear-gradient(#251917, #100a0a); border: 2px solid #5d4632; border-radius: 9px; cursor: pointer; } .corT { flex: 1; min-width: 0; } .corM b { display: block; font-size: 14px; color: #f6cf8f; } .corM small { display: block; font-size: 11.5px; line-height: 1.25; color: #cbb898; min-height: 2.5em; }
+    .corM .emb { margin: -9px 0 -9px -2px; } .corB.on .corM { border-color: #b8752c; } .corB.full .corM { border-color: #e0342a; box-shadow: 0 0 14px rgba(255,40,24,.5); background: linear-gradient(#3a0f0c, #140505); } .corB.full .corM b { color: #ff9a7a; }
+    .corB.nu .corM { animation: corNu 1.6s ease-in-out infinite alternate; } @keyframes corNu { to { border-color: #f2a94a; box-shadow: 0 0 14px rgba(255,150,50,.6); } }
+    .emb { position: relative; display: inline-block; flex: none; } .emb img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .emb .emO { animation: emO 1.5s ease-in-out infinite alternate; } @keyframes emO { from { opacity: .55; } to { opacity: 1; } }
+    .emb .emV { animation: emV .4s ease-out forwards; } @keyframes emV { to { opacity: 0; } } .emb.emN { animation: emN .42s ease-out; } @keyframes emN { 0% { transform: scale(1); } 35% { transform: scale(1.14); } 100% { transform: scale(1); } }
+    .emTop { display: flex; align-items: center; gap: 4px; margin: -4px 0 2px; } .emTop > div { flex: 1; } .emTop .emb { margin: -8px -6px -10px -8px; }
+    .corH { font-weight: 800; font-size: 19px; color: #f6cf8f; } .corN { font-size: 12.5px; line-height: 1.35; color: #cbb898; margin: 4px 0 4px; }
+    .corL { display: flex; gap: 9px; align-items: center; padding: 4px 7px; margin: 4px 0; border-radius: 7px; background: rgba(0,0,0,.3); border: 1px solid transparent; font-size: 12.5px; line-height: 1.25; text-align: left; } .corL i { flex: 0 0 36px; height: 36px; } .corL i img { width: 36px; height: 36px; border-radius: 6px; display: block; } .corL span { flex: 1; } .corL u { display: block; text-decoration: none; font-weight: 800; font-size: 11.5px; color: #a89474; } .corL b { color: #f6cf8f; flex: 0 0 16px; } .corL b .ui { width: 15px; height: 15px; } .corL.on { background: rgba(120,44,20,.42); border-color: rgba(226,140,60,.5); } .corL.on u { color: #ffc27a; } .corL.no { opacity: .55; }
+    .corSe { color: #ffb27a; white-space: nowrap; } .corSe::before { content: '· '; color: #cbb898; }
+    .corM { position: relative; } .corM .corT { padding-right: 16px; } .corI { position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #d9a441; background: #1a100d; color: #f6cf8f; font: italic 700 12px/15px Georgia, serif; text-align: center; box-sizing: border-box; }
+    .corL em { display: block; font-style: normal; font-weight: 700; font-size: 11.5px; color: #fcd34d; } .corG { font-size: 12.5px; line-height: 1.4; color: #fcd34d; font-weight: 700; padding: 5px 8px; border-radius: 7px; border: 1px solid rgba(217,164,65,.55); background: rgba(0,0,0,.35); margin-top: 5px; } .corG b { display: block; color: #f6cf8f; font-size: 11.5px; } .corG .ui { width: 14px; height: 14px; vertical-align: -2px; }
+    @media (max-width: 390px) { .emL { padding: 7px !important; } .emL .emTop .emb { width: 118px !important; height: 118px !important; } .emL .corH { font-size: 16px; } .emL .corN, .emL .corG { font-size: 11px; margin: 2px 0; line-height: 1.25; } .emL .corL { font-size: 11.5px; line-height: 1.18; margin: 2px 0; padding: 2px 6px; } .emL .corL em, .emL .corL u { font-size: 11px; } .emL .corL i { flex-basis: 30px; height: 30px; } .emL .corL i img { width: 30px; height: 30px; } }
     .df-sub { margin-top: 5px; text-align: center; font-size: 11.5px; color: #b9a46c; }
     .hb { pointer-events: auto; }
     #skills { position: fixed; inset: 0; pointer-events: none; }
@@ -1140,7 +1147,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.103</div>
+    <div id="titleVer">v1.0.104</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1161,7 +1168,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.103</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.104</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -3876,13 +3883,13 @@
     const bossRes = e => e.summoned ? 1 : ownMb(e) ? 3 : 1.5;   // segundos de tope que se juntan mientras no le pegas
     const btOf = e => Object.assign({}, BT_BASE, BTUNE[e && (ownMb(e) ? mbN(e) : e.bi)] || {});
     let BK = 1;
-    function dmgFor(kind) { return (kind !== 'boss' && BK <= 1 && state.cor >= 8 ? COR_DMG : 1) * DMG[kind] * (1 + state.time / DMG_GROWTH) * D().dmg * BK * (kind === 'boss' && state.pact === 'marca' ? 1.5 : 1); }
-    const bossDmg = e => dmgFor('boss') * (state.cor >= 8 && corMb(e) ? COR_DMG : 1) * (e && e.type === 'finalboss' ? (state.wlDmg || 1) : 1) * (e && e.vorgath ? 1.25 : 1);   // v308: Vorgath pega 25% más   // v304: el castigo por misiones falladas sube también los ataques especiales
+    function dmgFor(kind) { return (kind !== 'boss' && BK <= 1 && state.cor >= 3 ? COR_DMG : 1) * DMG[kind] * (1 + state.time / DMG_GROWTH) * D().dmg * BK * (kind === 'boss' && state.pact === 'marca' ? 1.5 : 1); }
+    const bossDmg = e => dmgFor('boss') * (state.cor >= 3 && corMb(e) ? COR_DMG : 1) * (e && e.type === 'finalboss' ? (state.wlDmg || 1) : 1) * (e && e.vorgath ? 1.25 : 1);   // v308: Vorgath pega 25% más   // v304: el castigo por misiones falladas sube también los ataques especiales
     const wlN = () => CUR_MAP.id === 'm5' ? 'Warlord' : 'general';   // v316: el héroe corrompido es un nuevo general, no el Warlord   // v304: en los mapas 1 a 4 el jefe final es un general
     const finDuel = e => e.type === 'finalboss' && state.duel;   // el Gran Jefe del duelo pega menos y más espaciado
     function enemyDamage(e) {
       const t = e.type;
-      if (t === 'miniboss' || t === 'finalboss') { const b = btOf(e); return dmgFor('boss') * (state.cor >= 8 && corMb(e) ? COR_DMG : 1) * b.dmg * b.cdmg * (t === 'finalboss' ? (state.wlDmg || 1) : 1) * (e.vorgath ? 1.25 : 1); }
+      if (t === 'miniboss' || t === 'finalboss') { const b = btOf(e); return dmgFor('boss') * (state.cor >= 3 && corMb(e) ? COR_DMG : 1) * b.dmg * b.cdmg * (t === 'finalboss' ? (state.wlDmg || 1) : 1) * (e.vorgath ? 1.25 : 1); }
       if (t === 'champion') return dmgFor('champion');
       if (t === 'shooter') return dmgFor('shooter');
       if (t === 'mini') return dmgFor('mini');
@@ -7423,7 +7430,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ['Sombras del trono', 99, K => { K.glow('110,50,200', 46, .7); K.S('M-24 34 Q-32 -4 -18 -24 L-22 -40 L-8 -31 Q0 -35 8 -31 L22 -40 L18 -24 Q32 -4 24 34 Q16 24 11 38 Q4 26 0 40 Q-5 26 -11 38 Q-16 24 -24 34 Z', K.L(0, -34, 0, 38, '#2a1846', '#120822', '#05020a'), 3); K.S('M-15 -12 L-4 -6 L-13 -3 Z', '#d6b3ff', .01); K.S('M15 -12 L4 -6 L13 -3 Z', '#d6b3ff', .01); }, 0, 0, null, 'nhf', 2],
       ['Astillas de la Corona', 99, K => { K.glow('168,110,255', 44, .75); K.S('M-15 30 L-19 -4 L-4 -40 L9 -8 L15 26 L2 36 Z', K.L(-16, -30, 14, 32, '#9c95a8', '#3a3543', '#0d0b12'), 3.2, () => { K.line('rgba(255,255,255,.55)', 2.6, [-4, -38], [-9, 0], [-7, 30]); K.line('#c08bff', 5, [-18, 18], [14, 15]); }); K.S('M-2 4 L4 12 L-1 20 L-7 12 Z', K.L(-6, 4, 4, 20, '#ff8a8a', '#7a0d14'), 2); }, 0, 1, K => { K.glow('168,110,255', 36, .7); K.S('M-10 22 L-6 -16 L4 -30 L12 0 L6 26 Z', K.L(-10, -26, 12, 24, '#8a8396', '#2c2834', '#0b0910'), 3.2, () => K.line('rgba(255,255,255,.5)', 2.4, [3, -28], [-1, 0], [0, 24])); K.S('M20 22 L16 8 L26 2 L30 16 Z', '#6d6679', 2.4); }, 'wpm', 3],
       // por la corrupción (v1.0.86)
-      ['Raíces corruptas', 99, K => { K.glow('74,222,128', 45, .75); [0, 2.0944, 4.1888].forEach(r => K.at(0, 0, 1, r, () => { K.S('M-9 3 Q-13 -14 2 -25 Q12 -32 25 -29 Q13 -22 9 -11 Q6 -1 9 5 Z', K.L(-10, -28, 14, 4, '#6a6472', '#2a2630', '#08070a'), 3.6, () => K.line('#6ee7a0', 3.6, [-2, 2], [0, -12], [10, -23])); K.S('M-8 -8 L-22 -14 L-7 -16 Z', '#1a171f', 2.4); })); K.S('M-7 0 A7 7 0 1 0 7 0 A7 7 0 1 0 -7 0 Z', '#d9ffe6', 3); }, 0, 1, K => { K.glow('74,222,128', 36, .6); K.at(0, 0, 1.15, .5, () => { K.S('M-4 34 Q-16 10 -5 -8 Q2 -20 14 -36 Q15 -14 9 2 Q4 16 8 32 Z', K.L(-12, -30, 14, 30, '#6a6472', '#2a2630', '#08070a'), 3.6, () => K.line('#6ee7a0', 3.8, [1, 32], [-2, 10], [8, -22])); K.S('M7 4 L24 -4 L8 -8 Z', '#1a171f', 2.4); K.S('M-8 12 L-22 8 L-8 1 Z', '#1a171f', 2.4); }); }, '#cor', 3]
+      ['Raíces corruptas', 99, K => { K.glow('74,222,128', 45, .75); [0, 2.0944, 4.1888].forEach(r => K.at(0, 0, 1, r, () => { K.S('M-9 3 Q-13 -14 2 -25 Q12 -32 25 -29 Q13 -22 9 -11 Q6 -1 9 5 Z', K.L(-10, -28, 14, 4, '#6a6472', '#2a2630', '#08070a'), 3.6, () => K.line('#6ee7a0', 3.6, [-2, 2], [0, -12], [10, -23])); K.S('M-8 -8 L-22 -14 L-7 -16 Z', '#1a171f', 2.4); })); K.S('M-7 0 A7 7 0 1 0 7 0 A7 7 0 1 0 -7 0 Z', '#d9ffe6', 3); }, 0, 1, K => { K.glow('74,222,128', 36, .6); K.at(0, 0, 1.15, .5, () => { K.S('M-4 34 Q-16 10 -5 -8 Q2 -20 14 -36 Q15 -14 9 2 Q4 16 8 32 Z', K.L(-12, -30, 14, 30, '#6a6472', '#2a2630', '#08070a'), 3.6, () => K.line('#6ee7a0', 3.8, [1, 32], [-2, 10], [8, -22])); K.S('M7 4 L24 -4 L8 -8 Z', '#1a171f', 2.4); K.S('M-8 12 L-22 8 L-8 1 Z', '#1a171f', 2.4); }); }, '#cor', 2]
     ];
     const trSp = (i, v) => { const b = v && TRAILS[i][5]; return fxS('trl' + i + (b ? 'b' : ''), 28, 28, g => { g.translate(14, 14); g.scale(.3, .3); (b || TRAILS[i][2])(cdKit(g)); }); };
     const trGira = i => TRAILS[i][4] === 1 || (i > 1 && i < 6);
@@ -7537,7 +7544,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ['Círculo de runas', '', 1500, (g, t, fr) => { if (!fr) { g.save(); g.globalCompositeOperation = 'lighter'; cosDisc(g, glowSpr('#ff9a30'), 46, 0, .3 + .08 * Math.sin(t * 2)); g.restore(); } cosOrb(g, 6, t * .8, fr, (i, c, s) => { const z = 1 + s * .16; g.save(); g.translate(c * 39, s * 15 - 24 + Math.sin(t * 2.1 + i * 1.7) * 4); g.rotate(Math.sin(t * 1.3 + i) * .16); g.drawImage(COS_ART.runaA(i), -10.500 * z, -12.500 * z, 21 * z, 25 * z); g.restore(); }); }],
       ['Cuervos vigilantes', '', 1500, (g, t, fr) => cosOrb(g, 3, t * 1.25, fr, (i, c, s) => { g.save(); g.translate(c * 45, s * 12 - 58 + Math.sin(t * 1.9 + i * 2) * 5); g.scale(s > 0 ? -.92 : .92, .92); g.rotate(-.12); cuervo(g, t * 1.15 + i * .9); g.restore(); })],
       ['Ojo de la tormenta', '', 10000, (g, t, fr) => { if (!fr) { cosDisc(g, COS_ART.torm(), 62, t * 1.5, .95); if (cosR(Math.floor(t * 9)) > .72) { g.save(); g.globalCompositeOperation = 'lighter'; cosDisc(g, glowSpr('#8fc0ff'), 58, 0, .55); g.restore(); } } cosOrb(g, 9, t * 1.9, fr, (i, c, s) => { const z = 13 + 7 * cosR(i); g.globalAlpha = fr ? .55 : .75; g.drawImage(fxTex.smoke(i % 3 ? '46,56,78' : '135,155,190'), c * 45 - z, s * 19 - 5 - z * .8, z * 2, z * 1.6); g.globalAlpha = 1; }); g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const q = t * 1.5 + i * .37, n = Math.floor(q), u = q - n, a = cosR(n * 3 + i) * 6.2832, s = Math.sin(a); if (u > .34 || (s > 0) !== !!fr) continue; g.globalAlpha = (1 - u / .34) * (Math.floor(u * 40) & 1 ? .65 : 1); g.save(); g.translate(Math.cos(a) * 41, s * 17 - 26); g.drawImage(COS_ART.rayo((n + i) & 3), -15, -27.500, 30, 55); g.restore(); } g.restore(); }],
-      ['Corona de la Corrupción', '#cor', 10, (g, t, fr) => { if (!fr) { cosDisc(g, COS_ART.cPi(), 56, 0, .96); g.save(); g.globalCompositeOperation = 'lighter'; cosDisc(g, glowSpr('#4ade80'), 46, 0, .3 + .16 * Math.sin(t * 2.2)); g.restore(); } const o = (t * 5.2) % 13; for (let i = 0; i < 13; i++) { const a = i * .48332 + .24, s = Math.sin(a); if ((s > 0) !== !!fr) continue; const x = Math.cos(a) * 45, y = s * 20 + 3, d = Math.min(Math.abs(i - o), 13 - Math.abs(i - o)), on = Math.max(0, 1 - d / 2.4), h = (s > 0 ? 24 : 44) * (.86 + .1 * Math.sin(t * 1.7 + i * 2.1) + .16 * on), w = s > 0 ? 13 : 16; if (on > 0) { g.save(); g.globalCompositeOperation = 'lighter'; cosG(g, '#4ade80', x, y - h * .55, 17, on * .75); g.restore(); } g.save(); g.translate(x, y); g.rotate(Math.cos(a) * .3); g.drawImage(COS_ART.cPu(i % 3), -w / 2, -h, w, h); g.restore(); } g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const a = i * 1.0472 + t * .3, s = Math.sin(a); if ((s > 0) !== !!fr) continue; const u = (t * .42 + cosR(i)) % 1; cosG(g, '#7dfcaf', Math.cos(a) * (38 - 10 * u), s * 16 - u * 74, 5.5 * (1 - u * .5), .9 * Math.sin(u * 3.1416)); } g.restore(); }]
+      ['Corona de la Corrupción', '#cor', 6, (g, t, fr) => { if (!fr) { cosDisc(g, COS_ART.cPi(), 56, 0, .96); g.save(); g.globalCompositeOperation = 'lighter'; cosDisc(g, glowSpr('#4ade80'), 46, 0, .3 + .16 * Math.sin(t * 2.2)); g.restore(); } const o = (t * 5.2) % 13; for (let i = 0; i < 13; i++) { const a = i * .48332 + .24, s = Math.sin(a); if ((s > 0) !== !!fr) continue; const x = Math.cos(a) * 45, y = s * 20 + 3, d = Math.min(Math.abs(i - o), 13 - Math.abs(i - o)), on = Math.max(0, 1 - d / 2.4), h = (s > 0 ? 24 : 44) * (.86 + .1 * Math.sin(t * 1.7 + i * 2.1) + .16 * on), w = s > 0 ? 13 : 16; if (on > 0) { g.save(); g.globalCompositeOperation = 'lighter'; cosG(g, '#4ade80', x, y - h * .55, 17, on * .75); g.restore(); } g.save(); g.translate(x, y); g.rotate(Math.cos(a) * .3); g.drawImage(COS_ART.cPu(i % 3), -w / 2, -h, w, h); g.restore(); } g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const a = i * 1.0472 + t * .3, s = Math.sin(a); if ((s > 0) !== !!fr) continue; const u = (t * .42 + cosR(i)) % 1; cosG(g, '#7dfcaf', Math.cos(a) * (38 - 10 * u), s * 16 - u * 74, 5.5 * (1 - u * .5), .9 * Math.sin(u * 3.1416)); } g.restore(); }]
     ];
     // compañeros: solo cosas del juego (Yoel, 26/12). Los lugares de la lista no cambian: quien ya tenía uno, tiene el que lo reemplaza
     const petIm = (g, im, w, h, x, y) => g.drawImage(im, (x || 0) - w / 2, (y || 0) - h / 2, w, h);
@@ -7555,7 +7562,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ['Farol del enterrador', '', 1500, (g, t) => { g.scale(.47, .47); const k = .75 + .14 * Math.sin(t * 9) + .11 * Math.sin(t * 14.3), a0 = g.globalAlpha; g.translate(0, -47); g.rotate(Math.sin(t * 1.8) * .17); g.translate(0, 47); petIm(g, COS_ART.farol(), 90, 120); g.globalCompositeOperation = 'lighter'; cosG(g, '#ffb347', 0, 5, 58, .5 * k * a0); cosG(g, '#fff0c0', 0, 7, 20, .6 * k * a0); }],
       ['Martillo de la Fragua', '', 1500, (g, t) => { g.scale(.46, .46); g.rotate(-.2 + Math.sin(t * 1.4) * .13); petIm(g, COS_ART.marti(), 110, 130); const a0 = g.globalAlpha; g.globalCompositeOperation = 'lighter'; cosG(g, '#ff7a1a', 33, -36, 40, a0 * (.4 + .2 * Math.sin(t * 3.1))); for (let i = 0; i < 4; i++) { const u = (t * .8 + i / 4) % 1; cosG(g, '#ffd27a', 34 + Math.sin(i * 2.3 + t) * 14 * u, -46 + u * u * 62 - u * 34, 7 * (1 - u), a0 * (1 - u)); } }],
       ['Yelmo del rey caído', '', 10000, (g, t) => { g.scale(.52, .52); const a0 = g.globalAlpha, P = fr => petOrb(g, 5, t * 1.3, 46, (i, x, y) => { g.save(); g.globalCompositeOperation = 'lighter'; cosG(g, '#ffd76a', x, y + 10 + Math.sin(t * 2 + i) * 9, 9, a0 * .9); g.restore(); }, fr); P(false); g.save(); g.globalCompositeOperation = 'lighter'; cosG(g, '#ffc24a', 0, -4, 62, a0 * (.28 + .1 * Math.sin(t * 2))); g.restore(); g.globalAlpha = a0; g.save(); g.rotate(Math.sin(t * 1.2) * .08); petIm(g, COS_ART.yelmo(), 110, 120); g.globalCompositeOperation = 'lighter'; const k = .75 + .25 * Math.sin(t * 7); [-12, 12].forEach((x, i) => { cosG(g, '#3f8bff', x, 2 - k, 15, a0 * k); cosG(g, '#e6f3ff', x, 2, 4.500, a0); for (let j = 0; j < 2; j++) { const u = (t * 1.3 + j / 2 + i * .3) % 1; cosG(g, '#5aa2ff', x + (i ? 5 : -5) * u, 0 - u * 20, 8 * (1 - u), a0 * (1 - u) * .8); } }); g.restore(); P(true); }],
-      ['Corazón corrupto', '#cor', 6, (g, t) => { g.scale(.5, .5); const u = (t * .95) % 1, L = Math.exp(-((u - .1) ** 2) / .0022) + .7 * Math.exp(-((u - .3) ** 2) / .003), a0 = g.globalAlpha; g.save(); g.globalCompositeOperation = 'lighter'; cosG(g, '#4ade80', 0, 2, 50 + 12 * L, a0 * (.2 + .45 * L)); g.restore(); g.globalAlpha = a0; g.rotate(Math.sin(t * 1.3) * .07); g.scale(1 + .1 * L, 1 + .07 * L); petIm(g, COS_ART.cCoA(), 96, 104); g.globalAlpha = a0 * (.5 + .5 * Math.min(1, L)); petIm(g, COS_ART.cCoB(), 96, 104); g.globalAlpha = a0; g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const q = (t * .55 + i / 3) % 1; cosG(g, '#6ee7a0', Math.sin(i * 2.4 + 1) * 15, 36 + q * q * 34, 6 * (1 - q), a0 * (1 - q)); } }]
+      ['Corazón corrupto', '#cor', 4, (g, t) => { g.scale(.5, .5); const u = (t * .95) % 1, L = Math.exp(-((u - .1) ** 2) / .0022) + .7 * Math.exp(-((u - .3) ** 2) / .003), a0 = g.globalAlpha; g.save(); g.globalCompositeOperation = 'lighter'; cosG(g, '#4ade80', 0, 2, 50 + 12 * L, a0 * (.2 + .45 * L)); g.restore(); g.globalAlpha = a0; g.rotate(Math.sin(t * 1.3) * .07); g.scale(1 + .1 * L, 1 + .07 * L); petIm(g, COS_ART.cCoA(), 96, 104); g.globalAlpha = a0 * (.5 + .5 * Math.min(1, L)); petIm(g, COS_ART.cCoB(), 96, 104); g.globalAlpha = a0; g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const q = (t * .55 + i / 3) % 1; cosG(g, '#6ee7a0', Math.sin(i * 2.4 + 1) * 15, 36 + q * q * 34, 6 * (1 - q), a0 * (1 - q)); } }]
     ];
     // entradas: [.., cuánto dura, momento del dibujo fijo, desde cuándo se ve al héroe, dibujo]
     const sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -7793,7 +7800,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const cosPut = (k, i) => { achS()[k] = k === 'tr' && i > 10 ? 'n' + i : i; };   // las estelas nuevas van como 'n11': una versión anterior a la 1.0.30 lee 0 y no se rompe
     const cosOn = k => { const v = save.ach && save.ach[k], i = (typeof v === 'string' ? v.slice(1) : v) | 0; return i > 0 && COS[k][2][i] && (!cosPr(k, i) || shHas(k, i)) ? i : 0; };   // un número desconocido (guardado de otra versión) cuenta como "nada puesto", pero no se borra
     const cosN = k => COS[k][2].reduce((n, _, i) => n + (i && cosHas(k, i) ? 1 : 0), 0);
-    const cosHow = (k, i) => { const c = COS[k][2][i]; if (cosPr(k, i)) return cosLeg(k, i) ? 'Pieza legendaria. Se compra con oro y sirve para todos tus héroes.' : 'Se compra con oro y sirve para todos tus héroes.'; const q = cosReq(k, i); if (!q) return `Se consigue al llegar al rango <b>${rkName(c[1])}</b>.`; if (q[0] === '#cor') return `Gana la <b>Corrupción ${q[1]}</b> en cualquier mapa.`; const a = ACH_BY[q[0]]; return `${achTxt(a, q[1] - 1)}. Logro <b>${achNm(a)}</b>, nivel ${q[1]}.`; };
+    const cosHow = (k, i) => { const c = COS[k][2][i]; if (cosPr(k, i)) return cosLeg(k, i) ? 'Pieza legendaria. Se compra con oro y sirve para todos tus héroes.' : 'Se compra con oro y sirve para todos tus héroes.'; const q = cosReq(k, i); if (!q) return `Se consigue al llegar al rango <b>${rkName(c[1])}</b>.`; if (q[0] === '#cor') return `Gana con el <b>emblema orco ${q[1]}</b> en cualquier mapa.`; const a = ACH_BY[q[0]]; return `${achTxt(a, q[1] - 1)}. Logro <b>${achNm(a)}</b>, nivel ${q[1]}.`; };
     const cosBy = (id, n0, n1) => ['tr', 'au', 'co', 'en', 're', 'es'].flatMap(k => COS[k][2].map((c, i) => [k, i, c, cosReq(k, i)]).filter(q => q[3] && q[3][0] === id && q[3][1] > n0 && q[3][1] <= n1 && !achOw()[q[0] + q[1]]));   // premios de un logro entre dos niveles
     // ---- en la partida ----
     let cosEnt = null, cosPet = null, cosT = 0, cosFin = 0, cosPend = 0; const cosEspera = () => !!cosEnt || cosT < cosFin; const cosVis = () => !(state.duelCut || state.vCine || state.vWake || state.ending || state.betrayal || state.dying || state.betrayFall > 0);   // en las escenas no se ve nada de esto
@@ -8133,7 +8140,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       canvas.style.filter = ''; state.dying = null; state.diff = save.diff | 0; state.corMsg = '';
       const def = HERO_DEFS[heroId];
       setMap(devMapPick || (save.mapOwned && save.mapOwned[save.mapSel] ? save.mapSel : 'm1')); devMapPick = null;
-      state.cor = state.diff === 2 && !state.lab ? corEleg(CUR_MAP.id) : 0; state.corAv = 0; state.corB = []; state.corCh = null; state.corCo = null;
+      state.cor = state.diff === 2 && !state.lab ? corEleg(CUR_MAP.id) : 0; state.corAv = 0; state.embV = 1; state.corCh = null; state.corCo = null;
       state.mode = 'playing';
       if (state.lab) { state.dev.labOn = 1; state.dev.noSpawn = true; state.dev.godMode = true; } else { state.dev.labOn = 0; state.dev.noSpawn = false; state.dev.godMode = false; }   // v376; 1.0.27: Modo Dios y Spawn pausado no pasan a la partida siguiente
       state.tut = !state.lab && (save.tutForce || (!save.tut && !(save.history && save.history.length))) ? { i: 0 } : null; if (!state.lab) save.tutForce = 0;   // v279: tutorial corto en la primera partida
@@ -8525,7 +8532,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (enemy.hp <= 0) {
         if (jL) enemy = jL; if (enemy.jau) jauFin(enemy);
         enemy._nd = enemy.nitroN || 0; enemy.active = false; enemy.juN = 0; enemy.juT = -9; enemy.nitroN = 0; enemy.markT = 0; enemy.tangleT = 0; enemy.charmT = 0; enemy.fogT = 0; enemy.smokeT = 0; enemy.stuckT = 0; enemy.curseT = 0; enemy.holyT = 0; enemy.acidT = 0;
-        state.kills += 1; if (enemy.cr) corMuere(enemy); if (enemy.wave) state.hvK = (state.hvK || 0) + 1; deathFx(enemy); if (enemy.hvT > 0 || enemy.hexT > 0) troDie(enemy); if (enemy.stoneT > 0) troStoneBreak(enemy); if (state.tfx && SRC !== 'tr:bolt') state.tfx.blN++;
+        state.kills += 1;  if (enemy.wave) state.hvK = (state.hvK || 0) + 1; deathFx(enemy); if (enemy.hvT > 0 || enemy.hexT > 0) troDie(enemy); if (enemy.stoneT > 0) troStoneBreak(enemy); if (state.tfx && SRC !== 'tr:bolt') state.tfx.blN++;
         if (enemy.rdK && enemy.bleedT > 0 && hasU('claw', 'rend')) sangreSalta(enemy);   // v1.0.99: Desgarro
         if (enemy.poisonStk > 0 && hasU('minion', 'plague')) {   // v337: Peste contagia al morir
           let n = 0; enemyPool.forEachActive(o => { if (n >= 5 || o === enemy || Math.hypot(o.x - enemy.x, o.y - enemy.y) > 110) return; n++; o.poisonStk = Math.min(yoFixed(o) ? 5 : 8, Math.max(o.poisonStk || 0, Math.ceil(enemy.poisonStk / 2)) + 1); o.poisonT = 4; o.poisonDps = Math.max(o.poisonDps || 0, enemy.poisonDps || 0); });
@@ -8633,7 +8640,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const pos = at || getOffscreenSpawnPosition(90);
       const e = enemyPool.acquire();
       e.x = pos.x;
-      e.y = pos.y; e.tv = rollTint(); e.cr = state.cor >= 7 && Math.random() < COR_POP.p ? 1 : 0; e.cF = 0; e.comp = 0; e.jau = 0; e.jm = null; e.custodio = 0; e.cg = 0; e.vorgath = 0; e.bell = 0; e.awake = 1; e.aimF = -9; e.mai = ''; e.shad = 0; e.sh = 0; e.loot = 0; e.sw = 0; e.bellT = 0; e.blin = 0; e.tg = null; e.work = 0;   // v309: que no queden marcas de jefes del pool
+      e.y = pos.y; e.tv = rollTint(); e.cr = 0; e.cF = 0; e.comp = 0; e.jau = 0; e.jm = null; e.custodio = 0; e.cg = 0; e.vorgath = 0; e.bell = 0; e.awake = 1; e.aimF = -9; e.mai = ''; e.shad = 0; e.sh = 0; e.loot = 0; e.sw = 0; e.bellT = 0; e.blin = 0; e.tg = null; e.work = 0;   // v309: que no queden marcas de jefes del pool
 
       const minuteFactor = 1 + state.time / 70;
       const roll = Math.random();
@@ -8657,7 +8664,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         e.maxHp = 90 * minuteFactor;
       }
 
-      if (state.time > 100 && state.champCd <= 0 && Math.random() < 0.025 && !champAlive()) { e.type = 'champion'; e.speedMult = 0.95; e.radius = 27; if (corN(4)) state.corCh = { x: e.x, y: e.y }; }
+      if (state.time > 100 && state.champCd <= 0 && Math.random() < 0.025 && !champAlive()) { e.type = 'champion'; e.speedMult = 0.95; e.radius = 27; if (corN(1)) state.corCh = { x: e.x, y: e.y }; }
       else if (state.time > 45 && Math.random() < 0.1) { e.type = 'shooter'; e.speedMult = 0.85; }
       else if (state.time > 60 && Math.random() < 0.1) { e.type = 'splitter'; e.speedMult = 0.9; e.radius = 21; }
       else if (state.time > 120 && Math.random() < 0.06) { e.type = 'bomber'; e.speedMult = 1.0; e.radius = 17; }
@@ -8681,24 +8688,88 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
   return e;
     }
 
-    // ===== v1.0.86 (Yoel, 29/12): NIVELES DE CORRUPCIÓN. Se abren por mapa al ganarlo en Pesadilla; cada nivel suma una regla y las anteriores siguen. save.cor[mapa] = nivel más alto ganado (existir = abierto), save.corS[mapa] = nivel elegido =====
-    const COR_MAX = 10, COR_COL = '#4ade80', COR_RGB = '74, 222, 128', COR_HP = 1.2, COR_HEAL = 0.7, COR_FUR = 0.7, COR_RAGE = 0.4, COR_MIS = 0.8, COR_DMG = 1.15, COR_POP = { p: 0.16, r: 62, t: 1, k: 1.5, max: 8 };
-    const COR_TXT = ['Pesadilla, sin reglas extra', 'Los enemigos comunes tienen 20% más de vida', 'Te curas 30% menos', 'La Furia del mapa despierta antes', 'Los campeones llegan de a dos', 'Los minijefes se enfurecen al 40% de vida y atacan más seguido', 'Las misiones dan 20% menos de tiempo', 'Algunos enemigos corruptos estallan al morir', 'Comunes y minijefes pegan 15% más', 'El último minijefe llega acompañado', 'El jefe del mapa pelea enfurecido desde el principio'];
-    const corTx = (n, id) => n === 10 && id === 'm5' ? 'Los dos últimos minijefes llegan acompañados' : COR_TXT[n];
-    const corN = n => (state.cor | 0) >= n;   // ¿está activa la regla n en esta partida?
-    const corMejor = () => Math.max(0, ...Object.values(save.cor || {}).map(v => v | 0));   // el nivel más alto ganado en cualquier mapa
-    const corHp = () => corN(1) ? COR_HP : 1, corGanado = id => Math.max(0, Math.min(COR_MAX, (save.cor || {})[id] | 0)), corAbierta = id => !!save.cor && id in save.cor, corTope = id => Math.min(COR_MAX, corGanado(id) + 1), corEleg = id => corAbierta(id) ? Math.max(0, Math.min(corTope(id), (save.corS || {})[id] | 0)) : 0;
-    const corMb = e => e && e.type === 'miniboss' && !e.custodio;   // los Custodios y Vorgath no cambian (Yoel)
-    const COR_SOBREV = new Set(['assassins', 'hunter', 'colossus']);   // misiones de aguantar: con menos tiempo serían más fáciles
-    const corPops = () => fxS('corPop', 160, 160, g => { const R = mapRnd(77); g.translate(80, 80); const G = g.createRadialGradient(0, 0, 8, 0, 0, 74); G.addColorStop(0, 'rgba(6,30,14,.85)'); G.addColorStop(.7, 'rgba(18,84,40,.6)'); G.addColorStop(1, `rgba(${COR_RGB},.28)`); g.fillStyle = G; g.beginPath(); g.arc(0, 0, 74, 0, 6.3); g.fill();
-      g.lineCap = 'round'; for (let i = 0; i < 9; i++) { let a = i * .698 + R() * .3, x = Math.cos(a) * 10, y = Math.sin(a) * 10; const P = new Path2D(); P.moveTo(x, y); for (let j = 0; j < 4; j++) { a += (R() - .5) * .8; x += Math.cos(a) * 15; y += Math.sin(a) * 15; P.lineTo(x, y); } g.strokeStyle = 'rgba(4,14,8,.9)'; g.lineWidth = 5; g.stroke(P); g.strokeStyle = `rgba(${COR_RGB},.85)`; g.lineWidth = 1.8; g.stroke(P); }
-      g.strokeStyle = 'rgba(4,14,8,.9)'; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 73, 0, 6.3); g.stroke(); g.strokeStyle = COR_COL; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 73, 0, 6.3); g.stroke(); });
-    function corMuere(e) {   // nivel 7: el común corrupto deja una marca que estalla
-      if (!e.cr || !corN(7) || !hordeMob(e) || finFight() || cineLock()) return; const B = state.corB = state.corB || [], p = state.player; if (B.length >= COR_POP.max || Math.hypot(e.x - p.x, e.y - p.y) > 760) return; B.push({ x: e.x, y: e.y, t: 0 });
+    // ===== v1.0.104 (Yoel 30/12): emblema de la bandera orca. n: 0 a 6; cada nivel enciende una parte: hacha, hacha, colmillos, calavera, borde dorado, ojos. Espacio de 400x400 =====
+    const EMB_OFF = ['#3b3d44', '#24262b', '#121317'];
+    function paintEmb(g, n, o) {
+      const R = mapRnd(904), P = d => new Path2D(d), K = '#070506', L = (x0, y0, x1, y1, c) => mapLin(g, x0, y0, x1, y1, ...c), noEye = o && o.noEye;
+      const ink = (p, w, c) => { g.strokeStyle = c || K; g.lineWidth = w; g.stroke(p); }, ln = (d, w, c) => ink(P(d), w, c), on = k => n >= k;
+      const shp = (d, f, w, inner) => { const p = P(d); g.fillStyle = f; g.fill(p); if (inner) { g.save(); g.clip(p); inner(); g.restore(); } ink(p, w); return p; };
+      const two = f => [1, -1].forEach(s => { g.save(); g.scale(s, 1); f(s); g.restore(); });
+      g.save(); g.lineCap = g.lineJoin = 'round'; g.translate(200, 200);
+      // resplandor de fondo: crece con cada nivel, rojo al final
+      if (n) { const G = g.createRadialGradient(0, 0, 60, 0, 0, 200); G.addColorStop(0, `rgba(${on(6) ? '255,30,20' : '255,120,30'},${on(6) ? .75 : .1 + n * .06})`); G.addColorStop(.62, `rgba(${on(6) ? '220,16,16' : '230,90,20'},${on(6) ? .42 : .04 + n * .035})`); G.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = G; g.fillRect(-200, -200, 400, 400); }
+      // tela de la bandera, rota abajo
+      { const c = n ? ['#8f1f1a', '#5c100f', '#250506'] : ['#3a2524', '#251616', '#100909'];
+        shp('M-112 -60 H112 L122 40 L124 150 L108 128 L96 172 L74 150 L58 190 L38 164 L20 197 L2 168 L-20 195 L-40 160 L-60 188 L-76 146 L-98 174 L-108 126 L-124 146 L-122 40 Z', L(-110, -150, 90, 170, c), 5, () => { for (let i = 0; i < 7; i++) { const x = -112 + i * 36; g.fillStyle = i % 2 ? 'rgba(0,0,0,.32)' : 'rgba(255,170,130,.09)'; g.beginPath(); g.moveTo(x - 9, -160); g.quadraticCurveTo(x + 8, 20, x - 4, 200); g.lineTo(x + 14, 200); g.quadraticCurveTo(x + 20, 20, x + 9, -160); g.fill(); } mapGrain(g, R, -122, -60, 244, 250, 150); }); }
+      // disco de hierro
+      { const p = new Path2D(); p.arc(0, 0, 134, 0, 6.3); const G = g.createRadialGradient(-34, -44, 10, 0, 0, 138); (on(6) ? ['#b01810', '#560a08', '#170303'] : on(4) ? ['#4a2320', '#28100f', '#0d0505'] : ['#2b2526', '#191517', '#0a0809']).forEach((c, i) => G.addColorStop(i / 2, c)); g.fillStyle = G; g.fill(p); g.save(); g.clip(p); mapGrain(g, R, -134, -134, 268, 268, 260); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3; [['M-120 -40 L-84 -26 L-70 6 L-92 40'], ['M60 118 L48 92 L64 70 L58 48'], ['M96 -70 L74 -58 L78 -36']].forEach(([d]) => { g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke(P(d)); g.lineWidth = on(6) ? 2.6 : 1.4; g.strokeStyle = on(6) ? 'rgba(255,60,24,.95)' : 'rgba(255,190,150,.14)'; g.save(); g.translate(1.5, 2); g.stroke(P(d)); g.restore(); }); g.restore(); }
+      // borde: hierro apagado u oro viejo
+      { const F = on(5) ? ['#fff0b0', '#e3a72a', '#8a5310', '#3d2006'] : EMB_OFF, a = new Path2D(); a.arc(0, 0, 152, 0, 6.3); a.arc(0, 0, 127, 0, 6.3, true); 
+        two(s => { [-.62, 0, .62].forEach(v => { g.save(); g.rotate(v); shp('M146 -13 L176 0 L146 13 Z', L(146, -13, 160, 13, F), 4.5); g.restore(); }); }); g.save(); g.rotate(1.5708); shp('M146 -15 L180 0 L146 15 Z', L(146, -15, 160, 15, F), 4.5); g.restore();
+        if (on(5)) { g.save(); g.shadowColor = 'rgba(255,180,50,.65)'; g.shadowBlur = 20; g.fillStyle = '#e3a72a'; g.fill(a, 'evenodd'); g.restore(); }
+        g.fillStyle = L(-130, -140, 120, 140, F); g.fill(a, 'evenodd'); const c1 = new Path2D(), c2 = new Path2D(), c3 = new Path2D(); c1.arc(0, 0, 152, 0, 6.3); c2.arc(0, 0, 127, 0, 6.3); c3.arc(0, 0, 139.5, 0, 6.3); g.save(); g.setLineDash([13, 16.2]); g.lineCap = 'butt'; g.strokeStyle = on(5) ? 'rgba(70,32,4,.62)' : 'rgba(0,0,0,.5)'; g.lineWidth = 8; g.stroke(c3); g.restore(); ink(c1, 6); ink(c2, 6);
+        g.strokeStyle = on(5) ? 'rgba(255,248,215,.85)' : 'rgba(200,205,220,.16)'; g.lineWidth = 2.6; g.beginPath(); g.arc(0, 0, 148, 3.35, 5.1); g.stroke(); }
+      // hachas cruzadas
+      const axe = (lit, s) => { g.save(); g.scale(s, 1); g.rotate(.72); 
+        if (lit) { g.save(); g.shadowColor = 'rgba(255,120,40,.7)'; g.shadowBlur = 18; g.fillStyle = '#3a1a10'; g.fill(P('M-7 -176 H7 V178 H-7 Z')); g.fill(P('M4 -166 Q44 -190 78 -170 Q90 -128 72 -88 Q44 -108 4 -104 Z')); g.restore(); }
+        shp('M-7.500 -178 Q0 -188 7.500 -178 V176 Q0 184 -7.500 176 Z', L(-8, 0, 8, 0, lit ? ['#9a6a3a', '#5e3818', '#26130a'] : EMB_OFF), 5);
+        for (let i = 0; i < 6; i++) ln(`M-7 ${84 + i * 13} L7 ${76 + i * 13}`, 3.4, lit ? '#1b0c06' : '#08080a'); shp('M-10 168 H10 L6 186 L0 194 L-6 186 Z', L(-10, 168, 10, 190, lit ? ['#d7dde4', '#7a828d', '#2b3038'] : EMB_OFF), 4);
+        shp('M6 -166 Q42 -192 80 -172 L74 -158 L88 -146 Q92 -122 86 -108 L76 -104 L74 -84 Q44 -106 6 -102 Z', L(10, -170, 84, -100, lit ? ['#5b636e', '#aab3bd', '#eef3f7'] : ['#1a1b1f', '#2c2e34', '#43464e']), 5.5, () => { if (lit) { g.fillStyle = 'rgba(20,24,30,.45)'; g.fill(P('M6 -166 Q30 -176 44 -168 Q38 -134 44 -106 Q24 -108 6 -102 Z')); ln('M56 -172 Q62 -136 56 -98', 2.6, 'rgba(15,18,24,.6)'); [[52, -150, 60, -142], [50, -128, 58, -122], [66, -164, 60, -156]].forEach(q => ln(`M${q[0]} ${q[1]} L${q[2]} ${q[3]}`, 2, 'rgba(10,12,16,.5)')); g.fillStyle = 'rgba(120,16,10,.62)'; g.fill(P('M92 -150 Q80 -146 82 -130 Q74 -120 86 -104 H96 Z')); } });
+        shp('M-6 -152 L-34 -160 L-26 -136 L-34 -112 L-6 -118 Z', L(-34, -150, 0, -120, lit ? ['#c9d0d8', '#7e8792', '#39404a'] : EMB_OFF), 5);
+        shp('M-12 -160 H12 V-108 H-12 Z', L(-12, 0, 12, 0, lit ? ['#8b939e', '#4a515b', '#1d2127'] : EMB_OFF), 4.5); [-150, -118].forEach(y => { g.fillStyle = lit ? '#e8b64a' : '#4a4c54'; g.beginPath(); g.arc(0, y, 3.6, 0, 6.3); g.fill(); g.strokeStyle = K; g.lineWidth = 2; g.stroke(); });
+        g.restore(); };
+      axe(on(2), -1); axe(on(1), 1);
+      // calavera orca: cuernos cortos, cejas pesadas y mandíbula ancha
+      const B = on(4) ? ['#f6eccf', '#c9b88f', '#7d6a48', '#3d2f1d'] : ['#4a4c54', '#303238', '#1b1c21', '#101114'];
+      if (on(4)) { g.save(); g.shadowColor = on(6) ? 'rgba(255,40,20,.95)' : 'rgba(255,150,60,.75)'; g.shadowBlur = on(6) ? 34 : 24; g.fillStyle = '#c9b88f'; g.fill(P('M-70 -30 Q-72 -92 0 -96 Q72 -92 70 -30 Q74 10 52 34 L48 74 Q0 100 -48 74 L-52 34 Q-74 10 -70 -30 Z')); g.restore(); }
+      two(() => { shp('M50 -66 Q86 -74 96 -118 Q124 -66 84 -34 Q72 -24 60 -28 Z', L(54, -110, 104, -30, on(4) ? ['#fff3d2', '#a58d60', '#3f301c'] : EMB_OFF), 5.5, () => [[64, -72, 78, -34], [76, -78, 92, -44], [86, -90, 104, -62]].forEach(q => ln(`M${q[0]} ${q[1]} Q${q[0] + 12} ${(q[1] + q[3]) / 2} ${q[2]} ${q[3]}`, 2.4, 'rgba(20,10,4,.45)'))); });
+      shp('M-58 22 L-64 52 Q-58 84 -30 98 Q0 106 30 98 Q58 84 64 52 L58 22 Z', L(-50, 20, 40, 104, on(4) ? ['#cdbb92', '#9a8458', '#4a3a22'] : ['#33353c', '#212328', '#101114']), 6, () => { g.fillStyle = 'rgba(15,6,2,.35)'; g.fill(P('M-70 10 H70 V60 Q0 84 -70 60 Z')); ln('M0 104 V88', 2.6, 'rgba(15,6,2,.5)'); });
+      shp('M-68 -30 Q-72 -92 0 -96 Q72 -92 68 -30 Q74 6 54 30 L50 60 Q38 82 0 84 Q-38 82 -50 60 L-54 30 Q-74 6 -68 -30 Z', L(-50, -96, 40, 90, B), 6.5, () => {
+        mapGrain(g, R, -72, -96, 144, 180, 110); g.fillStyle = 'rgba(20,10,4,.34)'; two(() => { g.fill(P('M70 -10 Q48 10 50 40 L58 60 L80 40 Z')); g.fill(P('M44 -96 Q60 -70 58 -44 L80 -50 V-96 Z')); }); g.fillStyle = on(4) ? 'rgba(255,250,228,.4)' : 'rgba(210,215,230,.07)'; g.beginPath(); g.ellipse(-20, -70, 30, 13, -.3, 0, 6.3); g.fill();
+        ln('M14 -96 L8 -74 L20 -62 L12 -44', 3, 'rgba(15,6,2,.75)'); ln('M-52 -58 L-38 -50 L-42 -40', 2.4, 'rgba(15,6,2,.55)'); });
+      two(() => { // ceja y cuenca
+        shp('M7 -20 L58 -44 Q66 -10 42 4 Q18 10 7 -20 Z', on(6) ? '#2a0303' : '#060405', 4); shp('M4 -26 L10 -40 L62 -62 Q72 -52 66 -40 L10 -16 Z', L(8, -56, 60, -20, on(4) ? ['#e9dcb8', '#a8946a', '#5c4a2e'] : ['#50535c', '#2f3138', '#1a1b20']), 4.5); });
+      shp('M0 0 L-13 26 Q0 34 13 26 Z', '#060405', 3.5); ln('M-22 22 Q-32 34 -30 46 M22 22 Q32 34 30 46', 3, 'rgba(20,10,4,.5)');
+      { const d = on(4) ? ['#efe3c2', '#b09c70', '#6a5838'] : ['#44464e', '#2b2d33', '#18191d']; shp('M-40 44 Q0 36 40 44 L36 66 Q0 72 -36 66 Z', '#070405', 3.6); for (let i = -2; i <= 2; i++) { shp(`M${i * 13 - 5.500} 43 H${i * 13 + 5.500} L${i * 13 + 4} 54 H${i * 13 - 4} Z`, L(0, 42, 0, 55, d), 2.4); shp(`M${i * 13 - 4.500} 67 H${i * 13 + 4.500} L${i * 13 + 3.500} 58 H${i * 13 - 3.500} Z`, L(0, 68, 0, 57, d), 2.4); } }
+      // mandíbula y colmillos
+      { const T = 'M22 72 Q20 88 36 89 Q66 82 74 42 Q78 14 66 -8 Q66 22 52 42 Q40 58 22 72 Z';
+        two(() => { if (on(3)) { g.save(); g.shadowColor = 'rgba(255,140,50,.8)'; g.shadowBlur = 16; g.fillStyle = '#f3e3b6'; g.fill(P(T)); g.restore(); }
+          shp(T, L(26, 86, 74, 0, on(3) ? ['#8a6a38', '#e6cf96', '#fffbe9'] : ['#1c1d22', '#3a3c44', '#5a5d67']), 5.5, () => { ln('M34 84 Q60 70 68 24', 3.4, on(3) ? 'rgba(110,72,26,.42)' : 'rgba(0,0,0,.35)'); ln('M46 60 Q58 44 63 22', 3, on(3) ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.06)'); });
+          shp('M32 58 L42 50 L62 70 L52 86 Z', L(34, 54, 60, 82, on(3) ? ['#f2c35a', '#b57a1c', '#5a3208'] : EMB_OFF), 4.5); [[42, 60], [52, 72]].forEach(([x, y]) => { g.fillStyle = on(3) ? '#fff0bf' : '#565963'; g.beginPath(); g.arc(x, y, 2.8, 0, 6.3); g.fill(); }); }); }
+      if (on(6)) { g.save(); if (!noEye) embOjos(g, 1); g.restore(); }
+      g.restore();
     }
+    function embOjos(g, k) {   // ojos rojos encendidos; k: fuerza (en el menú laten)
+      g.save(); g.globalCompositeOperation = 'lighter'; [-1, 1].forEach(s => { g.save(); g.scale(s, 1);
+        mapGlow(g, 34, -17, 66, '255,20,8', .5 * k); mapGlow(g, 34, -17, 32, '255,60,20', .9 * k);
+        { const G = g.createLinearGradient(44, -20, 118, -74); G.addColorStop(0, `rgba(255,60,24,${.95 * k})`); G.addColorStop(.5, `rgba(255,30,14,${.5 * k})`); G.addColorStop(1, 'rgba(255,20,10,0)'); g.fillStyle = G; g.fill(new Path2D('M44 -30 Q78 -44 120 -80 Q92 -36 48 -8 Z')); } g.globalCompositeOperation = 'source-over'; g.fillStyle = '#ff2a12'; g.fill(new Path2D('M12 -16 L54 -36 Q58 -12 40 -2 Q20 2 12 -16 Z')); g.fillStyle = '#ffb15a'; g.fill(new Path2D('M20 -15 L48 -28 Q50 -13 38 -7 Q26 -5 20 -15 Z')); g.fillStyle = '#fffbe0'; g.beginPath(); g.ellipse(36, -17, 7.5, 4.6, -.42, 0, 6.3); g.fill(); g.restore(); g.globalCompositeOperation = 'lighter'; });
+      g.restore();
+    }
+    // ===== v1.0.104 (Yoel, 30/12): EMBLEMA ORCO. Reemplaza a los 10 niveles de corrupción (v1.0.86). Se abre por mapa al ganarlo en Pesadilla; cada nivel enciende una parte, suma una regla y las anteriores siguen.
+    // save.emb[mapa] = nivel más alto ganado (existir = abierto), save.embS[mapa] = nivel elegido, state.cor = nivel de la partida. save.cor y save.corS (los viejos) no se borran =====
+    const DASH_CD = 5, COR_DASH = 2;   // segundos de recarga de la esquiva y cuánto se alarga desde el nivel 4 (Yoel: 5 y 10)
+    const COR_MAX = 6, COR_COL = '#ff7a45', COR_RGB = '255, 96, 48', COR_HP = 1.2, COR_HEAL = 0.5, COR_DMG = 1.3, COR_ORO = .25;
+    const COR_EQ = [0, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6];   // nivel viejo -> parte del emblema: los premios de los niveles 3, 6 y 10 quedan en 2, 4 y 6
+    const COR_TXT = ['Pesadilla, sin reglas extra', 'Los enemigos comunes tienen 20% más de vida y los campeones llegan de a dos', 'Las pociones, la regeneración y toda curación te dan la mitad', 'Los enemigos comunes y los minijefes pegan 30% más', 'Tu esquive tarda el doble en volver', 'Los minijefes pelean enfurecidos desde el principio y el último llega acompañado', 'El jefe del mapa pelea enfurecido desde el principio'];
+    const EMB_PZ = ['', 'Primera hacha', 'Segunda hacha', 'Los colmillos', 'La calavera', 'El borde de oro', 'Los ojos'];
+    const EMB_PR = [[2, 'Estela: Raíces corruptas'], [4, 'Compañero: Corazón corrupto'], [6, 'Aura: Corona de la Corrupción']];   // premios al ganar ese nivel en cualquier mapa
+    const corTx = (n, id) => n === 6 && id === 'm5' ? 'Los dos últimos minijefes llegan acompañados' : COR_TXT[n];
+    const corN = n => (state.cor | 0) >= n;   // ¿está activa la regla n en esta partida?
+    function embMigra() {   // una sola vez: lo ganado con los niveles viejos pasa a su equivalente
+      if (!save.emb) { save.emb = {}; save.embS = save.embS || {}; Object.keys(save.cor || {}).forEach(k => { save.emb[k] = COR_EQ[Math.max(0, Math.min(10, save.cor[k] | 0))]; }); Object.keys(save.corS || {}).forEach(k => { save.embS[k] = COR_EQ[Math.max(0, Math.min(10, save.corS[k] | 0))]; }); }
+      save.embS = save.embS || {};
+    }
+    const corMejor = () => Math.max(0, ...Object.values(save.emb || {}).map(v => v | 0));   // el nivel más alto ganado en cualquier mapa
+    const corHp = () => corN(1) ? COR_HP : 1, corGanado = id => Math.max(0, Math.min(COR_MAX, (save.emb || {})[id] | 0)), corAbierta = id => !!save.emb && id in save.emb, corTope = id => Math.min(COR_MAX, corGanado(id) + 1), corEleg = id => corAbierta(id) ? Math.max(0, Math.min(corTope(id), (save.embS || {})[id] | 0)) : 0;
+    function corFuria(e) {   // nivel 5 (Yoel 30/12): el minijefe pelea enfurecido desde que empieza la pelea. El mímico conserva su disfraz hasta la mitad de la vida
+      const p = state.player; if (!corN(5) || e.cF || !corMb(e) || e.dummy || inScene() || (e.hp >= e.maxHp && Math.hypot(e.x - p.x, e.y - p.y) > 420)) return;
+      e.cF = 1; e.speedMult *= 1.08; if (!e.p2 && e.arch !== 'mimic') { e.p2 = true; e.speedMult *= 1.2; e.spCd = 2.5; }
+      e.angP = .001; state.shake = Math.max(state.shake, 14); sfx(70, 0.5, 'sawtooth', 0.1); state.rings.push({ x: e.x, y: e.y, r0: 20, r1: 280, life: .7, max: .7, c: COR_RGB, w: 9 }); burst(e.x, e.y - 30, 24, COR_COL, 260);
+    }
+    const corMb = e => e && e.type === 'miniboss' && !e.custodio;   // los Custodios y Vorgath no cambian (Yoel)
     function corTick(dt) {
       if (!state.cor) return; const p = state.player;
-      if (!state.corAv && state.time > 2.5 && !inScene()) { state.corAv = 1; shout({ t: 'CORRUPCIÓN ' + state.cor, s: corTx(state.cor, CUR_MAP.id), secs: 4 }); }
+      if (!state.corAv && state.time > 2.5 && !inScene()) { state.corAv = 1; shout({ t: 'EMBLEMA ORCO ' + state.cor, s: corTx(state.cor, CUR_MAP.id), secs: 4 }); }
       const c = state.corCh; if (c) {   // nivel 4: el segundo campeón entra al lado del primero
         state.corCh = null; if (hordeTime()) { const q = projectOpen(c.x + (Math.random() < .5 ? -80 : 80), c.y + 40, 40), e = spawnEnemy(q); if (e) { Object.assign(e, { type: 'champion', speedMult: 0.95, radius: 27, bossLabel: '', mixK: '', elite: 0, orcy: false, wave: 1, cr: 0 }); e.maxHp = e.hp = Math.round(hpBase(state.time) * HP_MULT.champion); } state.corCh = null; }
       }
@@ -8706,28 +8777,31 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         state.corCo = null; const usados = new Set((state.mbVio || []).concat(state.bossPlan || [])), L = MB_ARCH.filter(a => !usados.has(a)), a = L.length ? L[Math.random() * L.length | 0] : null;
         if (a) { (state.bossPlan = state.bossPlan || []).unshift(a); const mb = spawnBoss('miniboss', 'summon', true); if (mb) { mb.summoned = 1; mb.comp = 1; mb.dormant = false; const s = k.x < p.x ? 1 : -1, q = projectOpen(p.x + s * (canvas.width * .5 + 120), p.y + 60, 60); mb.x = q.x; mb.y = q.y; shout({ t: '¡NO VINO SOLO!', s: mb.pname + ', ' + bossNm(a)[0].toLowerCase(), secs: 3.5 }); state.shake = Math.max(state.shake, 10); sfx(62, .8, 'sawtooth', .09); } }
       }
-      const B = state.corB; if (B && B.length) {
-        if (cineLock() || state.bossDefeated) B.length = 0;
-        for (const z of B) { z.t += dt; if (z.t < COR_POP.t) continue; z.done = 1; if (state.blasts.length < 30) state.blasts.push({ x: z.x, y: z.y, radius: COR_POP.r, life: .28, c: COR_RGB }); burst(z.x, z.y, 9, COR_COL, 190); sfx(120, .16, 'sawtooth', .045); if (Math.hypot(p.x - z.x, p.y - z.y) < COR_POP.r + p.radius * .3) QT = 'El estallido de un enemigo corrupto', hurtPlayer(dmgFor('normal') * COR_POP.k); }
-        state.corB = B.filter(z => !z.done);
-      }
     }
-    function corDibuja() {
-      const B = state.corB; if (!B || !B.length) return; const im = corPops(), r = COR_POP.r;
-      for (const z of B) { const q = worldToScreen(z.x, z.y); if (q.x < -90 || q.x > canvas.width + 90 || q.y < -90 || q.y > canvas.height + 90) continue; const u = z.t / COR_POP.t, k = Math.min(1, z.t / .12), d = r * 80 / 74 * k; ctx.globalAlpha = .62 + .38 * u; ctx.drawImage(im, q.x - d, q.y - d * ISO_TILT_Y, d * 2, d * 2 * ISO_TILT_Y); ctx.globalAlpha = .75 * u; ctx.fillStyle = COR_COL; ctx.beginPath(); ctx.ellipse(q.x, q.y, r * u, r * u * ISO_TILT_Y, 0, 0, 6.2832); ctx.fill(); }
-      ctx.globalAlpha = 1;
+    // ---- el emblema en pantalla: imagen quieta por nivel y, en el 6, los ojos aparte para que latan (solo opacidad, no baja los FPS) ----
+    const embU = n => cdUrl('emb' + n, 200, 200, g => { g.scale(.5, .5); paintEmb(g, n, { noEye: 1 }); }), embE = () => cdUrl('embE', 200, 200, g => { g.scale(.5, .5); g.translate(200, 200); embOjos(g, 1); });
+    const embH = (n, z, k) => `<span class="emb${n >= COR_MAX ? ' full' : ''}${k || ''}" style="width:${z}px;height:${z}px"><img src="${embU(n)}" alt="">${n >= COR_MAX ? `<img class="emO" src="${embE()}" alt="">` : ''}</span>`;
+    const EMB_CR = [0, [262, 24, 128], [10, 24, 128], [100, 172, 200], [84, 66, 232], [22, 22, 356], [112, 118, 176]];   // recorte de cada parte: x, y, lado
+    const embPz = (k, on) => cdUrl('embP' + k + (on ? 1 : 0), 34, 34, g => { const [x, y, z] = EMB_CR[k]; g.scale(34 / z, 34 / z); g.translate(-x, -y); paintEmb(g, on ? k : 0); });
+    const embFila = (n, id, nu) => `<div class="corB${n ? ' on' : ''}${n >= COR_MAX ? ' full' : ''}${nu ? ' nu' : ''}"><button class="corP" id="corMn" aria-label="Bajar el emblema" ${n <= 0 ? 'disabled' : ''}>−</button><button class="corM" id="corIn">${embH(n, 74)}<span class="corT"><b>${n ? 'Emblema orco ' + n : 'Emblema orco'}</b><small>${corTx(n, id)}</small></span><i class="corI" aria-label="Reglas y recompensas">i</i></button><button class="corP" id="corMs" aria-label="Subir el emblema" ${n >= corTope(id) ? 'disabled' : ''}>+</button></div>`;
+    function embPrende(a, b) {   // al cambiar de nivel la imagen nueva aparece sobre la anterior
+      const e = document.querySelector('.corM .emb'); if (!e) return; const v = document.createElement('img'); v.src = embU(a); v.className = 'emV'; e.appendChild(v); setTimeout(() => v.remove(), 420);
+      if (b > a) { e.classList.add('emN'); sfx(b >= COR_MAX ? 58 : 110 + b * 18, b >= COR_MAX ? .7 : .22, b >= COR_MAX ? 'sawtooth' : 'triangle', .06); if (b >= COR_MAX) sfx(87, .8, 'square', .03); } else sfx(150, .1, 'triangle', .04);
     }
-    function corGana() {   // al ganar en Pesadilla: abre la corrupción del mapa o anota el nivel ganado. Devuelve el cartel del final
-      const id = state.mapId || 'm1'; if ((state.diff | 0) < 2 || devRun() || state.lab) return ''; save.cor = save.cor || {}; const c = state.cor | 0, box = (t, s) => `<div style="margin:8px 0;padding:9px;border:1px solid ${COR_COL};border-radius:10px;background:rgba(20,83,45,.28);color:#d1fae5;font-size:13px"><b style="color:${COR_COL}">${t}</b><br>${s}</div>`;
-      const antes = corMejor(), nueva = !(id in save.cor), sube = c > (save.cor[id] | 0); if (nueva) save.cor[id] = 0; if (sube) save.cor[id] = Math.min(COR_MAX, c);
-      if (nueva && !c) return box('Se abrió la corrupción de este mapa', 'Elige el nivel junto a la dificultad, en Pesadilla'); if (!sube) return '';
-      const pr = [[3, 'Estela: Raíces corruptas'], [6, 'Compañero: Corazón corrupto'], [10, 'Aura: Corona de la Corrupción']].filter(q => antes < q[0] && c >= q[0]).map(q => `<div style="margin-top:6px;color:#fde68a"><b>Premio nuevo</b> · ${q[1]}<br><small>Está en Equipo, Apariencia</small></div>`).join('');
-      return box(`Corrupción ${c} superada`, (c >= COR_MAX ? 'Este mapa ya no tiene nada más oscuro que mostrarte' : `Se abrió el nivel ${c + 1}: ${corTx(c + 1, id).replace(/^./, q => q.toLowerCase())}`) + pr);
+    function corGana() {   // al ganar en Pesadilla: abre el emblema del mapa o anota el nivel ganado. Devuelve el cartel del final
+      const id = state.mapId || 'm1'; if ((state.diff | 0) < 2 || devRun() || state.lab) return ''; const c = state.cor | 0, box = (n, t, s) => `<div style="margin:8px 0;padding:9px;border:1px solid #b8752c;border-radius:10px;background:rgba(90,20,14,.34);color:#f3dfc0;font-size:13px;display:flex;gap:10px;align-items:center;text-align:left">${embH(n, 84)}<div style="flex:1"><b style="color:#ffb27a">${t}</b><br>${s}</div></div>`;
+      const antes = corMejor(), nueva = !(id in save.emb), sube = c > (save.emb[id] | 0); if (nueva) save.emb[id] = 0; if (sube) save.emb[id] = Math.min(COR_MAX, c);
+      if (nueva && !c) return box(0, 'Encontraste el emblema orco', 'Se enciende por partes: elige el nivel junto a la dificultad, en Pesadilla'); if (!sube) return '';
+      const pr = EMB_PR.filter(q => antes < q[0] && c >= q[0]).map(q => `<div style="margin-top:6px;color:#fde68a"><b>Premio nuevo</b> · ${q[1]}<br><small>Está en Equipo, Apariencia</small></div>`).join('');
+      return box(c, c >= COR_MAX ? 'Emblema orco completo' : `Emblema orco ${c} superado`, (c >= COR_MAX ? 'Este mapa ya no tiene nada más difícil que mostrarte' : `Se abrió el nivel ${c + 1}: ${corTx(c + 1, id).replace(/^./, q => q.toLowerCase())}`) + pr);
     }
-    function corLista(id) {   // las diez reglas, para mirarlas antes de jugar
-      const ov = document.createElement('div'); ov.className = 'confirm-box'; ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(4,2,1,.8);display:flex;align-items:center;justify-content:center;padding:14px'; const g = corGanado(id), t = corTope(id), n = corEleg(id), bx = document.createElement('div'); bx.className = 'ironPan'; bx.style.cssText = 'width:min(400px,100%);max-height:100%;overflow:auto;padding:12px 10px;color:#e9dcc0;box-shadow:0 10px 30px rgba(0,0,0,.8)';
-      bx.innerHTML = `<div class="corH">Corrupción · ${MAPS[id].name}</div><div class="corN">Cada nivel suma su regla a las anteriores. +10% de oro por nivel y mejores cofres.</div>${COR_TXT.slice(1).map((_, i) => { const k = i + 1; return `<div class="corL${k <= n ? ' on' : ''}${k > t ? ' no' : ''}"><i>${k > t ? uiI('lock') : k}</i><span>${corTx(k, id)}</span><b>${k <= g ? '✓' : ''}</b></div>`; }).join('')}`;
-      const b = document.createElement('button'); b.className = 'btn-primary bIron'; b.style.cssText = 'display:block;width:100%;margin:10px 0 0;padding:10px'; b.textContent = 'Cerrar'; b.onclick = () => ov.remove(); bx.appendChild(b); ov.appendChild(bx); ov.onclick = e => { if (e.target === ov) ov.remove(); }; document.body.appendChild(ov);
+    // lo que se gana de verdad en cada nivel, sacado de los mismos números que usa el juego (bankCoins y rollItems)
+    const embLeg = n => Math.round(DROP_W[2][3] + n / COR_MAX * 12), embGana = n => `+${Math.round(n * COR_ORO * 100)}% de oro · ${embLeg(n)}% legendario`;
+    const embPrem = (k, f) => EMB_PR.filter(q => q[0] === k).map(q => `${f || ''}${q[1]}${corMejor() >= k ? ' ✓' : ''}`).join('');
+    function corLista(id) {   // el emblema en grande y sus seis partes, para mirarlas antes de jugar
+      const ov = document.createElement('div'); ov.className = 'confirm-box'; ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(4,2,1,.8);display:flex;align-items:center;justify-content:center;padding:14px'; const g = corGanado(id), t = corTope(id), n = corEleg(id), bx = document.createElement('div'); bx.className = 'ironPan emL'; bx.style.cssText = 'width:min(420px,100%);max-height:100%;overflow:auto;padding:10px;color:#e9dcc0;box-shadow:0 10px 30px rgba(0,0,0,.8)';
+      bx.innerHTML = `<div class="emTop">${embH(n, 190)}<div><div class="corH">Emblema orco</div><div class="corN">${MAPS[id].name}. Cada parte que enciendes suma su regla y mejora lo que ganas.</div><div class="corG"><b>${n ? 'Ahora ganas' : 'Todo apagado'}</b>${n ? `${uiI('coins')} +${Math.round(n * COR_ORO * 100)}% de oro<br>Pieza legendaria al ganar: ${embLeg(n)}% (sin emblema ${embLeg(0)}%)` : `Oro normal de Pesadilla<br>Pieza legendaria al ganar: ${embLeg(0)}%`}</div></div></div>${COR_TXT.slice(1).map((_, i) => { const k = i + 1; return `<div class="corL${k <= n ? ' on' : ''}${k > t ? ' no' : ''}"><i><img src="${embPz(k, k <= n)}" alt=""></i><span><u>${EMB_PZ[k]}</u>${corTx(k, id)}<em>${embGana(k)}${embPrem(k, '<br>')}</em></span><b>${k > t ? uiI('lock') : k <= g ? '✓' : ''}</b></div>`; }).join('')}`;
+      const b = document.createElement('button'); b.className = 'btn-primary bIron'; b.style.cssText = 'display:block;width:100%;margin:8px 0 0;padding:10px;position:sticky;bottom:0'; b.textContent = 'Cerrar'; b.onclick = () => ov.remove(); bx.appendChild(b); ov.appendChild(bx); ov.onclick = e => { if (e.target === ov) ov.remove(); }; document.body.appendChild(ov);
     }
     // ===== v1.0.17: tope de enemigos vivos. Antes no había ninguno: escapando en círculos se juntaban más de 600 y dibujar cada cuadro costaba 5 veces más =====
     const HORDE_CAP = [90, 110, 130, 150];   // según el nivel de gráficos
@@ -8759,7 +8833,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         for (let i = 0; i < n; i++) { let u = (g0 + gap + (P - gap) * (i + 0.5) / n) % P, s = 0; while (u > A[s].L * 2) { u -= A[s].L * 2; s++; } const E = A[s], o = u - E.L; hvPut(E.x - E.ny * o, E.y + E.nx * o); }
       }
     };
-    function hvChamp(s) { const E = hvEdge(s), e = hvPut(E.x, E.y); if (!e) return; Object.assign(e, { type: 'champion', speedMult: 0.95, radius: 27, bossLabel: '', mixK: '', elite: 0 }); e.maxHp = e.hp = Math.round(hpBase(state.time) * HP_MULT.champion); if (corN(4)) state.corCh = { x: e.x, y: e.y }; }   // al frente viene un campeón
+    function hvChamp(s) { const E = hvEdge(s), e = hvPut(E.x, E.y); if (!e) return; Object.assign(e, { type: 'champion', speedMult: 0.95, radius: 27, bossLabel: '', mixK: '', elite: 0 }); e.maxHp = e.hp = Math.round(hpBase(state.time) * HP_MULT.champion); if (corN(1)) state.corCh = { x: e.x, y: e.y }; }   // al frente viene un campeón
     const HV_SIDES = { pinza: s => [s, (s + 2) % 4], anillo: () => [0, 1, 2, 3] };
     function hvLaunch(V, f, dev) {
       const p = state.player, u = Math.max(0, Math.min(1, (state.time - HV_T0) / 300)), k = dev ? 1 : V.k, L = k < 0.4 ? ['muro', 'jauria'] : ['muro', 'jauria', 'pinza', 'falange', 'anillo'].filter(q => q !== V.last);
@@ -8870,13 +8944,13 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function updateWrath(dt) {
       const p = state.player, W = state.wr || (state.wr = { x: p.x, y: p.y, zx: 0, zy: 0, id: 'm1', t: 0, on: 0, k: 0, cd: 0, n: 0, said: 0, px: p.x, py: p.y, go: 0 }), dev = state.dev.wr, mv = p.isMoving || p.dashT > 0 ? Math.hypot(p.x - (W.px || 0), p.y - (W.py || 0)) : 0; W.px = p.x; W.py = p.y; W.go = W.go || 0;
       W.k = Math.max(0, Math.min(1, W.k + (W.on ? dt / 0.35 : -dt / 0.6)));
-      const live = (state.time >= (corN(3) ? 180 : WR_T0) && hordeTime()) || (dev && !cineLock() && !hasBoss());
+      const live = (state.time >= WR_T0 && hordeTime()) || (dev && !cineLock() && !hasBoss());
       if (!live || Math.hypot(p.x - W.x, p.y - W.y) > WR_R) { W.x = p.x; W.y = p.y; W.t = W.on = 0; return; }
       const u = wrU(), K = WRATH[wrId()];
       // v1.0.40: el tiempo corre solo con el héroe quieto. Un paso corto (WR_STEP, unos 0,2 s caminando) vuelve la cuenta a cero; que te empujen o caminar contra un árbol no cuenta como moverse
       if (!W.on) {
         if (mv > dt * 25) { W.go += mv; if (W.go >= WR_STEP) { W.go = W.t = 0; W.x = p.x; W.y = p.y; } return; }
-        W.t += dt; if (W.t < (dev ? 1.5 : (5 - 1.5 * u) * (corN(3) ? COR_FUR : 1)) || skyBusy()) return;
+        W.t += dt; if (W.t < (dev ? 1.5 : (5 - 1.5 * u)) || skyBusy()) return;
         W.on = 1; W.go = 0; W.zx = W.x = p.x; W.zy = W.y = p.y; W.id = wrId(); W.n = W.cd = 0; state.shake = Math.max(state.shake, 4); sfx(46, 1, 'sawtooth', 0.07); sfx(61, 0.8, 'square', 0.03); burst(p.x, p.y, 10, K.col, 150);
         state.texts.push({ x: p.x, y: p.y - 52, v: '¡Muévete!', c: K.col, life: 1.3 }); if (!W.said) { W.said = 1; const N = save.wrS = save.wrS || {}, id = W.id; if ((N[id] || 0) < 3) { N[id] = (N[id] || 0) + 1; shout({ t: '¡NO TE QUEDES QUIETO!', s: K.say, secs: 3 }); } }   // el cartel, las tres primeras partidas de cada mapa
       }
@@ -9049,7 +9123,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if ((!labelOverride || labelOverride === 'summon') && !state.lab && !b.vorgath && state.custodio !== 'on') { if (kind === 'miniboss') { state.mbVio = (state.mbVio || []).concat(b.arch); vioRec('mb', state.mbVio, 12); } else vioRec('fin', [CUR_MAP.id + ':' + (b.corrupt ? 'corr' : b.arch)], 6); }
       if (state.stats && labelOverride !== 'summon') (state.stats.bosses = state.stats.bosses || []).push({ a: b.corrupt ? 'c:' + b.corrupt : b.vorgath ? 'v' : b.arch, n: b.pname, f: kind === 'finalboss' ? 1 : 0, k: 0 });
       showToast(`¡Apareció ${b.bossLabel}!${state.pendArena && state.pendArena.boss === b ? ' · Sigue la flecha' : ''}`);   // v262: sin nombres de elementos (la barra muestra los íconos)
-      if (kind === 'miniboss' && !labelOverride && !state.lab && state.custodio !== 'on' && ((corN(9) && b.bi === 4) || (corN(10) && b.bi === 3 && CUR_MAP.id === 'm5'))) state.corCo = { t: 2.6, x: b.x };
+      if (kind === 'miniboss' && !labelOverride && !state.lab && state.custodio !== 'on' && ((corN(5) && b.bi === 4) || (corN(6) && b.bi === 3 && CUR_MAP.id === 'm5'))) state.corCo = { t: 2.6, x: b.x };
       if (kind === 'finalboss' && b.arch === 'twins' && !b.corrupt) jauNace(b);
       return b;
     }
@@ -10455,7 +10529,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     try { if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); } catch (e) {}   // le pide al navegador que no borre lo guardado (Firefox lo pregunta con un cartel: ahí no)
     save.mapOwned = save.mapOwned || { m1: 1 }; save.mapWins = save.mapWins || {}; save.best = save.best || {}; { const c = save.ach && save.ach.n && save.ach.n.cust; if (c && !(save.best.m5 || {}).custodio) (save.best.m5 = save.best.m5 || {}).custodio = c; } save.endlessBest = save.endlessBest || {}; save.mapSel = save.mapSel || 'm1';
     if (save.mapWins.m1 === undefined) save.mapWins.m1 = (save.history || []).filter(x => !x.dev && x.res === 'win').length;
-    save.cor = save.cor || {}; save.corS = save.corS || {}; Object.keys(((save.ach || {}).m || {}).wpm || {}).forEach(k => { if (!(k in save.cor)) save.cor[k] = 0; });   // v1.0.86: quien ya ganó un mapa en Pesadilla tiene su corrupción abierta
+    embMigra(); Object.keys(((save.ach || {}).m || {}).wpm || {}).forEach(k => { if (!(k in save.emb)) save.emb[k] = 0; });   // v1.0.86: quien ya ganó un mapa en Pesadilla tiene su corrupción abierta
     save.combos = save.combos || {}; save.chests = save.chests || []; save.inv = save.inv || []; save.equip = save.equip || {}; save.nid = save.nid || 1;
     // v1.0.79: el menú se va mostrando de a poco. Quien ya jugó alguna vez (cualquier rastro de progreso) ve todo como siempre: ver.all
     if (!save.ver) save.ver = save.coins > 0 || +(save.prog || {}).kills > 0 || (save.history || []).length || save.inv.length || save.chests.length || Object.values(save.mapWins).some(n => n > 0) || (save.tree2 || save.tree || []).some(n => n > 0) || Object.keys((save.ach || {}).n || {}).length || Object.keys(save.combos).length || Object.keys(save.best).length ? { all: 1 } : {};
@@ -10597,7 +10671,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
 
     function bankCoins(win = false) {
       if (devRun()) { persist(); return 0; }   // 1.0.27 (Yoel): las partidas DEV no dan oro, cofres, combos ni suben el % de Excelente
-      const pl = state.player || {}, mult = (pl.coinMult || 1) * D().coin * (1 + .1 * (state.cor | 0)) * (pl.id && pl.id === goldHeroOfDay() ? 1.1 : 1);   // v264: héroe del día +10% de oro
+      const pl = state.player || {}, mult = (pl.coinMult || 1) * D().coin * (1 + COR_ORO * (state.cor | 0)) * (pl.id && pl.id === goldHeroOfDay() ? 1.1 : 1);   // v264: héroe del día +10% de oro
       const coins = Math.floor((Math.floor((state.kills - (state.hvK || 0) * (1 - HV_XP)) / 60) + (state.endless ? Math.floor((state.time - state.endless.t0) / 60) * 8 : 0) + state.bossKills * 5 + state.missionsDone * (5 + (pl.missionCoin || 0)) + (win ? 25 : 0)) * mult) + (win ? state.vaultCoins || 0 : 0);
       save.coins += coins; aN('co', coins);
       persist();
@@ -10697,14 +10771,14 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (win && !state.bigOpened) return [];   // ganaste pero dejaste el cofre del jefe
       if (!win && state.time < 300) return [];
       if (!win && Math.random() > 0.5) return [];
-      const c = { w: win ? 1 : 0, n: 1, d: state.diff | 0 }, L = [c]; if (state.cor) c.cr = state.cor;   // el cofre se guarda sin abrir: se abre en el menú Equipo
+      const c = { w: win ? 1 : 0, n: 1, d: state.diff | 0 }, L = [c]; if (state.cor) c.em = state.cor;   // el cofre se guarda sin abrir: se abre en el menú Equipo
       if (win) { c.x = 1; if (finExc()) { c.exc = 1; save.exc = 0; } }
       if (p.key && p.key.doubleChest) L.push({ w: c.w, n: 1, d: c.d, ...(c.cr ? { cr: c.cr } : {}) });   // Fortuna Dorada: dos cofres, cada uno con su objeto
       save.chests.push(...L); cofSella(); persist(); updEquipBadge(); return L;
     }
     function updEquipBadge() { const b = document.getElementById('equipBadge'); if (!b) return; const n = save.chests.length; b.textContent = n; b.style.display = n ? '' : 'none'; verPinta(); }
     function rollItems(win, n, dif, cr) {   // los Excelentes ya no se sortean acá: ver cofSella (v1.0.72)
-      const k = Math.max(0, Math.min(COR_MAX, cr | 0)), w = (win ? DROP_W : DROP_L)[dif | 0].map((v, i) => v + k * (win ? [-1.8, 0, .6, 1.2] : [-1, 0, .6, .4])[i]), out = [];   // v1.0.86: en corrupción 10, 14% común, 32% raro, 28% épico y 26% legendario   // v1.0.64 (Yoel): cuanto más difícil, mejores piezas
+      const k = Math.max(0, Math.min(10, +cr || 0)), w = (win ? DROP_W : DROP_L)[dif | 0].map((v, i) => v + k * (win ? [-1.8, 0, .6, 1.2] : [-1, 0, .6, .4])[i]), out = [];   // v1.0.86: en corrupción 10, 14% común, 32% raro, 28% épico y 26% legendario   // v1.0.64 (Yoel): cuanto más difícil, mejores piezas
       for (let i = 0; i < n; i++) {
         let x = Math.random() * 100, r = 0; while (r < 3 && x >= w[r]) { x -= w[r]; r++; }
         out.push(makeItem(Math.floor(Math.random() * 9), r));
@@ -11613,7 +11687,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function useDash() {
       const p = state.player;
       if (state.mode !== 'playing' || p.dashCd > 0 || cineLock()) return;
-      p.dashCd = 4 * p.cdMult * (p.dashMult || 1); p.dashT = 0.18; p.inv = p.key && p.key.longDash ? 0.6 : 0.4; p.dashSafe = (state.simT || 0) + p.inv;
+      p.dashCd = DASH_CD * (corN(4) ? COR_DASH : 1) * p.cdMult * (p.dashMult || 1); p.dashT = 0.18; p.inv = p.key && p.key.longDash ? 0.6 : 0.4; p.dashSafe = (state.simT || 0) + p.inv;
       sfx(440, 0.15, 'sine', 0.06); if (state.ach) { state.ach.dash++; if (!state.ach.done) aIn(state.ach.n, 'dash'); }
       if (p.id === 'rogue') rogueDash(p);
       modDash(p); if (state.pact) pactDash(p);
@@ -15774,7 +15848,6 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         Object.assign(e, { type: 'hunter', x: sp.x, y: sp.y, radius: 20, speedMult: 0, heading: Math.atan2(p.y - sp.y, p.x - sp.x), hitCd: 0 });
         e.maxHp = e.hp = 1e9; m.mon = e;
       }
-      if (corN(6) && !COR_SOBREV.has(type) && m.left < 900) m.left = Math.round(m.left * COR_MIS);
       m.total = m.left;
       if (!quiet && !m.waiting) showToast(`Misión: ${m.text}`);
       if (m.waiting) showToast(`Misión: ${m.text} · acércate para empezar`);
@@ -16105,7 +16178,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // Torre y escolta no empiezan hasta que el jugador entra en rango: así no los matan antes de que te des cuenta
     const MISSION_ACT = 400;   // el héroe tiene que estar más cerca para que arranque
     function activateMission(m) {
-      m.waiting = false; m.hinted = true; if (m.type === 'escort') m.left = Math.round(escLimit(m) * (corN(6) ? COR_MIS : 1));
+      m.waiting = false; m.hinted = true; if (m.type === 'escort') m.left = escLimit(m);
       const hint = document.getElementById('missionHint'); if (hint) hint.style.display = 'none';
       const T = m.tower;
       if (m.type === 'escort') {
@@ -19839,8 +19912,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         B(g, '30 orbes de experiencia', () => { for (let i = 0; i < 30; i++) { const o = xpPool.acquire(), a = i * 2.4, r = 130 + i * 5; Object.assign(o, { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, value: [3, 15, 60][i % 3], big: false, radius: 6, magnetized: false }); } closeDev(); });
         B(g, 'Aliado al azar', () => { const L = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h)); spawnAlly(L[Math.floor(Math.random() * L.length)], p.x + 70, p.y); closeDev(); });
         B(g, 'Cofre de recompensa', () => { T('Se gana al terminar la partida'); }, { keep: true });
-        B(g, 'Corrupción −', () => { state.cor = Math.max(0, (state.cor | 0) - 1); T('Corrupción ' + state.cor + ': ' + corTx(state.cor, CUR_MAP.id)); }, { re: true }); B(g, 'Corrupción +', () => { state.cor = Math.min(COR_MAX, (state.cor | 0) + 1); T('Corrupción ' + state.cor + ': ' + corTx(state.cor, CUR_MAP.id)); }, { re: true });
-        B(g, 'Corrupción de esta partida: ' + (state.cor | 0), () => T(corTx(state.cor | 0, CUR_MAP.id)), { full: true, keep: true });
+        B(g, 'Emblema −', () => { state.cor = Math.max(0, (state.cor | 0) - 1); T('Emblema ' + state.cor + ': ' + corTx(state.cor, CUR_MAP.id)); }, { re: true }); B(g, 'Emblema +', () => { state.cor = Math.min(COR_MAX, (state.cor | 0) + 1); T('Emblema ' + state.cor + ': ' + corTx(state.cor, CUR_MAP.id)); }, { re: true });
+        B(g, 'Emblema de esta partida: ' + (state.cor | 0), () => T(corTx(state.cor | 0, CUR_MAP.id)), { full: true, keep: true });
         B(g, 'Furia del mapa: ' + (state.dev.wr ? 'SÍ' : 'NO'), () => { state.dev.wr = !state.dev.wr; }, { on: state.dev.wr, re: true, full: true });
         [['muro', 'Oleada: muro'], ['pinza', 'Oleada: pinza'], ['anillo', 'Oleada: anillo'], ['jauria', 'Oleada: jauría'], ['falange', 'Oleada: falange']].forEach(([k, l]) => B(g, l, () => { hvLaunch(state.hv || (state.hv = hvNew()), k, 1); closeDev(); }));
       } else if (key === '4.tiempo') {
@@ -19865,7 +19938,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         B(g2, 'Desbloquear personajes', () => { save.unlocked = save.unlocked || {}; HEROES.forEach(h => { save.unlocked[h.id] = 1; }); persist(); renderHeroSel(); T('Personajes desbloqueados'); }, { re: true });
         B(g2, 'Bloquear jefes y mapas', () => { devBakUp(); save.mapWins = { m1: 0 }; save.mapOwned = { m1: 1 }; save.thrones = {}; save.mapSel = 'm1'; persist(); renderMapBar(); T('Jefes y mapas bloqueados'); }, { re: true });
         B(g2, 'Desbloquear jefes y mapas', () => { devBakUp(); MAP_ORDER.forEach(id => { save.mapOwned[id] = 1; save.mapWins[id] = Math.max(1, save.mapWins[id] || 0); }); persist(); renderMapBar(); T('Jefes y mapas desbloqueados'); }, { re: true });
-        B(g2, 'Corrupción: abrir los 10 niveles', () => { devBakUp(); MAP_ORDER.forEach(id => { save.cor[id] = COR_MAX; }); persist(); renderMapBar(); T('Corrupción abierta en los 5 mapas'); }, { re: true }); B(g2, 'Corrupción: cerrar', () => { devBakUp(); save.cor = {}; save.corS = {}; persist(); renderMapBar(); T('Corrupción cerrada'); }, { re: true });
+        B(g2, 'Emblema: abrir los 6 niveles', () => { devBakUp(); MAP_ORDER.forEach(id => { save.emb[id] = COR_MAX; }); persist(); renderMapBar(); T('Emblema abierto en los 5 mapas'); }, { re: true }); B(g2, 'Emblema: cerrar', () => { devBakUp(); save.emb = {}; save.embS = {}; persist(); renderMapBar(); T('Emblema cerrado'); }, { re: true });
         B(g2, 'Logros: la mitad', () => { devBakUp(); achDev(.5); rankBtnUpd(); T('Logros a la mitad: ábrelos en el menú'); }, { re: true }); B(g2, 'Logros: todos', () => { devBakUp(); achDev(1); rankBtnUpd(); T('Todos listos para reclamar'); }, { re: true }); B(g2, 'Ver el platino', () => { platVer = true; platUi(); platOpen(); T('La portada y el menú se ven de platino hasta que cierres el juego. No se guarda nada'); });
         B(g2, 'Logros: empezar de cero', () => { devBakUp(); save.ach = { n: {}, x: {}, m: {}, v: {}, c: {} }; persist(); rankBtnUpd(); T('Logros en cero'); }, { re: true, full: true });
         B(g2, 'Ver la portada ahora', () => { saveRun(); devReload(); }, { full: true, keep: true });
@@ -20438,8 +20511,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (e.type === 'miniboss' || e.type === 'finalboss') {
           if (e.jau !== 2 && (!e.dormant || state.duelCut) && !(e.comp && activeBoss)) activeBoss = e;
           if (!e.dummy) { const R = bossCapR(e), RK = bossRes(e); e.bk = Math.min(R * RK, (e.bk === undefined ? R * RK : e.bk) + R * dtU); e.capR = R; } // el tope se recarga con dt real (state.time se congela en misiones/minijefes)
-          if (corN(5) && !e.cF && corMb(e) && !e.dummy && e.hp < e.maxHp * COR_RAGE) { e.cF = 1; e.speedMult *= 1.08; e.angP = .001; showToast(`¡La corrupción se apodera de ${e.pname}!`); state.rings.push({ x: e.x, y: e.y, r0: 20, r1: 280, life: .7, max: .7, c: COR_RGB, w: 9 }); burst(e.x, e.y - 30, 24, COR_COL, 260); }
-          if (!e.p2 && (e.hp < e.maxHp * 0.5 || (corN(10) && e.type === 'finalboss' && !e.vorgath && !e.dummy && !e.dormant && state.arena && !inScene()))) {
+          corFuria(e);
+          if (!e.p2 && (e.hp < e.maxHp * 0.5 || (corN(6) && e.type === 'finalboss' && !e.vorgath && !e.dummy && !e.dormant && state.arena && !inScene()))) {
             e.p2 = true; e.speedMult *= 1.2; e.spCd = 2.5; if (!e.vorgath && !e.dummy) e.angP = .001;
             showToast(`¡${e.bossLabel} se enfurece!`); state.shake = Math.max(state.shake, 14); sfx(70, 0.5, 'sawtooth', 0.1);
             state.rings.push({ x: e.x, y: e.y, r0: 20, r1: 260, life: 0.6, max: 0.6, c: '239, 68, 68', w: 8 });
@@ -20587,8 +20660,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const bossBarWrap = document.getElementById('bossBarWrap');
       if (activeBoss) {
         bossBarWrap.style.display = 'block'; bossBarLook(activeBoss); bossBarWrap.classList.toggle('warlord', !!activeBoss.vorgath);   // v307: barra del verdadero Warlord con brillo y destellos
-        { const nl = document.getElementById('bossNameLabel'), bEl = [], key = activeBoss.bossLabel + (activeBoss.p2 ? ' · FURIA' : '') + '|' + bEl.join();
-          if (nl._k !== key) { nl._k = key; nl.innerHTML = bEl.map(k => `<img src="${elemIconUrl(k)}" style="width:${bEl.length > 3 ? 22 : 19}px;height:${bEl.length > 3 ? 22 : 19}px;vertical-align:-3px;margin-right:2px">`).join('') + (bEl.length ? ' ' : '') + ''; nl.appendChild(document.createTextNode(activeBoss.bossLabel + (activeBoss.p2 ? ' · FURIA' : ''))); } }
+        { const nl = document.getElementById('bossNameLabel'), bEl = [], key = activeBoss.bossLabel + (activeBoss.p2 || activeBoss.cF ? ' · FURIA' : '') + '|' + bEl.join();
+          if (nl._k !== key) { nl._k = key; nl.innerHTML = bEl.map(k => `<img src="${elemIconUrl(k)}" style="width:${bEl.length > 3 ? 22 : 19}px;height:${bEl.length > 3 ? 22 : 19}px;vertical-align:-3px;margin-right:2px">`).join('') + (bEl.length ? ' ' : '') + ''; nl.appendChild(document.createTextNode(activeBoss.bossLabel + (activeBoss.p2 || activeBoss.cF ? ' · FURIA' : ''))); } }
         if (!((state.bhT = (state.bhT || 0) - dt) > 0)) { state.bhT = 0.1; document.getElementById('bossHpLabel').textContent = `${Math.ceil(activeBoss.hp)} / ${activeBoss.maxHp}`; document.getElementById('bossHpFill').style.width = `${Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100).toFixed(1)}%`; }
       } else if (state.mission && (state.mission.type === 'zone' || state.mission.type === 'escort') && state.tower && state.tower.active) {
         const T = state.tower;
@@ -20785,7 +20858,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       achCommit(result); if (state.stats) state.stats.end = state.time;   // v1.0.2: sin esto el historial calculaba el daño por segundo con el reloj del menú
       state.recorded = true;
       save.history = save.history || [];
-      save.history.unshift({ ts: Date.now(), hero: state.player.id, name: state.player.name, res: result, map: state.mapId, time: Math.round(state.time), lvl: state.level, kills: state.kills, boss: state.bossKills, diff: state.diff | 0, ...(state.cor ? { cor: state.cor } : {}), mis: state.missionsDone, det: runDetail(coins), st: JSON.parse(JSON.stringify(state.stats)), ...(devRun() ? { dev: 1 } : {}) });
+      save.history.unshift({ ts: Date.now(), hero: state.player.id, name: state.player.name, res: result, map: state.mapId, time: Math.round(state.time), lvl: state.level, kills: state.kills, boss: state.bossKills, diff: state.diff | 0, ...(state.cor ? { emb: state.cor } : {}), mis: state.missionsDone, det: runDetail(coins), st: JSON.parse(JSON.stringify(state.stats)), ...(devRun() ? { dev: 1 } : {}) });
       { let a = 0, b = 0; save.history = save.history.filter(h => h.dev ? ++b <= 10 : ++a <= 40); }   // 1.0.27: las 40 últimas normales y las 10 últimas DEV, cada una con su lugar
       if (!devRun() && (result !== 'quit' || state.time >= 60)) { save.ver.p = (save.ver.p || 0) + 1; verMira(); }
       state.newUnlocks = [];
@@ -20845,7 +20918,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (!save.chests.length) return;
       cofSella(); const pl = gr === undefined ? save.chests : save.chests.filter(c => cofGr(c) === gr), cs = todos ? pl.slice() : pl.slice(0, 1), c = cs[0], items = []; if (!c) return;
       persistLote(() => cs.forEach(c => {
-        save.chests.splice(save.chests.indexOf(c), 1); aN('ch'); items.push(...(c.exc ? [randExc()] : rollItems(!!c.w, 1, cofDif(c), c.cr)));   // un cofre, un objeto
+        save.chests.splice(save.chests.indexOf(c), 1); aN('ch'); items.push(...(c.exc ? [randExc()] : rollItems(!!c.w, 1, cofDif(c), c.em ? c.em / COR_MAX * 10 : c.cr)));   // un cofre, un objeto
       }));
       updEquipBadge();
       const N = cs.length, cd = N === 1 && c.daily ? undefined : cs.reduce((m, q) => Math.max(m, cofDif(q)), 0), top = items.reduce((m, i) => Math.max(m, i.r), 0), ov = document.createElement('div'), $q = s => ov.querySelector(s), CM = cofMejor(cs), PD = esDerr(CM);
@@ -20854,7 +20927,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const D = $q('.cofD'); let fase = 0;
       const abre = () => {
         if (fase) return; fase = 1; if (!ov.isConnected) return; ov.classList.add('ya'); COF.destello(top);
-        D.innerHTML = `<div class="cofT">${N > 1 ? `¡${N} cofres abiertos!` : c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : '¡Equipo conseguido!'}</div>${N === 1 && !c.daily ? `<div style="margin:-6px 0 4px;font:700 12.5px system-ui;color:${DIFFS[cd].col}">Cofre de ${PD ? 'derrota ·' : 'dificultad'} ${DIFFS[cd].n}${c.cr ? ' · Corrupción ' + c.cr : ''}</div>` : ''}`;
+        D.innerHTML = `<div class="cofT">${N > 1 ? `¡${N} cofres abiertos!` : c.daily ? `¡Cofre diario, día ${c.daily} de 7!` : '¡Equipo conseguido!'}</div>${N === 1 && !c.daily ? `<div style="margin:-6px 0 4px;font:700 12.5px system-ui;color:${DIFFS[cd].col}">Cofre de ${PD ? 'derrota ·' : 'dificultad'} ${DIFFS[cd].n}${c.em ? ' · Emblema ' + c.em : c.cr ? ' · Corrupción ' + c.cr : ''}</div>` : ''}`;
         if (N > 1) varios(); else items.forEach((it, i) => {
           const row = document.createElement('div'); row.className = 'cofP' + (it.r === 4 ? ' gl4' : ''); row.style.cssText = `border-color:${RCOL[it.r]};box-shadow:${gearGlow(it.r)};animation-delay:${.12 + i * .35}s`;
           row.appendChild(gearCanvas(it.slot, it.r, 68, it.set)); row.insertAdjacentHTML('beforeend', ficha(it)); D.appendChild(row);
@@ -21330,7 +21403,6 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       ctx.ellipse(0, 4 * scale, (e.type === 'gold' ? 21 : 15) * scale, (e.type === 'gold' ? 9 : 8) * scale, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      if (e.cr && !BAKE && hordeMob(e)) { ctx.drawImage(glowSpr(COR_COL), -34, -58, 68, 74); }   // v1.0.86: el común corrupto brilla en verde
       if ((e.type === 'hunter' && !e.weak) || e.type === 'champion') {   // el dorado ya no lleva círculo
         const hu = e.type === 'hunter', ap = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * (hu ? 7 : 4)), ar = 50 + ap * 8;   // aura suave que pulsa (antes: aro)
         const ag = ctx.createRadialGradient(0, -26, 6, 0, -26, ar), ac = hu ? '239,68,68' : '251,146,60';
@@ -22363,7 +22435,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       drawNWGround(); drawMdGround();
       state.zones.forEach(drawZone);
       state.decals.forEach(d => { const q = worldToScreen(d.x, d.y); fxG(fxTex.scorch(), q.x, q.y, d.r * 1.1, d.x % 6, d.life / 1.2); });
-      drawTroGround(); drawTrail(); esDraw(0); drawFxGround(); corDibuja(); drawHazards(); drawMboGround();
+      drawTroGround(); drawTrail(); esDraw(0); drawFxGround(); drawHazards(); drawMboGround();
       if (state.hatch) drawPortal(worldToScreen(state.hatch.x, state.hatch.y));
       if (state.altar) drawAltar(state.altar);
       const ms = state.mission;
@@ -23095,6 +23167,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       devMapPick = MAPS[R.map] ? R.map : null; startGame(R.hero); cosEnt = null; runBack(raw);   // startGame la borra: se repone hasta que se vuelva a guardar
       for (const k in R.st) { if (RUN_SKIP.has(k)) continue; const v = R.st[k], cur = state[k];
         if (cur instanceof Set) { cur.clear(); (v instanceof Set ? v : []).forEach(x => cur.add(x)); } else state[k] = v; }
+      if (state.cor && !R.st.embV) state.cor = COR_EQ[Math.min(10, state.cor | 0)];   // v1.0.104: una partida empezada con los niveles viejos sigue en el equivalente
       const P = state.player; for (const k in R.pl) P[k] = R.pl[k];
       { let n = Object.values(state.elements || {}).reduce((a, v) => a + (v || 0), 0); state.elements = ALL_ELS(); state.trophies = state.trophies || {}; const L = Object.keys(TROPHY).filter(k => !troLv(k)).sort(() => Math.random() - 0.5); for (; n > 0 && L.length; n--) state.trophies[L.pop()] = 1; refreshCombos(); }   // v346: elementos de una partida vieja pasan a trofeos
       P.inv = Math.max(P.inv || 0, 2); P.hurtT = 0; P.dashT = 0;
@@ -23363,10 +23436,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const mapPlayable = () => ownsMap(viewMap);
     function renderDiffBar() {
       const d = DIFFS[save.diff], f = v => String(v).replace('.', ',');
-      const cor = save.diff === 2 && ownsMap(viewMap) && corAbierta(viewMap), cn = corEleg(viewMap), nu = cor && !(viewMap in save.corS);
+      const cor = save.diff === 2 && ownsMap(viewMap) && corAbierta(viewMap), cn = corEleg(viewMap), nu = cor && !(viewMap in save.embS);
       $('diffBar').innerHTML = `<div class="df-row">${DIFFS.map((x, i) => `<button class="df-btn${i === save.diff ? ' on' : ''}" data-d="${i}" style="--c:${x.col}"><span>${uiI(['shield', 'swords', 'skull'][i])}</span><b>${x.n}</b></button>`).join('')}</div>`
-        + (cor ? `<div class="corB${cn ? ' on' : ''}${nu ? ' nu' : ''}"><button class="corP" id="corMn" aria-label="Bajar la corrupción" ${cn <= 0 ? 'disabled' : ''}>−</button><button class="corM" id="corIn"><b>Corrupción ${cn}</b><small>${corTx(cn, viewMap)}</small></button><button class="corP" id="corMs" aria-label="Subir la corrupción" ${cn >= corTope(viewMap) ? 'disabled' : ''}>+</button></div>` : `<div class="df-sub">${['Experiencia estándar.', 'Jefes más rápidos, más oro y mejores cofres.', 'Jefes aún más rápidos y los mejores cofres. Solo para valientes.'][save.diff] || ''}</div>`);
-      if (cor) { const id = viewMap, va = d => { save.corS[id] = Math.max(0, Math.min(corTope(id), cn + d)); persist(); renderDiffBar(); }; $('corMn').onclick = () => va(-1); $('corMs').onclick = () => va(1); $('corIn').onclick = () => { va(0); corLista(id); }; }
+        + (cor ? embFila(cn, viewMap, nu) : `<div class="df-sub">${['Experiencia estándar.', 'Jefes más rápidos, más oro y mejores cofres.', 'Jefes aún más rápidos y los mejores cofres. Solo para valientes.'][save.diff] || ''}</div>`);
+      if (cor) { const id = viewMap, va = d => { const n = Math.max(0, Math.min(corTope(id), cn + d)); save.embS[id] = n; persist(); renderDiffBar(); if (n !== cn) embPrende(cn, n); }; $('corMn').onclick = () => va(-1); $('corMs').onclick = () => va(1); $('corIn').onclick = () => { va(0); corLista(id); }; }
       $('diffBar').querySelectorAll('.df-btn').forEach(b => b.onclick = () => { save.diff = +b.dataset.d; persist(); renderDiffBar(); });
     }
     // v355: dibuja de a poquito, mientras estás en la portada o el menú, lo que antes se dibujaba recién al abrir cada pantalla (por eso la primera vez tardaba)
@@ -23408,7 +23481,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       let stat = '', buy = '';
       if (owned) {
         const nx = MAPS[MAP_ORDER[i + 1]];
-        stat = `Victorias: ${wins}${corGanado(M.id) ? ` <span class="corSe">Corrupción ${corGanado(M.id)}</span>` : ''}`;
+        stat = `Victorias: ${wins}${corGanado(M.id) ? ` <span class="corSe">Emblema ${corGanado(M.id)}</span>` : ''}`;
       } else {
         const pv = MAPS[M.need], w = save.mapWins[M.need] || 0, okW = w >= M.winsNeed, okC = save.coins >= M.price;
         stat = `${uiI('lock')} Gana ${M.winsNeed} partidas en ${pv.name}: ${Math.min(w, M.winsNeed)}/${M.winsNeed}`;
