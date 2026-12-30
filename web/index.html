@@ -1147,7 +1147,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.104</div>
+    <div id="titleVer">v1.0.105</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1168,7 +1168,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.104</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.105</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -8796,11 +8796,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       return box(c, c >= COR_MAX ? 'Emblema orco completo' : `Emblema orco ${c} superado`, (c >= COR_MAX ? 'Este mapa ya no tiene nada más difícil que mostrarte' : `Se abrió el nivel ${c + 1}: ${corTx(c + 1, id).replace(/^./, q => q.toLowerCase())}`) + pr);
     }
     // lo que se gana de verdad en cada nivel, sacado de los mismos números que usa el juego (bankCoins y rollItems)
-    const embLeg = n => Math.round(DROP_W[2][3] + n / COR_MAX * 12), embGana = n => `+${Math.round(n * COR_ORO * 100)}% de oro · ${embLeg(n)}% legendario`;
+    const embLeg = n => Math.round(DROP_W[2][3] + n / COR_MAX * 12), embGana = n => `Oro +${Math.round(n * COR_ORO * 100)}% · Pieza legendaria ${embLeg(n)}%`;
     const embPrem = (k, f) => EMB_PR.filter(q => q[0] === k).map(q => `${f || ''}${q[1]}${corMejor() >= k ? ' ✓' : ''}`).join('');
     function corLista(id) {   // el emblema en grande y sus seis partes, para mirarlas antes de jugar
       const ov = document.createElement('div'); ov.className = 'confirm-box'; ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(4,2,1,.8);display:flex;align-items:center;justify-content:center;padding:14px'; const g = corGanado(id), t = corTope(id), n = corEleg(id), bx = document.createElement('div'); bx.className = 'ironPan emL'; bx.style.cssText = 'width:min(420px,100%);max-height:100%;overflow:auto;padding:10px;color:#e9dcc0;box-shadow:0 10px 30px rgba(0,0,0,.8)';
-      bx.innerHTML = `<div class="emTop">${embH(n, 190)}<div><div class="corH">Emblema orco</div><div class="corN">${MAPS[id].name}. Cada parte que enciendes suma su regla y mejora lo que ganas.</div><div class="corG"><b>${n ? 'Ahora ganas' : 'Todo apagado'}</b>${n ? `${uiI('coins')} +${Math.round(n * COR_ORO * 100)}% de oro<br>Pieza legendaria al ganar: ${embLeg(n)}% (sin emblema ${embLeg(0)}%)` : `Oro normal de Pesadilla<br>Pieza legendaria al ganar: ${embLeg(0)}%`}</div></div></div>${COR_TXT.slice(1).map((_, i) => { const k = i + 1; return `<div class="corL${k <= n ? ' on' : ''}${k > t ? ' no' : ''}"><i><img src="${embPz(k, k <= n)}" alt=""></i><span><u>${EMB_PZ[k]}</u>${corTx(k, id)}<em>${embGana(k)}${embPrem(k, '<br>')}</em></span><b>${k > t ? uiI('lock') : k <= g ? '✓' : ''}</b></div>`; }).join('')}`;
+      bx.innerHTML = `<div class="emTop">${embH(n, 190)}<div><div class="corH">Emblema orco</div><div class="corN">${MAPS[id].name}. Cada parte que enciendes suma su regla y mejora lo que ganas.</div><div class="corG"><b>${n ? 'Ahora ganas' : 'Todo apagado'}</b>${n ? `${uiI('coins')} +${Math.round(n * COR_ORO * 100)}% de oro<br>Probabilidad de pieza legendaria al ganar: sube de ${embLeg(0)}% a ${embLeg(n)}%` : `Oro normal de Pesadilla<br>Probabilidad de pieza legendaria al ganar: ${embLeg(0)}%`}</div></div></div>${COR_TXT.slice(1).map((_, i) => { const k = i + 1; return `<div class="corL${k <= n ? ' on' : ''}${k > t ? ' no' : ''}"><i><img src="${embPz(k, k <= n)}" alt=""></i><span><u>${EMB_PZ[k]}</u>${corTx(k, id)}<em>${embGana(k)}${embPrem(k, '<br>')}</em></span><b>${k > t ? uiI('lock') : k <= g ? '✓' : ''}</b></div>`; }).join('')}`;
       const b = document.createElement('button'); b.className = 'btn-primary bIron'; b.style.cssText = 'display:block;width:100%;margin:8px 0 0;padding:10px;position:sticky;bottom:0'; b.textContent = 'Cerrar'; b.onclick = () => ov.remove(); bx.appendChild(b); ov.appendChild(bx); ov.onclick = e => { if (e.target === ov) ov.remove(); }; document.body.appendChild(ov);
     }
     // ===== v1.0.17: tope de enemigos vivos. Antes no había ninguno: escapando en círculos se juntaban más de 600 y dibujar cada cuadro costaba 5 veces más =====
