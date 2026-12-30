@@ -1140,7 +1140,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.99</div>
+    <div id="titleVer">v1.0.100</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1161,7 +1161,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.99</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.100</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -13391,8 +13391,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       state.rings.push({ x: p.x, y: p.y, r0: 16, r1: 90, life: 0.4, max: 0.4, c: '239, 68, 68', w: 6 }); burst(c.e.x, c.e.y, 14, '#fca5a5', 220); if (state.texts.length < 70) state.texts.push({ x: p.x, y: p.y - 44, v: '¡Contrato cumplido!', c: '#fca5a5', life: 1 }); sfx(660, 0.12, 'triangle', 0.06); sfx(990, 0.18, 'triangle', 0.05);
     }
 
-    // v1.0.99 (Yoel): la Manada son dos lobos de verdad. Llegan juntos desde afuera de la pantalla cuando el héroe se transforma, cazan la misma presa por los dos lados y se van juntos
-    const MANADA = { k: 1.15, kb: .5, j: 6, ja: 2.5 };
+    // v1.0.99 (Yoel): la Manada son dos lobos de verdad. Llegan juntos desde afuera de la pantalla cuando el héroe se transforma, cazan cada uno por su lado y se van juntos
+    const MANADA = { k: 1.15, kb: .5, j: 6, ja: 2.5, cerca: 95 };   // cerca: distancia al héroe en la que un enemigo pasa a ser lo primero
     // Desgarro: al morir un enemigo que sangra, la herida vuela a 3 cercanos y les pega un segundo de sangrado; como mucho 5 saltos seguidos
     const REND = { max: 9, R: 150, n: 3 };
     function sangreSalta(e) {
@@ -13409,7 +13409,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const M = state.mdx; if (!M || !hasU('claw', 'pack') || M.pack.length < 2 || M.pack.some(m => m.st === 'out' || m.w > 0 || m.j)) return;
       const rk = { finalboss: 4, miniboss: 3, champion: 2, hunter: 2, gold: 2 }; let b = null, bs = -1;
       enemyPool.forEachActive(e => { if (e.dormant || e.charmT > 0 || e.type === 'hunter' && !e.weak || Math.hypot(e.x - p.x, e.y - p.y) > 520) return; const s = (rk[e.type] || 1) * 1e9 + e.hp; if (s > bs) { bs = s; b = e; } });
-      if (!b) return; M.wT = b; M.pack.forEach(m => { m.st = 'hunt'; m.j = { t: 0, x: m.x, y: m.y, e: b, ex: b.x, ey: b.y, r: b.radius }; m.bt = 0; }); sfx(140, .22, 'sawtooth', .05);
+      if (!b) return; M.pack.forEach(m => { m.st = 'hunt'; m.T = b; m.l = m.s; m.R = .6; m.j = { t: 0, x: m.x, y: m.y, e: b, ex: b.x, ey: b.y, r: b.radius }; m.bt = 0; }); sfx(140, .22, 'sawtooth', .05);
     }
     function lobosCaen(j, M, p, F, ar) {
       const R = fitR(105 * ar, 170), e = j.e; if (e.active) M.pack.forEach(() => { if (e.active) nwHit('claw', e, MANADA.j); }); F(o => { if (o !== e && !o.dormant && Math.hypot(o.x - j.ex, o.y - j.ey) < R + o.radius * .5) nwHit('claw', o, MANADA.ja); });
@@ -13421,15 +13421,21 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (on && !P.length) {
         const L = edgeDist(p.x - 300, p.y), D = edgeDist(p.x + 300, p.y), s = Math.abs(L - D) < 60 ? (Math.random() < .5 ? -1 : 1) : L > D ? -1 : 1;   // entran por el lado que tiene más mapa
         [-1, 1].forEach((k, i) => P.push({ x: camera.x + s * (W + (i ? 46 : 0)), y: p.y + (i ? 34 : -30), vx: 0, vy: 0, f: -s, ph: i * .38, cd: .2 + i * .22, s: k, v: i, bt: 0, st: 'in', w: .45, mv: 1 }));
-        M.wT = null; M.wR = 0;
       }
       if (!P.length) return;
       if (on) P.forEach(m => { if (m.st === 'out') { m.st = 'in'; m.w = 0; } });
-      else if (P[0].st !== 'out') { const mx = (P[0].x + P[1].x) / 2, s = mx < camera.x - 40 ? -1 : mx > camera.x + 40 ? 1 : edgeDist(p.x - 300, p.y) > edgeDist(p.x + 300, p.y) ? -1 : 1; P.forEach(m => { m.st = 'out'; m.d = s; m.bt = 0; }); M.wT = null; }
-      const sirve = e => e.active && !e.dormant && !(e.charmT > 0) && !(e.type === 'hunter' && !e.weak), cx = (P[0].x + P[1].x) / 2, cy = (P[0].y + P[1].y) / 2;
-      if (M.wT && (!sirve(M.wT) || Math.hypot(M.wT.x - p.x, M.wT.y - p.y) > 480)) M.wT = null;
-      if (on && (M.wR = (M.wR || 0) - dt) <= 0) { M.wR = .3; let b = null, bs = 1e9; F(e => { if (!sirve(e) || Math.hypot(e.x - p.x, e.y - p.y) > 430) return; let s = Math.hypot(e.x - cx, e.y - cy); if (MAIN_TARGET.includes(e.type)) s -= 200; if (s < bs) { bs = s; b = e; } }); M.wT = b; }
-      const T = M.wT, vin = Math.max(640, W * 1.15);
+      else if (P[0].st !== 'out') { const mx = (P[0].x + P[1].x) / 2, s = mx < camera.x - 40 ? -1 : mx > camera.x + 40 ? 1 : edgeDist(p.x - 300, p.y) > edgeDist(p.x + 300, p.y) ? -1 : 1; P.forEach(m => { m.st = 'out'; m.d = s; m.bt = 0; m.T = null; }); }
+      const sirve = e => e.active && !e.dormant && !(e.charmT > 0) && !(e.type === 'hunter' && !e.weak), cy = (P[0].y + P[1].y) / 2;
+      // v1.0.100: cada lobo elige su presa: la más cercana a él, salvo que haya enemigos encima del héroe (esos van primero). No la suelta hasta matarla
+      if (on) P.forEach((m, i) => {
+        const lejos = e => Math.hypot(e.x - p.x, e.y - p.y) - e.radius, o = P[1 - i];
+        if (m.T && (!sirve(m.T) || lejos(m.T) > 480)) { m.T = null; m.R = Math.min(m.R || 0, .05); }
+        if ((m.R = (m.R || 0) - dt) > 0 || m.j) return; m.R = .25;
+        const cuida = m.T && lejos(m.T) < MANADA.cerca; if (cuida) return;
+        let b = null, bs = 1e9, c = null, cs = 1e9; F(e => { if (!sirve(e)) return; const h = lejos(e); if (h > 430) return; const ya = o && o.T === e, s = Math.hypot(e.x - m.x, e.y - m.y) + (ya ? 260 : 0); if (s < bs) { bs = s; b = e; } if (h < MANADA.cerca && s < cs && !(ya && !MAIN_TARGET.includes(e.type))) { cs = s; c = e; } });
+        const n = c || m.T || b; if (n !== m.T) { m.T = n; m.l = n ? (o && o.T === n ? -(o.l || o.s) : m.x < n.x ? -1 : 1) : 0; }
+      });
+      const vin = Math.max(640, W * 1.15);
       if (P[0].j) { const j = P[0].j; if ((j.t += dt) >= .44) { P.forEach(m => { m.j = null; m.vx = m.vy = 0; m.cd = .3; m.bt = .24; m.f = -m.s; }); lobosCaen(j, M, p, F, ar); } }
       P.forEach(m => {
         if (m.j) { const j = m.j, k = Math.min(1, P[0].j.t / .44); if (j.e.active) { j.ex = j.e.x; j.ey = j.e.y; } const tx = j.ex + m.s * (j.r + 24), ty = j.ey + m.s * 5; m.x = j.x + (tx - j.x) * k; m.y = j.y + (ty - j.y) * k; m.jh = Math.sin(k * Math.PI); m.jk = k; if (Math.abs(tx - j.x) > 12) m.f = tx > j.x ? 1 : -1; return; }
@@ -13437,14 +13443,15 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (m.st === 'out') { const k = 1 - Math.exp(-dt * 6); const o = P[1 - m.v], ad = o ? (m.x - o.x) * m.d - 50 : 0, r = ad > 0 ? Math.max(.55, 1 - ad / 220) : 1; m.vx += (m.d * vin * r - m.vx) * k;   // el de adelante espera al otro
           m.vy += ((cy + m.s * 30 - m.y) * 3 - m.vy) * k; m.x += m.vx * dt; m.y += m.vy * dt; }
         else {
-          const lado = m.s, jun = m.st === 'in', tx = jun ? p.x : T ? T.x + lado * (T.radius + 30) : p.x + lado * 74, ty = jun ? p.y + lado * 32 : (T ? T.y : p.y + 24) + lado * Math.min(30, 4 + Math.abs(m.x - tx) * .25), dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy) || 1, k = 1 - Math.exp(-dt * 11);
+          const T = m.T, lado = T ? m.l || m.s : m.s, jun = m.st === 'in', tx = jun ? p.x : T ? T.x + lado * (T.radius + 30) : p.x + lado * 74, ty = jun ? p.y + lado * 32 : (T ? T.y : p.y + 24) + lado * Math.min(30, 4 + Math.abs(m.x - tx) * .25), dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy) || 1, k = 1 - Math.exp(-dt * (jun ? 11 : 9)), Z = T || p, mz = m.zo === Z ? Math.min(1, 260 / (Math.hypot(Z.x - m.zx, Z.y - m.zy) / dt + .01)) / dt : 0, zv = Math.min(1, dt * 8); m.vX = (m.vX || 0) + ((m.zo === Z ? (Z.x - m.zx) * mz : 0) - (m.vX || 0)) * zv; m.vY = (m.vY || 0) + ((m.zo === Z ? (Z.y - m.zy) * mz : 0) - (m.vY || 0)) * zv; m.zo = Z; m.zx = Z.x; m.zy = Z.y;   // acompaña el paso de la presa
           if (m.st === 'in' && Math.abs(m.x - p.x) < 260) m.st = 'hunt';
-          const top = m.st === 'in' ? vin : 520, sp = d > 7 ? Math.min(top, d * 9 + 40) : 0;
-          m.vx += (dx / d * sp - m.vx) * k; m.vy += (dy / d * sp - m.vy) * k;
+          const top = m.st === 'in' ? vin : 520, sp = Math.min(top, Math.max(0, d - 4) * (jun ? 7 : 5)), av = jun ? 0 : 1;
+          m.vx += (dx / d * sp + m.vX * av - m.vx) * k; m.vy += (dy / d * sp + m.vY * av - m.vy) * k;
+          if (!jun) { const o = P[1 - m.v], sx = m.x - o.x, sy = m.y - o.y, sd = Math.hypot(sx, sy * 1.6); if (sd < 70 && !o.j) { const f = (70 - sd) * 5; m.vy += (sy || m.s) / (Math.abs(sy) + 6) * f * k; m.vx += sx / (sd + 6) * f * .5 * k; } }   // no se pisan entre ellos
           if (m.st === 'in') { m.x += m.vx * dt; m.y += m.vy * dt; } else { if (Math.hypot(m.x - p.x, m.y - p.y) > W + 200) { m.st = 'in'; } const q = projectOpen(m.x + m.vx * dt, m.y + m.vy * dt, 18); m.x = q.x; m.y = q.y; }
-          if (T && Math.hypot(T.x - m.x, T.y - m.y) < T.radius + 52 && m.cd <= 0) { m.cd = .5 / modAS(p, 'claw'); m.bt = .24; const R = 60 * ar, dm = p.id === 'wolf' ? MANADA.k : MANADA.kb; F(e => { if (Math.hypot(e.x - T.x, e.y - T.y) <= R + e.radius * .5) nwHit('claw', e, dm); }); burst(T.x, T.y - 10, 4, '#a01822', 150); }
+          if (T && Math.hypot(T.x - m.x, T.y - m.y) < T.radius + 66 && m.cd <= 0) { m.cd = .5 / modAS(p, 'claw'); m.bt = .24; const R = 60 * ar, dm = p.id === 'wolf' ? MANADA.k : MANADA.kb; F(e => { if (Math.hypot(e.x - T.x, e.y - T.y) <= R + e.radius * .5) nwHit('claw', e, dm); }); burst(T.x, T.y - 10, 4, '#a01822', 150); }
         }
-        const v = Math.hypot(m.vx, m.vy); m.ph += v * dt / 165; m.mv = v > 55; const fx = T && !m.mv ? T.x - m.x : m.vx; if (Math.abs(fx) > 25) m.f = fx > 0 ? 1 : -1;
+        const v = Math.hypot(m.vx, m.vy); m.ph += v * dt / 165; m.mv = v > 55; const T = m.st === 'out' ? null : m.T, dT = T ? Math.hypot(T.x - m.x, T.y - m.y) - T.radius : 1e9, fx = dT < 70 ? (T.x - m.x) * 3 : m.vx; if (Math.abs(fx) > 30) m.f = fx > 0 ? 1 : -1;
       });
       if (P[0].st === 'out' && P.every(m => Math.abs(m.x - camera.x) > W)) M.pack = [];
     }
