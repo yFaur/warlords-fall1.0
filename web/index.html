@@ -1140,7 +1140,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.101</div>
+    <div id="titleVer">v1.0.102</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1161,7 +1161,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.101</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.102</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -4279,7 +4279,7 @@
       royal: ['Presa real', 'Si hay un campeón o un jefe cerca, todos tus murciélagos van contra él. Cada mordida seguida pega más, hasta más del doble.', 'count'],
       pack: ['Manada', 'Cuando te transformas, dos lobos responden a tu aullido y cazan contigo. Si usas Aullido, saltan juntos sobre el más fuerte.', 'wolf'],
       scent: ['Olfato', 'Hueles la sangre: corres 20% más rápido hacia los heridos y les pegas 60% más.', 'wolf'],
-      oath: ['Juramento', 'Sin moverte, el aura llega 45% más lejos y pega 35% más fuerte. En movimiento, pega 35% más seguido.', 'paladin'],
+      oath: ['Juramento', 'El aura se enciende sola, también caminando: durante 3 s llega 45% más lejos y pega 35% más fuerte. Apagada, pega 20% más seguido.', 'paladin'],
       lumen: ['Cadena de luz', 'Cada golpe del aura salta a 3 enemigos más, aunque estén afuera, y de ellos a otros 3.', 'paladin'],
       moonline: ['Hilo de luna', 'Un hilo de luz te une a tus guadañas clavadas y corta a los que lo cruzan.', 'reaper'],
       grind: ['Molienda', 'Cuanto más tiempo pasa un enemigo dentro de la guadaña, más daño recibe: hasta dos veces y media.', 'reaper'],
@@ -12891,7 +12891,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.mzFx) state.mzFx = state.mzFx.filter(f => (f.t += dt) < .7); if (!mzOn()) { state.mz = null; return; }
       const M = state.mz = state.mz || { cd: 1, sw: null };
       const oa = hasU('aura', 'oath'), lu = hasU('aura', 'lumen') ? [] : null;   // v1.0.91: Juramento, Cadena de luz y la evolución
-      mzTick(p, M, dt, auraR(p), p.attackSpeed * wfast('aura') * (state.evolved ? MZ.evo : 1) * (oa && p.isMoving ? 1.35 : 1), (e, k) => { if (lu) lu.push(e); const { amount, isCrit } = rollDamage(p.damage * k * (hasU('aura', 'ward') ? 1.3 : 1) * (oa && state.mdx ? 1 + .35 * state.mdx.oath : 1), p); SRC = 'maza'; damageEnemy(e, amount); applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('aura', e, amount); });
+      mzTick(p, M, dt, auraR(p), p.attackSpeed * wfast('aura') * (state.evolved ? MZ.evo : 1) * (oa && !oathOn() ? 1.2 : 1), (e, k) => { if (lu) lu.push(e); const { amount, isCrit } = rollDamage(p.damage * k * (hasU('aura', 'ward') ? 1.3 : 1) * (oa && state.mdx ? 1 + .35 * state.mdx.oath : 1), p); SRC = 'maza'; damageEnemy(e, amount); applyElementsOnHit(e, amount, p, isCrit); SRC = null; weaponHit('aura', e, amount); });
       if (lu && lu.length) lightChain(p, lu, MZ.luz);
     }
     // dibujos: todo pintado una sola vez y después estampado
@@ -13220,7 +13220,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (hasW('aura')) {
         state.auraT -= dt; const R = auraR(p); if (auL()) auSube(p); if (au(20) && (state.auW = (state.auW === undefined ? 1 : state.auW) - dt) <= 0 && findClosestEnemy(p.x, p.y, R)) { state.auW = AU.onda; auOnda(p, R); }
         if (state.auraT <= 0) {
-          state.auraT = (state.evolved ? 0.4 : 0.5) / (p.attackSpeed * (au(10) ? AU.rap : 1) * wfast('aura') * (p.isMoving && hasU('aura', 'oath') ? 1.35 : 1)); state.auraFx = 0.25; const inA = hasU('aura', 'lumen') ? [] : null, ok = 1 + 0.35 * (state.mdx && hasU('aura', 'oath') ? state.mdx.oath : 0);
+          state.auraT = (state.evolved ? 0.4 : 0.5) / (p.attackSpeed * (au(10) ? AU.rap : 1) * wfast('aura') * (hasU('aura', 'oath') && !oathOn() ? 1.2 : 1)); state.auraFx = 0.25; const inA = hasU('aura', 'lumen') ? [] : null, ok = 1 + 0.35 * (state.mdx && hasU('aura', 'oath') ? state.mdx.oath : 0);
           const m = (auL() ? AU.base : .55) * auK(AU.d) * (hasU('aura', 'ward') ? 1.3 : 1), co = au(15), sl = au(5), st = state.simT || 0;
           const rad = hasU('aura', 'radiant');
           enemyPool.forEachActive(e => { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d <= R + e.radius) { if (inA) inA.push(e); if (sl) e.auS = st; nwHit('aura', e, m * ok * (rad && d >= R * 0.65 ? 2 : co && d <= R * AU.core + e.radius ? AU.coreK : 1) * auraJu(e)); } }); if (inA && inA.length) lightChain(p, inA);
@@ -13372,6 +13372,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function scentSpeed(nx, ny, p) { const M = state.mdx; return M && M.scK > 1.001 && onU('claw', 'scent') ? M.scK : 1; }
 
     // ---- Paladín · Juramento ----
+    const OA_OFF = 4, OA_ON = 3, oathOn = () => !!(state.mdx && state.mdx.oaH > 0);   // Juramento: segundos apagada y encendida
     const oathR = r => { const k = state.mdx && hasU('aura', 'oath') ? state.mdx.oath : 0; return k > 0.01 ? Math.max(r, fitR(r * (1 + 0.45 * k), 320)) : r; };
     function lightChain(p, inside, k = .8) {   // Cadena de luz: prefiere a los que están fuera del aura; contra un jefe solo, le pega de nuevo
       const used = new Set(inside); let from = inside.slice().sort((a, b) => Math.hypot(b.x - p.x, b.y - p.y) - Math.hypot(a.x - p.x, a.y - p.y)).slice(0, 3);
@@ -13537,7 +13538,11 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (onU('claw', 'scent')) { if ((M.scT -= dt) <= 0) { M.scT = 0.12; M.scOn = 0; if (p.isMoving) F(e => { if (M.scOn || e.hp >= e.maxHp * 0.6 || e.dormant) return; const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy); if (d < 470 && (dx * p.lastAimX + dy * p.lastAimY) / (d * (Math.hypot(p.lastAimX, p.lastAimY) || 1)) > 0.75) M.scOn = 1; }); } M.scK += ((M.scOn ? 1.2 : 1) - M.scK) * Math.min(1, dt * 6); } else M.scK = 1;
 
       // Paladín: Juramento
-      M.oath = onU('aura', 'oath') ? (p.isMoving ? Math.max(0, M.oath - dt * 1.6) : Math.min(1, M.oath + dt / 1.2)) : 0;
+      // v1.0.102 (Yoel): quedarse quieto te mata (Furia del mapa), así que se enciende sola y también caminando
+      if (onU('aura', 'oath')) {
+        if (M.oaH > 0) { if ((M.oaH -= dt) <= 0) M.oaT = OA_OFF; } else if ((M.oaT = (M.oaT === undefined ? 1 : M.oaT) - dt) <= 0) { M.oaH = OA_ON; state.rings.push({ x: p.x, y: p.y, r0: 40, r1: auraR(p) * 1.45, life: .4, max: .4, c: '253, 224, 71', w: 6 }); sfx(390, .2, 'triangle', .035); }
+        M.oath = M.oaH > 0 ? Math.min(1, M.oath + dt / .35) : Math.max(0, M.oath - dt / .35);
+      } else { M.oath = 0; M.oaH = 0; }
 
       // Segador: Hilo de luna
       if (onU('scythe', 'moonline')) { const L = moonPts(p); if ((M.lineT -= dt) <= 0) { M.lineT = 0.32; if (L.length > 1) F(e => { for (let i = 1; i < L.length; i++) if (segDist(e.x, e.y, L[i - 1].x, L[i - 1].y, L[i].x, L[i].y) < e.radius + 12) { softHit('scythe', e, 0.5); burst(e.x, e.y - 10, 1, '#ddd6fe', 90); break; } }); } }
@@ -16644,7 +16649,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       royal: d => [['Cada mordida seguida', '+5% de daño'], ['Máximo', '+120%'], ['Se pierde', 'tras 2,5 s sin morder']],
       pack: d => [['Lobos', '2, solo mientras eres lobo'], ['Cada mordida', d(MANADA.k)], ['Muerden', '2 veces por segundo'], ['Salto con Aullido', d(MANADA.j) + ' cada uno']],
       scent: d => [['Heridos', 'con menos del 60% de vida'], ['Daño', '+60%'], ['Velocidad hacia ellos', '+20%']],
-      oath: d => [['Quieto, alcance', '+45%'], ['Quieto, daño', '+35%'], ['Llega al máximo en', '1,2 s'], ['Corriendo, golpes', '35% más seguido']],
+      oath: d => [['Encendida', '3 de cada 7 s'], ['Encendida, alcance', '+45%'], ['Encendida, daño', '+35%'], ['Apagada, golpes', '20% más seguido']],
       lumen: d => [['Cada salto del aura', d(.8)], ['Contra un jefe solo', 'la mitad, una vez']],
       moonline: d => [['Daño', d(.5)], ['Corta', '3 veces por segundo']],
       grind: d => [['Primer golpe', '+15%'], ['Cada golpe siguiente', '+35%'], ['Máximo', 'pega 2,5 veces']],
