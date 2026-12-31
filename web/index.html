@@ -1147,7 +1147,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.109</div>
+    <div id="titleVer">v1.0.110</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1168,7 +1168,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.109</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.110</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -5422,7 +5422,38 @@
       state.hazards.forEach(z => { if (z.hal && z.done) { const q = worldToScreen(z.x, z.y); fxG(fxTex.scorch(), q.x, q.y, z.r * 0.7, z.x % 6, z.life * 1.4); } });
     }
     const fxRock = () => fxS('rock', 40, 60, g => { const R = mapRnd(97); mapShape(g, R, 'M6 58 L10 30 L18 6 L26 22 L34 58 Z', mapLin(g, 6, 0, 34, 20, '#b39b7a', '#5f4a34', '#22170e'), 2, () => { mapGrain(g, R, 4, 4, 32, 54, 40); g.fillStyle = 'rgba(255,240,215,.25)'; g.beginPath(); g.moveTo(10, 30); g.lineTo(18, 6); g.lineTo(18, 58); g.lineTo(6, 58); g.fill(); mapCrack(g, R, 22, 24, 5, 3); g.fillStyle = 'rgba(251,146,60,.45)'; g.fillRect(0, 50, 40, 10); }); });
-    const fxHand = () => fxS('hand', 36, 56, g => { const R = mapRnd(99); mapGlow(g, 18, 44, 18, '74,222,128', .6); mapShape(g, R, 'M12 56 L14 30 Q8 24 6 12 L10 11 L15 22 L14 5 L18 4 L20 21 L24 7 L28 8 L25 24 L31 17 L33 20 L24 33 L24 56 Z', mapLin(g, 6, 0, 32, 0, '#e8e0c6', '#a79b7c', '#4a4230'), 1.8, () => { g.strokeStyle = 'rgba(60,50,30,.7)'; g.lineWidth = 1.2; [14, 18, 34, 42].forEach(y => { g.beginPath(); g.moveTo(4, y); g.lineTo(34, y - 1); g.stroke(); }); }); });
+    // v1.0.110 (Yoel: "no me convencen esas manos rectas del piso"): manos de esqueleto con huesos separados. p: pose (0 abierta, 1 garra, 2 muñeca vencida); f: 0 cerrada a 3 abierta. Pies en (44, 124).
+    const fxHand = (p = 0, f = 3) => fxS('hand' + p + f, 62, 91, g => {   // guardada casi al tamaño en que se ve: más grande solo cuesta
+      g.scale(.7, .7);
+      const O = '#0b080d', A = f / 3, bend = [.1, -.26, .62][p], cu = [.16, .34, .24][p] + (1 - A) * [.62, .5, .6][p]; g.lineCap = g.lineJoin = 'round';
+      const col = (y, a, b) => { const G = g.createLinearGradient(-9, y, 11, y + 8); G.addColorStop(0, a || '#f3ead0'); G.addColorStop(.5, b || '#c3b48c'); G.addColorStop(1, '#6d5c3c'); return G; };
+      const hu = (x0, y0, x1, y1, w, nudo = 1.32) => { const P = c => { g.strokeStyle = g.fillStyle = c; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }, K = (r, c) => { g.fillStyle = c; [[x0, y0], [x1, y1]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); }); };
+        g.lineWidth = w + 3; P(O); K(w * nudo / 2 + 1.5, O); const c = col(Math.min(y0, y1)); g.lineWidth = w; P(c); K(w * nudo / 2, c); g.lineWidth = Math.max(.7, w * .24); g.strokeStyle = 'rgba(255,252,235,.75)'; g.beginPath(); g.moveTo(x0 - w * .2, y0); g.lineTo(x1 - w * .2, y1); g.stroke(); };
+      const dedo = (x, y, a, L, w, c) => { for (let j = 0; j < L.length; j++) { const X = x + Math.sin(a) * L[j], Y = y - Math.cos(a) * L[j]; if (j === L.length - 1) { const nx = Math.cos(a) * w * .62, ny = Math.sin(a) * w * .62; g.beginPath(); g.moveTo(x - nx, y - ny); g.quadraticCurveTo((x + X) / 2 - nx, (y + Y) / 2 - ny, X, Y); g.quadraticCurveTo((x + X) / 2 + nx, (y + Y) / 2 + ny, x + nx, y + ny); g.closePath(); g.lineWidth = 2.6; g.strokeStyle = O; g.stroke(); g.fillStyle = col(Y); g.fill(); } else hu(x, y, X, Y, w - j * .35); x = X; y = Y; a += c; } };
+      g.translate(44, 124); g.rotate([-.05, .1, -.2][p]);
+      hu(6, 6, 3.6, -49, 4.6); hu(-6, 6, -4, -49, 5.6);   // cúbito y radio
+      if (p) { g.beginPath(); g.moveTo(-12, -8); g.lineTo(-9, -31 - p * 3); g.quadraticCurveTo(0, -26, 9, -33); g.lineTo(12, -9); g.lineTo(9, -2 + p * 2); g.lineTo(6, -9); g.lineTo(2, 1); g.lineTo(-2, -8); g.lineTo(-7, 2); g.closePath(); const G = g.createLinearGradient(-10, -34, 10, 0); G.addColorStop(0, p > 1 ? '#5b3a52' : '#4a5140'); G.addColorStop(1, '#17121a'); g.fillStyle = G; g.fill(); g.lineWidth = 1.8; g.strokeStyle = O; g.stroke(); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.moveTo(-4, -26); g.lineTo(-5, -9); g.moveTo(4, -27); g.lineTo(5, -12); g.stroke(); }   // jirón de mortaja
+      g.translate(0, -51); g.rotate(bend);
+      g.fillStyle = '#15110f'; g.beginPath(); g.moveTo(-7, 1); g.lineTo(-10, -18); g.quadraticCurveTo(0, -25, 11, -17); g.lineTo(7, 1); g.closePath(); g.fill();
+      dedo(-7, -4, -.95 - A * .18, [12, 9, 8], 4.4, cu * .8 + .1);   // pulgar
+      [-1.5, -.5, .5, 1.5].forEach((i, n) => { const x = i * 5.4, y = -20 + Math.abs(i) * 1.7; hu(i * 3.6, -4, x, y, 3.6); dedo(x, y, i * (.1 + .09 * A) - (1 - A) * i * .1, [11, 8.4, 9].map(l => l * [.92, 1.06, 1, .8][n] * (.72 + .28 * A)), 3.7, cu * (n > 1 ? 1.08 : .92)); });
+      [[-5, -1.5, 3.2], [0, -.5, 3.4], [5, -1.5, 3], [-2.6, -4.6, 2.7], [2.8, -4.8, 2.7]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r + 1.3, 0, 6.3); g.fillStyle = O; g.fill(); g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fillStyle = col(y - 4); g.fill(); });   // muñeca
+    });
+    const fxTierra = () => fxS('handT', 60, 32, g => { g.scale(.79, .79);   // tierra removida de donde sale cada mano: va atrás (mitad de arriba) y adelante (mitad de abajo)
+      const R = mapRnd(41); mapGlow(g, 38, 20, 30, '74,222,128', .5); g.fillStyle = 'rgba(3,6,4,.92)'; g.beginPath(); g.ellipse(38, 20, 19, 7.5, 0, 0, 6.3); g.fill();
+      for (let i = 0; i < 22; i++) { const a = i * .2856, x = 38 + Math.cos(a) * (19 + R() * 5), y = 20 + Math.sin(a) * (8 + R() * 2.5), r = 3 + R() * 3.4; g.beginPath(); for (let j = 0; j < 6; j++) { const b = j * 1.047 + R() * .5; g.lineTo(x + Math.cos(b) * r, y + Math.sin(b) * r * .72); } g.closePath(); g.fillStyle = ['#4b3826', '#5d4730', '#3a2a1c'][i % 3]; g.fill(); g.lineWidth = 1.3; g.strokeStyle = '#0b080d'; g.stroke(); g.fillStyle = 'rgba(190,150,100,.4)'; g.beginPath(); g.ellipse(x - r * .2, y - r * .35, r * .45, r * .2, 0, 0, 6.3); g.fill(); }
+    });
+    function drawManos(r, q, u) {   // nueve manos, cada una a su tiempo, con su inclinación y su pose; tantean, se cierran y se hunden
+      const T = u * r.max, tie = fxTierra(), ts = performance.now() / 1000;
+      const L = []; for (let i = 0; i < 9; i++) { const a = i * .698 + .3 + (i % 3 - 1) * .1, d = r.r1 * [.52, .84, .6, .9, .48, .8, .62, .88, .7][i]; L.push([i, q.x + Math.cos(a) * d, q.y + Math.sin(a) * d * ISO_TILT_Y, Math.cos(a)]); } L.sort((x, y) => x[2] - y[2]);
+      L.forEach(([i, x, y, cx]) => {
+        const t0 = (i * 5 % 9) * .035, s = Math.min(1, Math.max(0, (T - t0) / .3)), e = Math.min(1, Math.max(0, (T - r.max + .42 - t0 * .4) / .34)), k = (1 - (1 - s) ** 3) * (1 - e * e); if (k <= .02) return;
+        const z = [.62, .52, .66, .56, .6, .5, .64, .55, .58][i], p = (i * 2 + (i > 4 ? 1 : 0)) % 3, W = 88 * z, H = 124 * z * k, m = i % 2 ? -1 : 1, w = Math.sin(ts * 5.2 + i * 1.9), f = s < 1 ? (s > .75 ? 1 : 0) : e > 0 ? 0 : Math.max(0, Math.min(3, Math.round(1.9 + w * 1.5))), im = skT(fxHand(p, f), r.tc), zz = im.width / 88.57, to = Math.min(1, s * 2) * (1 - e * .9);
+        ctx.save(); ctx.translate(x, y); ctx.globalAlpha = to; ctx.drawImage(tie, 0, 0, tie.width, tie.height / 2, -29, -15, 58, 15);
+        ctx.globalAlpha = 1; ctx.save(); ctx.rotate(cx * .3 + (i % 3 - 1) * .13 + Math.sin(ts * 3.1 + i * 2.3) * .07); ctx.scale(m, 1); ctx.drawImage(im, 0, 0, im.width, 124 * zz * k, -W / 2, -H + 2, W, H); ctx.restore();
+        ctx.globalAlpha = to; ctx.drawImage(tie, 0, tie.height / 2, tie.width, tie.height / 2, -29, 0, 58, 15); ctx.restore();
+      });
+    }
     const fxMoon = () => fxS('moon', 90, 90, g => { const R = mapRnd(101); mapGlow(g, 45, 45, 44, '253,230,138', .6); const G = g.createRadialGradient(38, 36, 3, 45, 45, 27); G.addColorStop(0, '#fffbe6'); G.addColorStop(.7, '#e9d9a0'); G.addColorStop(1, '#a18a4c'); g.fillStyle = G; g.beginPath(); g.arc(45, 45, 26, 0, 6.3); g.fill(); g.fillStyle = 'rgba(120,98,48,.35)'; [[36, 38, 6], [54, 48, 7], [44, 58, 5], [52, 32, 3.5], [34, 52, 3]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); }); });
     // v337: proyectiles enemigos: sombra en el piso, fondo oscuro para que resalten, estela y dibujo propio
     const SHOT = {
@@ -5486,7 +5517,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         if (r.fx === 'quake') { const h = u < 0.12 ? u / 0.12 : u > 0.6 ? Math.max(0, 1 - (u - 0.6) / 0.35) : 1; if (h > 0.03) for (let i = 0; i < 16; i++) { const a = i * 0.3927 + (i % 3) * 0.1, d = r.r1 * (i % 2 ? 0.86 : 0.55), s = (0.7 + (i * 7 % 5) * 0.12) * (i % 2 ? 1 : 0.75), H = 56 * s * h, x = q.x + Math.cos(a) * d, y = q.y + Math.sin(a) * d * ISO_TILT_Y, im = fxRock(); ctx.drawImage(im, 0, 0, im.width, im.height * h, x - 18 * s, y - H, 36 * s, H); } }
         else if (r.id === 'cleric') { const al = Math.min(1, (1 - u) * 1.8) * Math.min(1, u * 8), im = fxS('beam', 100, 200, g => { g.fillStyle = mapLin(g, 0, 0, 100, 0, 'rgba(253,224,71,0)', 'rgba(254,240,170,.45)', 'rgba(255,255,245,.85)', 'rgba(254,240,170,.45)', 'rgba(253,224,71,0)'); g.fillRect(0, 0, 100, 200); }); const bi = r.tc === ORO_N ? im : skT(im, r.tc); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = al * 0.5; const w = 120 * (1 - u * 0.5); ctx.drawImage(bi, q.x - w / 2, -20, w, q.y + 30); ctx.restore(); }
         else if (r.id === 'wolf') { const p = r.who || state.player, h = worldToScreen(p.x, p.y), al = Math.min(1, (1 - u) * 2) * Math.min(1, u * 6); fxA(r.tc === ORO_N ? ORO_ART.luna() : skT(fxMoon(), r.tc), h.x, h.y - 96 - u * 10, 84, 84, 0, al); }
-        else if (r.id === 'necro') { const k = Math.min(1, u * 4) * Math.min(1, (1 - u) * 3); for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.3, d = r.r1 * (i % 2 ? 0.82 : 0.5), H = 48 * k, im = skT(fxHand(), r.tc); if (H > 2) ctx.drawImage(im, 0, 0, im.width, im.height * k, q.x + Math.cos(a) * d - 15, q.y + Math.sin(a) * d * ISO_TILT_Y - H + 3, 30, H); } }
+        else if (r.id === 'necro') drawManos(r, q, u);
         else if (r.id === 'rogue') { const im = fxTex.smoke('38,34,52'); for (let i = 0; i < 8; i++) { const a = i * 0.785 + u, d = 20 + u * 60; fxA(im, q.x + Math.cos(a) * d, q.y - 14 - u * 26 + Math.sin(a) * d * 0.6, 70 + u * 46, 70 + u * 46, a, (1 - u) * 0.95); } }
         else if (r.id === 'alchemist' || r.id === 'count') { const im = r.tc === ORO_N ? fxTex.smoke('14,11,8') : skT(fxTex.smoke(r.id === 'count' ? '96,20,60' : '40,160,110'), r.tc); for (let i = 0; i < 9; i++) { const a = i * 0.698 + u * 2.4, d = r.r1 * (0.3 + 0.6 * u); fxA(im, q.x + Math.cos(a) * d, q.y - 8 + Math.sin(a) * d * ISO_TILT_Y - u * 20, 74, 74, a, (1 - u) * 0.75); } }
       });
@@ -8177,8 +8208,8 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     const HB_L = ['rings', 'meteors', 'holy', 'bats', 'minions', 'scythes', 'thrown', 'flasks'], hbL = () => HB_L.map(k => new Set(state[k] || []));
     function hbTag(hx, B, n0) { const c = hbRgb(hx); HB_L.forEach((k, i) => (state[k] || []).forEach(o => { if (B[i].has(o)) return; o.tc = hx; if (!i && o.c) o.c = c; })); for (let i = n0; i < state.parts.length; i++) state.parts[i].c = i % 4 ? hx : hx === ORO_N ? '#17100a' : '#ffffff'; state.hbH = hx; if (state.pzone) state.pzone.tc = hx; hbN++; }
     function shStart() {   // al empezar la partida deja pintado todo lo que se va a usar, para que nada se dibuje a mitad de la pelea
-      const id = state.player.id, h = shOn('hb', id); wsStart(id); if (id === 'paladin') mzWarm(); state.hbH = ''; oroL = []; oroS = []; oroV = 0; if (shOn('he', id) || wsAt) (id === 'wolf' ? ['wolf', 'wolfH'] : [id]).forEach(k => { for (let i = -1; i < 8; i++) heFrame(k, i); }); if (!h) return; if (HABS[h][2] === ORO_N) oroPrep(id);
-      (h === 6 ? HABS.slice(1, 6).map(q => q[2]) : [HABS[h][2]]).forEach(hx => { fxSeal(id, hbRgb(hx)); glowSpr(hx); const T = im => skT(im, hx); if (id === 'warrior') T(fxTex.quake()); if (id === 'mage') T(WPN.meteor()); if (id === 'count') [0, 1, 2, 3].forEach(i => T(WPN.bat(i))); if (id === 'reaper') T(WPN.scythe(0)); if (id === 'paladin') T(WPN.pillar()); if (id === 'necro') T(fxHand()); if (id === 'archer') T(WPN.arrow('s')); if (id === 'alchemist') { T(WPN.flask(hbRgb(hx))); T(fxTex.puddle(hbRgb(hx))); } });
+      const id = state.player.id, h = shOn('hb', id); wsStart(id); if (id === 'paladin') mzWarm(); if (id === 'necro') { fxTierra(); for (let q = 0; q < 12; q++) fxHand(q % 3, q >> 2); } state.hbH = ''; oroL = []; oroS = []; oroV = 0; if (shOn('he', id) || wsAt) (id === 'wolf' ? ['wolf', 'wolfH'] : [id]).forEach(k => { for (let i = -1; i < 8; i++) heFrame(k, i); }); if (!h) return; if (HABS[h][2] === ORO_N) oroPrep(id);
+      (h === 6 ? HABS.slice(1, 6).map(q => q[2]) : [HABS[h][2]]).forEach(hx => { fxSeal(id, hbRgb(hx)); glowSpr(hx); const T = im => skT(im, hx); if (id === 'warrior') T(fxTex.quake()); if (id === 'mage') T(WPN.meteor()); if (id === 'count') [0, 1, 2, 3].forEach(i => T(WPN.bat(i))); if (id === 'reaper') T(WPN.scythe(0)); if (id === 'paladin') T(WPN.pillar()); if (id === 'necro') for (let q = 0; q < 12; q++) T(fxHand(q % 3, q >> 2)); if (id === 'archer') T(WPN.arrow('s')); if (id === 'alchemist') { T(WPN.flask(hbRgb(hx))); T(fxTex.puddle(hbRgb(hx))); } });
     }
     // ---- marcos de la barra de vida: van pintados en la misma imagen del marco de hierro (cero trabajo de más por cuadro)
     // [nombre, precio, colores del riel, color de manchas, punta (g, R): origen en el borde, +x hacia adentro, alto de -14 a 14; adorno del medio, abajo]
@@ -12130,7 +12161,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     }
     const skRgb = c => rgbOf(c).replace(/\s/g, '');
     function drawSkGround(p, x, y) {   // el sello del héroe se dibuja en el piso, gira y se cierra sobre él
-      if (!(p.rdyT > 0)) { if (p.skillCd <= 0 && state.mode === 'playing' && !cineLock()) { const t = performance.now() / 1000, c = hbHex(p.id) || HERO_DEFS[p.id].color || '#fde047'; ctx.save(); for (let i = 0; i < 3; i++) { const a = t * 1.9 + i * 2.0944, X = x + Math.cos(a) * 27, Y = y + 2 + Math.sin(a) * 27 * ISO_TILT_Y * .72; ctx.globalAlpha = .85; ctx.drawImage(glowSpr(c), X - 9, Y - 9, 18, 18); ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X, Y, 1.6, 0, 6.3); ctx.fill(); } ctx.restore(); } return; }
+      if (!(p.rdyT > 0)) return;   // v1.0.110 (Yoel): sin las tres luces que giraban; quedan el destello, el sonido y el botón
       const u = 1 - p.rdyT / 1.1, c = hbHex(p.id) || HERO_DEFS[p.id].color || '#fde047', a = Math.min(1, u * 7) * Math.min(1, (1 - u) * 2.6), r = 58 + 46 * Math.pow(1 - Math.min(1, u * 2.2), 3); fxG(fxSeal(p.id, skRgb(c)), x, y, r, u * 1.6, a);
       const k = Math.min(1, u * 3); ctx.save(); ctx.globalAlpha = (1 - k) * .9; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(x, y, 30 + 80 * k, (30 + 80 * k) * ISO_TILT_Y, 0, 0, 6.3); ctx.stroke(); ctx.restore();
     }
