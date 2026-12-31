@@ -1147,7 +1147,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.110</div>
+    <div id="titleVer">v1.0.111</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1168,7 +1168,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.110</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.111</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -12396,7 +12396,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     // Alma prestada: cambia el arma principal por la de otro héroe al azar (desbloqueado); el héroe y sus estadísticas quedan igual
     function swapWeapon() {
       const p = state.player, oldW = p.weapons[0];
-      const pool = Object.keys(HERO_DEFS).filter(k => k !== p.id && k !== 'fabi' && HERO_DEFS[k].weapon && WEAPONS[HERO_DEFS[k].weapon] && !p.weapons.includes(HERO_DEFS[k].weapon));
+      const pool = Object.keys(HERO_DEFS).filter(k => k !== p.id && k !== 'fabi' && heroUnlocked(k) && HERO_DEFS[k].weapon && WEAPONS[HERO_DEFS[k].weapon] && !p.weapons.includes(HERO_DEFS[k].weapon));
       if (!pool.length) return;
       const owner = pool[Math.floor(Math.random() * pool.length)], nw = HERO_DEFS[owner].weapon;
       const mods = state.wu[oldW] || [], nMods = mods.length;
@@ -12407,35 +12407,79 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (state.wolfF) { state.wolfF = false; state.moon = 0; p.moveSpeed /= WOLF_MS; } if (state.hungerOn) { state.hungerOn = 0; state.hungerT = 0; p.moveSpeed /= 1.15; }
       if (oldW === 'minion') state.minions = []; if (oldW === 'bat') state.bats = []; if (oldW === 'yoyo') state.yoyos = [];
       state.pendingMod += nMods; if (nMods) state.infRoll = 0;
-      p.skillCd = 0; state.flag = null;
+      p.skillCd = 0; state.flag = null; EST.pre();
       refreshCombos();
       state.swapFx = { t: 0, from: oldW, to: nw, owner, parts: [] };
     }
-    // Estandarte (habilidad de Alma prestada): se clava donde estás; adentro de su zona +30% de daño y +25% de velocidad de ataque
-    const BANNER = { name: 'Estandarte', cd: 18, life: 10, R: 230, dmg: 1.3, as: 1.25 };
+    // Estandarte (habilidad de Arma prestada). v1.0.111 (Yoel): círculo más grande y dibujo nuevo. Se clava donde estás; adentro +30% de daño y +25% de velocidad de ataque
+    const BANNER = { name: 'Estandarte', cd: 18, life: 10, R: 320, max: 400, dmg: 1.3, as: 1.25 };
     const skKey = p => state.pact === 'alma' ? 'banner' : p.id === 'archer' && hasU('arrow', 'bigshot') ? 'archerG' : p.id;
+    const EST = {
+      piso: () => fxS('estP', 320, 320, g => {   // círculo de guerra: banda de hierro y oro con puntas de lanza hacia adentro (radio útil 150 de 160)
+        const R = mapRnd(53), O = 'rgba(12,8,6,.62)', D = '#e9b64a'; g.translate(160, 160); g.lineJoin = g.lineCap = 'round';
+        fxRad(g, 150, [[0, 'rgba(255,196,92,.2)'], [.45, 'rgba(240,170,70,.1)'], [.85, 'rgba(240,170,70,.17)'], [1, 'rgba(255,190,80,.3)']]);
+        const L = (f, w) => { g.beginPath(); f(); g.strokeStyle = O; g.lineWidth = w + 4; g.stroke(); g.strokeStyle = 'rgba(255,180,70,.3)'; g.lineWidth = w + 7; g.stroke(); g.strokeStyle = D; g.lineWidth = w; g.stroke(); g.strokeStyle = 'rgba(255,246,214,.7)'; g.lineWidth = w * .3; g.stroke(); };
+        g.beginPath(); g.arc(0, 0, 147, 0, 6.3); g.arc(0, 0, 128, 6.3, 0, true); g.fillStyle = 'rgba(28,17,10,.5)'; g.fill();
+        L(() => g.arc(0, 0, 147, 0, 6.3), 3); L(() => g.arc(0, 0, 128, 0, 6.3), 1.8);
+        const F = (d, a, w) => { const P = new Path2D(d); g.fillStyle = a; g.fill(P); g.strokeStyle = 'rgba(12,8,6,.8)'; g.lineWidth = w; g.stroke(P); };
+        for (let i = 0; i < 40; i++) { g.save(); g.rotate(i * .15708 + .0785); g.translate(137.5, 0); if (i % 5 === 2) F('M-7 0 L0 -6 L7 0 L0 6 Z', '#ffd879', 1.4); else F('M-4.5 -4 L2 0 L-4.5 4 L-1.5 0 Z M1 -4 L7 0 L1 4 L3.500 0 Z', 'rgba(233,182,74,.8)', .9); g.restore(); }   // muescas
+        for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * .7854); const G = g.createLinearGradient(66, 0, 128, 0); G.addColorStop(0, 'rgba(255,214,120,.42)'); G.addColorStop(1, 'rgba(180,116,40,.32)'); F('M62 0 L86 -11 L98 -5 L112 -13 L107 -4 L127 -5 L127 5 L107 4 L112 13 L98 5 L86 11 Z', G, 1.6); g.beginPath(); g.moveTo(66, 0); g.lineTo(124, 0); g.strokeStyle = 'rgba(255,244,205,.5)'; g.lineWidth = 1; g.stroke(); g.restore(); }   // puntas de lanza
+        L(() => g.arc(0, 0, 54, 0, 6.3), 1.6); for (let i = 0; i < 16; i++) { g.save(); g.rotate(i * .3927 + .196); F('M56 0 L63 -3.500 L70 0 L63 3.500 Z', 'rgba(255,214,120,.55)', .8); g.restore(); }
+        g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 70; i++) { const a = R() * 6.283, d = 58 + R() * 92; g.fillStyle = `rgba(0,0,0,${.12 + R() * .3})`; g.beginPath(); g.ellipse(Math.cos(a) * d, Math.sin(a) * d, 1 + R() * 5, 1 + R() * 2, a, 0, 6.3); g.fill(); }   // gastado
+      }),
+      tela: () => fxS('estT', 92, 66, g => {   // paño plano; las ondas se hacen en flam
+        const K = Object.assign(artKit(g, null), { g }), { lin, shp, fil, lne } = K, D = 'M0 3 L88 6 L76 15 L90 22 L73 29 L87 38 L70 43 L83 52 L66 60 L0 63 Z';
+        shp(D, lin(0, 0, 80, 64, '#b3272b', '#7c1219', '#3a060c'), 2.4, () => { lne('M0 9 L82 11 M0 57 L74 55', '#0d0508', 5.5); lne('M0 9 L82 11 M0 57 L74 55', '#d79a35', 3.2); lne('M0 8.200 L82 10.200 M0 56.200 L74 54.200', 'rgba(255,238,180,.7)', .9); lne('M9 14 Q20 32 10 52 M60 13 Q52 32 62 53', 'rgba(20,0,4,.35)', 5); fil('M58 40 L63 37 L64 44 L60 46 Z M22 47 L25 45 L26 50 Z', '#12060a'); });
+        [-1, 1].forEach(s => { g.save(); g.translate(35, 33); g.rotate(s * .82); lne('M0 -23 L0 23', '#0d0508', 6); lne('M0 -23 L0 23', '#c98d30', 3.2); shp('M1 -23 Q13 -26 14 -12 Q8 -16 1 -11 Z M-1 -21 L-6 -18 L-1 -14 Z', lin(0, -24, 14, -12, '#ffe9a6', '#b87a24'), 1.6); g.restore(); });
+        wsCala(K, 35, 33, 1.32, 0, 0); g.restore();
+      }),
+      flam: i => fxS('estF' + i, 100, 84, g => {   // ocho cuadros del paño al viento
+        const im = EST.tela(), f = i * .7854; for (let x = 0; x < 184; x++) { const u = x / 184, y = Math.sin(u * 6.6 - f) * 7.5 * u + u * u * 5 + 7, s = Math.cos(u * 6.6 - f) * u; const X = x * .5 * (1 - u * .06); g.globalAlpha = 1; g.drawImage(im, x * im.width / 184, 0, im.width / 184, im.height, X, y, .56, 66); }
+        g.globalCompositeOperation = 'source-atop'; for (let x = 0; x < 92; x += 1) { const u = x / 92, s = Math.cos(u * 6.6 - f) * Math.min(1, u * 1.8); g.globalAlpha = Math.abs(s) * (s > 0 ? .42 : .3); g.fillStyle = s > 0 ? '#12020a' : '#ffdf9c'; g.fillRect(x * (1 - u * .06), 0, 1.05, 84); }
+      }),
+      asta: () => fxS('estA', 60, 168, g => {   // asta de madera con hierro, travesaño, calavera orca y punta; pie en (30, 160)
+        const K = Object.assign(artKit(g, null), { g }), { lin, shp, lne, dot, steel, brass, hide } = K; g.translate(30, 160);
+        shp('M-3.500 2 L-3 -128 L3 -128 L3.500 2 Z', hide(4, -120, -4, 0), 2, () => lne('M-1 -4 L-.5 -126 M1.500 -30 L1 -90', 'rgba(225,175,115,.4)', 1)); [-20, -50, -112].forEach(y => { shp(`M-5 ${y} H5 V${y + 7} H-5 Z`, steel(5, y, -5, y + 7), 1.6); dot(0, y + 3.500, 1.2, '#1a1410', 0); });
+        [-34, -31, -28].forEach(y => lne(`M-4 ${y} L4 ${y - 2}`, '#0b080d', 3)); [-34, -31, -28].forEach(y => lne(`M-4 ${y} L4 ${y - 2}`, '#c9a878', 1.5));
+        shp('M-3 -30 L-12 -14 L-8 -15 L-9 -4 L-2 -20 Z', lin(-3, -30, -10, -4, '#b3272b', '#3a060c'), 1.5);
+        shp('M-2 -128 L-7 -138 L0 -160 L7 -138 L2 -128 Z', steel(7, -158, -5, -130), 2, () => lne('M0 -156 L0 -130', 'rgba(15,18,26,.6)', 1.2)); wsCala(K, 0, -127, .95, 0, 1); g.restore();
+      }),
+      lanza: i => fxS('estL' + i, 44, 84, g => {   // lanza con banderín para marcar el borde; pie en (14, 78)
+        const K = Object.assign(artKit(g, null), { g }), { lin, shp, lne, steel, hide } = K, d = [0, 3, -2][i]; g.translate(14, 78); shp('M-2 1 L-1.600 -56 L1.600 -56 L2 1 Z', hide(2, -56, -2, 0), 1.7); shp('M-1 -56 L-4.500 -62 L0 -75 L4.500 -62 L1 -56 Z', steel(5, -74, -3, -56), 1.6);
+        shp(`M1.500 -54 Q14 ${-56 + d} 27 ${-46 - d} Q16 ${-44 + d} 24 ${-37 - d} Q13 ${-38 + d} 1.500 -36 Z`, lin(1, -54, 26, -38, '#b3272b', '#4a0910'), 1.7, () => lne(`M1 -51 Q14 ${-53 + d} 28 ${-43 - d}`, '#d79a35', 2)); g.restore();
+      }),
+      pre() { fxTierra(); EST.piso(); EST.asta(); for (let i = 0; i < 8; i++) EST.flam(i); for (let i = 0; i < 3; i++) EST.lanza(i); }
+    };
     function plantBanner(p) {
-      state.flag = { x: p.x, y: p.y, t: BANNER.life, R: BANNER.R * Math.sqrt(p.area || 1), col: (HERO_DEFS[p.id] && HERO_DEFS[p.id].color) || '#fde047' };
-      state.rings.push({ x: p.x, y: p.y, r0: 20, r1: state.flag.R, life: 0.5, max: 0.5, c: '253, 224, 71', w: 8 }); state.shake = Math.max(state.shake || 0, 5);
+      const R = fitR(BANNER.R * Math.sqrt(p.area || 1), BANNER.max);
+      state.flag = { x: p.x, y: p.y, t: BANNER.life, R, on: 1, hit: 0 };
     }
     function bannerTick(dt) {
       const p = state.player, b = state.flag;
-      if (b) { b.t -= dt; if (b.t <= 0) state.flag = null; }
-      const inside = !!(state.flag && Math.hypot(p.x - b.x, (p.y - b.y) / ISO_TILT_Y) < b.R);
+      if (b) {
+        b.t -= dt; const a = BANNER.life - b.t;
+        if (!b.hit && a >= .2) { b.hit = 1; state.shake = Math.max(state.shake || 0, 6); state.rings.push({ x: b.x, y: b.y, r0: 20, r1: b.R, life: 0.5, max: 0.5, c: '255, 200, 96', w: 8 }); burst(b.x, b.y, 12, '#8a6a45', 190); burst(b.x, b.y - 10, 8, '#ffd879', 220); }
+        if (b.t <= 0) state.flag = null;
+      }
+      const inside = !!(state.flag && Math.hypot(p.x - b.x, p.y - b.y) < b.R);
+      if (b) b.on += ((inside ? 1 : 0) - b.on) * Math.min(1, dt * 7);
       if (inside !== !!state.bannerIn) { state.bannerIn = inside; p.attackSpeed *= inside ? BANNER.as : 1 / BANNER.as; }
     }
-    function drawBanner() {
-      const b = state.flag; if (!b) return;
-      const P = worldToScreen(b.x, b.y), z = 0.62, R = b.R, fade = Math.min(1, b.t / 1.2), now = performance.now() / 1000;
-      ctx.save(); ctx.globalAlpha = 0.85 * fade;
-      ctx.fillStyle = 'rgba(253,224,71,.10)'; ctx.strokeStyle = 'rgba(253,224,71,.55)'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.lineDashOffset = -now * 20;
-      ctx.beginPath(); ctx.ellipse(P.x, P.y, R, R * ISO_TILT_Y * ISO_TILT_Y, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
-      const H = 92 * z, w = Math.sin(now * 4) * 4 * z;
-      ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 5 * z; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P.x, P.y - H); ctx.stroke();
-      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(P.x, P.y - H, 5 * z, 0, 6.3); ctx.fill();
-      ctx.fillStyle = b.col; ctx.strokeStyle = '#14101a'; ctx.lineWidth = 2 * z; ctx.beginPath();
-      ctx.moveTo(P.x + 2 * z, P.y - H + 6 * z); ctx.quadraticCurveTo(P.x + 26 * z, P.y - H + 2 * z + w, P.x + 50 * z, P.y - H + 10 * z + w); ctx.lineTo(P.x + 40 * z, P.y - H + 28 * z + w); ctx.lineTo(P.x + 50 * z, P.y - H + 46 * z + w); ctx.quadraticCurveTo(P.x + 26 * z, P.y - H + 38 * z + w, P.x + 2 * z, P.y - H + 42 * z); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.restore();
+    const estTc = () => state.player ? hbHex(state.player.id) : 0;
+    function drawBanner() {   // lo que va apoyado en el piso
+      const b = state.flag; if (!b) return; const P = worldToScreen(b.x, b.y), a = BANNER.life - b.t, k = Math.min(1, Math.max(0, (a - .18) / .3)); if (k <= 0) return;
+      const R = b.R * (1 - (1 - k) ** 3) * 160 / 147, al = Math.min(1, b.t / .8), im = skT(EST.piso(), estTc()), pu = Math.sin(performance.now() / 260);
+      ctx.save(); ctx.globalAlpha = al * (.5 + .4 * b.on + .08 * pu * b.on); ctx.drawImage(im, P.x - R, P.y - R * ISO_TILT_Y, R * 2, R * 2 * ISO_TILT_Y); ctx.restore();
+    }
+    function bannerItems(L) {   // asta y lanzas del borde: se ordenan con los personajes para que se tapen bien
+      const b = state.flag; if (!b) return; const a = BANNER.life - b.t, tc = estTc(), now = performance.now() / 1000, out = Math.min(1, b.t / .45);
+      for (let i = 0; i < 8; i++) { const an = i * .7854 + .3927, x = b.x + Math.cos(an) * b.R, y = b.y + Math.sin(an) * b.R, s = Math.min(1, Math.max(0, (a - .34 - (i * 3 % 8) * .03) / .2)), k = (s < 1 ? s * (2.2 - 1.2 * s) : 1) * out; if (k > .03) L.push({ y, kind: 'cm', obj: { d: () => { const q = worldToScreen(x, y); if (q.x < -40 || q.x > canvas.width + 40 || q.y < -10 || q.y > canvas.height + 80) return; const im = skT(EST.lanza([0, 1, 0, 2][Math.floor(now * 7 + i) % 4]), tc), h = 78 * Math.min(1.04, k); ctx.save(); ctx.globalAlpha = .35; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(q.x, q.y, 9, 4, 0, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1; ctx.drawImage(im, 0, 0, 88, 156 * Math.min(1, k), q.x - 14, q.y - h, 44, h); ctx.restore(); } } }); }
+      L.push({ y: b.y - .3, kind: 'cm', obj: { d: () => {
+        const q = worldToScreen(b.x, b.y), c = Math.min(1, a / .2), t = Math.max(0, a - .2), dy = -260 * (1 - c * c), rot = t < .5 ? Math.sin(t * 38) * .07 * (1 - t / .5) : Math.sin(now * 1.7) * .012, z = 1.12, k = out, tie = fxTierra();
+        ctx.save(); ctx.translate(q.x, q.y); if (c >= 1) { ctx.globalAlpha = out; ctx.drawImage(tie, -34, -17, 68, 34); ctx.globalAlpha = .3 * out * (.75 + .25 * Math.sin(now * 5)); ctx.drawImage(glowSpr('#ffb84a'), -80, -150 * z - 40, 190, 190); } ctx.globalAlpha = Math.min(1, c * 3); ctx.translate(0, dy + 4 + 180 * (1 - k)); if (k < 1) { ctx.beginPath(); ctx.rect(-80, -260, 240, 262 - 180 * (1 - k)); ctx.clip(); } ctx.rotate(rot);
+        const fl = skT(EST.flam(Math.floor(now * 11) % 8), tc); ctx.drawImage(fl, 2 * z, -118 * z, 100 * z, 84 * z); ctx.drawImage(skT(EST.asta(), 0), -30 * z, -160 * z, 60 * z, 168 * z); ctx.restore();
+        if (c >= 1 && out >= 1) { ctx.save(); const g = glowSpr('#ffd27a'); for (let i = 0; i < 9; i++) { const u = (now * (.35 + i % 3 * .08) + i * .37) % 1, an = i * 2.4 + 1, d = b.R * (.25 + (i * 5 % 9) * .08); ctx.globalAlpha = (1 - u) * Math.min(1, u * 6) * .9 * b.on; ctx.drawImage(g, q.x + Math.cos(an) * d - 5, q.y + Math.sin(an) * d * ISO_TILT_Y - u * 70 - 5, 10, 10); } ctx.restore(); }   // chispas que suben
+      } } });
     }
     const W_IMG = {};
     function wIconImg(w) {   // el ícono SVG del arma convertido en imagen para dibujarlo en el canvas
@@ -12542,9 +12586,10 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       if (Math.hypot(a.x - p.x, a.y - p.y) < 62) { a.dwell += dt; if (a.dwell >= 1) { a.dwell = 0; openAltar(); } }
       else a.dwell = Math.max(0, a.dwell - dt * 2);
     }
+    const rrSon = () => { sfx(82, .45, 'triangle', .07, 'oscuro', .78, .62); sfx(61, .3, 'sine', .06, 'n_bombo', .8, .28); };   // v1.0.111 (Yoel): el reroll gratis suena corto y oscuro; el que cuesta vida sigue con el corte
     function altarReroll() {   // v1.0.2 (Yoel): cerrar y abrir no cambia los pactos; renovarlos cuesta vida
       const p = state.player, a = state.altar, cost = rerollCostNow(); if (!a || a.used) return;
-      if (cost < 0) state.freeRerollUsed = true; else if (!state.dev.godMode) { if (p.hp <= cost) return; p.hp -= cost; state.hpTrack = p.hp; p.hurtT = 0.25; sfx(110, 0.15, 'sawtooth', 0.08, 'sangre'); }
+      if (cost < 0) { state.freeRerollUsed = true; rrSon(); } else if (!state.dev.godMode) { if (p.hp <= cost) return; p.hp -= cost; state.hpTrack = p.hp; p.hurtT = 0.25; sfx(110, 0.15, 'sawtooth', 0.08, 'sangre'); }
       a.off = pactOffers(a.off).map(o => o.id); openAltar();
     }
     function openAltar() {
@@ -22886,7 +22931,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         renderables.push({ y: p.y, kind: 'hero', obj: p }); ramItems(renderables, p); wrItems(renderables);
       }
       if (ms && CM_TXT[ms.type]) cmRender(ms, renderables);
-      caiItems(renderables); crownEndItems(renderables); remL.forEach(r => renderables.push({ y: r.y + .2, kind: 'cm', obj: { d: () => remDraw(r, 1) } }));
+      bannerItems(renderables); caiItems(renderables); crownEndItems(renderables); remL.forEach(r => renderables.push({ y: r.y + .2, kind: 'cm', obj: { d: () => remDraw(r, 1) } }));
       renderables.sort((a, b) => a.y - b.y);
       renderables.forEach(r => {
         if (r.kind === 'scenery') drawScenery(r.obj); else if (r.kind === 'cm') drawCMObj(r.obj);
@@ -23387,9 +23432,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     };
     document.getElementById('rerollBtn').onclick = () => {
       if (document.getElementById('levelUpScreen').classList.contains('altarT')) { altarReroll(); return; }
-      if (state.infRoll > 0) { openUpgradeCards(state.rollKind || 'level'); return; }   // Ofrenda de vida: gratis sin límite
+      if (state.infRoll > 0) { rrSon(); openUpgradeCards(state.rollKind || 'level'); return; }   // Ofrenda de vida: gratis sin límite
       const p = state.player, cost = rerollCostNow();
-      if (cost < 0) state.freeRerollUsed = true;
+      if (cost < 0) { state.freeRerollUsed = true; rrSon(); }
       else if (!state.dev.godMode) { if (p.hp <= cost) return; p.hp -= cost; p.hurtT = 0.25; sfx(110, 0.15, 'sawtooth', 0.08, 'sangre'); }
       openUpgradeCards();
     };
@@ -23557,6 +23602,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       const P = state.player; for (const k in R.pl) P[k] = R.pl[k];
       { let n = Object.values(state.elements || {}).reduce((a, v) => a + (v || 0), 0); state.elements = ALL_ELS(); state.trophies = state.trophies || {}; const L = Object.keys(TROPHY).filter(k => !troLv(k)).sort(() => Math.random() - 0.5); for (; n > 0 && L.length; n--) state.trophies[L.pop()] = 1; refreshCombos(); }   // v346: elementos de una partida vieja pasan a trofeos
       P.inv = Math.max(P.inv || 0, 2); P.hurtT = 0; P.dashT = 0;
+      if (state.pact === 'alma' && P.weapons && P.weapons[0]) { state.almaW = P.weapons[0]; if (!HERO_DEFS[state.almaOwner] || HERO_DEFS[state.almaOwner].weapon !== state.almaW) state.almaOwner = Object.keys(HERO_DEFS).find(k => k !== 'fabi' && HERO_DEFS[k].weapon === state.almaW) || null; EST.pre(); }   // v1.0.111: al seguir una partida, los mods son los del arma prestada
       for (const w in state.wu) {   // v337: mods que ya no existen: pasan al que los reemplaza o te devuelven la elección
         const L = []; (state.wu[w] || []).forEach(u => { const k = { mirror: 'aegis', hunger: 'bloodmoon', toxic: 'acid' }[u] || u; if (UPS[k] && !L.includes(k)) L.push(k); else { if (u === 'guard') P.armour = Math.max(0, P.armour - 15); state.pendingMod = (state.pendingMod || 0) + 1; } }); state.wu[w] = L;
       }
