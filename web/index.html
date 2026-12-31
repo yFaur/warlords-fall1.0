@@ -1147,7 +1147,7 @@
     </div>
     <div id="titleLoad">Cargando…</div>
     <div id="titleCp">© 2026 Yolak Games</div>
-    <div id="titleVer">v1.0.106</div>
+    <div id="titleVer">v1.0.107</div>
   </div>
 
   <!-- Selección de héroe -->
@@ -1168,7 +1168,7 @@
         <button class="menu-btn" id="menuThroneBtn"><span class="mi">👑</span><span>Tronos</span></button>
         <button class="menu-btn" id="achBtn"><span class="mi">🏆</span><span>Logros</span><b class="mbadge" id="achBadge" style="display:none"></b></button>
               </div>
-      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.106</span> · © 2026 Yolak Games</div>
+      <div class="sel-ver">Warlord's Fall — <span id="selVerN">Versión 1.0.107</span> · © 2026 Yolak Games</div>
     </div>
   </div>
 
@@ -4652,7 +4652,7 @@
     function discoverCombo(c) {
       state.banner = { name: c.name, desc: c.desc, t: 3.4 }; state.flash = 0.6; state.shake = Math.max(state.shake, 6);
       [659, 784, 988, 1319].forEach((f, i) => setTimeout(() => sfx(f, 0.28, 'triangle', 0.07), i * 85));
-      if (!state.devTouched && !devRun() && !save.combos[c.id]) { save.combos[c.id] = 1; persist(); }
+      if (!state.devTouched && !devRun()) { const D = save.comboH[c.id] = save.comboH[c.id] || {}, h = state.player.id; if (!save.combos[c.id] || !D[h]) { save.combos[c.id] = 1; D[h] = 1; persist(); } }   // v1.0.107: también con qué héroe
     }
     function refreshCombos() {
       if (!state.player) return;
@@ -5651,6 +5651,32 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     let GQ = 3, bakeSz = 0;   // bakeSz: tamaño de la baldosa de piso que se está pintando (floorChunk)
     { const P = HTMLCanvasElement.prototype, size = { width: 0, height: 0 };
       for (const k of ['width', 'height']) { const D = Object.getOwnPropertyDescriptor(P, k); Object.defineProperty(canvas, k, { get: () => bakeSz || size[k], set: v => { const q = gqR(); size[k] = v; D.set.call(canvas, Math.max(1, Math.round(v * q))); ctx.setTransform(q, 0, 0, q, 0, 0); } }); } }
+    // v1.0.107 (Yoel: "caídas de fps gigantes en Mozilla"): Firefox tarda mucho en estampar desde un canvas y casi nada desde una imagen fija.
+    // Cada dibujo guardado que ya no cambia se convierte en imagen fija (ImageBitmap) y se estampa desde ahí. Si alguien vuelve a pintar ese canvas, se descarta y se rehace.
+    const FFX = { on: /firefox/i.test(navigator.userAgent) && typeof createImageBitmap === 'function' && typeof WeakMap === 'function', m: new WeakMap(), f: 0, q: 0 };
+    if (FFX.on) try {
+      const gc = HTMLCanvasElement.prototype.getContext;   // los dibujos se arman en memoria común: pintar formas en la placa y traerlas de vuelta trababa cuadros enteros
+      HTMLCanvasElement.prototype.getContext = function (k, o) { return k === '2d' && this !== canvas && !this.isConnected ? gc.call(this, k, Object.assign({ willReadFrequently: true }, o)) : gc.call(this, k, o); };
+      const P = CanvasRenderingContext2D.prototype, main = ctx.canvas, di = P.drawImage, M = FFX.m;
+      ['fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'putImageData', 'drawImage', 'reset'].forEach(k => {
+        const o = P[k]; if (typeof o !== 'function') return;
+        P[k] = function (...a) { if (this.canvas !== main) { const r = M.get(this.canvas); if (r) { r.v++; if (r.b) { r.b.close(); r.b = null; } } } return o.apply(this, a); };
+      });
+      const wd = ['width', 'height'].map(k => [k, Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, k)]);   // cambiar el tamaño también borra el canvas
+      wd.forEach(([k, d]) => { if (d && d.configurable && d.set) Object.defineProperty(HTMLCanvasElement.prototype, k, { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { const r = M.get(this); if (r) { r.v++; if (r.b) { r.b.close(); r.b = null; } } d.set.call(this, v); } }); });
+      ctx.drawImage = function (im, ...a) {
+        if (im instanceof HTMLCanvasElement && im !== main && im.width && im.height) {
+          let r = M.get(im); if (!r) M.set(im, r = { v: 0, w: 0, f: 0, n: 0, b: null, p: 0 });
+          if (r.b) im = r.b;
+          else if (!r.p) {
+            if (r.w !== r.v) { r.w = r.v; r.n = 0; }   // cambió: vuelve a contar cuadros quieto
+            if (r.f !== FFX.f) { r.f = FFX.f; r.n++; }
+            if (r.n > 3 && FFX.q < 6) { FFX.q++; r.p = 1; const v = r.v; createImageBitmap(im).then(b => { r.p = 0; if (r.v === v) r.b = b; else b.close(); }, () => { r.p = 0; r.n = -600; }); }
+          }
+        }
+        return di.call(this, im, ...a);
+      };
+    } catch (e) { FFX.on = false; }
     function setGQ(q) { GQ = save.set.gq = Math.max(0, Math.min(3, q | 0)); save.set.gfx = GQ >= 2 ? 1 : 0; state._stillN = 0; resize(); }
     // v1.0.5: gráficos automáticos. Si el juego pasa unos segundos por debajo de 45 FPS baja un nivel; si bajar no sirvió (pantalla o ahorro de batería a 30 FPS) lo devuelve y no insiste.
     const AutoQ = { t: 0, n: 0, slow: 0, pend: 0, was: 0, off: 0, skip: 0 };
@@ -10762,7 +10788,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
       if (o) {   // un dato suelto con forma rara no puede impedir que el juego abra
         ['inv', 'chests', 'history', 'tree', 'tree2'].forEach(k => { if (o[k] != null && !Array.isArray(o[k])) delete o[k]; });
-        ['mapOwned', 'mapWins', 'best', 'endlessBest', 'combos', 'equip', 'set', 'ctl', 'unlocked', 'daily', 'prog', 'ach', 'story', 'thrones', 'mbk', 'shop', 'ver', 'cor', 'corS'].forEach(k => { if (k in o && (!o[k] || typeof o[k] !== 'object')) delete o[k]; });
+        ['mapOwned', 'mapWins', 'best', 'endlessBest', 'combos', 'comboH', 'equip', 'set', 'ctl', 'unlocked', 'daily', 'prog', 'ach', 'story', 'thrones', 'mbk', 'shop', 'ver', 'cor', 'corS'].forEach(k => { if (k in o && (!o[k] || typeof o[k] !== 'object')) delete o[k]; });
         o.coins = Number.isFinite(+o.coins) ? +o.coins : 0; save = o; sq0 = +o.sq || 0; kills0 = +(o.prog || {}).kills || 0;
       }
     }
@@ -10770,7 +10796,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     save.mapOwned = save.mapOwned || { m1: 1 }; save.mapWins = save.mapWins || {}; save.best = save.best || {}; { const c = save.ach && save.ach.n && save.ach.n.cust; if (c && !(save.best.m5 || {}).custodio) (save.best.m5 = save.best.m5 || {}).custodio = c; } save.endlessBest = save.endlessBest || {}; save.mapSel = save.mapSel || 'm1';
     if (save.mapWins.m1 === undefined) save.mapWins.m1 = (save.history || []).filter(x => !x.dev && x.res === 'win').length;
     embMigra(); Object.keys(((save.ach || {}).m || {}).wpm || {}).forEach(k => { if (!(k in save.emb)) save.emb[k] = 0; });   // v1.0.86: quien ya ganó un mapa en Pesadilla tiene su corrupción abierta
-    save.combos = save.combos || {}; save.chests = save.chests || []; save.inv = save.inv || []; save.equip = save.equip || {}; save.nid = save.nid || 1;
+    save.combos = save.combos || {}; save.comboH = save.comboH || {};
+    (save.history || []).forEach(x => { if (!x || x.dev || !HERO_DEFS[x.hero]) return; const m = /<b>Combos<\/b>: ([^<]*)/.exec(x.det || ''); if (m) m[1].split(', ').forEach(n => { const c = COMBOS.find(q => q.name === n); if (c && save.combos[c.id]) (save.comboH[c.id] = save.comboH[c.id] || {})[x.hero] = 1; }); });   // v1.0.107: los héroes de los combos ya descubiertos salen del historial
+    save.chests = save.chests || []; save.inv = save.inv || []; save.equip = save.equip || {}; save.nid = save.nid || 1;
     // v1.0.79: el menú se va mostrando de a poco. Quien ya jugó alguna vez (cualquier rastro de progreso) ve todo como siempre: ver.all
     if (!save.ver) save.ver = save.coins > 0 || +(save.prog || {}).kills > 0 || (save.history || []).length || save.inv.length || save.chests.length || Object.values(save.mapWins).some(n => n > 0) || (save.tree2 || save.tree || []).some(n => n > 0) || Object.keys((save.ach || {}).n || {}).length || Object.keys(save.combos).length || Object.keys(save.best).length ? { all: 1 } : {};
     const VER = {   // botón y desde cuándo aparece (p = partidas terminadas). Lo que apareció no se vuelve a esconder
@@ -15113,7 +15141,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       tick(m, dt) {
         const p = state.player; m.keys = m.keys.filter(k => { if ((k.t += dt) < .35 || mxP(k, p) > 56) return true; m.have++; sfx(880, .15, 'triangle', .07); sfx(1180, .2, 'triangle', .05); mxPop(k.x, k.y, '#fde047', 12); showToast('¡Tienes una llave! Abre una jaula'); return false; });
         m.items.forEach(o => { if (o.st) { o.t += dt; return; } if (m.have > 0 && mxP(o, p) < MX.jail.R) { m.have--; o.st = 1; m.done++; mxRing(o.x, o.y, 130, '253, 224, 71'); mxPop(o.x, o.y, '#fde68a', 18); sfx(520 + m.done * 90, .2, 'triangle', .07); if (m.done < 3) showToast('¡Prisionero libre! ' + m.done + '/3'); } });
-        if (m.done >= 3) { const o = m.items[m.items.length - 1], ids = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h)); endMission(true); spawnAlly(ids[Math.floor(Math.random() * ids.length)], p.x + 40, p.y); return true; }
+        if (m.done >= 3) { const o = m.items[m.items.length - 1], ids = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h) && heroUnlocked(h)); endMission(true); spawnAlly(ids[Math.floor(Math.random() * ids.length)], p.x + 40, p.y); return true; }
       },
       kill(m, e) { if (e.mai === 'jailer') { const q = projectOpen(e.x, e.y, 60); m.keys.push({ x: q.x, y: q.y, t: 0 }); sfx(700, .2, 'triangle', .06); } },
       bar(m) { return [`Jaulas abiertas: ${m.done}/3 · ${m.have ? (m.have > 1 ? m.have + ' llaves' : 'tienes una llave') : 'vence a un carcelero'} · ${mxTxt(m)}`, ...mxTime(m)]; },
@@ -16048,12 +16076,12 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         m.text = lootTheme() === 'm3' ? 'Defiende la cripta' : 'Defiende la torre'; m.left = 9999; m.nests = []; m.destroyed = 0; m.rams = 0; m.tot = ramN(); m.spawnT = 1.2; m.waiting = true;
         m.zone = spot(800, 1200);
         for (let tr = 0; tr < 60 && (state.terrain || []).some(z => Math.hypot(z.x - m.zone.x, z.y - m.zone.y) < z.r + 130); tr++) m.zone = spot(800, 1200);   // que la torre no quede sobre barro, espinas o pantano
-        const ids = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h)), mx = RAM.hits;
+        const ids = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h) && heroUnlocked(h)), mx = RAM.hits;
         clearScenery(m.zone.x, m.zone.y, 280);
         state.tower = m.tower = { x: m.zone.x, y: m.zone.y, hp: mx, max: mx, hero: ids[Math.floor(Math.random() * ids.length)], alive: true, active: true, flash: 0, r: 44, R: 300, deco: makeTowerDeco() };
       } else if (type === 'escort') {
         m.text = 'Escolta al aliado'; m.left = 999; m.spawnT = 1.5; m.waiting = true;
-        const ids = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h));
+        const ids = Object.keys(HERO_DEFS).filter(h => h !== p.id && !HERO_DEFS[h].devOnly && !SOON.has(h) && heroUnlocked(h));
         // el aliado aparece bien lejos, fuera de la pantalla (1000-1350 px), en terreno libre y lejos de barro/espinas
         let ally = spot(1000, 1350);
         for (let tr = 0; tr < 60 && ((state.terrain || []).some(z => Math.hypot(z.x - ally.x, z.y - ally.y) < z.r + 150) || blockedAt(ally.x, ally.y, 110)); tr++) ally = spot(1000, 1350);
@@ -16146,15 +16174,26 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         const a = state.allies[i], nS = state.allyShots.length; a.life -= dt; AS = allySrc(a); if (a.mir && !troLv('mirror')) { burst(a.x, a.y, 14, '#dfe6ff', 200); state.allies.splice(i, 1); continue; }
         if (a.life > 0) {
           {   // te acompaña como un compañero: se queda a tu lado, se acerca a pelear sin alejarse mucho y te alcanza si te vas
-            const dp = Math.hypot(p.x - a.x, p.y - a.y), foe = findClosestEnemy(a.x, a.y, 340);
-            let tx = p.x - (p.lastAimX || 0) * 60 + a.side * 85, ty = p.y - (p.lastAimY || 0) * 40 + 25;   // al costado y un poco atrás
-            if (foe && dp < 260) { const fd = Math.hypot(foe.x - a.x, foe.y - a.y) || 1; const nr = (a.w === 'sword' || a.w === 'aura' || a.wolf > 0 ? 58 : 120) + (foe.radius > 22 ? foe.radius - 16 : 0); tx = foe.x - (foe.x - a.x) / fd * nr; ty = foe.y - (foe.y - a.y) / fd * nr; }
-            if (Math.hypot(tx - p.x, ty - p.y) > 280) { const k = 280 / Math.hypot(tx - p.x, ty - p.y); tx = p.x + (tx - p.x) * k; ty = p.y + (ty - p.y) * k; }
-            const dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy);
-            a.mv = d > (a.mv ? 12 : 45);   // no anda temblando: arranca cuando se aleja y frena cerca
-            if (dp > 1000) { a.x = p.x + a.side * 85; a.y = p.y + 25; }
-            else if (a.mv) { const sp = Math.min(Math.max(p.moveSpeed || 200, 200) * (dp > 320 ? 1.5 : 1.05), d * 5); const q = projectOpen(a.x + dx / d * sp * dt, a.y + dy / d * sp * dt, 16); a.x = q.x; a.y = q.y; a.ph += dt * 9; a.face = dx >= 0 ? 1 : -1; a.sp = sp; }
-            else { a.sp = 0; if (foe) a.face = foe.x >= a.x ? 1 : -1; }
+            // v1.0.107 (Yoel: "el hombre lobo vibra en el lugar"): antes elegía presa en cada cuadro y con dos enemigos cerca iba y volvía. Ahora se queda con una, avanza sin retroceder y gira solo si de verdad cambió de lado.
+            const dp = Math.hypot(p.x - a.x, p.y - a.y); let foe = a.foe; if (!foe || !foe.active || foe.dormant || foe.blin || foe.charmT > 0 || Math.hypot(foe.x - a.x, foe.y - a.y) > 400) foe = null;
+            if (!foe || (a.foeT = (a.foeT || 0) - dt) <= 0) { a.foeT = 0.6; const n = findClosestEnemy(a.x, a.y, 340); if (n && (!foe || Math.hypot(n.x - a.x, n.y - a.y) + 45 < Math.hypot(foe.x - a.x, foe.y - a.y))) foe = n; }
+            a.foe = foe; a.fig = !!foe && dp < (a.fig ? 330 : 250);
+            const kA = Math.min(1, dt * 3); a.ox = (a.ox || 0) + ((p.lastAimX || 0) * 60 - (a.ox || 0)) * kA; a.oy = (a.oy || 0) + ((p.lastAimY || 0) * 40 - (a.oy || 0)) * kA;   // el lugar a tu lado se corre de a poco cuando cambias de rumbo
+            let tx = p.x - a.ox + a.side * 85, ty = p.y - a.oy + 25;   // al costado y un poco atrás
+            if (a.fig) { const fd = Math.hypot(foe.x - a.x, foe.y - a.y) || 1, nr = (a.w === 'sword' || a.w === 'aura' || a.wolf > 0 ? 58 : 120) + (foe.radius > 22 ? foe.radius - 16 : 0);
+              if (fd > nr) { tx = foe.x - (foe.x - a.x) / fd * nr; ty = foe.y - (foe.y - a.y) / fd * nr; } else { tx = a.x; ty = a.y; } }
+            const tp = Math.hypot(tx - p.x, ty - p.y); if (tp > 280) { const k = 280 / tp; tx = p.x + (tx - p.x) * k; ty = p.y + (ty - p.y) * k; }
+            const dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy); let wx = 0, wy = 0;
+            a.mv = d > (a.mv ? 12 : 45);   // arranca cuando se aleja y frena cerca
+            if (dp > 1000) { a.x = p.x + a.side * 85; a.y = p.y + 25; a.vx = a.vy = 0; }
+            else {
+              if (a.mv) { const sp = Math.min(Math.max(p.moveSpeed || 200, 200) * (dp > 320 ? 1.5 : 1.05), d * 5); wx = dx / d * sp; wy = dy / d * sp; }
+              const kv = Math.min(1, dt * 10); a.vx = (a.vx || 0) + (wx - (a.vx || 0)) * kv; a.vy = (a.vy || 0) + (wy - (a.vy || 0)) * kv; a.sp = Math.hypot(a.vx, a.vy);
+              if (a.sp > 6) { const q = projectOpen(a.x + a.vx * dt, a.y + a.vy * dt, 16); a.x = q.x; a.y = q.y; a.ph += dt * 9; } else a.sp = 0;
+            }
+            a.mirT = Math.max(0, (a.mirT || 0) - dt);
+            const quiere = a.mirT > 0 ? a.mira : a.fig && Math.abs(foe.x - a.x) > 12 ? (foe.x > a.x ? 1 : -1) : !a.fig && Math.abs(a.vx) > 30 ? (a.vx > 0 ? 1 : -1) : a.face;
+            if (quiere === a.face) a.girT = 0; else if ((a.girT = (a.girT || 0) + dt) > .2) { a.face = quiere; a.girT = -.25; }
           }
           if (a.dashT > 0) {   // Paso sombra del Pícaro aliado
             const dmg3 = Math.max(60, p.damage) * mirK(a);
@@ -16187,9 +16226,9 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
               if (state.texts.length < 60) state.texts.push({ x: a.x, y: a.y - 50, v: '¡Luna llena!', c: '#fde68a', life: 1.2 }); sfx(180, 0.5, 'sawtooth', 0.06);
             }
             if (a.wolf > 0) {
-              if (a.cd <= 0) { const q = mzAim(a, GAR.L, 0, garAim); if (q !== null) { a.cd = 0.55 / hk; garLanza(a, q, 1, dmg); } else a.cd = 0.1; }
+              if (a.cd <= 0) { const q = mzAim(a, GAR.L, 0, garAim); if (q !== null) { a.cd = 0.55 / hk; a.mira = Math.cos(q) >= 0 ? 1 : -1; a.mirT = .5; garLanza(a, q, 1, dmg); } else a.cd = 0.1; }
             } else if (a.cd <= 0) { const q = mzAim(a, GAR.H * .96, GAR.H * GAR.an, true);
-              if (q !== null) { a.cd = 0.55 / hk; const x = (a.zar = (a.zar || 0) + 1) % 3 === 0, R = GAR.H * (x ? GAR.xR : 1), c = { x: a.x, y: a.y, ang: q, R, life: 0.22, max: 0.22 }; enemyPool.forEachActive(e => { if ((e.type === 'hunter' && !e.weak) || !zarToca(a, e, R, q)) return; SRC = AS; damageEnemy(e, dmg * GAR.hk * (x ? GAR.xk : 1) * (0.9 + Math.random() * 0.2)); SRC = null; }); state.claws.push(c); if (x) state.claws.push(Object.assign({}, c, { m: -1 })); if (state.claws.length > 8) state.claws.shift(); sfx(260, 0.07, 'sawtooth', 0.03); } else a.cd = 0.1; }
+              if (q !== null) { a.cd = 0.55 / hk; a.mira = Math.cos(q) >= 0 ? 1 : -1; a.mirT = .5; const x = (a.zar = (a.zar || 0) + 1) % 3 === 0, R = GAR.H * (x ? GAR.xR : 1), c = { x: a.x, y: a.y, ang: q, R, life: 0.22, max: 0.22 }; enemyPool.forEachActive(e => { if ((e.type === 'hunter' && !e.weak) || !zarToca(a, e, R, q)) return; SRC = AS; damageEnemy(e, dmg * GAR.hk * (x ? GAR.xk : 1) * (0.9 + Math.random() * 0.2)); SRC = null; }); state.claws.push(c); if (x) state.claws.push(Object.assign({}, c, { m: -1 })); if (state.claws.length > 8) state.claws.shift(); sfx(260, 0.07, 'sawtooth', 0.03); } else a.cd = 0.1; }
           } else if (a.w === 'minion') {   // Nigromante aliado: invoca esqueletos que pelean a su lado
             if (a.cd <= 0) { a.cd = 2.2; if (state.minions.filter(m => m.own === a).length < 4) { spawnMinion(a, true); const m = state.minions[state.minions.length - 1]; m.own = a; m.life = Math.max(1, a.life); } }
           } else if (a.w === 'flask') {   // Alquimista aliado: tira frascos que explotan donde caen
@@ -22286,6 +22325,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
         #heroDetail{padding:10px 16px 6px!important;border-width:11px!important}#heroDetail .hd-img{width:40vh!important;height:40vh!important}#heroDetail .hd-imgw{margin-bottom:12px!important}#heroDetail .hd-main{font-size:11px!important;padding:5px 10px 7px!important}#heroDetail .hd-name{font-size:17px!important}.hd-st{gap:2px 8px!important;margin-top:2px!important}.hd-st .ui{width:16px!important;height:16px!important}.daily-chest{width:50px!important;height:50px!important;left:14px!important;top:14px!important}.dc-in{width:42px!important;height:42px!important}.tree-panel #treeView{height:70vh!important}}
       /* pergaminos, huecos y libro */
       .pch{border:2px solid transparent;border-image:${parch} 36 fill/16px stretch;color:#2b1a0b;padding:11px 14px 12px;margin:7px 0;text-align:left;line-height:1.35}.pch b{color:#5b160c;font:900 16px Georgia,serif}.pch small{color:#6b4a1c;font-size:12.5px;font-weight:700}
+      #comboList .pch.cb{padding-right:14px}.cb .cbN{font-size:18px;display:block}.cbD{font-size:14px;margin:2px 0 8px}.cbPs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:rgba(91,58,20,.16);border-radius:8px;padding:8px 10px}.cbPs i{font:900 20px Georgia,serif;color:#5b160c}.cbP{display:flex;align-items:center;gap:8px;min-width:0}.cbP img{width:46px;height:46px;flex:none}.cbP small{white-space:nowrap}.cbP b{font-size:14px!important;display:block;line-height:1.15}.cbT{font-size:12.5px;font-weight:700;color:#6b4a1c;margin-top:8px}.cbHs{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px}.cbH{display:inline-flex;align-items:center;gap:4px;font-size:13px;opacity:.85}.cbH img{width:28px;height:28px;object-fit:contain}.cbH.si{opacity:1;font-weight:800;color:#5b160c}.cbH.si img{width:36px;height:36px}
       .slt{border:2px solid transparent;border-image:${slot} 32 fill/12px stretch;color:#8f8674;padding:10px 13px;margin:7px 0;text-align:left;line-height:1.35}.slt b{color:#a89a7c;font:900 15px Georgia,serif}
       .pch.hs{cursor:pointer}.pch .wn{color:#1d6b2c}.pch .ls{color:#a11a14}.pch .qt{color:#8a5206}.pch.hs span{color:inherit}
       .book{width:min(860px,100%);max-height:94vh;display:flex;flex-direction:column;box-sizing:border-box;border:14px solid transparent;border-image:${cover} 60 fill/28px stretch;filter:drop-shadow(0 14px 22px #000);padding:2px}
@@ -22602,7 +22642,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
       }
     }
 
-    function render() {   // v1.0.4: la cámara cae siempre en un punto entero de la pantalla: el piso se estampa tal cual (más rápido) y nada tiembla contra el piso
+    function render() { if (FFX.on) { FFX.f++; FFX.q = 0; }   // v1.0.4: la cámara cae siempre en un punto entero de la pantalla: el piso se estampa tal cual (más rápido) y nada tiembla contra el piso
       const cx = camera.x, cy = camera.y, q = gqR(), hx = canvas.width / 2, hy = canvas.height * 0.54; camera.x = Math.round((cx - hx) * q) / q + hx; camera.y = (Math.round((cy * ISO_TILT_Y - hy) * q) / q + hy) / ISO_TILT_Y;
       try { renderWorld(); } finally { ART.on = false; camera.x = cx; camera.y = cy; }
     }
@@ -23148,6 +23188,7 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function resize() {
       const pc = camPct(), d = Math.min(1.613, Math.max(1, window.devicePixelRatio || 1) * 1.25); CAMERA_ZOOM = 0.0062 * pc;
       CAM_Q = pc > 100 ? Math.max(1, Math.floor(CAMERA_ZOOM * d * 4 + 0.05) / 4) : pc < 60 ? 0.5 : pc < 80 ? 0.75 : 1;   // de a cuartos, así las baldosas del piso se estampan sin estirar; nunca pinta más puntos que en Normal
+      if (FFX.on) CAM_Q = Math.min(CAM_Q, Math.max(.5, Math.ceil(CAMERA_ZOOM * (window.devicePixelRatio || 1) * 4 - .15) / 4));   // v1.0.107: en Firefox, los puntos que tiene la pantalla y no 2,6 veces más
       canvas.width = Math.round(window.innerWidth / CAMERA_ZOOM);
       canvas.height = Math.round(window.innerHeight / CAMERA_ZOOM);
       buildVignette();
@@ -24297,9 +24338,15 @@ bolt: c => fxS('shR' + c, 100, 40, g => { const R = mapRnd(73); g.translate(54, 
     function renderCombos() {
       const n = COMBOS.filter(c => save.combos[c.id]).length;
       $('comboCount').textContent = `Descubiertos: ${n} / ${COMBOS.length} · Prueba mezclar mods y trofeos en tus partidas`;
-      $('comboList').innerHTML = COMBOS.map(c => save.combos[c.id]
-        ? `<div class="pch"><b>${c.name}</b><br><small>${keyName(c.a)} + ${keyName(c.b)}</small><br><span style="font-size:13px">${c.desc}</span></div>`
-        : `<div class="slt"><b>???</b><br><span style="font-size:13px;font-style:italic">${c.hint}</span></div>`).join('');
+      const pieza = k => { const m = k[0] === 'm', q = k.slice(2), im = m ? cdMedal('u:' + q, 'legendary') : troUrl(q), de = m ? 'Mod' : 'Trofeo';
+        return `<div class="cbP"><img src="${im}" alt=""><div><b>${keyName(k)}</b><small>${de}</small></div></div>`; };
+      const puede = c => HEROES.filter(h => [c.a, c.b].every(k => k[0] !== 'm' || modAllowed(k.slice(2), h.id)));
+      const cara = (h, hecho) => `<span class="cbH${hecho ? ' si' : ''}"><img src="${heUrl(h.id)}" alt="">${h.name}</span>`;
+      $('comboList').innerHTML = COMBOS.map(c => { if (!save.combos[c.id]) return `<div class="slt"><b>???</b><br><span style="font-size:13px;font-style:italic">${c.hint}</span></div>`;
+        const D = save.comboH[c.id] || {}, L = puede(c), con = L.filter(h => D[h.id]), sin = L.filter(h => !D[h.id]);   // v1.0.107 (Yoel): de qué personaje es y con qué cartas se armó
+        return `<div class="pch cb"><b class="cbN">${c.name}</b><div class="cbD">${c.desc}</div><div class="cbPs">${pieza(c.a)}<i>+</i>${pieza(c.b)}</div>`
+          + (L.length === 1 ? `<div class="cbT">Solo de este héroe</div><div class="cbHs">${cara(L[0], 1)}</div>`
+            : (con.length ? `<div class="cbT">Lo armaste con</div><div class="cbHs">${con.map(h => cara(h, 1)).join('')}</div>` : '') + (sin.length ? `<div class="cbT">${con.length ? 'También sirve con' : 'Sirve con'}</div><div class="cbHs">${sin.map(h => cara(h, 0)).join('')}</div>` : '')) + '</div>'; }).join('');
     }
     $('comboBtn').onclick = () => { renderCombos(); $('comboScreen').classList.remove('hidden'); };
     $('comboClose').onclick = () => $('comboScreen').classList.add('hidden');
