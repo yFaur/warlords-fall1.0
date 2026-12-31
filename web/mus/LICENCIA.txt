@@ -64,7 +64,7 @@ is licensed under the GPL; either version 2 of the License, or (at your
 option) any later version, see `/usr/share/common-licenses/GPL-2'.
 
 
-SONIDOS DEL JUEGO (fx_8.mp3)
+SONIDOS DEL JUEGO (fx_9.mp3)
 Hechos con grabaciones CC0 1.0 (dominio público, uso comercial libre, sin obligación de nombrar a nadie):
 - Kenney (kenney.nl): RPG Audio, Impact Sounds, Interface Sounds, Casino Audio, Sci-Fi Sounds.
 - Autores de OpenGameArt y de Freesound (selección CC0 de FSD50K), reunidos en el paquete npm game-sound-effects 0.2.6.
